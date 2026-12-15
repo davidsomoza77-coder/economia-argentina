@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-15 12:08:23",
+ "generado": "2026-12-15 12:09:47",
  "dependencias": {
   "python": "3.13.18",
   "numpy": "2.5.3",
@@ -28748,8 +28748,8 @@
   },
   {
    "archivo": "empaquetar.py",
-   "bytes": 11958,
-   "sha256": "ef3e2291d0c1011cc3af507675c7beb907cf3cf7b729cf548d154031430146df"
+   "bytes": 11998,
+   "sha256": "b5262c586bafe7074e382dea01466a67e1f17d301d2b48b73d0ce6869b25676d"
   },
   {
    "archivo": "empresas.js",
@@ -29001,7 +29001,7 @@
  "nota": "Si entradas_eph o entradas_series_crudos están vacías, el manifiesto certifica la integridad de las salidas pero no que se hayan reconstruido desde crudos.",
  "paquete": {
   "raiz": "ecoarg",
-  "generado": "2026-12-15 12:08:24",
+  "generado": "2026-12-15 12:09:48",
   "release_datos": "20261214T151201",
   "id_datos": "f699f999084fa473755f",
   "archivos": {
@@ -29174,8 +29174,8 @@
     "sha256": "ab991312945d35c82b7a72cdff656010320f2150bc3a8746871a82731d21e117"
    },
    "empaquetar.py": {
-    "bytes": 11958,
-    "sha256": "ef3e2291d0c1011cc3af507675c7beb907cf3cf7b729cf548d154031430146df"
+    "bytes": 11998,
+    "sha256": "b5262c586bafe7074e382dea01466a67e1f17d301d2b48b73d0ce6869b25676d"
    },
    "empresas.js": {
     "bytes": 62968,
@@ -29227,11 +29227,11 @@
    },
    "inventario.json": {
     "bytes": 6301,
-    "sha256": "d8c22298770ae6e0aaf19c9cca8c21adeb63caaaff653c4c727670875bce67e0"
+    "sha256": "9c94d711a38f97c103c8d1616dc4c402e08761a4b68419d16224beb0fe46f55e"
    },
    "inventario.md": {
     "bytes": 1614,
-    "sha256": "0e0fe4e8c91f361c9f449b69cc1d19f6662ffe28890fbf42788c3680454ed848"
+    "sha256": "9646bcc4df81e2ccedcdd818e408dc93437f38b33dfb95aead207b197cdb9450"
    },
    "inventario.py": {
     "bytes": 18307,
@@ -56274,7 +56274,7 @@
     "sha256": "8c2def024c1bf31aacf3624ae3c4d701269b4ec3dc765c04830839f0d36b2d9e"
    }
   },
-  "id": "e29fe1cae356b5c9b6cb",
+  "id": "30a688551e60941272a0",
   "registros_operativos": {
    "archivos": [
     "bitacora_corridas.jsonl",
