@@ -1,0 +1,39 @@
+{
+ "tipo": "estado_integral",
+ "artefacto": {
+  "paquete_id": "5f98f7729ce2d075b8a4",
+  "sha256_manifiesto": "1cebb3ae771dcd4869ac537c421cfd071b023387174245dee34e12af2627a599"
+ },
+ "verificacion_posterior": "sin divergencias",
+ "inicio_utc": "2026-12-15T15:42:36",
+ "release": "20261215T153321",
+ "componentes": {
+  "datos": {
+   "codigo": 0,
+   "estado": "éxito",
+   "causa": null
+  },
+  "arima": {
+   "codigo": 0,
+   "estado": "éxito",
+   "causa": null
+  },
+  "vecm": {
+   "codigo": 0,
+   "estado": "éxito",
+   "causa": null
+  },
+  "paquete": {
+   "codigo": 0,
+   "estado": "éxito",
+   "causa": null
+  },
+  "despliegue": {
+   "codigo": 0,
+   "estado": "éxito",
+   "causa": null
+  }
+ },
+ "codigo": 0,
+ "estado": "éxito"
+}

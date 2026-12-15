@@ -1,0 +1,296 @@
+{
+ "tipo": "atestacion-tecnica-v1",
+ "generado": "2026-12-15T15:42:29",
+ "paquete_id": "5f98f7729ce2d075b8a4",
+ "sha256_manifiesto": "1cebb3ae771dcd4869ac537c421cfd071b023387174245dee34e12af2627a599",
+ "release_datos": "20261215T153321",
+ "id_datos": "ae55c9dd89446517a7af",
+ "sha256_inventario": "1ba35e47638fbc8eca80bc9246bb6a5a57b79a3ec3f5b427d0c7714b13146962",
+ "alcance": "datos y modelos",
+ "estado": "aprobado",
+ "aprobado": true,
+ "flujos": {
+  "datos": "ok",
+  "paquete": "ok",
+  "arima": "ok",
+  "vecm": "ok",
+  "pruebas": "ok"
+ },
+ "degradaciones": [],
+ "controles": [
+  {
+   "flujo": "datos",
+   "control": "hay una corrida registrada para el release evaluado",
+   "ok": true,
+   "detalle": "la corrida es del release 20261215T153321, el evaluado es 20261215T153321",
+   "degradado": false
+  },
+  {
+   "flujo": "datos",
+   "control": "la última corrida no falló (verificación, auditoría y fuentes críticas)",
+   "ok": true,
+   "detalle": "clasificación exitosa",
+   "degradado": false
+  },
+  {
+   "flujo": "datos",
+   "control": "la verificación del despliegue y de las huellas de los datos pasó",
+   "ok": true,
+   "detalle": "",
+   "degradado": false
+  },
+  {
+   "flujo": "datos",
+   "control": "la auditoría histórica es del release evaluado y no tiene bloqueantes",
+   "ok": true,
+   "detalle": "",
+   "degradado": false
+  },
+  {
+   "flujo": "datos",
+   "control": "ningún período sin explicar",
+   "ok": true,
+   "detalle": "",
+   "degradado": false
+  },
+  {
+   "flujo": "datos",
+   "control": "el universo esperado reconcilia",
+   "ok": true,
+   "detalle": "510 certificadas de 510 esperadas",
+   "degradado": false
+  },
+  {
+   "flujo": "paquete",
+   "control": "el contenido coincide con el manifiesto sellado",
+   "ok": true,
+   "detalle": "",
+   "degradado": false
+  },
+  {
+   "flujo": "arima",
+   "control": "cada especificación tiene un estado conocido",
+   "ok": true,
+   "detalle": "",
+   "degradado": false
+  },
+  {
+   "flujo": "arima",
+   "control": "están todas las especificaciones configuradas",
+   "ok": true,
+   "detalle": "",
+   "degradado": false
+  },
+  {
+   "flujo": "arima",
+   "control": "la clasificación coincide con el recuento de especificaciones",
+   "ok": true,
+   "detalle": "declara éxito, el recuento da éxito",
+   "degradado": false
+  },
+  {
+   "flujo": "arima",
+   "control": "el estado corresponde a los datos del release evaluado",
+   "ok": true,
+   "detalle": "estado de los datos ae55c9dd89446517a7af, release ae55c9dd89446517a7af",
+   "degradado": false
+  },
+  {
+   "flujo": "arima",
+   "control": "el último cálculo no falló",
+   "ok": true,
+   "detalle": "",
+   "degradado": false
+  },
+  {
+   "flujo": "arima",
+   "control": "cada resultado publicado cumple su contrato y su huella",
+   "ok": true,
+   "detalle": "",
+   "degradado": false
+  },
+  {
+   "flujo": "vecm",
+   "control": "cada especificación tiene un estado conocido",
+   "ok": true,
+   "detalle": "",
+   "degradado": false
+  },
+  {
+   "flujo": "vecm",
+   "control": "están todas las especificaciones configuradas",
+   "ok": true,
+   "detalle": "",
+   "degradado": false
+  },
+  {
+   "flujo": "vecm",
+   "control": "la clasificación coincide con el recuento de especificaciones",
+   "ok": true,
+   "detalle": "declara éxito, el recuento da éxito",
+   "degradado": false
+  },
+  {
+   "flujo": "vecm",
+   "control": "el estado corresponde a los datos del release evaluado",
+   "ok": true,
+   "detalle": "estado de los datos ae55c9dd89446517a7af, release ae55c9dd89446517a7af",
+   "degradado": false
+  },
+  {
+   "flujo": "vecm",
+   "control": "el último cálculo no falló",
+   "ok": true,
+   "detalle": "",
+   "degradado": false
+  },
+  {
+   "flujo": "vecm",
+   "control": "cada resultado publicado cumple su contrato y su huella",
+   "ok": true,
+   "detalle": "",
+   "degradado": false
+  },
+  {
+   "flujo": "pruebas",
+   "control": "hay resultados de pruebas",
+   "ok": true,
+   "detalle": "",
+   "degradado": false
+  },
+  {
+   "flujo": "pruebas",
+   "control": "batería cálculo (JavaScript): código 0, sin fallas y completa",
+   "ok": true,
+   "detalle": "código 0, 301 pasaron (mínimo 301), 0 fallaron",
+   "degradado": false
+  },
+  {
+   "flujo": "pruebas",
+   "control": "batería actualizador: código 0, sin fallas y completa",
+   "ok": true,
+   "detalle": "código 0, 69 pasaron (mínimo 69), 0 fallaron",
+   "degradado": false
+  },
+  {
+   "flujo": "pruebas",
+   "control": "batería paquete y manifiesto: código 0, sin fallas y completa",
+   "ok": true,
+   "detalle": "código 0, 22 pasaron (mínimo 22), 0 fallaron",
+   "degradado": false
+  },
+  {
+   "flujo": "pruebas",
+   "control": "batería contrastes con SciPy: código 0, sin fallas y completa",
+   "ok": true,
+   "detalle": "código 0, 4 pasaron (mínimo 4), 0 fallaron",
+   "degradado": false
+  },
+  {
+   "flujo": "pruebas",
+   "control": "batería motor de series temporales: código 0, sin fallas y completa",
+   "ok": true,
+   "detalle": "código 0, 68 pasaron (mínimo 68), 0 fallaron",
+   "degradado": false
+  },
+  {
+   "flujo": "pruebas",
+   "control": "batería cointegración y VECM: código 0, sin fallas y completa",
+   "ok": true,
+   "detalle": "código 0, 31 pasaron (mínimo 31), 0 fallaron",
+   "degradado": false
+  },
+  {
+   "flujo": "pruebas",
+   "control": "batería contratos de resultados: código 0, sin fallas y completa",
+   "ok": true,
+   "detalle": "código 0, 65 pasaron (mínimo 65), 0 fallaron",
+   "degradado": false
+  },
+  {
+   "flujo": "pruebas",
+   "control": "batería aprobación técnica y publicación: código 0, sin fallas y completa",
+   "ok": true,
+   "detalle": "código 0, 40 pasaron (mínimo 38), 0 fallaron",
+   "degradado": false
+  },
+  {
+   "flujo": "pruebas",
+   "control": "batería informes PDF y Excel: código 0, sin fallas y completa",
+   "ok": true,
+   "detalle": "código 0, 21 pasaron (mínimo 21), 0 fallaron",
+   "degradado": false
+  },
+  {
+   "flujo": "pruebas",
+   "control": "batería servicio local y VECM configurable: código 0, sin fallas y completa",
+   "ok": true,
+   "detalle": "código 0, 42 pasaron (mínimo 42), 0 fallaron",
+   "degradado": false
+  },
+  {
+   "flujo": "pruebas",
+   "control": "batería asistente y evaluación de 60 casos: código 0, sin fallas y completa",
+   "ok": true,
+   "detalle": "código 0, 17 pasaron (mínimo 17), 0 fallaron",
+   "degradado": false
+  },
+  {
+   "flujo": "pruebas",
+   "control": "batería proveedor del asistente: código 0, sin fallas y completa",
+   "ok": true,
+   "detalle": "código 0, 15 pasaron (mínimo 15), 0 fallaron",
+   "degradado": false
+  },
+  {
+   "flujo": "pruebas",
+   "control": "batería empresas, escenarios y contratos de dominio: código 0, sin fallas y completa",
+   "ok": true,
+   "detalle": "código 0, 41 pasaron (mínimo 41), 0 fallaron",
+   "degradado": false
+  },
+  {
+   "flujo": "pruebas",
+   "control": "batería vintages: código 0, sin fallas y completa",
+   "ok": true,
+   "detalle": "código 0, 13 pasaron (mínimo 11), 0 fallaron",
+   "degradado": false
+  },
+  {
+   "flujo": "pruebas",
+   "control": "batería foto de mercado: código 0, sin fallas y completa",
+   "ok": true,
+   "detalle": "código 0, 26 pasaron (mínimo 26), 0 fallaron",
+   "degradado": false
+  },
+  {
+   "flujo": "pruebas",
+   "control": "los totales coinciden con las baterías",
+   "ok": true,
+   "detalle": "totales 1025/0, baterías 1025/0",
+   "degradado": false
+  },
+  {
+   "flujo": "pruebas",
+   "control": "las pruebas corresponden al código evaluado (si cambió, hay que repetirlas)",
+   "ok": true,
+   "detalle": "",
+   "degradado": false
+  }
+ ],
+ "huellas_software": {
+  "codigo": "b581910271e37256",
+  "configuracion": "52d6d41896e43190",
+  "catalogo": "fb6dfb6c14dd0567",
+  "motor": "6bfd6b1056024e8f",
+  "interfaz": "82b0f0e27a886cf8"
+ },
+ "historial": {
+  "dias_observados": 1,
+  "dias_exitosos": 1,
+  "dias_degradados": 0,
+  "dias_con_falla": 0,
+  "incidentes": 0
+ },
+ "nota": "Atestación de la evaluación técnica del paquete sellado. No forma parte del artefacto: lo referencia por su manifiesto. No reemplaza la decisión del responsable sobre activar la corrida programada."
+}
