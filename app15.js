@@ -32,7 +32,9 @@ for (const [sec, sub] of [["observatorio", "obsSub"], ["finanzas", "finSub"], ["
 document.querySelectorAll("#ecoMenu option").forEach(o => VISTAS.push({ t: o.textContent, d: "Econometría", ir: () => { location.hash = "#econometria"; $("ecoMenu").value = o.value; $("ecoMenu").dispatchEvent(new Event("change")); } }));
 document.querySelectorAll("#modSub button[data-v]").forEach(b => VISTAS.push({ t: b.textContent, d: "Modelos y simulación", ir: () => { location.hash = "#modelos"; if (A.abrirModelo) A.abrirModelo(b.dataset.v); else { document.querySelector(`#modGrp [data-g="${b.dataset.g}"]`).click(); b.click(); } } }));
 for (const [h, t] of [["empresas", "Empresas"], ["informes", "Informes"], ["proyectos", "Proyectos"], ["ayuda", "Metodología y ayuda"]]) VISTAS.push({ t, d: "Sección", ir: () => { location.hash = "#" + h; } });
-const SERIES = E.catalogoSeries(SR, window.ECO_DATA, window.ECO_CAT).filter(r => r.key);
+// Revisión 15 (168): el índice global se reconstruye cuando cambia el catálogo (fórmulas creadas, importadas o borradas)
+let SERIES = E.catalogoSeries(SR, window.ECO_DATA, window.ECO_CAT).filter(r => r.key);
+if (A.catalogo) A.catalogo.suscribir(() => { SERIES = E.catalogoSeries(SR, window.ECO_DATA, window.ECO_CAT).filter(r => r.key); if ($("gq") && $("gq").value.trim()) pintarRes(); });
 const abrirSerie = k => {
   location.hash = "#observatorio"; document.querySelector('#obsSub [data-v="cat"]').click();
   const r = SERIES.find(x => x.key === k); $("xpQ").value = r ? r.nombre : k; $("xpQ").dispatchEvent(new Event("input"));
@@ -81,6 +83,7 @@ const pm = A.MODS.proyectos; A.MODS.proyectos = () => { if (pm) pm(); espacio();
 /* ---------- Metodología y ayuda ---------- */
 const META = window.ECO_META || {}, MK = window.ECO_MERC || {}, f = d => d ? String(d).slice(0, 10).split("-").reverse().join("/") : "No disponible";
 $("ayudaCont").innerHTML = `
+<div class="card" id="ayEstadoCard" style="margin-bottom:16px"><h3>Estado de los datos y de la publicación</h3><div id="ayEstado"></div></div>
 <div class="two">
   <div class="card"><h3>Cómo está organizada</h3>
     <p class="small"><b>Análisis profesional.</b> Coyuntura (panorama, explorador de series y vistas por tema), Mercados y finanzas (precios diarios de renta fija, dólar y calculadoras) y Empresas (presupuesto bajo escenarios).</p>
@@ -113,7 +116,37 @@ $("ayudaCont").innerHTML = `
 <div class="card" style="margin-top:16px"><h3>Glosario</h3><div class="scroll"><table class="stack"><tbody>
   ${[["TNA y TEA", "Tasa nominal anual y tasa efectiva anual (con capitalización)."], ["pp y pb", "Puntos porcentuales (diferencia entre dos tasas) y puntos básicos (centésimas de punto porcentual)."], ["Valores reales", "Montos descontada la inflación con el IPC; se indica la base de precios."], ["Riesgo país (EMBI)", "Sobretasa de los bonos soberanos en dólares sobre los del Tesoro de EE. UU. (JP Morgan)."], ["Reservas brutas", "Activos externos del BCRA sin descontar swap, encajes ni repos."], ["REM", "Relevamiento de Expectativas de Mercado del BCRA (mediana de los participantes)."], ["Inflación implícita", "La que surge de comparar la tasa fija con la tasa real de un bono CER al mismo plazo; incluye primas."], ["Resultado primario y financiero", "Ingresos menos gastos sin intereses de la deuda, y después de pagarlos."], ["Escenario condicional", "Lo que pasaría si se cumplen ciertos supuestos; no es un pronóstico ni un efecto causal."], ["Pseudo fuera de muestra", "Evaluación de un pronóstico con datos revisados, como si se hubiera hecho en el pasado."]].map(([a, b]) => `<tr><td style="text-align:left;width:220px"><b>${a}</b></td><td style="text-align:left">${b}</td></tr>`).join("")}
 </tbody></table></div></div>`;
-A.MODS.ayuda = () => {};
+/* Revisión 15 (178): centro de estado público. Distingue la integridad del paquete de la vigencia de cada fuente, las pruebas
+   archivadas de una ejecución actual y la carga manual de la automática. Lee el estado que genera la publicación
+   (estado_publico.js, fuera del sello) y lo cruza con lo que la página tiene cargado; no anuncia actualización en vivo. */
+const fechaHora = t => t ? String(t).slice(0, 16).replace("T", " ").replace(/^(\d{4})-(\d{2})-(\d{2})/, "$3/$2/$1") : "No disponible";
+const sello = (t, cls) => `<span class="sello ${cls}">${esc(t)}</span>`;
+function pintarEstado() {
+  const EST = window.ECO_ESTADO || null, M = window.ECO_MANIF || {}, EM = (MK.estadoMercado || {}).partes || {}, EPHQ = (EST && EST.eph && EST.eph.bases) || [];
+  const coincide = EST ? EST.datos === M.id : null;
+  const parte = (nom, k, fuente) => { const p = EM[k]; if (!p) return `<tr><td>${nom}</td><td>${fuente}</td><td>${sello("Sin registro de estado", "supuesto")}</td><td>–</td><td style="text-align:left">Estos datos de mercado son anteriores al registro de estado por parte.</td></tr>`;
+    const cls = p.codigo === 0 ? "ok" : p.codigo === 1 ? "supuesto" : "aviso";
+    return `<tr><td>${nom}</td><td>${fuente}</td><td>${sello(p.estado, cls)}</td><td>${esc(f(p.ultimo_valido))}</td><td style="text-align:left">${esc(p.motivo || "")}${p.metodo_fecha ? " · fecha " + esc(p.metodo_fecha) : ""}</td></tr>`; };
+  const mods = EST ? Object.entries(EST.modelos || {}).map(([k, v]) => `${k.toUpperCase()} ${esc(v.motor || "")} (${esc(v.clasificacion || "sin clasificar")})`).join(" · ") : "ARIMA y VECM precalculados con el release";
+  const motor = window.ECO && window.ECO.motorLocal && window.ECO.motorLocal.conectado ? sello("Servicio local conectado", "ok") : sello("Servicio local no conectado", "supuesto");
+  const inc = EST && EST.incidente;
+  $("ayEstado").innerHTML = `<p class="small">${EST ? "Estado generado al publicar el " + esc(fechaHora(EST.generado)) + " UTC. " : "Esta copia no trae el registro de publicación (solo existe en el sitio publicado): se muestra lo que la página tiene cargado. "}Los datos se actualizan por corridas programadas; la página no consulta las fuentes en vivo.</p>
+  ${EST ? `<p class="small">${coincide ? sello("El estado corresponde a los datos cargados", "ok") : sello("El estado no corresponde a los datos cargados", "aviso")} datos ${esc(M.id || "")}${coincide ? "" : " frente a " + esc(EST.datos || "")}.</p>` : ""}
+  <div class="scroll"><table class="stack" id="ayEstTab"><thead><tr><th style="text-align:left">Componente</th><th style="text-align:left">Fuente</th><th style="text-align:left">Estado</th><th>Último válido</th><th style="text-align:left">Detalle</th></tr></thead><tbody>
+    <tr><td>Macroeconomía</td><td>datos.gob.ar, BCRA, ArgentinaDatos, FRED</td><td>${EST && EST.macro.series ? sello(EST.macro.series.degradadas_ultimo_release ? "Con series degradadas" : "Release certificado", EST.macro.series.degradadas_ultimo_release ? "supuesto" : "ok") : sello("Release " + (META.release || ""), "ok")}</td><td>${esc(META.release || (EST && EST.release) || "")}</td><td style="text-align:left">${EST && EST.macro.series ? EST.macro.series.certificadas_ultimo_release + " de " + EST.macro.series.actualizador + " series certificadas; " + EST.macro.series.degradadas_ultimo_release + " degradadas. Cada indicador tiene su propio período en la tabla de estado de datos." : "Cada indicador tiene su propio período en la tabla de estado de datos."}</td></tr>
+    ${parte("Mercado · tasa fija", "tasa_fija", "data912 (BYMA)")}
+    ${parte("Mercado · futuros", "futuros", "A3 Mercados")}
+    ${parte("Mercado · spot", "spot", "BCRA (A3500)")}
+    <tr><td>Mercado · curvas CER y en dólares</td><td>relevamiento manual</td><td>${sello("Carga manual", "supuesto")}</td><td>${esc(f(MK.fechaManual || MK.fechaBonos))}</td><td style="text-align:left">No se actualizan automáticamente.</td></tr>
+    <tr><td>Econometría</td><td>motores de la plataforma</td><td>${motor}</td><td>${esc(META.release || "")}</td><td style="text-align:left">${mods}. Las estimaciones propias en Python requieren el servicio local.</td></tr>
+    <tr><td>Microdatos EPH</td><td>INDEC</td><td>${sello("Publicado", "ok")}</td><td>${esc(EPHQ.length ? EPHQ[EPHQ.length - 1] : "2T2026")}</td><td style="text-align:left">${EPHQ.length ? "Bases individuales " + esc(EPHQ[0]) + " a " + esc(EPHQ[EPHQ.length - 1]) + " (" + EPHQ.length + " trimestres); " : ""}31 aglomerados urbanos, que no equivalen a la población nacional.</td></tr>
+    <tr><td>Publicación</td><td>GitHub Pages</td><td>${EST ? sello(EST.publicacion.codigo_despliegue === 0 ? "Paquete aprobado y verificado" : "Último despliegue con falla", EST.publicacion.codigo_despliegue === 0 ? "ok" : "aviso") : sello("Sin registro en esta copia", "supuesto")}</td><td>${EST ? esc(fechaHora(EST.publicacion.despliegue)) : "–"}</td><td style="text-align:left">${EST ? "Paquete " + esc(EST.publicacion.paquete || "") + "; verificación posterior: " + esc(typeof EST.publicacion.verificacion_posterior === "string" ? EST.publicacion.verificacion_posterior : "con divergencias") + "; la integridad del paquete no implica que cada mercado tenga una rueda reciente." : ""}</td></tr>
+    <tr><td>Incidentes</td><td>registro de corridas</td><td>${inc ? sello(inc.estado, inc.estado === "fallo" ? "aviso" : "supuesto") : sello(EST ? "Sin incidentes registrados" : "Sin registro", EST ? "ok" : "supuesto")}</td><td>${inc ? esc(fechaHora(inc.fecha)) : "–"}</td><td style="text-align:left">${inc ? esc(Object.entries(inc.causas || {}).map(([k, v]) => k + ": " + v).join("; ")) + ". Se conservó el último resultado válido." : ""}</td></tr>
+  </tbody></table></div>
+  <p class="small mute">${EST && EST.pruebas.total ? "Pruebas archivadas del " + esc(EST.pruebas.fecha) + ": " + EST.pruebas.total + " aprobadas y " + EST.pruebas.fallas + " fallidas. Son las del release, no una ejecución en este navegador." : ""}</p>`;
+}
+A.pintarEstadoPublico = pintarEstado;
+A.MODS.ayuda = () => pintarEstado();
 
 // ruteo final, con todos los módulos registrados (antes, abrir la página directo en una sección podía correr una vista vieja)
 A.route();

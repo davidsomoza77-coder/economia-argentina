@@ -51,6 +51,8 @@
   };
 
   C.motorLocal = {
+    get conectado() { return estado.conectado; },
+    get capacidades() { return estado.capacidades; },
     estado,
     async conectar(url, token) {
       if (!DIRECCION.test(url)) throw new Error("la dirección tiene que ser http://127.0.0.1:PUERTO o http://localhost:PUERTO (el motor solo corre en esta computadora)");
@@ -100,12 +102,28 @@
     }
   };
 
+  /* Revisión 15 (176): recorrido guiado para usar el motor desde el sitio publicado. El servicio sigue escuchando solo en
+     127.0.0.1 y exige el token; el sitio publicado tiene que estar autorizado como origen exacto al arrancarlo. */
+  C.guiaMotorLocal = function () {
+    const origen = typeof location !== "undefined" ? location.origin : "", local = /^(http:\/\/(localhost|127\.0\.0\.1)(:\d+)?|null|file:\/\/.*)?$/.test(origen || "");
+    const ua = typeof navigator !== "undefined" ? navigator.userAgent : "", safari = /Safari\//.test(ua) && !/Chrome|Chromium|Edg\//.test(ua);
+    const cmd = local ? "python motor/servicio.py" : "python motor/servicio.py --origen " + origen;
+    return `<details class="small" style="margin:6px 0"><summary>Cómo conectar el motor local${local ? "" : " desde este sitio"}</summary>
+      <ol style="margin:6px 0 6px 18px;padding:0">
+        <li>Descargá el paquete del proyecto y descomprimilo en tu computadora.</li>
+        <li>En Windows, abrí <code>motor\\iniciar_motor_windows.bat</code>: instala las dependencias fijadas la primera vez y arranca el motor${local ? "" : " autorizando este sitio"}. En otro sistema, corré <code>${cmd}</code>.</li>
+        <li>Copiá el token que muestra la consola y pegalo arriba, con la dirección <code>http://127.0.0.1:8765</code>; después, «Conectar».</li>
+        <li>Si el navegador pide permiso para acceder a dispositivos de la red local, aceptalo: el motor corre solo en esta computadora.</li>
+      </ol>
+      <p class="mute" style="margin:0">Probado con Chromium (Chrome y Edge) y Firefox. ${safari ? "<b>Safari bloquea la conexión de un sitio https con el motor local:</b> usá otro navegador o trabajá con la página guardada en tu computadora." : "Safari bloquea la conexión de un sitio https con el motor local."} Si no se puede conectar, las estimaciones del navegador siguen disponibles y los resultados se pueden exportar e importar como JSON.</p></details>`;
+  };
+
   /* Bloque de conexión reutilizable: dirección, token, botón y estado. */
   C.widgetMotorLocal = function (cont, alConectar) {
     const id = cont.id;
     cont.innerHTML = `<p class="small" style="margin:8px 0 2px"><b>Motor local</b> <span class="mute">(opcional: corre en tu computadora con <code>python motor/servicio.py</code>)</span></p>
       <div class="two"><label>Dirección<input id="${id}U" type="text" value=""></label><label>Token local<input id="${id}T" type="password" autocomplete="off" placeholder="lo muestra la consola del servicio"></label></div>
-      <p style="margin:4px 0"><button class="btn alt" id="${id}B">Conectar</button> <span class="note" id="${id}E"></span></p>`;
+      <p style="margin:4px 0"><button class="btn alt" id="${id}B">Conectar</button> <span class="note" id="${id}E"></span></p>${C.guiaMotorLocal()}`;
     const $ = s => document.getElementById(s);
     $(id + "U").value = estado.url; $(id + "T").value = estado.token;
     const pintar = (t, warn) => { const e = $(id + "E"); e.textContent = t; e.className = warn ? "note warn" : "note"; };

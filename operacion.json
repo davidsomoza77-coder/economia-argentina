@@ -93,17 +93,17 @@
    "motor de series temporales": 68,
    "cointegración y VECM": 31,
    "contratos de resultados": 65,
-   "aprobación técnica y publicación": 38,
+   "aprobación técnica y publicación": 52,
    "informes PDF y Excel": 21,
-   "servicio local y VECM configurable": 42,
+   "servicio local y VECM configurable": 45,
    "asistente y evaluación de 60 casos": 17,
    "proveedor del asistente": 15,
-   "empresas, escenarios y contratos de dominio": 41,
+   "empresas, escenarios y contratos de dominio": 47,
    "vintages": 11,
-   "foto de mercado": 26
+   "datos de mercado al cierre": 29
   },
   "suites_navegacion": {
-   "navegación (Chromium y WebKit)": 172,
+   "navegación (Chromium y WebKit)": 184,
    "navegación (Chromium y WebKit) · WebKit": 78
   }
  },

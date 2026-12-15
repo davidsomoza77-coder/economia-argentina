@@ -5,39 +5,85 @@
 const A = window.APP, { E, $, nf, esc, chart, ds } = A;
 const LS = "ecoarg.empresas.v2", LS1 = "ecoarg.empresa.v1";
 const lsGet = k => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } };
-const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
+// Revisión 15 (177): la escritura informa por qué falló (cuota llena o almacenamiento denegado) y nada se da por guardado sin persistir
+const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return { ok: true }; } catch (e) { return { ok: false, error: /quota/i.test(String(e && (e.name + e.message))) ? "el almacenamiento de este navegador está lleno" : "el navegador no deja guardar (" + ((e && e.name) || "sin permiso") + ")" }; } };
+const lsCrudo = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const bajar = (nombre, datos, tipo) => { const url = URL.createObjectURL(new Blob([datos], { type: tipo })), a = document.createElement("a"); a.href = url; a.download = nombre; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 1000); };
 const msg = (t, warn) => { const el = $("emMsg"); el.hidden = !t; el.className = "msg" + (warn ? " aviso" : " ok"); el.textContent = t || ""; };
 const num = (v, d) => v == null || !Number.isFinite(v) ? "No disponible" : nf(v, d == null ? 1 : d);
-const leerNum = x => { const t = String(x).trim().replace(/\./g, "").replace(",", "."); return t === "" ? null : Number(t.replace(/^\+/, "")); };
+// Revisión 15 (171): el editor usa el mismo intérprete estricto que los importadores, con el formato que declara el usuario.
+let fmtNum = (() => { try { return localStorage.getItem("ecoarg.formatoNumeros") === "punto" ? "punto" : "es-AR"; } catch (e) { return "es-AR"; } })();
 const huellaDe = o => { const t = JSON.stringify(o); let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(16); };
 
 /* ---------- presupuestos guardados (lista local) ---------- */
-let lista = lsGet(LS);
-if (!Array.isArray(lista)) { const v1 = lsGet(LS1); lista = v1 && v1.presupuesto ? [{ id: "p1", fecha: new Date().toISOString(), st: v1 }] : []; lsSet(LS, lista); }
+let lista = lsGet(LS), danado = null;
+// un JSON dañado no se pisa: se aparta para poder descargarlo y se sigue con una lista vacía en memoria
+if (!Array.isArray(lista) && lsCrudo(LS) != null) { danado = lsCrudo(LS); try { localStorage.setItem(LS + ".danado", danado); } catch (e) { /* sin espacio: queda en memoria para descargar */ } lista = []; }
+else if (!Array.isArray(lista)) { const v1 = lsGet(LS1); lista = v1 && v1.presupuesto ? [{ id: "p1", fecha: new Date().toISOString(), st: v1 }] : []; if (lista.length) lsSet(LS, lista); }
+let estadoGuardado = { ok: true, fecha: null, error: null };
 A.empresasGuardadas = () => lista.map(x => ({ id: x.id, nombre: x.st.presupuesto.nombre, fecha: x.fecha, meses: x.st.presupuesto.meses }));
 // Revisión 14 (162): cada cálculo trabaja sobre una copia inmutable de los insumos (presupuesto, escenarios, release y versión del
 // motor) con su huella calculada antes del primer await. Solo el último trabajo pedido puede publicarse; exportación, PDF y registro
 // usan esa copia, nunca los controles actuales.
 let st = null, resultados = [], sens = null, huellaCalc = null, abiertoId = null, calc = null, jobSeq = 0, calculando = false;
+// Revisión 15 (177): guardado transaccional. Se arma la lista nueva aparte (con hasta 5 revisiones anteriores de cada presupuesto),
+// se intenta persistir y solo si se pudo pasa a ser la lista vigente. No se descarta ningún presupuesto en forma automática.
 const guardar = () => {
-  if (!st || st.demo) return;
+  if (!st || st.demo) return estadoGuardado;
   if (!abiertoId) abiertoId = "p" + Date.now().toString(36);
-  const i = lista.findIndex(x => x.id === abiertoId), reg = { id: abiertoId, fecha: new Date().toISOString(), st };
-  if (i >= 0) lista[i] = reg; else lista.unshift(reg);
-  lista = lista.slice(0, 20); lsSet(LS, lista);
+  const nueva = lista.slice(), i = nueva.findIndex(x => x.id === abiertoId), ahora = new Date().toISOString();
+  const copia = JSON.parse(JSON.stringify(st)), prev = i >= 0 ? nueva[i] : null;
+  const revs = prev ? [{ fecha: prev.fecha, st: prev.st }].concat(prev.revs || []).filter((r, j, a) => j === 0 || JSON.stringify(r.st) !== JSON.stringify(a[j - 1].st)).slice(0, 5) : [];
+  const reg = { id: abiertoId, fecha: ahora, st: copia, revs: prev && JSON.stringify(prev.st) === JSON.stringify(copia) ? prev.revs || [] : revs };
+  if (i >= 0) nueva[i] = reg; else nueva.unshift(reg);
+  let r = lsSet(LS, nueva);
+  if (!r.ok) { const sinRevs = nueva.map(x => Object.assign({}, x, { revs: [] })); r = lsSet(LS, sinRevs); if (r.ok) { lista = sinRevs; estadoGuardado = { ok: true, fecha: ahora, error: null, aviso: "se guardó sin revisiones anteriores por falta de espacio" }; pintarGuardado(); return estadoGuardado; } }
+  if (r.ok) { lista = nueva; estadoGuardado = { ok: true, fecha: ahora, error: null }; }
+  else estadoGuardado = { ok: false, fecha: estadoGuardado.fecha, error: r.error };
+  pintarGuardado(); return estadoGuardado;
 };
+function pintarGuardado() {
+  const el = $("emGuard"); if (!el) return;
+  if (!st || st.demo) { el.textContent = st && st.demo ? "Demostración: no se guarda." : ""; el.className = "small mute"; return; }
+  if (!estadoGuardado.ok) { el.innerHTML = "<b>Cambios sin guardar:</b> " + esc(estadoGuardado.error) + '. <button class="btn alt" id="emGuardBajar">Descargar el presupuesto (JSON)</button>'; el.className = "small aviso"; return; }
+  el.textContent = estadoGuardado.fecha ? "Guardado en este navegador a las " + new Date(estadoGuardado.fecha).toTimeString().slice(0, 5) + (estadoGuardado.aviso ? " (" + estadoGuardado.aviso + ")" : "") + "." : ""; el.className = "small mute";
+}
+document.addEventListener("click", e => { if (e.target.id === "emGuardBajar" && st) bajar((st.presupuesto.nombre || "presupuesto").replace(/[^\w-]+/g, "_") + ".json", JSON.stringify(st.presupuesto, null, 1), "application/json"); });
+/* respaldo integral versionado: presupuestos (con revisiones), proyectos y fórmulas propias de este navegador, con la identidad de
+   los datos; se importa sin pisar nada (un identificador repetido entra con otro nombre) */
+const RESP = "ecoarg.respaldo";
+function respaldo() {
+  const leer = k => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } };
+  return { formato: RESP, version: 1, fecha: new Date().toISOString(), datos: (window.ECO_MANIF || {}).id || null, release: (window.ECO_META || {}).release || null,
+    presupuestos: lista, proyectos: leer("ecoarg.proyectos.v1") || [], formulas: leer("ecoarg.formulas.v1") || [] };
+}
+A.empresasRespaldo = respaldo;
+function importarRespaldo(o) {
+  if (!o || o.formato !== RESP || o.version !== 1 || !Array.isArray(o.presupuestos)) throw new Error("no es un respaldo de ECONOMÍA Argentina (versión 1)");
+  const malos = o.presupuestos.filter(x => !x || !x.st || !x.st.presupuesto || E.validarPresupuesto(x.st.presupuesto).length);
+  if (malos.length) throw new Error(malos.length + " presupuestos del respaldo no son válidos");
+  const nueva = lista.slice(), ids = new Set(nueva.map(x => x.id)); let n = 0, ren = 0;
+  for (const x of o.presupuestos) { const dup = nueva.find(y => JSON.stringify(y.st) === JSON.stringify(x.st)); if (dup) continue; const c = JSON.parse(JSON.stringify(x)); if (ids.has(c.id)) { c.id = "p" + Date.now().toString(36) + n; ren++; } ids.add(c.id); nueva.push(c); n++; }
+  const r = lsSet(LS, nueva); if (!r.ok) throw new Error(r.error + "; no se importó nada");
+  lista = nueva;
+  const extra = []; try { if (Array.isArray(o.proyectos) && o.proyectos.length) { const P = JSON.parse(localStorage.getItem("ecoarg.proyectos.v1") || "[]"); const nuevos = o.proyectos.filter(p => !P.some(q => JSON.stringify(q) === JSON.stringify(p))); if (nuevos.length && lsSet("ecoarg.proyectos.v1", P.concat(nuevos)).ok) extra.push(nuevos.length + " proyectos"); } } catch (e) { /* proyectos dañados: se informan abajo */ }
+  if (Array.isArray(o.formulas) && o.formulas.length && A.fxImportar) { try { const f = A.fxImportar(o.formulas); if (f.nuevas) extra.push(f.nuevas + " fórmulas"); } catch (e) { extra.push("fórmulas no importadas (" + e.message + ")"); } }
+  return { presupuestos: n, renombrados: ren, extra, datos: o.datos };
+}
 
 /* ---------- pantalla de inicio (UX-34): no se calcula nada hasta que el usuario elige ---------- */
 function inicio() {
   $("emInicio").hidden = false; $("emTrabajo").hidden = true; $("emImpBox").hidden = true;
-  $("emMis").innerHTML = lista.length ? lista.map(x => `<li><span><b>${esc(x.st.presupuesto.nombre)}</b> <span class="small mute">${esc(x.st.presupuesto.meses[0])} a ${esc(x.st.presupuesto.meses[x.st.presupuesto.meses.length - 1])} · ${esc(String(x.fecha).slice(0, 10).split("-").reverse().join("/"))}</span></span><span><button class="btn alt" data-ab="${esc(x.id)}">Abrir</button> <button class="btn alt" data-bo="${esc(x.id)}" aria-label="Borrar ${esc(x.st.presupuesto.nombre)}">Borrar</button></span></li>`).join("")
+  if (danado) $("emRespNota").innerHTML = '<span class="aviso">La lista guardada de presupuestos estaba dañada y no se pudo leer: se apartó sin borrarla. <button class="btn alt" id="emDanBajar">Descargar la copia dañada</button></span>';
+  if (navigator.storage && navigator.storage.estimate) navigator.storage.estimate().then(q => { if (q && q.quota) $("emCuota").textContent = "Este sitio usa " + nf((q.usage || 0) / 1048576, 1) + " MB de " + nf(q.quota / 1048576, 0) + " MB disponibles en este navegador."; }).catch(() => {});
+  $("emMis").innerHTML = lista.length ? lista.map(x => `<li><span><b>${esc(x.st.presupuesto.nombre)}</b> <span class="small mute">${esc(x.st.presupuesto.meses[0])} a ${esc(x.st.presupuesto.meses[x.st.presupuesto.meses.length - 1])} · ${esc(String(x.fecha).slice(0, 10).split("-").reverse().join("/"))}</span></span><span><button class="btn alt" data-ab="${esc(x.id)}">Abrir</button> ${(x.revs || []).length ? ` <button class="btn alt" data-rev="${esc(x.id)}" title="Abre la versión guardada anterior como copia">Versión anterior</button>` : ""} <button class="btn alt" data-bo="${esc(x.id)}" aria-label="Borrar ${esc(x.st.presupuesto.nombre)}">Borrar</button></span></li>`).join("")
     : '<li class="small mute">Todavía no hay presupuestos guardados en este navegador.</li>';
 }
 $("emMis").addEventListener("click", e => {
   const a = e.target.closest("[data-ab]"), b = e.target.closest("[data-bo]");
   if (a) { const x = lista.find(z => z.id === a.dataset.ab); if (x) abrir(JSON.parse(JSON.stringify(x.st)), x.id); }
-  if (b && window.confirm("¿Borrar este presupuesto de este navegador? No se puede deshacer.")) { lista = lista.filter(z => z.id !== b.dataset.bo); lsSet(LS, lista); inicio(); }
+  const rv = e.target.closest("[data-rev]"); if (rv) { const x = lista.find(z => z.id === rv.dataset.rev); if (x && x.revs && x.revs[0]) { const c = JSON.parse(JSON.stringify(x.revs[0].st)); c.presupuesto.nombre += " (versión del " + String(x.revs[0].fecha).slice(0, 16).replace("T", " ") + ")"; abrir(c, null); msg("Se abrió la versión anterior como copia: al editarla se guarda como un presupuesto nuevo."); } }
+  if (b && window.confirm("¿Borrar este presupuesto de este navegador? No se puede deshacer.")) { const nueva = lista.filter(z => z.id !== b.dataset.bo), r = lsSet(LS, nueva); if (r.ok) lista = nueva; else msg("No se pudo borrar: " + r.error + ".", true); inicio(); }
 });
 function abrir(nuevo, id) {
   st = nuevo; abiertoId = id || null; if (!st.escenarios) st.escenarios = E.escenariosDePartida(st.presupuesto); if (!st.refs) st.refs = [];
@@ -59,7 +105,7 @@ $("emNuevo").addEventListener("click", () => {
 
 /* ---------- editor básico (paso 1) ---------- */
 const TIPO = { ingreso: "Ingreso", costo: "Costo", gasto: "Gasto" };
-const fmtIn = v => v == null ? "" : String(+(+v).toFixed(6)).replace(".", ",");
+const fmtIn = v => v == null ? "" : fmtNum === "punto" ? String(+(+v).toFixed(6)) : String(+(+v).toFixed(6)).replace(".", ",");
 function pintarEditor() {
   const P = st.presupuesto;
   $("emNom").value = P.nombre; $("emUnid").value = P.unidad; $("emCaja").value = P.caja_inicial || 0;
@@ -74,19 +120,25 @@ function pintarEditor() {
 $("emEd").addEventListener("change", e => {
   const el = e.target, k = el.dataset.k, j = el.dataset.j; if (k == null) return;
   const P = st.presupuesto;
-  if (j === "tipo_cambio" || j === "inflacion") { const v = leerNum(el.value); P[j][+k] = v; }
+  const numero = () => { const r = E.leerNumero(el.value, fmtNum, { porcentaje: j === "inflacion" }); el.toggleAttribute("aria-invalid", !!r.error);
+    if (r.error) { msg("No se tomó el valor: " + r.error + ". Corregilo o cambiá el formato de números.", true); throw r; } return r.v; };
+  try {
+  if (j === "tipo_cambio" || j === "inflacion") { const v = numero(); P[j][+k] = v; }
   else {
     const c = P.cuentas[+j];
     if (k === "nombre") c.nombre = el.value.trim() || c.id;
     else if (k === "tipo") { c.tipo = el.value; if (c.tipo === "ingreso") { delete c.exposicion_fx; c.traspaso_fx = c.traspaso_fx || 0; c.elasticidad = c.elasticidad || 0; } else { c.exposicion_fx = c.exposicion_fx || 0; delete c.traspaso_fx; delete c.elasticidad; } pintarEditor(); }
-    else if (k === "exposicion_fx" || k === "indexacion") c[k] = leerNum(el.value);
-    else c.valores[+k] = leerNum(el.value);
+    else if (k === "exposicion_fx" || k === "indexacion") c[k] = numero();
+    else c.valores[+k] = numero();
   }
-  cambio();
+  } catch (err) { if (err && err.error) return; throw err; }
+  msg(""); cambio();
 });
 $("emEd").addEventListener("click", e => { const b = e.target.closest("[data-del]"); if (!b) return; if (st.presupuesto.cuentas.length < 2) { msg("El presupuesto necesita al menos una cuenta.", true); return; } st.presupuesto.cuentas.splice(+b.dataset.del, 1); pintarEditor(); cambio(); });
 $("emAdd").addEventListener("click", () => { const P = st.presupuesto; let n = P.cuentas.length + 1; while (P.cuentas.some(c => c.id === "cuenta_" + n)) n++; P.cuentas.push({ id: "cuenta_" + n, nombre: "Cuenta " + n, tipo: "gasto", valores: Array(P.meses.length).fill(0), exposicion_fx: 0, indexacion: 0, rezago_ajuste: 0, cobro_pago: { contado: 1, rezago: 0 } }); pintarEditor(); cambio(); });
-for (const [id, k] of [["emNom", "nombre"], ["emUnid", "unidad"], ["emCaja", "caja_inicial"]]) $(id).addEventListener("change", e => { st.presupuesto[k] = k === "caja_inicial" ? leerNum(e.target.value) : e.target.value.trim(); cambio(); });
+for (const [id, k] of [["emNom", "nombre"], ["emUnid", "unidad"], ["emCaja", "caja_inicial"]]) $(id).addEventListener("change", e => { if (k === "caja_inicial") { const t = e.target.value.trim(), v = t === "" ? 0 : Number(t); if (!Number.isFinite(v)) { msg("La caja inicial tiene que ser un número.", true); return; } st.presupuesto[k] = v; } else st.presupuesto[k] = e.target.value.trim(); cambio(); });
+$("emFmt").value = fmtNum;
+$("emFmt").addEventListener("change", e => { fmtNum = e.target.value === "punto" ? "punto" : "es-AR"; try { localStorage.setItem("ecoarg.formatoNumeros", fmtNum); } catch (x) { /* sin almacenamiento */ } if (st) pintarEditor(); });
 
 /* ---------- validación (paso 2) y exposición (paso 3) ---------- */
 function pintarValidacion() {
@@ -130,7 +182,8 @@ $("emEsc").addEventListener("change", () => { leerEscenarios(); cambio(); });
 const MK = window.ECO_MERC || {};
 const refDatos = tipo => tipo === "rem"
   ? { enc: "20" + A.REMB.enc.slice(-2) + "-" + String(["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"].indexOf(A.REMB.enc.slice(0, 3)) + 1).padStart(2, "0"), encTexto: A.REMB.enc, m: A.REMB.m, e12: A.REMB.e12,
-      tc: [{ mes: "2026-12", v: A.REMB.tc[0] }, { mes: "2027-12", v: A.REMB.tc[1] }], spot: { mes: (MK.spotFecha || MK.fechaFut).slice(0, 7), fecha: MK.spotFecha, v: MK.spot } }
+      // Revisión 15 (173): todos los nodos publicados del REM, sin años fijos en el código
+      tc: Object.entries(MK.remTC || {}).map(([mes, v]) => ({ mes, v })).sort((a, b) => a.mes < b.mes ? -1 : 1), spot: { mes: (MK.spotFecha || MK.fechaFut).slice(0, 7), fecha: MK.spotFecha, v: MK.spot } }
   : { fecha: MK.fechaFut, spot: { mes: (MK.spotFecha || MK.fechaFut).slice(0, 7), fecha: MK.spotFecha, v: MK.spot }, fut: (MK.fut || []).map(f => ({ mes: f[1].slice(0, 7), v: f[2] })) };
 let pide = null;
 function agregarRef(tipo, opc) {
@@ -158,7 +211,7 @@ $("emRefFut").addEventListener("click", () => agregarRef("mercado"));
 function pintarRefs() {
   const L = (st && st.refs) || [];
   $("emRefRem").textContent = "Agregar escenario REM (encuesta de " + A.REMB.enc + ")"; $("emRefFut").textContent = "Agregar escenario de futuros (rueda del " + String(MK.fechaFut || "").split("-").reverse().join("/") + ")";
-  $("emRefs").innerHTML = L.map((r, i) => `<div class="ficha" style="margin-top:10px"><p><span class="sello supuesto">Referencia</span> <b>${esc(r.escenario.nombre)}</b> <button class="btn alt" data-qref="${i}" style="float:right">Quitar</button></p><p class="small"><b>Fuente:</b> ${esc(r.linaje.fuente)} · <b>Horizonte:</b> ${esc(r.linaje.horizonte)}</p><p class="small"><b>Transformación:</b> ${esc(r.linaje.transformacion)}</p><p class="small"><b>Extensión supuesta:</b> ${esc(r.linaje.extension)}</p></div>`).join("");
+  $("emRefs").innerHTML = L.map((r, i) => `<div class="ficha" style="margin-top:10px"><p><span class="sello supuesto">Referencia</span> <b>${esc(r.escenario.nombre)}</b> <button class="btn alt" data-qref="${i}" style="float:right">Quitar</button></p><p class="small"><b>Fuente:</b> ${esc(r.linaje.fuente)} · <b>Horizonte:</b> ${esc(r.linaje.horizonte)}</p>${r.linaje.nodos ? `<p class="small"><b>Nodos de la fuente:</b> ${esc(r.linaje.nodos)}</p>` : ""}<p class="small"><b>Transformación:</b> ${esc(r.linaje.transformacion)}</p><p class="small"><b>Extensión supuesta:</b> ${esc(r.linaje.extension)}</p></div>`).join("");
 }
 $("emRefs").addEventListener("click", e => { const b = e.target.closest("[data-qref]"); if (!b) return; st.refs.splice(+b.dataset.qref, 1); leerEscenarios(); pintarEscenarios(); cambio(); });
 
@@ -244,7 +297,7 @@ function pintarImportacion() {
   const opc = sel_ => '<option value="">(no está en el archivo)</option>' + cab.map((h, i) => `<option value="${i}"${sel_ === i ? " selected" : ""}>${esc(String(h === "" ? "columna " + (i + 1) : h))}</option>`).join("");
   $("emMap").tBodies[0].innerHTML = E.CAMPOS_IMPORTACION.map(k => `<tr><td style="text-align:left">${CAMPO_TXT[k]}</td><td style="text-align:left"><select data-mc="${k}">${opc(m.campos[k])}</select></td></tr>`).join("");
   $("emMeses").textContent = m.meses.length ? "Meses reconocidos: " + m.meses.length + " (" + m.meses[0].mes + " a " + m.meses[m.meses.length - 1].mes + ")." : "No se reconocieron columnas de mes: los encabezados tienen que ser meses, como 2027-01, ene-27 o una fecha de Excel.";
-  const V = E.validarFilas(F, m, imp.sep, imp.enc), tieneP = id => F.slice(1).some((f, j) => V[j] && V[j].estado === "parámetro" && String(f[m.campos.id != null ? m.campos.id : m.campos.nombre]).trim().toLowerCase() === id);
+  const V = E.validarFilas(F, m, imp.sep, imp.enc, imp.fmt), tieneP = id => F.slice(1).some((f, j) => V[j] && V[j].estado === "parámetro" && String(f[m.campos.id != null ? m.campos.id : m.campos.nombre]).trim().toLowerCase() === id);
   const falta = { tc: !tieneP("tipo_cambio"), inf: !tieneP("inflacion"), caja: !tieneP("caja_inicial") };
   $("emSup").hidden = !falta.tc && !falta.inf && !falta.caja;
   $("emSupTc").closest("label").hidden = !falta.tc; $("emSupInf").closest("label").hidden = !falta.inf; $("emSupCaja").closest("label").hidden = !falta.caja;
@@ -271,7 +324,8 @@ $("emImp").addEventListener("change", async ev => {
     // en un libro se propone la primera hoja visible que tenga encabezados de mes (portadas e instrucciones se saltean)
     if (xlsx) for (const h of filas.hojas) { const F = h === filas.hoja ? filas : await E.filasDeXlsx(bytes, h); if (F.length > 1 && (F[E.filaEncabezado(F)] || []).some(x => E.mesDeEncabezado(x))) { filas = F; break; } }
     if (filas.length < 2 && !xlsx) throw new Error("el archivo no tiene filas de datos");
-    imp = { nombre: f.name.replace(/\.[^.]+$/, ""), archivo: f.name, bytes, todas: filas, sep: filas.sep, enc: E.filaEncabezado(filas) };
+    imp = { nombre: f.name.replace(/\.[^.]+$/, ""), archivo: f.name, bytes, todas: filas, sep: filas.sep, enc: E.filaEncabezado(filas), fmt: xlsx ? fmtNum : E.formatoDeSeparador(filas.sep) };
+    $("emImpFmt").value = imp.fmt;
     imp.mapa = E.mapearColumnas(filas[imp.enc]);
     $("emHojaL").hidden = !xlsx; $("emHoja").innerHTML = xlsx ? filas.hojas.map(h => `<option${h === filas.hoja ? " selected" : ""}>${esc(h)}</option>`).join("") : "";
     $("emEnc").value = imp.enc + 1;
@@ -281,6 +335,7 @@ $("emImp").addEventListener("change", async ev => {
   } catch (e) { msg("No se pudo leer el archivo: " + e.message, true); }
 });
 $("emImpCan").addEventListener("click", () => { imp = null; inicio(); });
+$("emImpFmt").addEventListener("change", e => { if (!imp) return; imp.fmt = e.target.value === "punto" ? "punto" : "es-AR"; pintarImportacion(); });
 $("emHoja").addEventListener("change", async () => {
   try { const filas = await E.filasDeXlsx(imp.bytes, $("emHoja").value); imp.todas = filas; imp.enc = E.filaEncabezado(filas); imp.mapa = E.mapearColumnas(filas[imp.enc] || []); $("emEnc").value = imp.enc + 1; pintarImportacion(); }
   catch (e) { msg("No se pudo leer la hoja: " + e.message, true); }
@@ -289,7 +344,7 @@ $("emEnc").addEventListener("change", () => { const n = Math.max(1, Math.min(imp
 $("emImpOk").addEventListener("click", () => {
   try {
     const n = id => { const v = $(id).value.trim(); return v === "" ? null : Number(v); };
-    const p = E.presupuestoDesdeFilas(imp.filas, imp.mapa, imp.nombre, { tipo_cambio: n("emSupTc"), inflacion: n("emSupInf"), caja_inicial: n("emSupCaja") }, imp.sep, imp.enc);
+    const p = E.presupuestoDesdeFilas(imp.filas, imp.mapa, imp.nombre, { tipo_cambio: n("emSupTc"), inflacion: n("emSupInf"), caja_inicial: n("emSupCaja") }, imp.sep, imp.enc, imp.fmt);
     const e = E.validarPresupuesto(p); if (e.length) throw new Error(e.slice(0, 4).join("; "));
     const nom = imp.nombre; imp = null; abrir({ presupuesto: p, escenarios: null }); msg("Presupuesto importado desde " + nom + ". Revisalo en los pasos 1 a 3 antes de calcular.");
   } catch (e) { msg("No se cargó: " + e.message, true); }
@@ -307,4 +362,11 @@ $("emPlant").addEventListener("click", () => {
 let listo = false;
 A.MODS.empresas = () => { if (!listo) { listo = true; inicio(); } else if (st && !$("emP-res").hidden) pintarResultados(); };
 A.empresaActual = () => st && { st, resultados, vigente: vigente(), calc, calculando };
+$("emRespBajar").addEventListener("click", () => bajar("respaldo_economia_argentina_" + new Date().toISOString().slice(0, 10) + ".json", JSON.stringify(respaldo(), null, 1), "application/json"));
+$("emRespCargar").addEventListener("change", async ev => {
+  const f = ev.target.files[0]; ev.target.value = ""; if (!f) return;
+  try { const r = importarRespaldo(JSON.parse(await f.text())); inicio(); msg("Respaldo importado: " + r.presupuestos + " presupuestos" + (r.renombrados ? " (" + r.renombrados + " con otro identificador para no pisar los existentes)" : "") + (r.extra.length ? ", " + r.extra.join(", ") : "") + "." + (r.datos && r.datos !== ((window.ECO_MANIF || {}).id || null) ? " El respaldo se hizo con otros datos (" + r.datos + "): los resultados se recalculan con los actuales." : "")); }
+  catch (e) { msg("No se importó el respaldo: " + e.message + ".", true); }
+});
+document.addEventListener("click", e => { if (e.target.id === "emDanBajar" && danado) bajar("presupuestos_danados.json", danado, "application/json"); });
 }

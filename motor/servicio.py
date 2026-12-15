@@ -2,7 +2,7 @@
 Johansen/VECM desde la página sin correr comandos a mano. La línea de comandos (motor/estimar.py y motor/estimar_vecm.py)
 sigue siendo la ruta reproducible: el servicio llama a las mismas funciones y devuelve el mismo contrato de resultado.
 
-Uso: python motor/servicio.py [--puerto 8765] [--origen URL]... [--cola 4] [--limite 300] [--memoria-mb 2048]
+Uso: python motor/servicio.py [--puerto 8765] [--origen URL]... [--sitio-publico] [--cola 4] [--limite 300] [--memoria-mb 2048]
                               [--terminados 100] [--ttl 3600] [--cuota-cache-mb 200]
 
 Seguridad:
@@ -34,6 +34,15 @@ VERSION = "1.1.0"
 MAX_CUERPO = 32 * 1024
 MAX_RESULTADO = 5 * 1024 * 1024
 ORIGENES_DEF = [r"http://localhost(:\d+)?", r"http://127\.0\.0\.1(:\d+)?", r"null"]
+SITIO_PUBLICO = "https://davidsomoza77-coder.github.io"  # Revisión 15 (176): origen exacto del sitio publicado (sin ruta)
+
+
+def validar_origen(o):
+    """Revisión 15 (176): un origen autorizado es exacto: esquema, host y puerto opcional, sin ruta, sin comodines. Solo https
+    (o http://localhost / 127.0.0.1). Devuelve el texto del error o None."""
+    if not isinstance(o, str) or not re.fullmatch(r"(https://[a-z0-9-]+(\.[a-z0-9-]+)+|http://(localhost|127\.0\.0\.1))(:\d{1,5})?", o):
+        return f"«{o}» no es un origen exacto válido: usá solo esquema y dominio, por ejemplo {SITIO_PUBLICO} (sin ruta, sin barra final, sin comodines)"
+    return None
 PREFIJO_TMP = "ecoarg_servicio_"
 
 
@@ -466,8 +475,14 @@ def main():
     op = lambda k, d=None: a[a.index(k) + 1] if k in a else d  # noqa: E731
     if "--host" in a or "--ayuda" in a:
         print(__doc__); return 2
-    origenes = [re.escape(a[i + 1]) for i, x in enumerate(a) if x == "--origen"] or None
+    pedidos = [a[i + 1] for i, x in enumerate(a) if x == "--origen"] + ([SITIO_PUBLICO] if "--sitio-publico" in a else [])
+    for o in pedidos:
+        e = validar_origen(o)
+        if e:
+            print("No arranca: " + e); return 2
+    origenes = [re.escape(o) for o in pedidos] or None
     if origenes:
+        print("Orígenes autorizados además de los locales: " + ", ".join(pedidos))
         origenes += ORIGENES_DEF
     S, srv = arrancar(int(op("--puerto", 8765)), origenes=origenes, cola=int(op("--cola", 4)), limite=int(op("--limite", 300)), memoria_mb=int(op("--memoria-mb", 2048)),
                       terminados=int(op("--terminados", 100)), ttl=int(op("--ttl", 3600)), cuota_cache_mb=int(op("--cuota-cache-mb", 200)),

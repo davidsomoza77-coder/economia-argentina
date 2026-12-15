@@ -64,6 +64,19 @@ check("token equivocado o ausente: 401", pedir(S, "POST", "/v1/trabajos", {"tipo
 c, _, h = pedir(S, "GET", "/v1/capacidades", origen="https://sitio-ajeno.example")
 c3, _, h3 = pedir(S, "GET", "/v1/capacidades", origen="http://localhost:8000")
 check("origen no permitido: 403; origen local permitido con CORS explícito", c == 403 and c3 == 200 and h3.get("Access-Control-Allow-Origin") == "http://localhost:8000")
+print("176 · sitio público autorizado de forma explícita")
+import re as _re  # noqa: E402
+SP, srvp = levantar(cache=False, origenes=[_re.escape(servicio.SITIO_PUBLICO)] + servicio.ORIGENES_DEF)
+cp, _, hpp = pedir(SP, "GET", "/v1/capacidades", origen=servicio.SITIO_PUBLICO)
+co = pedir(SP, "GET", "/v1/capacidades", origen="https://otro-usuario.github.io")[0]
+ce = pedir(SP, "GET", "/v1/capacidades", origen=servicio.SITIO_PUBLICO + ".atacante.example")[0]
+ct = pedir(SP, "POST", "/v1/trabajos", {"tipo": "arima", "especificacion": ARIMA}, token="otro", origen=servicio.SITIO_PUBLICO)[0]
+check("176 · con el origen exacto autorizado, el sitio publicado se conecta (CORS explícito); otro github.io, un dominio que lo imita y un token inválido se rechazan",
+      cp == 200 and hpp.get("Access-Control-Allow-Origin") == servicio.SITIO_PUBLICO and co == 403 and ce == 403 and ct == 401, (cp, co, ce, ct))
+check("176 · sin autorizarlo, el sitio publicado no se conecta (por defecto solo orígenes locales)", pedir(S, "GET", "/v1/capacidades", origen=servicio.SITIO_PUBLICO)[0] == 403)
+check("176 · un origen con ruta, barra final, comodín o http remoto no se acepta como autorizado",
+      all(servicio.validar_origen(o) for o in [servicio.SITIO_PUBLICO + "/economia-argentina", servicio.SITIO_PUBLICO + "/", "https://*.github.io", "*", "http://davidsomoza77-coder.github.io"]) and servicio.validar_origen(servicio.SITIO_PUBLICO) is None and servicio.validar_origen("http://localhost:8000") is None)
+SP.cerrar(); srvp.shutdown()
 check("encabezado Host ajeno (rebinding de DNS): 403", pedir(S, "GET", "/v1/capacidades", host="atacante.example:80")[0] == 403)
 pre = urllib.request.Request(f"http://127.0.0.1:{S.puerto}/v1/trabajos", method="OPTIONS"); pre.add_header("Origin", "http://127.0.0.1:5500"); pre.add_header("Access-Control-Request-Private-Network", "true")
 with urllib.request.urlopen(pre) as x:

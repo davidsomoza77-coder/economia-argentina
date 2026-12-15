@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-15T15:42:25",
+ "generado": "2026-12-15T18:31:46",
  "release_datos": "20261215T153321",
  "id_datos": "ae55c9dd89446517a7af",
  "corrida_evidencia": "20261215T153321",
@@ -132,7 +132,7 @@
   }
  },
  "pruebas": {
-  "fecha": "2026-12-15 11:21",
+  "fecha": "2026-12-15 18:19",
   "python": "3.13.18",
   "statsmodels": "0.15.0",
   "suites": [
@@ -141,70 +141,70 @@
     "pasaron": 301,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 12.2
+    "segundos": 13.8
    },
    {
     "suite": "actualizador",
     "pasaron": 69,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 22.1
+    "segundos": 21.4
    },
    {
     "suite": "paquete y manifiesto",
     "pasaron": 22,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 31.8
+    "segundos": 49.5
    },
    {
     "suite": "contrastes con SciPy",
     "pasaron": 4,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 2.2
+    "segundos": 2.0
    },
    {
     "suite": "motor de series temporales",
     "pasaron": 68,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 35.3
+    "segundos": 36.0
    },
    {
     "suite": "cointegración y VECM",
     "pasaron": 31,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 10.5
+    "segundos": 9.9
    },
    {
     "suite": "contratos de resultados",
     "pasaron": 65,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 23.7
+    "segundos": 22.4
    },
    {
     "suite": "informes PDF y Excel",
     "pasaron": 21,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 4.1
+    "segundos": 4.4
    },
    {
     "suite": "servicio local y VECM configurable",
-    "pasaron": 42,
+    "pasaron": 45,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 46.2
+    "segundos": 43.8
    },
    {
     "suite": "asistente y evaluación de 60 casos",
     "pasaron": 17,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 1.6
+    "segundos": 1.3
    },
    {
     "suite": "proveedor del asistente",
@@ -215,56 +215,56 @@
    },
    {
     "suite": "empresas, escenarios y contratos de dominio",
-    "pasaron": 41,
+    "pasaron": 47,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 1.1
+    "segundos": 0.9
    },
    {
     "suite": "vintages",
     "pasaron": 13,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 0.4
+    "segundos": 0.3
    },
    {
-    "suite": "foto de mercado",
-    "pasaron": 26,
-    "fallaron": 0,
-    "codigo": 0,
-    "segundos": 1.0
-   },
-   {
-    "suite": "aprobación técnica y publicación",
-    "pasaron": 40,
+    "suite": "datos de mercado al cierre",
+    "pasaron": 29,
     "fallaron": 0,
     "codigo": 0,
     "segundos": 0.9
+   },
+   {
+    "suite": "aprobación técnica y publicación",
+    "pasaron": 52,
+    "fallaron": 0,
+    "codigo": 0,
+    "segundos": 1.1
    },
    {
     "suite": "navegación (Chromium y WebKit) · WebKit",
     "pasaron": 78,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 338.8
+    "segundos": 371.4
    },
    {
     "suite": "navegación (Chromium y WebKit)",
-    "pasaron": 172,
+    "pasaron": 184,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 338.8
+    "segundos": 371.4
    }
   ],
-  "total_pasaron": 1025,
+  "total_pasaron": 1061,
   "total_fallaron": 0,
   "completo": true,
   "huellas": {
    "codigo": "b581910271e37256",
-   "configuracion": "52d6d41896e43190",
+   "configuracion": "ed4de9a043349c42",
    "catalogo": "fb6dfb6c14dd0567",
-   "motor": "6bfd6b1056024e8f",
-   "interfaz": "82b0f0e27a886cf8"
+   "motor": "c0ed00bdc5683810",
+   "interfaz": "86e822eb34b0fac1"
   }
  }
 }

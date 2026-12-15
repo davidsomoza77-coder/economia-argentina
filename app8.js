@@ -6,6 +6,9 @@ const lsGet = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || "nu
 const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* el navegador no deja guardar: queda en memoria */ } };
 const download = (name, text, type) => { const url = URL.createObjectURL(new Blob([text], { type: type + ";charset=utf-8" })), a = document.createElement("a"); a.href = url; a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 500); };
 
+/* Revisión 15 (168): registro central del catálogo. Las altas, cambios y bajas de series (fórmulas propias) se notifican a quien
+   mantiene un índice (buscador global, listas y selectores), que lo reconstruye en el momento. */
+A.catalogo = A.catalogo || (() => { const subs = []; let version = 0; return { suscribir: fn => subs.push(fn), notificar: (tipo, clave) => { version++; subs.forEach(fn => { try { fn(tipo, clave, version); } catch (e) { /* un suscriptor con error no frena a los demás */ } }); }, version: () => version }; })();
 /* ================= Fórmulas propias (motor común de core6.js: frecuencia, unidad, linaje y dominio) ================= */
 const CATP = () => window.ECO_CAT;
 const FXK = "ecoarg.formulas.v1";
@@ -19,6 +22,7 @@ function registrar(k, grupo = "Mis fórmulas") {
   ["OBS", "TSV"].forEach(L => { if (A[L] && !A[L].includes(k)) A[L].push(k); }); if (A.TSALL && !A.TSALL.includes(k)) A.TSALL.push(k);
 }
 function crearFormula(f, persist = true) {
+  const existia = !!S[f.key];
   const r = E.formula.crear(f.expr, S, idx.length, { idx, SR, CAT: CATP() });
   const k = f.key;
   S[k] = Object.assign({ n: f.nombre, deriv: true, formula: f.expr, fx: true, invalidos: r.invalidos, motor: r.motor, reglaFx: r.regla, avisos: r.avisos }, E.formula.serie(r));
@@ -26,8 +30,29 @@ function crearFormula(f, persist = true) {
   if (f.regla && f.regla !== "auto" && r.f !== "T") { S[k].agg = f.regla; delete S[k].recBase; delete S[k].coc; }
   registrar(k);
   if (persist) { const L = lsGet(FXK, []).filter(z => z.key !== k); L.push({ key: f.key, nombre: f.nombre, expr: f.expr, unidad: f.unidad || "", regla: f.regla || "auto" }); lsSet(FXK, L); }
+  A.catalogo.notificar(existia ? "cambio" : "alta", k);
   return r;
 }
+// quita una serie de todos los selectores (la operación inversa de registrar)
+function desregistrar(k) {
+  ["obsA", "obsB", "fS", "tsY"].forEach(id => { const el = $(id); const op = el && el.querySelector(`option[value="${CSS.escape(k)}"]`); if (op) op.remove(); });
+  const inp = $("tsX") && $("tsX").querySelector(`input[value="${CSS.escape(k)}"]`); if (inp) inp.parentElement.remove();
+  ["OBS", "TSV", "TSALL"].forEach(L => { if (A[L]) { const i = A[L].indexOf(k); if (i >= 0) A[L].splice(i, 1); } });
+}
+// dependientes directos e indirectos de una serie: otras fórmulas y proyectos guardados que la usan
+A.fxDependientes = k => {
+  const L = lsGet(FXK, []), usa = d => E.formula.tokens(d.expr).filter(z => z.t === "id").map(z => z.v), out = new Set(), pend = [k];
+  while (pend.length) { const x = pend.pop(); L.forEach(d => { if (!out.has(d.key) && d.key !== k && usa(d).includes(x)) { out.add(d.key); pend.push(d.key); } }); }
+  let proyectos = []; try { proyectos = (JSON.parse(localStorage.getItem("ecoarg.proyectos.v1") || "[]") || []).filter(p => JSON.stringify(p).includes('"' + k + '"')).map(p => p.nombre || p.id); } catch (e) { /* sin almacenamiento */ }
+  return { formulas: [...out], proyectos };
+};
+// baja segura: no se borra una fórmula de la que dependen otras (no quedan resultados huérfanos); los proyectos que la usan se avisan
+A.fxBorrar = k => {
+  const dep = A.fxDependientes(k);
+  if (dep.formulas.length) return { ok: false, motivo: "otras fórmulas dependen de ella: " + dep.formulas.join(", ") + ". Borrá primero esas fórmulas." };
+  lsSet(FXK, lsGet(FXK, []).filter(z => z.key !== k)); delete S[k]; desregistrar(k); A.catalogo.notificar("baja", k);
+  return { ok: true, proyectos: dep.proyectos };
+};
 // Definiciones de fórmulas que usa un proyecto, con sus dependencias transitivas (revisión 07, punto 77)
 A.fxDefs = usados => {
   const L = lsGet(FXK, []), K = new Map(L.map(d => [d.key, d])), out = new Map();
@@ -134,7 +159,11 @@ function fuenteDe(r) {
   return r.derivada ? "Cálculo propio" + (f ? " sobre " + f : "") : f || "–";
 }
 const TRCORTO = { niv: "Nivel", vp: "Var. % período", vi: "Var. % interanual", b100: "Índice = 100", log: "Logaritmo", dif: "Diferencia", pm3: "Prom. móvil 3", pm12: "Prom. móvil 12", sm12: "Suma móvil 12" };
-const unidadTr = (k, tr) => tr === "vp" || tr === "vi" ? "%" : tr === "b100" ? "índice" : tr === "log" ? "logaritmo" : tr === "sm12" ? (S[k].u || "") + ", suma de 12 meses" : tr === "dif" ? (S[k].u || "") + ", diferencia" : S[k].u || "";
+// Revisión 15 (165): la unidad resultante distingue el horizonte de las variaciones (contra el período anterior o interanual), así
+// dos porcentajes de distinta naturaleza no comparten eje.
+// una serie en «%» declara su horizonte (mensual, interanual o anual) según su definición, para no mezclar tasas de distinta naturaleza
+const uBase = k => { const u = S[k].u || "", n = S[k].n || ""; if (u !== "%") return u; return "%" + (/interanual/i.test(n) ? " interanual" : /mensual/i.test(n) ? " mensual" : /trimestral|trimestre/i.test(n) ? " trimestral" : /anual|TNA|TEA/i.test(n) ? " anual" : ""); };
+const unidadTr = (k, tr) => tr === "vp" ? "% contra el período anterior" : tr === "vi" ? "% interanual" : tr === "b100" ? "índice" : tr === "log" ? "logaritmo" : tr === "sm12" ? uBase(k) + ", suma de 12 meses" : tr === "dif" ? uBase(k) + ", diferencia" : uBase(k);
 const esTasa = (k, tr) => tr === "vp" || tr === "vi" || (tr !== "b100" && tr !== "log" && /%|pp|pb/.test(S[k].u || ""));
 function pintarSel() {
   $("xpSel").innerHTML = sel.length ? sel.map((k, i) => `<div class="xr" data-k="${esc(k)}"><span class="sw" style="background:${PAL[i % PAL.length]}"></span><b title="${esc(S[k].n)}">${esc(S[k].n)}</b>
@@ -143,32 +172,47 @@ function pintarSel() {
     <span class="mv"><button data-up aria-label="Subir"${i ? "" : " disabled"}>↑</button><button data-down aria-label="Bajar"${i < sel.length - 1 ? "" : " disabled"}>↓</button><button data-quitar="${esc(k)}" aria-label="Quitar ${esc(S[k].n)}">✕</button></span></div>`).join("")
     : '<p class="note" style="margin:0">Agregá hasta 8 series desde la lista o con el buscador global.</p>';
 }
+let paneles = [];
 function comparar() {
   const fqSel = $("xpFq").value; pintarSel();
   const borrar = id => { if (A.CH[id]) { A.CH[id].destroy(); delete A.CH[id]; } };
-  if (!sel.length) { borrar("xpChart"); borrar("xpChart2"); $("xpPanel2").hidden = true; $("xpNota").textContent = ""; $("xpCor").innerHTML = '<p class="note">Elegí al menos dos series con período común.</p>'; $("xpDatos").tHead.innerHTML = ""; $("xpDatos").tBodies[0].innerHTML = ""; $("xpMet").innerHTML = ""; return null; }
+  const borrarExtra = () => { Object.keys(A.CH).filter(id => /^xpChart\d+$/.test(id)).forEach(borrar); $("xpPaneles").innerHTML = ""; };
+  if (!sel.length) { borrar("xpChart"); borrarExtra(); paneles = []; $("xpNota").textContent = ""; $("xpCor").innerHTML = '<p class="note">Elegí al menos dos series con período común.</p>'; $("xpDatos").tHead.innerHTML = ""; $("xpDatos").tBodies[0].innerHTML = ""; $("xpMet").innerHTML = ""; return null; }
   const sp = espec(), z = E.aplicarEspec(sp, SR, window.ECO_CAT), { fq, V: M, I, comun } = z, trs = z.trs;
   if (trs.includes("b100")) sp.base = z.base;
   const lab = i => fq === "T" ? E.labQ(idx[i]) : E.lab(idx[i]);
-  // tasas y niveles en paneles distintos, salvo «un solo eje» (normalización explícita) o si son todas del mismo tipo
-  const panel = sel.map((k, j) => esTasa(k, trs[j]) ? 2 : 1), separar = $("xpEsc").value === "un" && panel.includes(1) && panel.includes(2);
-  const dibujar = (cv, js) => {
-    const us = [...new Set(js.map(j => unidadTr(sel[j], trs[j])))], unEje = $("xpEsc").value === "uno";
-    const eje = j => { const e = ejeSel[sel[j]] || "auto"; if (unEje) return "y0"; if (e === "izq") return "y0"; if (e === "der") return "y1"; return us.indexOf(unidadTr(sel[j], trs[j])) % 2 ? "y1" : "y0"; };
-    const usados = [...new Set(js.map(eje))], scales = { x: { ticks: { maxTicksLimit: 10 } } };
-    usados.forEach(y => { const u = [...new Set(js.filter(j => eje(j) === y).map(j => unidadTr(sel[j], trs[j])))]; scales[y] = { position: y === "y1" ? "right" : "left", grid: { drawOnChartArea: y === "y0" }, title: { display: true, text: u.length > 1 ? u.join(" / ") : u[0] || "" } }; });
+  /* Revisión 15 (165): las series se agrupan por unidad resultante (dimensión, escala, transformación y horizonte). Cada eje lleva
+     una sola unidad; cada panel, hasta dos unidades; si hay más grupos se agregan paneles. Tasas y niveles van en paneles
+     distintos. «Un solo eje» solo se aplica si todas las series tienen la misma unidad (por ejemplo, todas en base 100). */
+  const unid = sel.map((k, j) => unidadTr(k, trs[j])), grupos = [...new Set(unid)], tasaG = g => sel.some((k, j) => unid[j] === g && esTasa(k, trs[j]));
+  const pedirUno = $("xpEsc").value === "uno", unoValido = pedirUno && grupos.length === 1;
+  const lado = g => { const v = sel.map((k, j) => unid[j] === g ? ejeSel[k] : null).filter(x => x && x !== "auto"); return v[0] || "auto"; };
+  const armar = gs => { const out = []; for (let i = 0; i < gs.length; i += 2) out.push(gs.slice(i, i + 2)); return out; };
+  const pgs = unoValido ? [grupos] : armar(grupos.filter(g => !tasaG(g))).concat(armar(grupos.filter(tasaG)));
+  const separar = pgs.length > 1;
+  const titulo = gs => gs.map(g => g || "sin unidad").join(" · ");
+  const dibujar = (cv, gs) => {
+    let izq = gs[0], der = gs[1] || null; if (der && (lado(izq) === "der" || lado(der) === "izq")) [izq, der] = [der, izq];
+    const js = sel.map((_, j) => j).filter(j => gs.includes(unid[j])), eje = j => unid[j] === izq ? "y0" : "y1", scales = { x: { ticks: { maxTicksLimit: 10 } } };
+    scales.y0 = { position: "left", title: { display: true, text: izq || "" } };
+    if (der) scales.y1 = { position: "right", grid: { drawOnChartArea: false }, title: { display: true, text: der } };
     chart(cv, { type: "line", data: { labels: I.map(lab), datasets: js.map(j => ds(S[sel[j]].n + (trs[j] === "niv" ? "" : " (" + TRCORTO[trs[j]].toLowerCase() + ")"), I.map(i => M[j][i]), j, { yAxisID: eje(j), spanGaps: false, pointRadius: fq === "T" ? 2 : 0, tension: 0 })) }, options: { scales } });
   };
-  const todos = sel.map((_, j) => j);
-  if (separar) { dibujar("xpChart", todos.filter(j => panel[j] === 1)); $("xpPanel2").hidden = false; dibujar("xpChart2", todos.filter(j => panel[j] === 2)); }
-  else { dibujar("xpChart", todos); $("xpPanel2").hidden = true; borrar("xpChart2"); }
+  const rangoTxt = I.length ? lab(I[0]) + " a " + lab(I[I.length - 1]) : "sin datos";
+  $("xpTit1").textContent = titulo(pgs[0]) + " · " + rangoTxt;
+  dibujar("xpChart", pgs[0]);
+  borrarExtra();
+  $("xpPaneles").innerHTML = pgs.slice(1).map((gs, i) => `<div id="xpPanel${i + 2}" class="xpPanel"><p class="small" style="margin:10px 0 4px"><b>${esc(titulo(gs))}</b> · ${esc(rangoTxt)}${gs.some(tasaG) && !pgs[0].some(tasaG) ? " (tasas y variaciones, panel separado de los niveles)" : ""}</p><div class="cv sm"><canvas id="xpChart${i + 2}"></canvas></div></div>`).join("");
+  pgs.slice(1).forEach((gs, i) => dibujar("xpChart" + (i + 2), gs));
+  paneles = pgs.map((gs, i) => ({ canvas: i ? "xpChart" + (i + 1) : "xpChart", unidades: gs, titulo: titulo(gs), series: sel.filter((k, j) => gs.includes(unid[j])) }));
   const reglas = fq === "T" ? sel.map((k, j) => `${j + 1}. ${S[k].n}: ${z.reglas[j]}`).join("; ") + ". " : "";
   $("xpNota").textContent = (fq === "T" && fqSel === "M" ? "Hay series trimestrales: todo se muestra trimestral (las trimestrales no se desagregan ni se inventan meses intermedios). " : "") + (fq === "T" ? "Cómo se pasa cada serie a trimestral: " + reglas + "Un trimestre con algún mes faltante queda vacío. " : "")
     + "Cada serie se lleva primero a la frecuencia común y después se transforma, una sola vez. "
     + (fq === "T" && trs.some(t => t === "vp" || t === "dif") ? "La variación se calcula contra el trimestre anterior. " : "")
     + (sel.some((k, j) => (trs[j] === "vp" || trs[j] === "vi") && /%|pp|puntos/.test(S[k].u || "")) ? "Para series que ya son tasas o porcentajes conviene la diferencia (en puntos) antes que la variación porcentual. " : "")
     + (z.sinBase ? "No hay un período común con valores válidos y distintos de cero dentro del rango elegido: no se puede calcular la base 100. " : z.base != null ? "Base 100 en " + lab(idx.indexOf(z.base)) + " (primer período común visible). " : "")
-    + (separar ? "Las tasas y variaciones van en un panel aparte de los niveles; para verlas juntas elegí «Un solo eje». " : "") + (z.sinComun ? "Sin muestra común: " + z.sinComun + "." : comun.length ? "Muestra común: " + lab(comun[0]) + " a " + lab(comun[comun.length - 1]) + " (" + comun.length + " períodos)." : "");
+    + (pedirUno && !unoValido ? "No se usa un solo eje: las series tienen unidades distintas (" + grupos.join("; ") + "); para compararlas en un eje común llevalas a base 100. " : "")
+    + (separar ? "Cada eje tiene una sola unidad y cada panel hasta dos; las tasas y variaciones van en un panel aparte de los niveles. " : "") + (z.sinComun ? "Sin muestra común: " + z.sinComun + "." : comun.length ? "Muestra común: " + lab(comun[0]) + " a " + lab(comun[comun.length - 1]) + " (" + comun.length + " períodos)." : "");
   $("xpMet").innerHTML = `<table class="stack"><thead><tr><th style="text-align:left">Serie</th><th style="text-align:left">Transformación</th><th style="text-align:left">Unidad resultante</th><th style="text-align:left">Fuente</th></tr></thead><tbody>${sel.map((k, j) => { const r = REG.find(x => x.key === k) || {}; return `<tr><td style="text-align:left">${esc(S[k].n)}</td><td style="text-align:left">${esc(TRN[trs[j]] || trs[j])}</td><td style="text-align:left">${esc(unidadTr(k, trs[j]))}</td><td style="text-align:left">${esc(fuenteDe(r))}</td></tr>`; }).join("")}</tbody></table><p class="small mute">Especificación versión ${sp.version} · datos ${esc(sp.datos)} · release ${esc(sp.release || "")}</p>`;
   const vis = I.slice(-240);
   $("xpDatos").tHead.innerHTML = `<tr><th>Período</th>${sel.map((k, j) => `<th>${esc(S[k].n)}<br><span class="small mute">${esc(unidadTr(k, trs[j]))}</span></th>`).join("")}</tr>`;
@@ -190,7 +234,25 @@ function exportarCSV() {
   const filas = ["periodo," + sel.join(",")].concat(z.I.map(i => (z.fq === "T" ? E.labQ(idx[i]) : E.lab(idx[i])) + "," + z.M.map(a => a[i] == null ? "" : +a[i].toPrecision(10)).join(",")));
   download("series_" + sel.join("_").slice(0, 60) + ".csv", cab.concat(filas).join("\n"), "text/csv");
 }
-function exportarPNG() { const c = $("xpChart"); if (!c || !A.CH.xpChart) return; const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.download = "comparador.png"; document.body.appendChild(a); a.click(); a.remove(); }
+/* Revisión 15 (166): la imagen incluye todos los paneles visibles, con título, unidades, período, fuentes, estado de los datos y
+   la identificación del release, a partir de la especificación vigente (se vuelve a dibujar antes de exportar). */
+A.xpPaneles = () => paneles.map(p => ({ canvas: p.canvas, titulo: p.titulo, series: p.series.slice() }));
+function imagenComparador() {
+  const z = comparar(); if (!z || !paneles.length) return null;
+  const cvs = paneles.map(p => $(p.canvas)).filter(Boolean), esc2 = window.devicePixelRatio || 1, ancho = Math.max(...cvs.map(c => c.width)), pad = 24 * esc2, lin = 18 * esc2;
+  const lab = i => z.fq === "T" ? E.labQ(idx[i]) : E.lab(idx[i]), rangoTxt = z.I.length ? lab(z.I[0]) + " a " + lab(z.I[z.I.length - 1]) : "";
+  const pie = sel.map((k, j) => { const r = REG.find(x => x.key === k) || {}; return (j + 1) + ". " + S[k].n + " [" + unidadTr(k, z.trs[j]) + "; " + (TRN[z.trs[j]] || z.trs[j]) + "] · " + fuenteDe(r) + (S[k].estado ? " · " + S[k].estado : ""); });
+  const id = E.dataId(), meta = "ECONOMÍA Argentina · " + (z.fq === "T" ? "trimestral" : "mensual") + " · " + rangoTxt + " · datos " + (id.canon || id.id) + (window.ECO_META && window.ECO_META.release ? " · release " + window.ECO_META.release : "");
+  const alto = pad + lin * 1.5 + cvs.reduce((a, c) => a + c.height + lin * 1.6, 0) + lin * (pie.length + 2) + pad;
+  const out = document.createElement("canvas"); out.width = ancho + 2 * pad; out.height = Math.ceil(alto);
+  const g = out.getContext("2d"); g.fillStyle = "#ffffff"; g.fillRect(0, 0, out.width, out.height); g.fillStyle = "#111827";
+  let y = pad + lin; g.font = `bold ${15 * esc2}px sans-serif`; g.fillText("Comparador de series · " + rangoTxt, pad, y); y += lin * 0.6;
+  paneles.forEach((p, i) => { const c = cvs[i]; if (!c) return; y += lin; g.font = `bold ${12 * esc2}px sans-serif`; g.fillText(p.titulo, pad, y); y += lin * 0.6; g.drawImage(c, pad, y); y += c.height; });
+  y += lin; g.font = `${11 * esc2}px sans-serif`; g.fillStyle = "#374151"; pie.forEach(t => { g.fillText(t.slice(0, 180), pad, y); y += lin; }); g.fillText(meta, pad, y);
+  return out;
+}
+A.xpImagen = imagenComparador;
+function exportarPNG() { const c = imagenComparador(); if (!c) return; const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.download = "comparador.png"; document.body.appendChild(a); a.click(); a.remove(); }
 // Lleva la especificación completa a la regresión de series de tiempo: cada serie entra ya transformada y en la frecuencia común,
 // con el período de la muestra común. Todo se hace en el mismo paso, sin esperar temporizadores.
 let especActiva = null;
@@ -219,10 +281,17 @@ function aEconometria() {
   const e = registrarEspec(espec()), z = e.z;
   location.hash = "#econometria"; if (A.route) A.route();
   const b = document.querySelector('#ecoSub button[data-v="ts"]'); if (b && b.getAttribute("aria-pressed") !== "true") b.click();
-  $("tsPreset").value = "custom"; $("tsY").value = e.keys[0];
+  // Revisión 15 (167): transferencia atómica. Se reinician todos los controles y la especificación por regresor (#tsXspec), las
+  // series llegan ya transformadas desde el explorador (nivel en econometría: no se transforman otra vez), la muestra es la común
+  // del comparador o, si no hay, la completa, y se borra el resultado anterior antes de estimar con el contrato nuevo.
+  $("tsPreset").value = "custom"; if ($("tsXspec")) $("tsXspec").value = "{}";
+  $("tsY").value = e.keys[0];
   $("tsX").querySelectorAll("input").forEach(i => { i.checked = e.keys.slice(1).includes(i.value); });
-  $("tsYt").value = "niv"; $("tsXt").value = "niv"; $("tsL").value = 0; $("tsYlag").checked = false;
-  if (z.desde != null) { $("tsFrom").value = z.desde; $("tsTo").value = z.hasta; }
+  $("tsYt").value = "niv"; $("tsXt").value = "niv"; $("tsL").value = 0; $("tsYlag").checked = false; if ($("tsSe")) $("tsSe").value = "hac";
+  const opF = $("tsFrom").options, opT = $("tsTo").options;
+  if (z.desde != null) { $("tsFrom").value = z.desde; $("tsTo").value = z.hasta; } else if (opF.length && opT.length) { $("tsFrom").value = opF[0].value; $("tsTo").value = opT[opT.length - 1].value; }
+  if ($("tsMsg")) $("tsMsg").innerHTML = "";
+  A.transferencia = { huella: E.huellaEspec ? E.huellaEspec(e.spec) : JSON.stringify(e.spec), claves: e.keys.slice(), origen: e.spec.claves.slice(), transformadas: true };
   $("tsY").dispatchEvent(new Event("change", { bubbles: true }));
 }
 function cdRun() { REG = regs(); initFiltrosOnce(); lista(); if (ficha) verFicha(ficha); comparar(); }
@@ -243,7 +312,9 @@ function verNativa(k) {
 $("xpFicha").addEventListener("click", e => {
   const nt = e.target.closest("[data-nat]"); if (nt) { verNativa(nt.dataset.nat); return; }
   const b = e.target.closest("[data-add]"); if (b) { const k = b.dataset.add; sel = sel.includes(k) ? sel.filter(x => x !== k) : sel.concat(k).slice(0, 8); verFicha(ficha); comparar(); return; }
-  const d = e.target.closest("[data-delfx]"); if (d) { const k = d.dataset.delfx; lsSet(FXK, lsGet(FXK, []).filter(z => z.key !== k)); delete S[k]; sel = sel.filter(x => x !== k); ficha = null; $("xpFicha").innerHTML = "<h3>Ficha de la serie</h3><p class=\"note\">Fórmula borrada. Las series ya enviadas a otros selectores desaparecen al recargar la página.</p>"; REG = regs(); fxLista(); lista(); comparar(); }
+  const d = e.target.closest("[data-delfx]"); if (d) { const k = d.dataset.delfx, r = A.fxBorrar(k);
+    if (!r.ok) { $("xpFicha").insertAdjacentHTML("beforeend", `<p class="msg warn">No se borró: ${esc(r.motivo)}</p>`); return; }
+    sel = sel.filter(x => x !== k); ficha = null; $("xpFicha").innerHTML = "<h3>Ficha de la serie</h3><p class=\"note\">Fórmula borrada y quitada de todos los selectores y del buscador." + (r.proyectos.length ? " Ojo: la usan los proyectos guardados " + esc(r.proyectos.join(", ")) + "; al abrirlos se va a avisar que falta." : "") + "</p>"; REG = regs(); fxLista(); lista(); comparar(); }
 });
 $("xpPag").addEventListener("click", e => { const b = e.target.closest("[data-pg]"); if (!b || b.disabled) return; pagina = +b.dataset.pg; lista(); });
 $("xpSel").addEventListener("click", e => {
@@ -265,7 +336,12 @@ $("xpXls").addEventListener("click", () => {
   const L = [["ECONOMÍA Argentina · " + new Date().toISOString().slice(0, 10) + " · release " + ((window.ECO_META || {}).release || "")], ["Período"].concat(sel.map((k, j) => S[k].n + " · " + (TRN[z.trs[j]] || z.trs[j]) + " [" + unidadTr(k, z.trs[j]) + "]"))]
     .concat(z.I.map(i => [z.fq === "T" ? E.labQ(idx[i]) : E.lab(idx[i])].concat(z.M.map(a => a[i] == null ? null : +a[i].toPrecision(12)))));
   const hoja = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>' + L.map((r, i) => fila(i + 1, r)).join("") + "</sheetData></worksheet>";
-  const b = E.libroXlsx([["Datos", hoja]]), url = URL.createObjectURL(new Blob([b], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })), a = document.createElement("a");
+  // hoja de metadatos (recomendación de la revisión 15): unidad, transformación, frecuencia, período, linaje, regla de agregación y release
+  const lab2 = i => z.fq === "T" ? E.labQ(idx[i]) : E.lab(idx[i]), per = z.I.length ? lab2(z.I[0]) + " a " + lab2(z.I[z.I.length - 1]) : "";
+  const MD = [["Clave", "Serie", "Unidad resultante", "Transformación", "Frecuencia", "Período", "Fuente", "Regla de agregación", "Fórmula", "Release"]].concat(sel.map((k, j) => { const r = REG.find(q => q.key === k) || {};
+    return [k, S[k].n, unidadTr(k, z.trs[j]), TRN[z.trs[j]] || z.trs[j], z.fq === "T" ? "trimestral" : "mensual", per, fuenteDe(r), z.fq === "T" ? z.reglas[j] : "sin agregación", S[k].formula || "", (window.ECO_META || {}).release || ""]; })).concat([[], ["Especificación", JSON.stringify(z.spec)]]);
+  const hojaMD = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>' + MD.map((r, i) => fila(i + 1, r)).join("") + "</sheetData></worksheet>";
+  const b = E.libroXlsx([["Datos", hoja], ["Metadatos", hojaMD]]), url = URL.createObjectURL(new Blob([b], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })), a = document.createElement("a");
   a.href = url; a.download = "series_" + sel.join("_").slice(0, 60) + ".xlsx"; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 1000);
 });
 $("xpR").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; rango = +b.dataset.r; $("xpR").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); comparar(); });

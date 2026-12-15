@@ -222,13 +222,13 @@
   /* CSV de presupuesto: una fila por cuenta (id, nombre, tipo, parámetros y un valor por mes) y filas de parámetros con
      tipo = parametro (caja_inicial, cxc_inicial, cxp_inicial, tipo_cambio, inflacion, deuda_saldo, deuda_tasa, deuda_amortizacion,
      deuda_desembolsos). Separador coma o punto y coma; decimales con punto o coma. */
-  C.presupuestoDesdeCsv = function (txt, nombre) {
+  C.presupuestoDesdeCsv = function (txt, nombre, formato) {
     const filas = String(txt).replace(/^﻿/, "").split(/\r?\n/).filter(l => l.trim());
     if (filas.length < 2) throw new Error("el CSV no tiene filas");
     const sep = (filas[0].match(/;/g) || []).length > (filas[0].match(/,/g) || []).length ? ";" : ",";
     const cab = filas[0].split(sep).map(x => x.trim().toLowerCase()), meses = cab.filter(mesOk);
     if (!meses.length) throw new Error("el encabezado no tiene columnas de mes AAAA-MM");
-    const num = x => { x = String(x == null ? "" : x).trim(); if (x === "") return null; if (sep === ";" || /^\d{1,3}(\.\d{3})+(,\d+)?$/.test(x) || /^-?\d+,\d+$/.test(x)) x = x.replace(/\./g, "").replace(",", "."); const v = Number(x); return Number.isFinite(v) ? v : NaN; };
+    const fmt = formato || C.formatoDeSeparador(sep), num = x => { const r = C.leerNumero(x, fmt); return r.error ? NaN : r.v; };
     const p = { version: PRES, nombre: nombre || "Presupuesto importado", moneda: "ARS", unidad: "millones de pesos", meses, caja_inicial: 0, cxc_inicial: 0, cxp_inicial: 0, cuentas: [] }, deuda = {};
     for (const l of filas.slice(1)) {
       const c = l.split(sep), o = {}; cab.forEach((h, i) => { o[h] = c[i] == null ? "" : c[i].trim(); });
@@ -259,49 +259,91 @@
   const mesSum = (s, k) => { const t = mi(s) + k; return Math.floor(t / 12) + "-" + String(t % 12 + 1).padStart(2, "0"); };
   const dmy = iso => iso ? iso.slice(0, 10).split("-").reverse().join("/") : "sin fecha";
   // camino de tipo de cambio por interpolación geométrica entre puntos {mes, v}; null fuera de [primer, último]
-  function caminoTC(puntos, meses) {
-    const P = puntos.slice().sort((a, b) => mi(a.mes) - mi(b.mes));
+  /* Revisión 15 (172 a 175). Cada punto de la fuente conserva su tipo y su fecha: «spot» (mayorista de una rueda), «futuro» (precio
+     de ajuste del contrato que vence el último día hábil del mes) y «rem» (mediana del REM para el mes). Los meses del presupuesto
+     se miden en posición de fin de mes; el spot se ubica en su día dentro del mes. Un nodo explícito del mes (futuro o REM) tiene
+     precedencia sobre un spot del mismo mes; dos nodos explícitos para el mismo mes son un error. Entre nodos válidos se
+     interpola en forma geométrica; nunca se reemplaza una observación. Fuera del último nodo solo se extiende con un supuesto
+     explícito del usuario, anclado a ese último nodo y contando meses de calendario. */
+  const okMes = m => typeof m === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(m);
+  const posSpot = f => { const d = new Date(f + "T00:00:00Z"), dim = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate(); return mi(f.slice(0, 7)) - 1 + d.getUTCDate() / dim; };
+  C.nodosReferencia = function (R, tipo) {
+    const out = [], err = [], ver = (x, t) => { if (!fin(x.v) || !(x.v > 0)) err.push(t + " " + (x.mes || x.fecha || "?") + ": valor no positivo o no finito"); };
+    if (R.spot && R.spot.v != null) { const f = R.spot.fecha; if (typeof f !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(f)) err.push("spot sin fecha válida"); else { ver(R.spot, "spot"); out.push({ tipo: "spot", mes: f.slice(0, 7), fecha: f, pos: posSpot(f), v: R.spot.v }); } }
+    const expl = tipo === "rem" ? (R.tc || []).map(z => ({ tipo: "rem", mes: z.mes, v: z.v })) : (R.fut || []).map(z => ({ tipo: "futuro", mes: z.mes, v: z.v }));
+    const vistos = {};
+    for (const z of expl) {
+      if (!okMes(z.mes)) { err.push("nodo con mes inválido: " + z.mes); continue; } ver(z, z.tipo);
+      if (vistos[z.mes] != null) { if (vistos[z.mes] !== z.v) err.push("dos valores para " + z.mes + " (" + vistos[z.mes] + " y " + z.v + ")"); continue; }
+      vistos[z.mes] = z.v; out.push(Object.assign({ pos: mi(z.mes) }, z));
+    }
+    // un spot que cae en la misma posición (último día del mes) que un nodo explícito cede ante el nodo
+    const nodos = out.filter(n => !(n.tipo === "spot" && vistos[n.mes] != null && n.pos >= mi(n.mes))).sort((a, b) => a.pos - b.pos);
+    return { nodos, errores: err };
+  };
+  function caminoTC(nodos, meses) {
     return meses.map(m => {
-      const t = mi(m); if (t < mi(P[0].mes) || t > mi(P[P.length - 1].mes)) return null;
-      for (let j = 0; j < P.length - 1; j++) { const a = P[j], b = P[j + 1], ta = mi(a.mes), tb = mi(b.mes); if (t >= ta && t <= tb) return tb === ta ? a.v : a.v * Math.pow(b.v / a.v, (t - ta) / (tb - ta)); }
-      return P[P.length - 1].v;
+      const t = mi(m); if (!nodos.length || t < nodos[0].pos || t > nodos[nodos.length - 1].pos) return null;
+      for (let j = 0; j < nodos.length - 1; j++) { const a = nodos[j], b = nodos[j + 1]; if (t >= a.pos && t <= b.pos) return t === b.pos ? b.v : t === a.pos ? a.v : a.v * Math.pow(b.v / a.v, (t - a.pos) / (b.pos - a.pos)); }
+      return nodos[nodos.length - 1].v;
     });
   }
+  C.caminoTC = (nodos, meses) => caminoTC(nodos, meses);
+  // inflación mensual del REM: ventana de los 12 meses posteriores al mes de la encuesta; se conservan los meses publicados que caen
+  // en la ventana y el resto se completa con la tasa residual geométrica [(1+π12)/Π(1+πj)]^(1/(12−k)) − 1
+  C.inflacionRem = function (R) {
+    const enc = R.enc, ini = mesSum(enc, 1), fin12 = mesSum(enc, 12), explic = {};
+    (R.m || []).forEach((v, k) => { if (fin(v)) explic[mesSum(enc, k)] = v; });
+    const dentro = Object.keys(explic).filter(m => mi(m) >= mi(ini) && mi(m) <= mi(fin12)), k = dentro.length;
+    const prod = dentro.reduce((a, m) => a * (1 + explic[m] / 100), 1), base = (1 + R.e12 / 100) / prod;
+    let residual = null, aviso = null;
+    if (k < 12) { if (!(base > 0)) aviso = "los meses publicados no son conciliables con la expectativa a 12 meses"; else residual = (Math.pow(base, 1 / (12 - k)) - 1) * 100; }
+    else if (Math.abs(base - 1) > 5e-4) aviso = "los 12 meses publicados acumulan " + nf2((prod - 1) * 100) + "%, distinto del " + nf2(R.e12) + "% esperado";
+    const mes = m => { if (explic[m] != null) return explic[m]; const t = mi(m); return t >= mi(ini) && t <= mi(fin12) ? residual : null; };
+    return { ini, fin12, explic, dentro, residual, aviso, mes };
+  };
   C.escenarioReferencia = function (p, tipo, R, opc) {
     opc = opc || {}; const M = p.meses, faltan = [], notas = [];
+    if (!Array.isArray(M) || !M.length || !M.every(okMes)) return { escenario: null, faltan: [{ variable: "inicio", texto: "El presupuesto no tiene meses válidos." }], linaje: null };
     let tcAbs, inf = null, fuente, linaje;
+    const { nodos, errores } = C.nodosReferencia(R, tipo);
+    if (errores.length || !nodos.some(n => n.tipo !== "spot")) return { escenario: null, faltan: [{ variable: "inicio", texto: "La fuente no tiene nodos válidos: " + (errores.join("; ") || "no hay valores del mes") + "." }], linaje: null };
+    const listaNodos = nodos.map(n => (n.tipo === "spot" ? "spot " + dmy(n.fecha) : n.mes) + " " + nf2(n.v)).join(", ");
     if (tipo === "rem") {
-      const enc = R.enc, fin12 = mesSum(enc, 12), mE = (Math.pow(1 + R.e12 / 100, 1 / 12) - 1) * 100;
-      inf = M.map(m => { const k = mi(m) - mi(enc); if (k < 0) return p.inflacion[M.indexOf(m)]; if (k <= 1) return R.m[k]; if (k <= 12) return mE; return null; });
+      const I = C.inflacionRem(R);
+      if (I.aviso) return { escenario: null, faltan: [{ variable: "inicio", texto: "El REM no es consistente: " + I.aviso + "." }], linaje: null };
+      inf = M.map((m, i) => mi(m) < mi(R.enc) ? p.inflacion[i] : I.mes(m));
       const fueraInf = M.filter((m, i) => inf[i] == null);
-      if (fueraInf.length) { if (fin(opc.infDespues)) { inf = inf.map(v => v == null ? opc.infDespues : v); notas.push("inflación de " + fueraInf[0] + " en adelante: " + opc.infDespues + "% mensual, supuesto del usuario (fuera del horizonte del REM)"); }
-        else faltan.push({ variable: "infDespues", texto: "El REM cubre hasta " + fin12 + ". Indicá la inflación mensual que suponés de " + fueraInf[0] + " en adelante." }); }
-      const pts = [{ mes: R.spot.mes, v: R.spot.v }].concat(R.tc.map(z => ({ mes: z.mes, v: z.v })));
-      tcAbs = caminoTC(pts, M);
+      if (fueraInf.length) { if (fin(opc.infDespues)) { inf = inf.map(v => v == null ? opc.infDespues : v); notas.push("inflación de " + fueraInf[0] + " en adelante: " + nf2(opc.infDespues) + "% mensual, supuesto del usuario (fuera del horizonte del REM)"); }
+        else faltan.push({ variable: "infDespues", texto: "El REM cubre la inflación hasta " + I.fin12 + ". Indicá la inflación mensual que suponés de " + fueraInf[0] + " en adelante." }); }
+      if (M.some(m => mi(m) < mi(R.enc))) notas.push("meses anteriores a la encuesta: inflación del presupuesto");
+      tcAbs = caminoTC(nodos, M);
       fuente = "REM del BCRA, encuesta de " + R.encTexto + " (mediana)";
-      linaje = { fuente, fecha: R.encTexto, horizonte: "inflación hasta " + fin12 + "; tipo de cambio hasta " + R.tc[R.tc.length - 1].mes,
-        transformacion: "inflación: mediana de " + enc + " y del mes siguiente; después, el equivalente mensual de la expectativa a 12 meses (" + nf2(R.e12) + "% anual → " + nf2(mE) + "% mensual). Tipo de cambio: interpolación geométrica mensual entre el mayorista del " + dmy(R.spot.fecha) + " y los valores esperados de " + R.tc.map(z => z.mes).join(" y ") };
+      linaje = { fuente, fecha: R.encTexto, horizonte: "inflación hasta " + I.fin12 + "; tipo de cambio hasta " + nodos[nodos.length - 1].mes, nodos: listaNodos,
+        transformacion: "inflación: meses publicados " + Object.keys(I.explic).map(m => m + " " + nf2(I.explic[m]) + "%").join(", ") + "; los demás meses de la ventana " + I.ini + " a " + I.fin12 + " con la tasa residual " + (I.residual == null ? "–" : nf2(I.residual) + "% mensual") + ", que junto con los meses publicados acumula el " + nf2(R.e12) + "% esperado a 12 meses. Tipo de cambio: los nodos del REM (promedio mensual esperado) se usan tal cual y entre nodos se interpola en forma geométrica; el spot del " + dmy(R.spot && R.spot.fecha) + " solo cuenta si su mes no tiene nodo" };
     } else if (tipo === "mercado") {
-      const pts = [{ mes: R.spot.mes, v: R.spot.v }].concat(R.fut.map(z => ({ mes: z.mes, v: z.v })));
-      tcAbs = caminoTC(pts, M);
+      tcAbs = caminoTC(nodos, M);
       fuente = "A3 Mercados, precios de ajuste del dólar futuro de la rueda del " + dmy(R.fecha);
-      linaje = { fuente, fecha: dmy(R.fecha), horizonte: "último contrato: " + R.fut[R.fut.length - 1].mes,
-        transformacion: "cada mes toma el precio del contrato que vence ese mes (cierre del mes) y, entre el spot del " + dmy(R.spot.fecha) + " y el primer contrato, una interpolación geométrica. La inflación es la del presupuesto." };
+      linaje = { fuente, fecha: dmy(R.fecha), horizonte: "último contrato: " + nodos[nodos.length - 1].mes, nodos: listaNodos,
+        transformacion: "cada mes toma el precio de ajuste del contrato que vence ese mes (cierre del mes); el spot del " + dmy(R.spot && R.spot.fecha) + " solo cuenta en los meses sin contrato y entre nodos se interpola en forma geométrica. La inflación es la del presupuesto." };
     } else throw new Error("tipo de referencia desconocido: " + tipo);
-    const fueraTC = M.filter((m, i) => tcAbs[i] == null);
-    if (fueraTC.length) {
-      const antes = fueraTC.filter(m => mi(m) < mi(M.find((_, i) => tcAbs[i] != null) || M[0]));
-      if (antes.length) faltan.push({ variable: "inicio", texto: "El presupuesto empieza en " + antes[0] + ", antes del último dato de la fuente: la referencia solo sirve desde " + mesSum(R.spot.mes, 0) + "." });
-      else if (fin(opc.devDespues)) { const i0 = M.indexOf(fueraTC[0]), base = tcAbs[i0 - 1]; for (let i = i0; i < M.length; i++) tcAbs[i] = base * Math.pow(1 + opc.devDespues / 100, i - i0 + 1); notas.push("tipo de cambio de " + fueraTC[0] + " en adelante: " + opc.devDespues + "% mensual, supuesto del usuario (fuera del horizonte de la fuente)"); }
-      else faltan.push({ variable: "devDespues", texto: "La fuente cubre el tipo de cambio hasta " + M[M.indexOf(fueraTC[0]) - 1] + ". Indicá la devaluación mensual que suponés de " + fueraTC[0] + " en adelante." });
+    const primero = nodos[0], ultimo = nodos[nodos.length - 1];
+    const antes = M.filter(m => mi(m) < primero.pos);
+    if (antes.length) faltan.push({ variable: "inicio", texto: "El presupuesto empieza en " + antes[0] + ", antes del primer dato de la fuente (" + (primero.tipo === "spot" ? dmy(primero.fecha) : primero.mes) + "): la referencia sirve desde " + primero.mes + "." });
+    const despues = M.filter(m => mi(m) > ultimo.pos);
+    if (despues.length && !antes.length) {
+      if (fin(opc.devDespues) && opc.devDespues > -100) { M.forEach((m, i) => { if (mi(m) > ultimo.pos) tcAbs[i] = ultimo.v * Math.pow(1 + opc.devDespues / 100, mi(m) - mi(ultimo.mes)); }); notas.push("tipo de cambio de " + despues[0] + " en adelante: " + nf2(opc.devDespues) + "% mensual desde el último nodo (" + ultimo.mes + ", " + nf2(ultimo.v) + "), supuesto del usuario"); }
+      else faltan.push({ variable: "devDespues", texto: "La fuente cubre el tipo de cambio hasta " + ultimo.mes + ". Indicá la devaluación mensual que suponés de " + despues[0] + " en adelante." });
     }
     if (faltan.length) return { escenario: null, faltan, linaje };
+    if (tcAbs.some(v => !fin(v) || !(v > 0)) || (inf && inf.some(v => !fin(v)))) return { escenario: null, faltan: [{ variable: "inicio", texto: "La referencia produjo valores no finitos; revisá la fuente y los supuestos." }], linaje };
     const tc = tcAbs.map((v, i) => Math.round((v / p.tipo_cambio[i] - 1) * 1e6) / 1e4);
     linaje.extension = notas.length ? notas.join("; ") : "ninguna: todo el presupuesto queda dentro del horizonte de la fuente";
+    linaje.trayectoria = M.map((m, i) => ({ mes: m, tc: Math.round(tcAbs[i] * 1e4) / 1e4, inflacion: inf ? Math.round(inf[i] * 1e4) / 1e4 : null }));
     const mec = ("Referencia " + (tipo === "rem" ? "de expectativas (REM)" : "de mercado (futuros)") + ". " + linaje.transformacion + ". Extensión supuesta: " + linaje.extension + ".").slice(0, 600);
     const esc = { version: ESC, nombre: tipo === "rem" ? "REM " + R.encTexto : "Futuros del " + dmy(R.fecha), tipo: "escenario", clase: "referencia de expectativas o mercado", mecanismo: mec, fuente: fuente.slice(0, 200), probabilidad: null, shocks: [], tc };
     if (inf) esc.inflacion = inf.map(v => Math.round(v * 1e4) / 1e4);
-    return { escenario: esc, faltan: [], linaje };
+    return { escenario: esc, faltan: [], linaje, tcAbs };
   };
   const nf2 = v => String(Math.round(v * 100) / 100).replace(".", ",");
 
@@ -402,18 +444,31 @@
     });
     return { campos, meses, duplicados: dup };
   };
-  const numTexto = (x, sep) => {
-    if (typeof x === "number") return Number.isFinite(x) ? x : NaN;
-    let t = String(x == null ? "" : x).trim().replace(/\s|\$|%/g, ""); if (t === "" || t === "-") return null;
-    if (sep === ";" || /^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(t) || /^-?\d+,\d+$/.test(t)) t = t.replace(/\./g, "").replace(",", ".");
-    else t = t.replace(/,/g, "");
-    return /^-?\d*\.?\d+(e-?\d+)?$/i.test(t) ? Number(t) : NaN;
+  // Revisión 15 (171): un único intérprete estricto de números para el editor y los importadores. El formato del texto se declara
+  // («es-AR»: 1.234,56; «punto»: 1,234.56). Las celdas numéricas de Excel llegan como número y no se reconvierten. Lo ambiguo o
+  // inválido se rechaza con el valor original; nunca se convierte en cero ni se multiplica en silencio por una potencia de diez.
+  const PATRON = { "es-AR": /^[+-]?(\d{1,3}(\.\d{3})+|\d+)(,\d+)?$/, punto: /^[+-]?(\d{1,3}(,\d{3})+|\d+)(\.\d+)?$/ };
+  C.FORMATOS_NUMERO = { "es-AR": "1.234,56 (coma decimal)", punto: "1,234.56 (punto decimal)" };
+  C.leerNumero = function (x, formato, opc) {
+    const o = opc || {}, f = PATRON[formato] ? formato : "es-AR";
+    if (x == null) return { v: null };
+    if (typeof x === "number") return Number.isFinite(x) ? { v: x } : { error: "valor no finito", original: x };
+    if (typeof x === "boolean") return { error: "valor lógico (VERDADERO/FALSO) donde se espera un número", original: x };
+    let t = String(x).trim();
+    if (t === "" || (o.guionVacio && t === "-")) return { v: null };
+    t = t.replace(/[\s\u00a0\u202f]/g, "").replace(/^\$/, "").replace(/^([+-])\$/, "$1");
+    if (/%$/.test(t)) { if (!o.porcentaje) return { error: "porcentaje donde se espera un importe", original: x }; t = t.slice(0, -1); }
+    if (!PATRON[f].test(t)) return { error: "«" + x + "» no es un número válido en formato " + C.FORMATOS_NUMERO[f], original: x };
+    const v = Number(f === "es-AR" ? t.replace(/\./g, "").replace(",", ".") : t.replace(/,/g, ""));
+    return Number.isFinite(v) ? { v } : { error: "«" + x + "» no es un número finito", original: x };
   };
+  C.formatoDeSeparador = sep => sep === ";" ? "es-AR" : "punto";
+  const numTexto = (x, fmt) => { const r = C.leerNumero(x, fmt, { guionVacio: true, porcentaje: true }); return r.error ? NaN : r.v; };
   const TIPO_TXT = t => { t = sinAcento(t); return /^ingreso|^venta/.test(t) ? "ingreso" : /^costo/.test(t) ? "costo" : /^gasto/.test(t) ? "gasto" : /^parametro/.test(t) ? "parametro" : null; };
   const slug = s => sinAcento(s).replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 40) || "cuenta";
   // valida fila por fila: devuelve [{fila, id, nombre, tipo, estado: "ok" | "error" | "parámetro" | "vacía", errores: []}]
-  C.validarFilas = function (filas, mapa, sep, desde) {
-    const { campos: K, meses: M } = mapa, out = [], ids = new Set(), g = (f, k) => K[k] == null ? "" : f[K[k]], f0 = (desde || 0) + 1;
+  C.validarFilas = function (filas, mapa, sep, desde, formato) {
+    const fmt = formato || C.formatoDeSeparador(sep), { campos: K, meses: M } = mapa, out = [], ids = new Set(), g = (f, k) => K[k] == null ? "" : f[K[k]], f0 = (desde || 0) + 1;
     if (mapa.duplicados && mapa.duplicados.length) return [{ fila: f0, estado: "error", errores: ["encabezados repetidos: " + [...new Set(mapa.duplicados)].join(", ")] }];
     if (!M.length) return [{ fila: f0, estado: "error", errores: ["el encabezado no tiene columnas de mes (por ejemplo 2027-01 o ene-27)"] }];
     if (K.nombre == null && K.id == null) return [{ fila: f0, estado: "error", errores: ["falta una columna con el nombre de la cuenta"] }];
@@ -424,16 +479,16 @@
       r.tipo = TIPO_TXT(g(f, "tipo")); r.nombre = String(g(f, "nombre") || g(f, "id") || "").trim();
       r.id = String(g(f, "id") || "").trim() || slug(r.nombre);
       if (!r.tipo) r.errores.push("tipo «" + g(f, "tipo") + "» no reconocido (ingreso, costo, gasto o parámetro)");
-      if (r.tipo === "parametro") { r.estado = "parámetro"; const v = numTexto(f[M[0].i], sep); if (!Number.isFinite(v)) r.errores.push("el parámetro no tiene un valor numérico en el primer mes"); if (r.errores.length) r.estado = "error"; out.push(r); return; }
+      if (r.tipo === "parametro") { r.estado = "parámetro"; const v = numTexto(f[M[0].i], fmt); if (!Number.isFinite(v)) r.errores.push("el parámetro no tiene un valor numérico en el primer mes"); if (r.errores.length) r.estado = "error"; out.push(r); return; }
       if (!r.nombre) r.errores.push("falta el nombre de la cuenta");
       const mon = sinAcento(g(f, "moneda")); if (mon && !/^(ars|\$|pesos?|\$ ?ar)$/.test(mon)) r.errores.push("moneda «" + g(f, "moneda") + "»: el presupuesto se carga en pesos; para una cuenta en dólares cargá su valor en pesos y su parte en dólares");
       const formulas = M.filter(m => typeof f[m.i] === "string" && f[m.i].startsWith("⚠")).map(m => m.mes);
       if (formulas.length) r.errores.push("celdas con fórmula sin valor guardado o con error en " + (formulas.length > 3 ? formulas.length + " meses" : formulas.join(", ")) + ": abrí el archivo en Excel, guardalo y volvé a importarlo");
       if (!/^[A-Za-z0-9_]{1,40}$/.test(r.id)) r.errores.push("código «" + r.id + "» con caracteres no válidos");
       else if (ids.has(r.id)) r.errores.push("código «" + r.id + "» repetido"); else ids.add(r.id);
-      const malos = M.filter(m => !(typeof f[m.i] === "string" && f[m.i].startsWith("⚠"))).filter(m => { const v = numTexto(f[m.i], sep); return v === null || !Number.isFinite(v); }).map(m => m.mes);
-      if (malos.length) r.errores.push("sin un número en " + (malos.length > 3 ? malos.length + " meses" : malos.join(", ")));
-      const rango = (k, lo, hi, nom) => { const v = numTexto(g(f, k), sep); if (v != null && !(v >= lo && v <= hi)) r.errores.push(nom + " fuera de " + String(lo).replace(".", ",") + " a " + String(hi).replace(".", ",")); return v || 0; };
+      const malos = M.filter(m => !(typeof f[m.i] === "string" && f[m.i].startsWith("⚠"))).filter(m => { const v = numTexto(f[m.i], fmt); return v === null || !Number.isFinite(v); });
+      if (malos.length) r.errores.push("sin un número válido en " + malos.slice(0, 3).map(m => m.mes + (String(f[m.i] == null ? "" : f[m.i]).trim() === "" ? " (vacía)" : " («" + f[m.i] + "»)")).join(", ") + (malos.length > 3 ? " y " + (malos.length - 3) + " meses más" : "") + "; formato declarado " + C.FORMATOS_NUMERO[fmt]);
+      const rango = (k, lo, hi, nom) => { const v = numTexto(g(f, k), fmt); if (v != null && !(v >= lo && v <= hi)) r.errores.push(nom + " fuera de " + String(lo).replace(".", ",") + " a " + String(hi).replace(".", ",")); return v || 0; };
       const fx = rango("exposicion_fx", 0, 1, "parte en dólares"), ix = rango("indexacion", 0, 1, "parte indexada"); rango("traspaso_fx", 0, 1, "traspaso"); rango("elasticidad", -5, 0, "elasticidad"); rango("rezago_ajuste", 0, 6, "rezago de ajuste"); rango("contado", 0, 1, "parte al contado"); rango("rezago_cobro_pago", 0, 6, "rezago de cobro o pago");
       if (fx <= 1 && ix <= 1 && fx + ix > 1 + 1e-9) r.errores.push("parte en dólares más parte indexada supera 1");
       r.estado = r.errores.length ? "error" : "ok"; out.push(r);
@@ -441,8 +496,8 @@
     return out;
   };
   // arma el presupuesto desde filas ya mapeadas; «supuestos» completa el tipo de cambio y la inflación si el archivo no los trae
-  C.presupuestoDesdeFilas = function (filas, mapa, nombre, supuestos, sep, desde) {
-    const V = C.validarFilas(filas, mapa, sep, desde), mal = V.filter(r => r.estado === "error");
+  C.presupuestoDesdeFilas = function (filas, mapa, nombre, supuestos, sep, desde, formato) {
+    const fmt = formato || C.formatoDeSeparador(sep), V = C.validarFilas(filas, mapa, sep, desde, fmt), mal = V.filter(r => r.estado === "error");
     if (mal.length) throw new Error(mal.slice(0, 3).map(r => "fila " + r.fila + ": " + r.errores.join("; ")).join(" · "));
     const { campos: K, meses: M } = mapa, coma = v => v == null ? "" : String(+(+v).toFixed(10)).replace(".", ",");
     const cols = ["id", "nombre", "tipo", "exposicion_fx", "indexacion", "traspaso_fx", "elasticidad", "rezago_ajuste", "contado", "rezago_cobro_pago"];
@@ -450,14 +505,14 @@
     filas.slice(1).forEach((f, j) => {
       const r = V[j]; if (!r || r.estado === "vacía") return;
       const id = r.tipo === "parametro" ? sinAcento(String(f[K.id != null ? K.id : K.nombre])).replace(/\s+/g, "_") : r.id; if (r.tipo === "parametro") vistos.add(id);
-      const g = k => K[k] == null ? "" : coma(numTexto(f[K[k]], sep));
-      L.push([id, String(f[K.nombre] != null ? f[K.nombre] : id).replace(/;/g, ","), r.tipo, g("exposicion_fx"), g("indexacion"), g("traspaso_fx"), g("elasticidad"), g("rezago_ajuste"), g("contado"), g("rezago_cobro_pago")].concat(M.map(m => coma(numTexto(f[m.i], sep)))).join(";"));
+      const g = k => K[k] == null ? "" : coma(numTexto(f[K[k]], fmt));
+      L.push([id, String(f[K.nombre] != null ? f[K.nombre] : id).replace(/;/g, ","), r.tipo, g("exposicion_fx"), g("indexacion"), g("traspaso_fx"), g("elasticidad"), g("rezago_ajuste"), g("contado"), g("rezago_cobro_pago")].concat(M.map(m => coma(numTexto(f[m.i], fmt)))).join(";"));
     });
     const S = supuestos || {}, vacio = Array(M.length - 1).fill("");
     if (!vistos.has("tipo_cambio")) { if (!(S.tipo_cambio > 0)) throw new Error("el archivo no trae la fila tipo_cambio: indicá el tipo de cambio del presupuesto"); L.push(["tipo_cambio", "", "parametro", "", "", "", "", "", "", ""].concat(M.map(() => coma(S.tipo_cambio))).join(";")); }
     if (!vistos.has("inflacion")) { if (!Number.isFinite(S.inflacion)) throw new Error("el archivo no trae la fila inflacion: indicá la inflación mensual del presupuesto"); L.push(["inflacion", "", "parametro", "", "", "", "", "", "", ""].concat(M.map(() => coma(S.inflacion))).join(";")); }
     if (!vistos.has("caja_inicial") && Number.isFinite(S.caja_inicial)) L.push(["caja_inicial", "", "parametro", "", "", "", "", "", "", "", coma(S.caja_inicial)].concat(vacio).join(";"));
-    return C.presupuestoDesdeCsv(L.join("\n"), nombre);
+    return C.presupuestoDesdeCsv(L.join("\n"), nombre, "es-AR");
   };
   // plantilla .xlsx legible: encabezados en castellano, una hoja de instrucciones y la empresa de ejemplo como modelo
   C.plantillaXlsx = function () {

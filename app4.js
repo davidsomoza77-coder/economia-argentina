@@ -1,7 +1,7 @@
 // Exportación reproducible (script de Python que replica la regresión) y proyectos guardados en el navegador.
 {
 const A = window.APP, { E, SR, $, esc } = A;
-const VERSION = "alfa 0.1 (v28)";
+const VERSION = "alfa 0.1 (v29)";
 const DATOS = () => "series hasta " + E.lab(SR.idx[SR.idx.length - 1]) + "; EPH hasta " + window.EPH_POB.q[window.EPH_POB.q.length - 1] + "; mercado del " + window.ECO_MERC.fechaFut;
 
 function download(name, text, type = "text/plain") {
@@ -27,6 +27,8 @@ A.reproBtn = function (afterId, file, specFn) {
 const KEY = "ecoarg.proyectos.v1", SCHEMA = 2;
 const lsGet = () => { try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { return null; } };
 const lsSet = v => { try { localStorage.setItem(KEY, JSON.stringify(v)); return true; } catch (e) { return false; } };
+// Revisión 15 (177): una lista de proyectos dañada no se pisa al guardar: se aparta una copia para poder recuperarla
+try { const crudo = localStorage.getItem(KEY); if (crudo != null && lsGet() == null) { localStorage.setItem(KEY + ".danado." + Date.now(), crudo); localStorage.removeItem(KEY); } } catch (e) { /* sin almacenamiento */ }
 let memo = []; // si el navegador no permite guardar, los proyectos viven mientras la página esté abierta
 const ctlKey = el => el.id ? el.id : (() => { const c = el.parentElement && el.parentElement.closest("[id]"); return c ? c.id + "::" + (el.name || el.value) : null; })();
 const ctlsIn = root => [...root.querySelectorAll("input, select, textarea")].filter(el => el.type !== "file" && !el.closest("[data-efimero]") && ctlKey(el));
@@ -124,7 +126,7 @@ function list() {
   $("pjList").innerHTML = L.length ? L.map((p, i) => `<li><b>${esc(p.nombre)}</b> <span class="small mute">${esc(String(p.fecha).slice(0, 16).replace("T", " "))} · ${esc(p.hash)}</span> <button class="btn alt" data-pj="${i}" data-a="abrir">Abrir</button> <button class="btn alt" data-pj="${i}" data-a="bajar">Exportar</button> <button class="btn alt" data-pj="${i}" data-a="borrar">Borrar</button></li>`).join("") : '<li class="small mute">Todavía no hay proyectos guardados.</li>';
   $("pjNote").textContent = ok ? "Se guardan en este navegador. Para pasarlos a otra computadora, exportalos como archivo. No incluyen tus datos propios." : "Este navegador no permite guardar datos de la página: los proyectos duran mientras esté abierta. Exportalos como archivo para conservarlos.";
 }
-const save = L => { if (!lsSet(L)) memo = L; list(); };
+const save = L => { const ok = lsSet(L); if (!ok) memo = L; list(); return ok; };
 A.pjList = () => list();
 document.body.insertAdjacentHTML("beforeend", `<dialog id="pjDlg" style="max-width:640px;width:92vw;border:1px solid var(--line);border-radius:14px;background:var(--card,var(--bg));color:var(--ink);padding:18px">
   <h3 style="margin:0 0 6px">Proyectos</h3><p class="small mute" style="margin:0 0 12px">Guarda la pestaña abierta, todos sus controles (variables, regresores, períodos, parámetros) y un resumen de los resultados. Al abrirlo se recalcula con los datos cargados y se avisa si los resultados no coinciden. No guarda tus archivos: de un CSV solo registra el nombre y una huella.</p>
@@ -136,7 +138,7 @@ if (top) top.insertAdjacentHTML("beforeend", `<div style="display:flex;gap:10px;
 const old = top && [...top.querySelectorAll("p.small")].find(p => /Prototipo/.test(p.textContent)); if (old) old.remove();
 $("pjOpen").onclick = () => { list(); $("pjMsg").textContent = ""; $("pjDlg").showModal ? $("pjDlg").showModal() : $("pjDlg").setAttribute("open", ""); };
 $("pjClose").onclick = () => $("pjDlg").close ? $("pjDlg").close() : $("pjDlg").removeAttribute("open");
-$("pjSave").onclick = () => { const n = $("pjName").value.trim() || "Proyecto " + new Date().toLocaleString("es-AR"); const L = (lsGet() ?? memo).concat([snapshot(n)]); save(L); $("pjName").value = ""; $("pjMsg").textContent = "Guardado."; };
+$("pjSave").onclick = () => { const n = $("pjName").value.trim() || "Proyecto " + new Date().toLocaleString("es-AR"); const L = (lsGet() ?? memo).concat([snapshot(n)]); const ok = save(L); $("pjName").value = ""; $("pjMsg").textContent = ok ? "Guardado en este navegador." : "No se pudo guardar en el navegador (sin espacio o sin permiso): el proyecto queda solo mientras la página esté abierta. Exportalo como archivo para conservarlo."; };
 $("pjList").addEventListener("click", e => { const b = e.target.closest("button[data-pj]"); if (!b) return; const L = lsGet() ?? memo, p = L[+b.dataset.pj]; if (!p) return;
   if (b.dataset.a === "abrir") { restore(p); } else if (b.dataset.a === "bajar") download(p.nombre.replace(/[^\p{L}\p{N} ._-]/gu, "").trim() + ".json", JSON.stringify(p, null, 1), "application/json"); else { L.splice(+b.dataset.pj, 1); save(L); } });
 $("pjFile").addEventListener("change", e => { const f = e.target.files[0]; if (!f) return; const rd = new FileReader(); rd.onload = () => { try { const p = JSON.parse(String(rd.result)); if (!valid(p)) throw new Error("formato"); p.nombre = String(p.nombre || f.name).slice(0, 120); save((lsGet() ?? memo).concat([p])); $("pjMsg").textContent = "Proyecto importado."; } catch (err) { $("pjMsg").textContent = "El archivo no es un proyecto de ECONOMÍA Argentina."; } }; rd.readAsText(f); e.target.value = ""; });

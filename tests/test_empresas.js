@@ -140,6 +140,53 @@ o2 = io.BytesIO(); wb.save(o2); sys.stdout.buffer.write(o2.getvalue())`]));
     const p = E.presupuestoEjemplo(), a = await E.calcularEscenario(p, E.escenarioReferencia(p, "mercado", FUT, { devDespues: 2 }).escenario);
     const F2 = cl(FUT); F2.fut[3].v = 1900; const b = await E.calcularEscenario(p, E.escenarioReferencia(p, "mercado", F2, { devDespues: 2 }).escenario);
     return a.totales.ebitda !== b.totales.ebitda && JSON.stringify(a.huellas || a.huella || a.totales) !== JSON.stringify(b.huellas || b.huella || b.totales); });
+  // Revisión 15 (A01, 171): intérprete estricto de números con formato declarado
+  await T("171 · tabla de casos: 1,25 / 1.25 / 1.234,56 / 1234.56 / 0.25 según formato; ambiguos rechazados", async () => {
+    const L = (x, f) => { const r = E.leerNumero(x, f); return r.error ? "rechazo" : r.v; };
+    const casos = [["1,25", "es-AR", 1.25], ["1.25", "es-AR", "rechazo"], ["1.25", "punto", 1.25], ["1.234,56", "es-AR", 1234.56], ["1234.56", "es-AR", "rechazo"], ["1234.56", "punto", 1234.56], ["0.25", "es-AR", "rechazo"], ["0.25", "punto", 0.25],
+      ["-1.234,5", "es-AR", -1234.5], [" 12 345,5 ", "es-AR", 12345.5], ["1,234.56", "punto", 1234.56], ["1.234", "es-AR", 1234], ["NaN", "es-AR", "rechazo"], ["Infinity", "punto", "rechazo"], ["12%", "es-AR", "rechazo"], ["", "es-AR", null], ["1,2,3", "es-AR", "rechazo"]];
+    const mal = casos.filter(([x, f, e]) => L(x, f) !== e).map(([x, f, e]) => [x, f, e, L(x, f)]);
+    const bool = E.leerNumero(true, "es-AR").error && E.leerNumero(NaN, "es-AR").error && E.leerNumero(2.5, "punto").v === 2.5;
+    const pct = E.leerNumero("2,5%", "es-AR", { porcentaje: true }).v === 2.5;
+    return !mal.length && bool && pct || mal; });
+  await T("171 · CSV con punto y coma y valores con punto decimal: se rechazan con fila, mes y valor original (no se multiplican)", async () => {
+    const D = E.filasDeCsv("cuenta;tipo;2027-01;2027-02\nVentas;ingreso;1.25;100\nCostos;costo;1.234,5;-3"), V = E.validarFilas(D, E.mapearColumnas(D[0]), D.sep);
+    const D2 = E.filasDeCsv("cuenta,tipo,2027-01,2027-02\nVentas,ingreso,1.25,100"), V2 = E.validarFilas(D2, E.mapearColumnas(D2[0]), D2.sep);
+    const p = E.presupuestoDesdeFilas(D2, E.mapearColumnas(D2[0]), "x", { tipo_cambio: 1500, inflacion: 2 }, D2.sep);
+    return V[0].estado === "error" && /2027-01 \(«1\.25»\)/.test(V[0].errores.join()) && V[1].estado === "ok" && V2[0].estado === "ok" && p.cuentas[0].valores[0] === 1.25 || [V, V2, p && p.cuentas]; });
+  // Revisión 15 (A02, 172 a 175): nodos exactos, spot frente a futuro y REM, inflación acumulada y extensión anclada
+  const REM15 = { enc: "2026-11", encTexto: "nov-26", m: [1.8, 1.9], e12: 23.5, spot: { mes: "2026-12", fecha: "2026-12-11", v: 1629 },
+    tc: [["2026-12", 1616], ["2027-01", 1645], ["2027-02", 1674], ["2027-03", 1701], ["2027-12", 2028]].map(([mes, v]) => ({ mes, v })) };
+  const presu = meses => { const p = E.presupuestoEjemplo(), n = meses.length; p.meses = meses; p.tipo_cambio = Array(n).fill(1500); p.inflacion = Array(n).fill(2); p.cuentas = p.cuentas.map(c => Object.assign(c, { valores: c.valores.slice(0, n).concat(Array(Math.max(0, n - c.valores.length)).fill(c.valores[0])) })); if (p.deuda) for (const k of ["amortizacion", "desembolsos"]) if (Array.isArray(p.deuda[k])) p.deuda[k] = Array(n).fill(0); return p; };
+  const nivel = (r, m) => r.tcAbs[r.escenario ? (r.linaje.trayectoria.findIndex(x => x.mes === m)) : -1];
+  await T("172 · spot 1.629 y futuro 1.642 del mismo mes: dic-26 = 1.642 (también con los puntos en orden invertido); REM dic-26 = 1.616", async () => {
+    const p = presu(["2026-12", "2027-01"]), F = { fecha: "2026-12-11", spot: { mes: "2026-12", fecha: "2026-12-11", v: 1629 }, fut: [{ mes: "2027-01", v: 1690 }, { mes: "2026-12", v: 1642 }] };
+    const r = E.escenarioReferencia(p, "mercado", F, {}), rr = E.escenarioReferencia(p, "rem", REM15, {});
+    const sinMes = E.escenarioReferencia(p, "mercado", { fecha: "2026-12-11", spot: F.spot, fut: [{ mes: "2027-01", v: 1690 }] }, {});
+    const esperadoSin = 1629 * Math.pow(1690 / 1629, (1 - 11 / 31) / (2 - 11 / 31));
+    return Math.abs(nivel(r, "2026-12") - 1642) < 1e-9 && Math.abs(nivel(r, "2027-01") - 1690) < 1e-9 && Math.abs(nivel(rr, "2026-12") - 1616) < 1e-9 && Math.abs(nivel(sinMes, "2026-12") - esperadoSin) < 1e-9 || [r, rr, sinMes]; });
+  await T("173 · REM: la trayectoria reproduce todos los nodos (1.616, 1.645, 1.674, 1.701 y 2.028) e interpola solo entre ellos", async () => {
+    const M = ["2026-12", "2027-01", "2027-02", "2027-03", "2027-04", "2027-12"], r = E.escenarioReferencia(presu(M), "rem", REM15, { infDespues: 1.6 });
+    const ok = [["2026-12", 1616], ["2027-01", 1645], ["2027-02", 1674], ["2027-03", 1701], ["2027-12", 2028]].every(([m, v]) => Math.abs(nivel(r, m) - v) < 1e-9);
+    const abr = 1701 * Math.pow(2028 / 1701, 1 / 9);
+    const otra = E.escenarioReferencia(presu(["2028-01", "2028-02"]), "rem", { enc: "2027-11", encTexto: "nov-27", m: [2, 2], e12: 20, spot: { mes: "2027-12", fecha: "2027-12-10", v: 2000 }, tc: [{ mes: "2028-01", v: 2050 }, { mes: "2028-02", v: 2100 }] }, {});
+    return ok && Math.abs(nivel(r, "2027-04") - abr) < 1e-9 && !!otra.escenario && Math.abs(nivel(otra, "2028-02") - 2100) < 1e-9 || [r, otra]; });
+  await T("174 · inflación REM: los meses publicados de la ventana se conservan y el total acumula 23,5% (uno y varios meses explícitos)", async () => {
+    const I = E.inflacionRem({ enc: "2026-11", m: [1.8, 1.9], e12: 23.5 }), V = [];
+    for (let k = 1; k <= 12; k++) V.push(I.mes(String(2026 + Math.floor((10 + k) / 12)) + "-" + String((10 + k) % 12 + 1).padStart(2, "0")));
+    const acum = V.reduce((a, v) => a * (1 + v / 100), 1) - 1, viejo = (1 + 0.019) * Math.pow(1.235, 11 / 12) - 1;
+    const I3 = E.inflacionRem({ enc: "2026-11", m: [1.8, 1.9, 2.1, 2.0], e12: 23.5 }), V3 = []; for (let k = 1; k <= 12; k++) V3.push(I3.mes(String(2026 + Math.floor((10 + k) / 12)) + "-" + String((10 + k) % 12 + 1).padStart(2, "0")));
+    const acum3 = V3.reduce((a, v) => a * (1 + v / 100), 1) - 1;
+    const no = E.inflacionRem({ enc: "2026-11", m: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], e12: 23.5 });
+    return Math.abs(acum - 0.235) < 1e-9 && V[0] === 1.9 && I.mes("2026-11") === 1.8 && Math.abs(viejo - 0.236523) < 1e-5 && Math.abs(acum3 - 0.235) < 1e-9 && V3[1] === 2.1 && !!no.aviso && I.mes("2027-12") === null || [acum, V, acum3, no]; });
+  await T("175 · presupuesto mar–abr 2027 con último nodo 1.680 en ene-27 y 2% mensual: 1.747,872 y 1.782,82944; sin supuesto, se pide", async () => {
+    const F = { fecha: "2026-12-11", spot: { mes: "2026-12", fecha: "2026-12-11", v: 1629 }, fut: [{ mes: "2026-12", v: 1642 }, { mes: "2027-01", v: 1680 }] }, p = presu(["2027-03", "2027-04"]);
+    const r = E.escenarioReferencia(p, "mercado", F, { devDespues: 2 }), r0 = E.escenarioReferencia(p, "mercado", F, {});
+    const antes = E.escenarioReferencia(presu(["2026-11", "2026-12"]), "mercado", F, { devDespues: 2 });
+    const malo = E.escenarioReferencia(p, "mercado", { fecha: "2026-12-11", spot: F.spot, fut: [{ mes: "2027-01", v: -5 }] }, { devDespues: 2 });
+    const dup = E.escenarioReferencia(p, "mercado", { fecha: "2026-12-11", spot: F.spot, fut: [{ mes: "2027-01", v: 1680 }, { mes: "2027-01", v: 1700 }] }, { devDespues: 2 });
+    return Math.abs(r.tcAbs[0] - 1747.872) < 1e-9 && Math.abs(r.tcAbs[1] - 1782.82944) < 1e-9 && r.tcAbs.every(Number.isFinite) && r0.escenario === null && r0.faltan[0].variable === "devDespues"
+      && antes.escenario === null && antes.faltan[0].variable === "inicio" && malo.escenario === null && /no positivo/.test(malo.faltan[0].texto) && dup.escenario === null && /dos valores/.test(dup.faltan[0].texto) || [r, r0, antes, malo, dup]; });
   console.log("\n" + ok + " pasaron, " + fallos.length + " fallaron.");
   process.exit(fallos.length ? 1 : 0);
 })();

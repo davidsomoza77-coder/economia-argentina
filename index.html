@@ -208,11 +208,11 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
           <div class="exbar" style="margin-top:6px">
             <label>Aplicar a todas<select id="xpTr"><option value="">(cada serie con la suya)</option><option value="niv">Nivel</option><option value="vp">Variación % contra el período anterior</option><option value="vi">Variación % interanual</option><option value="b100">Índice, primer período común = 100</option><option value="log">Logaritmo</option><option value="dif">Diferencia contra el período anterior</option><option value="pm3">Promedio móvil de 3 meses</option><option value="pm12">Promedio móvil de 12 meses</option><option value="sm12">Suma móvil de 12 meses</option></select></label>
             <label>Frecuencia común<select id="xpFq"><option value="M">Mensual</option><option value="T">Trimestral</option></select></label>
-            <label>Escalas<select id="xpEsc"><option value="un">Un eje por unidad; tasas y niveles en paneles separados</option><option value="uno">Un solo eje</option></select></label>
+            <label>Escalas<select id="xpEsc"><option value="un">Un eje por unidad; tasas y niveles en paneles separados</option><option value="uno">Un solo eje (solo con la misma unidad, por ejemplo base 100)</option></select></label>
           </div>
           <div class="sub" id="xpR" style="margin:6px 0"><button data-r="12" aria-pressed="false">1A</button><button data-r="36" aria-pressed="false">3A</button><button data-r="60" aria-pressed="false">5A</button><button data-r="120" aria-pressed="false">10A</button><button data-r="0" aria-pressed="true">Máx</button></div>
           <div class="tabsr" id="xpTabs" role="tablist"><button aria-pressed="true" data-x="gra">Gráfico</button><button aria-pressed="false" data-x="dat">Datos</button><button aria-pressed="false" data-x="cmp">Comparación</button><button aria-pressed="false" data-x="met">Metodología</button><button aria-pressed="false" data-x="fx">Fórmulas</button></div>
-          <div id="xpV-gra"><div class="cv"><canvas id="xpChart"></canvas></div><div id="xpPanel2" hidden><p class="small" style="margin:10px 0 4px"><b>Tasas y variaciones</b> (panel separado de los niveles)</p><div class="cv sm"><canvas id="xpChart2"></canvas></div></div></div>
+          <div id="xpV-gra"><p class="small" style="margin:0 0 4px"><b id="xpTit1"></b></p><div class="cv"><canvas id="xpChart"></canvas></div><div id="xpPaneles"></div></div>
           <div id="xpV-dat" hidden><div class="scroll" style="max-height:420px"><table class="stack" id="xpDatos"><thead></thead><tbody></tbody></table></div></div>
           <div id="xpV-cmp" hidden><div id="xpCor"><p class="note">Elegí al menos dos series con período común.</p></div></div>
           <div id="xpV-met" hidden><p class="note" id="xpNota" style="margin:6px 0"></p><div id="xpMet"></div></div>
@@ -279,8 +279,8 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
     </div>
     <div><div class="tiles" id="exTiles2"></div>
       <div class="card"><h3 id="exT1">Inflación esperada y efectiva</h3><p class="note" id="exS1"></p><div class="cv"><canvas id="exC1"></canvas></div></div>
-      <div class="card"><h3>Error de pronóstico</h3><p class="note">Inflación efectiva menos esperada. Las barras rojas son meses en que el mercado se quedó corto.</p><div class="cv"><canvas id="exC2"></canvas></div></div>
-      <div class="scroll"><table class="stack" id="exTab2"><thead><tr><th>Período</th><th>Meses</th><th>Error medio (pp)</th><th>Error absoluto medio (pp)</th><th>Meses en que se quedó corto</th></tr></thead><tbody></tbody></table></div>
+      <div class="card"><h3>Error de pronóstico</h3><p class="note">Inflación efectiva menos esperada. Las barras rojas son meses en que la inflación observada superó la expectativa.</p><div class="cv"><canvas id="exC2"></canvas></div></div>
+      <div class="scroll"><table class="stack" id="exTab2"><thead><tr><th>Período</th><th>Meses</th><th>Error medio (pp)</th><th>Error absoluto medio (pp)</th><th>Meses en que la inflación superó la expectativa</th></tr></thead><tbody></tbody></table></div>
       <div id="exMsg2"></div></div>
   </div>
   
@@ -358,7 +358,7 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
       <label>Orden del autorregresivo <output id="fPo">2</output><input type="range" id="fP" min="1" max="6" value="2"></label>
       <label>Estimar desde<select id="fFrom"></select></label>
       <label>Meses a pronosticar <output id="fHo">12</output><input type="range" id="fH" min="3" max="24" value="12"></label>
-      <p class="note" style="margin:0">El pronóstico depende mucho de la muestra. Con datos desde 2017 el modelo "recuerda" la inflación alta de 2023 y 2024.</p>
+      <p class="note" style="margin:0">El pronóstico depende mucho de la muestra. Con datos desde 2017, la estimación es sensible al período muestral: incluye la inflación alta de 2023 y 2024.</p>
     </div>
     <div>
       <div class="tiles" id="fTiles"></div>
@@ -773,7 +773,7 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
   </div>
 
 </div>
-<div id="mod-deu" hidden><p class="msg" style="margin:0 0 12px">Simulador: solo la deuda inicial es un dato real (73,4% del PIB a marzo de 2026). Las demás perillas son supuestos ilustrativos que podés mover, y el «escenario base» es la proyección con esos valores, no una serie observada.</p>
+<div id="mod-deu" hidden><p class="msg" style="margin:0 0 12px">Simulador: solo la deuda inicial es un dato real (73,4% del PIB a marzo de 2026). Los demás parámetros de simulación son supuestos ilustrativos que podés mover, y el «escenario base» es la proyección con esos valores, no una serie observada.</p>
 <div id="obsDeu" class="grid">
     <div class="ctl">
       <p class="note" style="margin:0">Dinámica de la deuda pública sobre el PIB con parte en moneda extranjera. Valores iniciales de referencia: deuda de la Administración Central de 73,4% del PIB a marzo de 2026; el resto es ilustrativo y ajustable.</p>
@@ -993,7 +993,7 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
     <div><div class="eq" style="margin-bottom:14px">Descentralizado: <i>G</i><sub>i</sub> = θ<sub>i</sub>/<i>c</i> &nbsp;·&nbsp; central uniforme: <i>G</i> = (1 + <i>s</i>)(θ<sub>1</sub> + θ<sub>2</sub>)/[2<i>c</i>(1 − <i>e</i>)]</div><div class="tiles" id="otTiles"></div><div class="two"><div class="card"><h3>Provisión en cada provincia</h3><div class="cv sm"><canvas id="otC1"></canvas></div></div><div class="card"><h3>Ventaja de descentralizar según la diferencia de preferencias</h3><div class="cv sm"><canvas id="otC2"></canvas></div></div></div><div id="otMsg"></div></div>
   </div>
   <div id="mod-ibc" class="grid" hidden>
-    <div class="ctl"><p class="note" style="margin:0">La deuda pública tiene que poder pagarse con los superávits primarios futuros. Todo en % del PIB.</p><label>Deuda inicial (% del PIB) <output id="ibDo"></output><input type="range" id="ibD" min="0" max="150" step="1" value="60"></label><label>Tasa de interés real (% anual) <output id="ibRo"></output><input type="range" id="ibR" min="-5" max="15" step="0.25" value="6"></label><label>Crecimiento real del PIB (% anual) <output id="ibGo"></output><input type="range" id="ibG" min="-5" max="10" step="0.25" value="3"></label><label>Superávit primario actual (% del PIB) <output id="ibSo"></output><input type="range" id="ibS" min="-6" max="8" step="0.1" value="1.3"></label><label>Años para llegar al superávit necesario <output id="ibNo"></output><input type="range" id="ibN" min="0" max="15" step="1" value="5"></label><p style="margin:0"><button class="btn alt" id="ibDat">Usar los últimos datos</button></p><p class="note" id="ibNote" style="margin:0"></p></div>
+    <div class="ctl"><p class="note" style="margin:0">La deuda pública tiene que poder pagarse con los superávits primarios futuros. Todo en % del PIB.</p><label>Deuda inicial (% del PIB) <output id="ibDo"></output><input type="range" id="ibD" min="0" max="150" step="1" value="60"></label><label>Tasa de interés real (% anual) <output id="ibRo"></output><input type="range" id="ibR" min="-5" max="15" step="0.25" value="6"></label><label>Crecimiento real del PIB (% anual) <output id="ibGo"></output><input type="range" id="ibG" min="-5" max="10" step="0.25" value="3"></label><label>Superávit primario actual (% del PIB) <output id="ibSo"></output><input type="range" id="ibS" min="-6" max="8" step="0.1" value="1.3"></label><label>Años para llegar al superávit necesario <output id="ibNo"></output><input type="range" id="ibN" min="0" max="15" step="1" value="5"></label><p style="margin:0"><button class="btn alt" id="ibDat">Cargar valores de referencia (con fecha)</button></p><p class="note" id="ibNote" style="margin:0"></p></div>
     <div><div class="eq" style="margin-bottom:14px"><i>d</i><sub>t+1</sub> = <i>d</i><sub>t</sub>(1 + <i>r</i>)/(1 + <i>g</i>) − <i>s</i><sub>t+1</sub> &nbsp;·&nbsp; <i>d</i><sub>0</sub> = Σ <i>s</i><sub>t</sub>[(1 + <i>g</i>)/(1 + <i>r</i>)]<sup>t</sup> &nbsp;·&nbsp; <i>s</i>* = <i>d</i><sub>0</sub>(<i>r</i> − <i>g</i>)/(1 + <i>g</i>)</div><div class="tiles" id="ibTiles"></div><div class="card"><h3>Deuda en % del PIB según el superávit primario</h3><div class="cv"><canvas id="ibChart"></canvas></div></div><div id="ibMsg"></div></div>
   </div>
   <div id="mod-mf" class="grid" hidden>
@@ -1129,7 +1129,7 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
   <p class="msg" id="emMsg" hidden></p>
   <div id="emInicio">
     <div class="tiles" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">
-      <div class="card"><h3>Mis presupuestos</h3><ul class="wsl" id="emMis"></ul></div>
+      <div class="card"><h3>Mis presupuestos</h3><ul class="wsl" id="emMis"></ul><p class="small" style="margin:8px 0 0"><button class="btn alt" id="emRespBajar">Descargar respaldo completo</button> <label class="btn alt" style="cursor:pointer;display:inline-block">Importar respaldo<input type="file" id="emRespCargar" accept=".json,application/json" hidden></label></p><p class="small mute" id="emCuota" style="margin:6px 0 0"></p><p class="small" id="emRespNota" style="margin:6px 0 0"></p></div>
       <div class="card"><h3>Crear</h3><p class="small">Presupuesto en blanco de 12 meses con una cuenta de ingresos, una de costos y una de gastos, para completar en pantalla.</p><button class="btn" id="emNuevo">Crear presupuesto</button></div>
       <div class="card"><h3>Importar</h3><p class="small">Desde Excel (.xlsx) o CSV: reconoce las columnas, las podés reasignar y valida fila por fila antes de cargar.</p>
         <label class="btn" style="cursor:pointer;text-align:center;display:inline-block">Elegir archivo<input type="file" id="emImp" accept=".xlsx,.csv,.json,text/csv,application/json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden></label>
@@ -1159,7 +1159,7 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
   <div id="emImpBox" class="card" hidden>
     <div class="prevbar"><h3>Importar presupuesto</h3><button class="btn alt" id="emImpCan">Cancelar</button></div>
     <p class="small" id="emImpArch"></p>
-    <div class="row" id="emHojaBox" style="gap:12px;flex-wrap:wrap;margin:0 0 10px"><label id="emHojaL">Hoja del libro<select id="emHoja"></select></label><label>Fila de encabezados<input type="number" id="emEnc" min="1" step="1" style="width:90px"></label><p class="note" style="margin:0;align-self:end">Se detecta la primera fila con meses; cambiala si los encabezados están en otra fila.</p></div>
+    <div class="row" id="emHojaBox" style="gap:12px;flex-wrap:wrap;margin:0 0 10px"><label id="emHojaL">Hoja del libro<select id="emHoja"></select></label><label>Fila de encabezados<input type="number" id="emEnc" min="1" step="1" style="width:90px"></label><label>Números escritos como<select id="emImpFmt"><option value="es-AR">1.234,56 (coma decimal)</option><option value="punto">1,234.56 (punto decimal)</option></select></label><p class="note" style="margin:0;align-self:end">Se detecta la primera fila con meses; cambiala si los encabezados están en otra fila.</p></div>
     <div class="two">
       <div><p class="small" style="margin:0 0 6px"><b>Columnas reconocidas.</b> Cambiá la asignación si alguna quedó mal.</p><div class="scroll"><table class="stack" id="emMap"><thead><tr><th style="text-align:left">Dato</th><th style="text-align:left">Columna del archivo</th></tr></thead><tbody></tbody></table></div><p class="small" id="emMeses"></p></div>
       <div id="emSup"><p class="small" style="margin:0 0 6px"><b>Supuestos del presupuesto que el archivo no trae.</b> Se usan en todos los meses; revisalos.</p>
@@ -1176,7 +1176,7 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
     <div class="prevbar"><p class="small" id="emInfo" style="margin:0"></p><span><button class="btn alt" id="emJson">Descargar JSON</button> <button class="btn alt" id="emVolver">Volver al inicio</button></span></div>
     <div class="tabsr" id="emPasos"><button aria-pressed="true" data-p="pre">1. Presupuesto</button><button aria-pressed="false" data-p="val">2. Validación</button><button aria-pressed="false" data-p="exp">3. Exposición</button><button aria-pressed="false" data-p="esc">4. Escenarios</button><button aria-pressed="false" data-p="res">5. Resultados</button></div>
     <div id="emP-pre"><p class="note" style="margin:0 0 8px">Editá los montos, el tipo de cada cuenta y su exposición. Los cambios se guardan en este navegador; para ver el efecto hay que volver a calcular los escenarios.</p>
-      <div class="row" style="gap:12px;flex-wrap:wrap;margin-bottom:8px"><label>Nombre<input id="emNom" maxlength="80"></label><label>Unidad<input id="emUnid" maxlength="40"></label><label>Caja inicial<input type="number" id="emCaja" step="any"></label></div>
+      <div class="row" style="gap:12px;flex-wrap:wrap;margin-bottom:8px"><label>Nombre<input id="emNom" maxlength="80"></label><label>Unidad<input id="emUnid" maxlength="40"></label><label>Caja inicial<input type="number" id="emCaja" step="any"></label><span id="emGuard" class="small mute" role="status" style="align-self:end"></span><label>Números escritos como<select id="emFmt"><option value="es-AR">1.234,56 (coma decimal)</option><option value="punto">1,234.56 (punto decimal)</option></select></label></div>
       <div class="scroll"><table class="stack" id="emEd"><thead></thead><tbody></tbody></table></div>
       <p style="margin:8px 0 0"><button class="btn alt" id="emAdd">Agregar cuenta</button></p></div>
     <div id="emP-val" hidden><div id="emVal"></div></div>
@@ -1195,7 +1195,7 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
     <div id="emP-res" hidden>
       <p class="msg info" id="emEstado"></p>
       <div class="tabsr" id="emResT"><button aria-pressed="true" data-r="res">Resumen</button><button aria-pressed="false" data-r="rsl">Resultados</button><button aria-pressed="false" data-r="caja">Caja</button><button aria-pressed="false" data-r="sen">Sensibilidad</button></div>
-      <div id="emR-res"><div class="scroll"><table class="stack" id="emRes"><thead><tr><th style="text-align:left">Escenario</th><th>EBITDA total</th><th>Margen EBITDA</th><th>Caja mínima</th><th>Mes de la caja mínima</th><th>Financiación necesaria</th><th>Caja final</th></tr></thead><tbody></tbody></table></div>
+      <div id="emR-res"><div class="scroll"><table class="stack" id="emRes"><thead><tr><th style="text-align:left">Escenario</th><th>EBITDA total</th><th>Margen EBITDA</th><th>Caja mínima</th><th>Mes de la caja mínima</th><th>Necesidad máxima de financiación según escenario</th><th>Caja final</th></tr></thead><tbody></tbody></table></div>
         <p class="note">Financiación necesaria: lo que habría que conseguir para que la caja no quede negativa en ningún mes, con los supuestos del escenario.</p></div>
       <div id="emR-rsl" hidden><div class="scroll"><table class="stack" id="emCmp"><thead><tr><th>Escenario</th><th>EBITDA total</th><th>Margen</th><th>Caja final</th><th>Caja final en US$</th><th>Por cobrar</th><th>Por pagar</th><th>EBITDA descontada la inflación</th></tr></thead><tbody></tbody></table></div><p class="note">Las identidades de caja, cuentas por cobrar y cuentas por pagar se verifican mes a mes. Impuestos no incluidos: los montos se cargan sin IVA.</p><div class="card"><h3>EBITDA mensual</h3><p class="note">Ingresos menos costos y gastos, antes de intereses.</p><div class="cv"><canvas id="emC2"></canvas></div></div></div>
       <div id="emR-caja" hidden><div class="card"><h3>Caja al cierre de cada mes</h3><p class="note" id="emUni"></p><div class="cv"><canvas id="emC1"></canvas></div></div></div>
@@ -1213,7 +1213,7 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
     <p class="msg" id="ycAge"></p>
     <div class="estado" id="ycFechas"></div>
     <div class="tiles" id="ycTiles"></div>
-    <div class="card" id="ycHistBox" hidden style="margin-bottom:16px"><h3>Forma de la curva en el tiempo</h3><p class="note">Tasa fija a 3 meses, al plazo largo y su diferencia, día a día desde que el actualizador toma precios automáticos. Si la pendiente pasa a negativa, la curva se invirtió.</p><div class="cv sm"><canvas id="ycC5"></canvas></div></div>
+    <div class="card" id="ycHistBox" hidden style="margin-bottom:16px"><h3>Pendiente de rendimientos en el tiempo</h3><p class="note">Tasa fija a 3 meses, al plazo largo y su diferencia, día a día desde que el actualizador toma precios automáticos. Si la pendiente pasa a negativa, la curva se invirtió.</p><div class="cv sm"><canvas id="ycC5"></canvas></div></div>
   </div>
   <div id="finRf" hidden>
     <div class="two">
@@ -1270,7 +1270,7 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
       <div id="ctMsg"></div>
     </div>
   </div></div>
-    <div id="estBo" hidden><h3 style="margin:0 0 6px">Precio de un bono según su tasa</h3><p class="note" style="margin:0 0 10px">Calculadora: con un cupón, una tasa y un plazo que elegís, muestra el precio del bono y cuánto cambia si se mueve la tasa. Usa los valores que cargás, no precios de mercado.</p>
+    <div id="estBo" hidden><h3 style="margin:0 0 6px">Valuación y sensibilidad de bonos</h3><p class="note" style="margin:0 0 10px">Calculadora: con un cupón, una tasa y un plazo que elegís, muestra el precio del bono y cuánto cambia si se mueve la tasa. Usa los valores que cargás, no precios de mercado.</p>
   <div id="finBo" class="grid">
     <div class="ctl"><label>Cupón anual (%) <output id="boCo"></output><input type="range" id="boC" min="0" max="20" step="0.25" value="8"></label><label>Tasa interna de retorno (% anual) <output id="boYo"></output><input type="range" id="boY" min="0.5" max="30" step="0.25" value="10"></label><label>Años al vencimiento <output id="boTo"></output><input type="range" id="boT" min="0.5" max="30" step="0.5" value="5"></label><label>Pagos por año<select id="boF"><option value="1">1</option><option value="2" selected>2</option><option value="4">4</option></select></label><label>Cambio de tasa a evaluar (pp) <output id="boSo"></output><input type="range" id="boS" min="-5" max="5" step="0.25" value="1"></label></div>
     <div><div class="tiles" id="boTiles"></div><div class="card"><h3>Precio según la tasa</h3><div class="cv"><canvas id="boCh"></canvas></div></div></div>
@@ -1387,6 +1387,6 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
 <script src="app13.js"></script>
 <script src="app14.js"></script>
 <script src="app16.js"></script>
-<script src="app15.js"></script>
+<script src="estado_publico.js"></script><script src="app15.js"></script>
 </body>
 </html>

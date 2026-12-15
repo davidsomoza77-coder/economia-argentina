@@ -22,7 +22,12 @@ from actualizar_datos import descargar  # noqa: E402
 
 ARCH = os.path.join(HERE, "mercado.js")
 TABLA = os.path.join(HERE, "motor", "instrumentos_mercado.json")
-D912 = "https://data912.com/historical/bonds/{ticker}"
+D912 = "https://data912.com/historical/bonds/{ticker}"  # histórico OHLC: solo bonos (no tiene letras ni BONCAP)
+# Revisión 15 (169): las letras y los BONCAP se toman de la cotización en vivo de data912 (letras en arg_notes, BONCAP en arg_bonds),
+# que no informa la fecha de la rueda. La fecha se asigna por la descarga: solo si corre después del cierre de un día hábil y solo
+# para los instrumentos con volumen operado ese día. Antes del cierre, o en un día inhábil, no se toma ningún precio «del día».
+D912_VIVO = ["https://data912.com/live/arg_notes", "https://data912.com/live/arg_bonds"]
+HORA_POSCIERRE = dt.time(17, 30)  # BYMA cierra la negociación de renta fija a las 17; margen para el cierre de la rueda
 A3 = ("https://apicem.matbarofex.com.ar/api/v2/closing-prices?product=DLR&segment=Monedas&type=FUT&excludeEmptyVol=false"
       "&from={desde}&to={hasta}&page=1&pageSize=100&sortDir=ASC&market=ROFX")
 BCRA5 = "https://api.bcra.gob.ar/estadisticas/v4.0/monetarias/5?desde={desde}&hasta={hasta}&limit=100&offset=0"
@@ -205,6 +210,8 @@ def CALV():
 
 
 def historia_curva(M):
+    if not M.get("fechaBonos") or not M.get("fija"):
+        return M.get("historia", [])
     f = forma_curva(M["fija"], dt.date.fromisoformat(M["fechaBonos"]))
     h = [{k: v for k, v in x.items() if k != "fut1"} for x in M.get("historia", []) if x.get("fecha") != M["fechaBonos"]]
     h.append({"fecha": M["fechaBonos"], **f})
@@ -235,36 +242,75 @@ def json_de(url, simular):
     return json.loads(body.decode("utf-8"))
 
 
+def cierres_en_vivo(listas, tickers, rueda):
+    """{ticker: (rueda, último precio)} para los instrumentos con precio y volumen operado; lista de los que no operaron."""
+    cierres, sin_op = {}, []
+    for reg in listas:
+        for r in reg if isinstance(reg, list) else []:
+            if not isinstance(r, dict) or r.get("symbol") not in tickers:
+                continue
+            c, v, q = r.get("c"), r.get("v"), r.get("q_op")
+            if isinstance(c, (int, float)) and c > 0 and ((isinstance(v, (int, float)) and v > 0) or (isinstance(q, (int, float)) and q > 0)):
+                cierres[r["symbol"]] = (rueda, float(c))
+            else:
+                sin_op.append(r["symbol"])
+    return cierres, sorted(set(sin_op) - set(cierres))
+
+
+def _estado(codigo, motivo, rueda=None, descarga=None, metodo=None, ultimo=None):
+    return {"codigo": codigo, "estado": {0: "actualizado", 1: "se conserva el último válido", 2: "sin dato válido"}[codigo] if codigo or rueda else "sin rueda nueva",
+            "motivo": motivo, "rueda": rueda, "descarga": descarga, "metodo_fecha": metodo, "ultimo_valido": ultimo}
+
+
 def main(argv):
     simular = argv[argv.index("--simular") + 1] if "--simular" in argv else None
-    hoy = dt.date.fromisoformat(argv[argv.index("--hoy") + 1]) if "--hoy" in argv else dt.date.today()
+    if "--ahora" in argv:
+        ahora = dt.datetime.fromisoformat(argv[argv.index("--ahora") + 1])
+    else:
+        try:
+            from zoneinfo import ZoneInfo
+            ahora = dt.datetime.now(ZoneInfo("America/Argentina/Buenos_Aires")).replace(tzinfo=None)
+        except Exception:  # noqa: BLE001
+            ahora = dt.datetime.utcnow() - dt.timedelta(hours=3)
+    hoy = dt.date.fromisoformat(argv[argv.index("--hoy") + 1]) if "--hoy" in argv else ahora.date()
     ruta = argv[argv.index("--archivo") + 1] if "--archivo" in argv else ARCH
-    M = leer_actual(ruta); tabla = json.load(open(TABLA, encoding="utf-8")); avisos, partes = [], 0
+    M = leer_actual(ruta); tabla = json.load(open(TABLA, encoding="utf-8")); avisos = []
     cal = Calendario(json.load(open(argv[argv.index("--calendario") + 1], encoding="utf-8"))) if "--calendario" in argv else Calendario()
-    # tasa fija: cierre de cada instrumento verificado con la fecha de su rueda
-    try:
-        cierres, fallas = {}, 0
-        for ins in tabla["fija"]:
-            if not ins.get("verificado"):
-                continue
-            try:
-                cierres[ins["ticker"]] = ultimo_cierre(json_de(D912.format(ticker=ins["ticker"]), simular))
-            except Exception:  # noqa: BLE001
-                fallas += 1
-        if fallas:
-            avisos.append(f"tasa fija: {fallas} instrumentos sin respuesta de la fuente")
-        rueda, fija, av = tasa_fija(cierres, tabla, cal); avisos += av
-        if len(fija) < 4:
-            raise RuntimeError(f"solo {len(fija)} instrumentos con precio y fecha de la misma rueda (mínimo 4)")
-        if rueda > hoy:
-            raise RuntimeError(f"fecha de rueda {rueda} posterior a la descarga")
-        M.setdefault("fechaManual", M["fechaBonos"]); M.setdefault("fuenteManual", M["fuenteBonos"])  # las curvas CER y en dólares conservan su foto
-        M.update(fija=fija, fechaBonos=rueda.isoformat(), descargaBonos=hoy.isoformat(), fijaAuto=True,
-                 fuenteBonos=f"cierres de la rueda del {rueda.strftime('%d/%m/%Y')} (data912.com, descargados el {hoy.strftime('%d/%m/%Y')}); TIR con el pago final verificado, liquidación T+1 hábil y calendario de feriados")
-        partes += 1
-    except Exception as e:  # noqa: BLE001
-        avisos.append("tasa fija: queda la foto anterior (" + str(e)[:160] + ")")
-    # futuros
+    est = {}
+    # tasa fija: cotización en vivo, con fecha asignada por una descarga posterior al cierre de un día hábil
+    ult_fija = M.get("fechaBonos")
+    if not cal.habil(ahora.date()):
+        est["tasa_fija"] = _estado(0, f"el {ahora.date().strftime('%d/%m/%Y')} no es día hábil: no hubo rueda; sigue la del {ult_fija}", None, hoy.isoformat(), None, ult_fija)
+    elif ahora.time() < HORA_POSCIERRE:
+        est["tasa_fija"] = _estado(0, f"descarga a las {ahora.strftime('%H:%M')}, antes del cierre: no se toma un precio del día; sigue la rueda del {ult_fija}", None, hoy.isoformat(), None, ult_fija)
+    else:
+        try:
+            rueda = ahora.date(); tickers = {i["ticker"] for i in tabla["fija"] if i.get("verificado")}; listas, fallas = [], 0
+            for u in D912_VIVO:
+                try:
+                    listas.append(json_de(u, simular))
+                except Exception:  # noqa: BLE001
+                    fallas += 1
+            if fallas == len(D912_VIVO):
+                raise RuntimeError("data912 no respondió")
+            cierres, sin_op = cierres_en_vivo(listas, tickers, rueda)
+            if sin_op:
+                avisos.append(f"tasa fija: sin operaciones en la rueda del {rueda.strftime('%d/%m/%Y')} (no se publica un precio sin evidencia del día): " + ", ".join(sin_op))
+            faltan = sorted(tickers - set(cierres) - set(sin_op))
+            if faltan:
+                avisos.append("tasa fija: la fuente no informa " + ", ".join(faltan))
+            ru, fija, av = tasa_fija(cierres, tabla, cal); avisos += av
+            if len(fija) < 4:
+                raise RuntimeError(f"solo {len(fija)} instrumentos con precio y volumen de la rueda (mínimo 4)")
+            M.setdefault("fechaManual", M["fechaBonos"]); M.setdefault("fuenteManual", M["fuenteBonos"])  # las curvas CER y en dólares conservan su foto
+            M.update(fija=fija, fechaBonos=rueda.isoformat(), descargaBonos=ahora.isoformat(timespec="minutes"), fijaAuto=True, metodoFechaBonos="asignada por la descarga",
+                     fuenteBonos=f"último precio de la rueda del {rueda.strftime('%d/%m/%Y')} (data912.com, cotización descargada a las {ahora.strftime('%H:%M')}, después del cierre; la fecha la asigna la descarga y solo entran instrumentos con volumen operado ese día); TIR con el pago final verificado, liquidación T+1 hábil y calendario de feriados")
+            est["tasa_fija"] = _estado(0, f"{len(fija)} instrumentos con volumen operado", rueda.isoformat(), ahora.isoformat(timespec="minutes"), "asignada por la descarga poscierre", rueda.isoformat())
+        except Exception as e:  # noqa: BLE001
+            avisos.append("tasa fija: queda la foto anterior (" + str(e)[:160] + ")")
+            est["tasa_fija"] = _estado(1 if ult_fija else 2, str(e)[:200], None, hoy.isoformat(), None, ult_fija)
+    # futuros: A3 informa la fecha de cada precio de ajuste
+    ult_fut = M.get("fechaFut")
     try:
         j = json_de(A3.format(desde=(hoy - dt.timedelta(days=7)).isoformat(), hasta=hoy.isoformat()), simular)
         dia, fut = futuros((j.get("data") if isinstance(j, dict) else None) or [], cal)
@@ -272,8 +318,10 @@ def main(argv):
             raise RuntimeError(f"solo {len(fut)} contratos con precio de ajuste")
         if any(b[2] < a[2] * 0.97 for a, b in zip(fut, fut[1:])):
             raise RuntimeError("precios de ajuste incoherentes entre vencimientos")
+        if dt.date.fromisoformat(dia) > hoy:
+            raise RuntimeError(f"rueda {dia} posterior a la descarga")
         M.update(fut=fut, fechaFut=dia, descargaFut=hoy.isoformat(), fuenteFut=f"precios de ajuste de A3 Mercados de la rueda del {dt.date.fromisoformat(dia).strftime('%d/%m/%Y')}")
-        partes += 1
+        est["futuros"] = _estado(0, f"{len(fut)} contratos" + ("" if dia != ult_fut else "; la última rueda informada es la misma que la anterior"), dia, hoy.isoformat(), "informada por la fuente", dia)
         try:
             jb = json_de(BCRA5.format(desde=(hoy - dt.timedelta(days=10)).isoformat(), hasta=hoy.isoformat()), simular)
             res = jb.get("results") or []
@@ -282,23 +330,32 @@ def main(argv):
             if not ult:
                 raise RuntimeError(f"el BCRA no publicó el mayorista del {dia}: no se mezcla con un spot de otra fecha")
             M.update(spot=float(ult[0]["valor"]), spotFecha=dia, fuenteFut=M["fuenteFut"] + f"; spot: mayorista A3500 del {dia[8:10]}/{dia[5:7]}/{dia[:4]} (BCRA)")
+            est["spot"] = _estado(0, "mayorista A3500 de la misma rueda", dia, hoy.isoformat(), "informada por la fuente", dia)
         except Exception as e:  # noqa: BLE001
             M["spotFecha"] = M.get("spotFecha") or "desconocida"
             avisos.append("spot mayorista: queda el anterior, con su fecha (" + str(e)[:140] + ")")
+            est["spot"] = _estado(1, str(e)[:200], None, hoy.isoformat(), None, M.get("spotFecha"))
     except Exception as e:  # noqa: BLE001
         avisos.append("futuros: queda la foto anterior (" + str(e)[:160] + ")")
+        est["futuros"] = _estado(1 if ult_fut else 2, str(e)[:200], None, hoy.isoformat(), None, ult_fut)
+        est["spot"] = _estado(1 if M.get("spotFecha") else 2, "sin futuros nuevos no se actualiza el spot de referencia", None, hoy.isoformat(), None, M.get("spotFecha"))
     # Revisión 14 (160): historias separadas. La curva se registra con la fecha de su rueda de bonos y los futuros y el spot con la
     # suya; una actualización de bonos no toca la rueda de futuros. Las vistas conjuntas unen fechas de forma explícita.
     M["historia"] = historia_curva(M)
     M["historiaFut"] = historia_futuros(M)
     M["calendario"] = {"version": CALV(), "provisionales": sorted({p for f in M["fija"] if len(f) > 5 and f[5].startswith("calendario provisional") for p in f[5].split()[-1].split(",")})}
     M["avisos"] = avisos
+    codigo = max(v["codigo"] for v in est.values())
+    M["estadoMercado"] = {"corrida": ahora.isoformat(timespec="minutes"), "codigo": codigo, "partes": est}
     escribir(M, ruta)
     if os.path.abspath(ruta) == os.path.abspath(ARCH):  # mercado.js es parte de la identidad de los datos: se recalcula el manifiesto
         import reconstruir
         reconstruir.escribir_manifiesto_datos()
-    print(f"Mercado: {partes} de 2 partes actualizadas" + ("; " + " | ".join(avisos) if avisos else "."))
-    return 0 if partes == 2 and not avisos else 1 if partes else 2
+    print("Mercado: " + "; ".join(f"{k} {v['estado']}" + (f" ({v['motivo']})" if v["motivo"] else "") for k, v in est.items()) + (" | " + " | ".join(avisos) if avisos else ""))
+    if os.environ.get("GITHUB_OUTPUT") and "--simular" not in argv:
+        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+            f.write(f"mercado={codigo}\n")
+    return codigo
 
 
 if __name__ == "__main__":

@@ -2,12 +2,18 @@
 # Corre con cada cambio en la rama principal, a mano, y al terminar la actualización diaria de datos (los envíos que hace
 # esa corrida no disparan otros flujos por sí solos). Publica solo la carpeta que arma armar_sitio.py y, antes, verifica el
 # contenido del repositorio contra el manifiesto sellado: si no coincide, no publica y el sitio queda en la versión anterior.
+# Revisión 15 (170): después de publicar compara lo que sirve el sitio con lo publicado. Para volver atrás se corre a mano con
+# el commit de un release aprobado anterior: pasa por la misma verificación.
 name: publicar-sitio
 
 on:
   push:
     branches: ["main"]
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Commit o rama a publicar (para volver a un release aprobado anterior, indicá su commit)"
+        default: main
   workflow_run:
     workflows: ["actualizar-datos"]
     types: [completed]
@@ -31,7 +37,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ inputs.ref || 'main' }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
@@ -46,3 +52,5 @@ jobs:
       - name: Publicar en GitHub Pages
         id: despliegue
         uses: actions/deploy-pages@v4
+      - name: Verificar lo servido contra lo publicado
+        run: python verificar_servido.py "${{ steps.despliegue.outputs.page_url }}" _sitio

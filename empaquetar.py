@@ -23,9 +23,9 @@ import fnmatch, hashlib, json, os, sys, time, zipfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 RAIZ = "ecoarg"
 REGISTROS = json.load(open(os.path.join(HERE, "operacion.json"), encoding="utf-8")).get("registros_operativos", {}).get("archivos", [])
-EXCLUIR = REGISTROS + ["motor/.servicio_token", "motor/asistente_uso.jsonl", "motor/asistente.json", "evidencia_corrida.json.tmp", "__pycache__/*", "motor/cache/*", "*.staging", ".tmp_lab_*", "*/.tmp_lab_*", "*/__pycache__/*", "*.pyc", ".actualizar.lock", "staging/*", "*.zip", "eph_aglo.json", "eph_series.json", ".DS_Store", "eph_raw/*", "manifiesto.json", ".git/*", "_sitio/*"]
+EXCLUIR = REGISTROS + ["motor/.servicio_token", "motor/asistente_uso.jsonl", "motor/asistente.json", "evidencia_corrida.json.tmp", "__pycache__/*", "motor/cache/*", "*.staging", ".tmp_lab_*", "*/.tmp_lab_*", "*/__pycache__/*", "*.pyc", ".actualizar.lock", "staging/*", "*.zip", "eph_aglo.json", "eph_series.json", ".DS_Store", "eph_raw/*", "manifiesto.json", ".git/*", "_sitio/*", ".venv/*"]
 REQUERIDOS = ["index.html", "data.js", "catalogo.js", "manifiesto_datos.js", "catalogo_series.json", "actualizar_datos.py", "reconstruir.py", "empaquetar.py",
-              "requirements.txt", "auditar_historia.py", "observar_corrida.py", "auditar_sincronizacion.py", ".github/workflows/actualizar_datos.yml", ".github/workflows/pruebas.yml", ".github/workflows/publicar_sitio.yml", "armar_sitio.py", "tests/run_tests.js", "tests/test_actualizar.py",
+              "requirements.txt", "auditar_historia.py", "observar_corrida.py", "auditar_sincronizacion.py", ".github/workflows/actualizar_datos.yml", ".github/workflows/pruebas.yml", ".github/workflows/publicar_sitio.yml", "armar_sitio.py", "verificar_servido.py", "motor/iniciar_motor_windows.bat", "estado_publico.js", "tests/run_tests.js", "tests/test_actualizar.py",
               "tests/test_motor.py", "operacion.json", "laboratorio_series.js", "motor/series_temporales.py", "motor/exportar_series.js", "motor/laboratorio.json",
               "motor/compat.py", "motor/estimar.py", "motor/cointegracion.py", "motor/cointegracion.json", "cointegracion_resultados.js", "requirements.lock",
               "tests/test_cointegracion.py", "tests/test_operacion.py", "tests/correr_todo.py", "inventario.py", "estado_actualizacion.py", "motor/montecarlo_johansen.py", "motor/montecarlo_johansen.json",
@@ -52,7 +52,7 @@ def excluido(rel):
 def archivos(base=HERE):
     out = []
     for d, sub, fs in os.walk(base):
-        sub[:] = sorted(s for s in sub if s not in ("__pycache__", "staging", "eph_raw", ".git", "_sitio"))
+        sub[:] = sorted(s for s in sub if s not in ("__pycache__", "staging", "eph_raw", ".git", "_sitio", ".venv"))
         for f in sorted(fs):
             rel = os.path.relpath(os.path.join(d, f), base).replace(os.sep, "/")
             if not excluido(rel):

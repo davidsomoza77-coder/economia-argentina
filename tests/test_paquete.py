@@ -106,7 +106,7 @@ regs = json.load(open(os.path.join(copia2, "operacion.json"), encoding="utf-8"))
 check("117 · los registros operativos no tienen huella en el manifiesto y se nombran como no sellados", not any(x in dec2 for x in regs) and m2["paquete"]["registros_operativos"]["archivos"] == regs
       and all(x in dec2 for x in ("inventario.json", "inventario.md", "evidencia_corrida.json")), [x for x in regs if x in dec2])
 zbytes = open(zip2, "rb").read()
-r = py("estado_actualizacion.py", "datos=0", "arima=0", "vecm=0", "paquete=0", "despliegue=0")
+r = py("estado_actualizacion.py", "datos=0", "mercado=0", "arima=0", "vecm=0", "paquete=0", "despliegue=0")
 e_int = json.load(open(os.path.join(copia2, "estado_actualizacion.json"), encoding="utf-8"))
 r2 = py("empaquetar.py", "--verificar", copia2)
 check("117 · escribir el estado integral y la bitácora después de sellar no modifica el artefacto: la carpeta y el ZIP siguen verificando",
@@ -114,7 +114,7 @@ check("117 · escribir el estado integral y la bitácora después de sellar no m
       and e_int["artefacto"]["paquete_id"] == m2["paquete"]["id"], (r.stdout[-300:], r2.stdout[-300:], e_int.get("verificacion_posterior")))
 r = py("estado_actualizacion.py", "--despliegue", "verificacion=0", "push=1")
 dl = json.loads(open(os.path.join(copia2, "registro_despliegues.jsonl"), encoding="utf-8").read().splitlines()[-1])
-r3 = py("estado_actualizacion.py", "datos=0", "arima=0", "vecm=0", "paquete=0", f"despliegue={r.returncode}")
+r3 = py("estado_actualizacion.py", "datos=0", "mercado=0", "arima=0", "vecm=0", "paquete=0", f"despliegue={r.returncode}")
 e3 = json.load(open(os.path.join(copia2, "estado_actualizacion.json"), encoding="utf-8"))
 check("117 · un fallo del push se registra fuera del artefacto con el ID y el hash del manifiesto, y el estado integral es fallo con esa causa",
       r.returncode == 2 and dl["paquete_id"] == m2["paquete"]["id"] and len(dl["sha256_manifiesto"]) == 64 and "push" in dl["causa"] and r3.returncode == 2 and "push" in e3["componentes"]["despliegue"]["causa"], (dl, e3["componentes"]["despliegue"]))
@@ -150,7 +150,7 @@ check("118 · después de un cambio y un nuevo sello, la atestación anterior ya
 print("117 · vuelta atrás y verificación posterior")
 rels = sorted(d for d in os.listdir(os.path.join(copia2, "releases")) if d[:1].isdigit())
 open(os.path.join(copia2, "releases", "ACTUAL"), "w").write(rels[-2])
-r = py("estado_actualizacion.py", "datos=0", "arima=0", "vecm=0", "paquete=0", "despliegue=0"); e4 = json.load(open(os.path.join(copia2, "estado_actualizacion.json"), encoding="utf-8"))
+r = py("estado_actualizacion.py", "datos=0", "mercado=0", "arima=0", "vecm=0", "paquete=0", "despliegue=0"); e4 = json.load(open(os.path.join(copia2, "estado_actualizacion.json"), encoding="utf-8"))
 c4, e4b, t4 = errores_vinculo()
 check("117 · una vuelta atrás posterior al sello hace fallar la verificación posterior del estado integral y el vínculo de la atestación",
       r.returncode == 2 and "verificación posterior" in e4["componentes"]["paquete"]["causa"] and c4 == 1 and any("la atestación es del release" in x or "otro manifiesto" in x for x in e4b), (e4["componentes"]["paquete"], t4[-300:]))
