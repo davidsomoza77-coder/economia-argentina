@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-15 18:31:47",
+ "generado": "2026-12-15 18:32:15",
  "dependencias": {
   "python": "3.13.18",
   "numpy": "2.5.3",
@@ -34631,13 +34631,13 @@
  "nota": "Si entradas_eph o entradas_series_crudos están vacías, el manifiesto certifica la integridad de las salidas pero no que se hayan reconstruido desde crudos.",
  "paquete": {
   "raiz": "ecoarg",
-  "generado": "2026-12-15 18:31:47",
+  "generado": "2026-12-15 18:32:16",
   "release_datos": "20261215T153321",
   "id_datos": "ae55c9dd89446517a7af",
   "archivos": {
    ".gitignore": {
-    "bytes": 69,
-    "sha256": "caca8d0c9b90fedd52b3dbb620c476c054bad832858e2487915607a0ee70470d"
+    "bytes": 82,
+    "sha256": "78f2414ca9beb56e66633d6099b460168b9dee15e2eec4a0adccb759a1ade4d3"
    },
    "actualizar_datos.py": {
     "bytes": 53075,
@@ -34861,11 +34861,11 @@
    },
    "inventario.json": {
     "bytes": 6310,
-    "sha256": "5d5217151f9216be1294927896f9bc9e8ec6b9a83175e36c59f4f2300c4fbe1b"
+    "sha256": "f3c93b84a92700d87a8716a930daf8ba1d3cb7acf9d5d89d7ef53cce9728c3c3"
    },
    "inventario.md": {
     "bytes": 1625,
-    "sha256": "bcfaac1e01a9ffd6ed2d90f65fa951dee5c544b919a2b80d2f82d07dec216a76"
+    "sha256": "dd0e699412654fa84d2980bf22e966c73fde1aeeadce8aef3c6d28f7484d2b78"
    },
    "inventario.py": {
     "bytes": 18307,
@@ -66976,7 +66976,7 @@
     "sha256": "8c2def024c1bf31aacf3624ae3c4d701269b4ec3dc765c04830839f0d36b2d9e"
    }
   },
-  "id": "e2d953d049fd3eb1de07",
+  "id": "686b93ca6dfca087bf4c",
   "registros_operativos": {
    "archivos": [
     "bitacora_corridas.jsonl",
