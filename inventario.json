@@ -1,0 +1,270 @@
+{
+ "generado": "2026-12-15T12:08:22",
+ "release_datos": "20261214T151201",
+ "id_datos": "f699f999084fa473755f",
+ "corrida_evidencia": "20261214T151201",
+ "series": {
+  "actualizador": 510,
+  "certificadas_ultimo_release": 510,
+  "degradadas_ultimo_release": 0,
+  "universo_reconcilia": true,
+  "por_fuente": {
+   "datosgob": 335,
+   "bcra": 149,
+   "argdatos": 4,
+   "fred": 2,
+   "bcracamb": 20
+  },
+  "vigencia_indicador": {
+   "vigente": 509,
+   "indicador discontinuado": 1
+  },
+  "data_js": 512,
+  "data_js_con_datos": 512,
+  "plataforma_con_datos": 585,
+  "derivadas_con_datos": 79,
+  "nota": "actualizador = series del catálogo que se descargan y auditan; data_js = todas las series publicadas (incluye EPH, cargas manuales y derivadas guardadas); plataforma = lo que ve el navegador, con las derivadas que calcula"
+ },
+ "auditoria": {
+  "periodos_comparados": 61103,
+  "denominadores": {
+   "esperados": 61114,
+   "comparados": 61103,
+   "omitidos": 0,
+   "retenidos": 0,
+   "excluidos": 1933,
+   "sin_explicar": 0
+  }
+ },
+ "fred": {
+  "consultas": 2,
+  "ok": 2,
+  "fallas": 0,
+  "series_fallidas": []
+ },
+ "modelos": {
+  "arima": {
+   "motor": "2.1.0",
+   "datos": "f699f999084fa473755f",
+   "statsmodels": "0.15.0",
+   "clasificacion": "éxito",
+   "especificaciones": {
+    "infm": {
+     "estado": "vigente",
+     "huella_insumos": "e2aa0f0ad15d5d894bb04062c256fc60",
+     "huella_resultado": "9d657a4895fce0694848823bdce54ac3"
+    },
+    "infnuc": {
+     "estado": "vigente",
+     "huella_insumos": "086582dd7dbeb4bba0126089170b4868",
+     "huella_resultado": "cd78a5b184db09d07cf263fb22d35385"
+    },
+    "emae": {
+     "estado": "vigente",
+     "huella_insumos": "44f81ced4acb1cc4712ac2f47714909e",
+     "huella_resultado": "ced5f6ad1dfcc07fba92def9f028458c"
+    },
+    "ipi": {
+     "estado": "vigente",
+     "huella_insumos": "bdc564cdca7bc9c7897060b7069178a5",
+     "huella_resultado": "c41453135c39f4b4aa6071e7c0eae5de"
+    },
+    "expo": {
+     "estado": "vigente",
+     "huella_insumos": "02f00197ef156455d3cd65cb81c128e5",
+     "huella_resultado": "63b79502a9db4a61b1518e0343920ae1"
+    },
+    "badlar": {
+     "estado": "vigente",
+     "huella_insumos": "1cd44b24c2d16f6be51031753baddf58",
+     "huella_resultado": "03d89f5b3940791569e70d4bd53d1e9b"
+    },
+    "pibr": {
+     "estado": "vigente",
+     "huella_insumos": "29ee828047cef11a71611128a32118d6",
+     "huella_resultado": "69cf509372f907dcf0e5cfd0abbc41c4"
+    },
+    "desoc": {
+     "estado": "vigente",
+     "huella_insumos": "6db7f168d6291e4ffe337d6400ebd642",
+     "huella_resultado": "0c3886a32b72a20411e5da9583889e04"
+    }
+   }
+  },
+  "cointegracion": {
+   "version": "1.2.0",
+   "datos": "f699f999084fa473755f",
+   "clasificacion": "éxito",
+   "especificaciones": {
+    "ccl_mep": {
+     "estado": "vigente",
+     "rango": 1,
+     "robusto": true,
+     "orientacion": "VECM",
+     "huella_insumos": "d4fa7fcbc349866d2c912915e14ec4dc",
+     "huella_resultado": "afd93e6a902afe597f93ecbca532576c"
+    },
+    "tasas": {
+     "estado": "vigente",
+     "rango": 0,
+     "robusto": false,
+     "orientacion": "exploratorio",
+     "huella_insumos": "80a050e037028297177463a6362971a7",
+     "huella_resultado": "5b2017f0eb7745962b3e20255af77f71"
+    },
+    "ppp": {
+     "estado": "vigente",
+     "rango": 0,
+     "robusto": true,
+     "orientacion": "exploratorio",
+     "huella_insumos": "5d4dc3ebd2d11f31ef136ebba3a8fde2",
+     "huella_resultado": "e3932b3ac3e345859a3779e9b36335b2"
+    },
+    "dinero": {
+     "estado": "vigente",
+     "rango": 0,
+     "robusto": true,
+     "orientacion": "exploratorio",
+     "huella_insumos": "cd8033b166b9faaed83e5ce82bbed67f",
+     "huella_resultado": "8742d20b12666e8a5df6a79044bee9b4"
+    }
+   }
+  }
+ },
+ "pruebas": {
+  "fecha": "2026-12-15 11:21",
+  "python": "3.13.18",
+  "statsmodels": "0.15.0",
+  "suites": [
+   {
+    "suite": "cálculo (JavaScript)",
+    "pasaron": 301,
+    "fallaron": 0,
+    "codigo": 0,
+    "segundos": 12.2
+   },
+   {
+    "suite": "actualizador",
+    "pasaron": 69,
+    "fallaron": 0,
+    "codigo": 0,
+    "segundos": 22.1
+   },
+   {
+    "suite": "paquete y manifiesto",
+    "pasaron": 22,
+    "fallaron": 0,
+    "codigo": 0,
+    "segundos": 31.8
+   },
+   {
+    "suite": "contrastes con SciPy",
+    "pasaron": 4,
+    "fallaron": 0,
+    "codigo": 0,
+    "segundos": 2.2
+   },
+   {
+    "suite": "motor de series temporales",
+    "pasaron": 68,
+    "fallaron": 0,
+    "codigo": 0,
+    "segundos": 35.3
+   },
+   {
+    "suite": "cointegración y VECM",
+    "pasaron": 31,
+    "fallaron": 0,
+    "codigo": 0,
+    "segundos": 10.5
+   },
+   {
+    "suite": "contratos de resultados",
+    "pasaron": 65,
+    "fallaron": 0,
+    "codigo": 0,
+    "segundos": 23.7
+   },
+   {
+    "suite": "informes PDF y Excel",
+    "pasaron": 21,
+    "fallaron": 0,
+    "codigo": 0,
+    "segundos": 4.1
+   },
+   {
+    "suite": "servicio local y VECM configurable",
+    "pasaron": 42,
+    "fallaron": 0,
+    "codigo": 0,
+    "segundos": 46.2
+   },
+   {
+    "suite": "asistente y evaluación de 60 casos",
+    "pasaron": 17,
+    "fallaron": 0,
+    "codigo": 0,
+    "segundos": 1.6
+   },
+   {
+    "suite": "proveedor del asistente",
+    "pasaron": 15,
+    "fallaron": 0,
+    "codigo": 0,
+    "segundos": 2.1
+   },
+   {
+    "suite": "empresas, escenarios y contratos de dominio",
+    "pasaron": 41,
+    "fallaron": 0,
+    "codigo": 0,
+    "segundos": 1.1
+   },
+   {
+    "suite": "vintages",
+    "pasaron": 13,
+    "fallaron": 0,
+    "codigo": 0,
+    "segundos": 0.4
+   },
+   {
+    "suite": "foto de mercado",
+    "pasaron": 26,
+    "fallaron": 0,
+    "codigo": 0,
+    "segundos": 1.0
+   },
+   {
+    "suite": "aprobación técnica y publicación",
+    "pasaron": 40,
+    "fallaron": 0,
+    "codigo": 0,
+    "segundos": 0.9
+   },
+   {
+    "suite": "navegación (Chromium y WebKit) · WebKit",
+    "pasaron": 78,
+    "fallaron": 0,
+    "codigo": 0,
+    "segundos": 338.8
+   },
+   {
+    "suite": "navegación (Chromium y WebKit)",
+    "pasaron": 172,
+    "fallaron": 0,
+    "codigo": 0,
+    "segundos": 338.8
+   }
+  ],
+  "total_pasaron": 1025,
+  "total_fallaron": 0,
+  "completo": true,
+  "huellas": {
+   "codigo": "b581910271e37256",
+   "configuracion": "52d6d41896e43190",
+   "catalogo": "fb6dfb6c14dd0567",
+   "motor": "6bfd6b1056024e8f",
+   "interfaz": "82b0f0e27a886cf8"
+  }
+ }
+}

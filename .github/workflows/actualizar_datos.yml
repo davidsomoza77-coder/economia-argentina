@@ -1,0 +1,95 @@
+# Actualización diaria de las series de ECONOMÍA Argentina.
+# La corrida programada solo corre si la variable del repositorio ECOARG_PROGRAMACION_APROBADA vale "si": es una decisión del
+# responsable, separada de la evaluación técnica, y no depende de ningún contador de días (revisión 10). A mano corre siempre.
+# Cada componente (datos, ARIMA, VECM, paquete y despliegue) registra su código 0/1/2 y el paso final arma el estado integral:
+# si algo quedó degradado o falló, el trabajo termina en error con el detalle en el resumen (revisión 10, punto 108).
+# Revisión 11, punto 117: primero se sella el artefacto (evidencia, inventario de contenido y manifiesto, al final) y se verifica;
+# la atestación, el registro del despliegue, el estado integral y la bitácora se escriben después, fuera del artefacto, y
+# referencian el paquete por su identificador y el hash de su manifiesto. El estado integral vuelve a verificar que el artefacto
+# sellado no cambió.
+# Corre todos los días, descarga de las fuentes, publica un release si los datos pasan la validación y deja todo versionado en el
+# repositorio (crudos, registro, revisiones y releases). Si alguna serie falla o se rechaza, el trabajo termina en error y GitHub
+# avisa por mail a quien administra el repositorio; los datos publicados quedan en el último release válido.
+name: actualizar-datos
+
+on:
+  schedule:
+    - cron: "17 12 * * *"      # 09:17 de Buenos Aires
+  workflow_dispatch: {}         # también se puede correr a mano
+
+concurrency:
+  group: actualizar-datos
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  actualizar:
+    if: github.event_name == 'workflow_dispatch' || vars.ECOARG_PROGRAMACION_APROBADA == 'si'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Dependencias
+        run: pip install -r requirements.lock
+      - name: Pruebas antes de publicar
+        run: |
+          node tests/run_tests.js
+          python tests/test_actualizar.py
+          python tests/test_paquete.py
+      - name: Descarga, validación, auditoría histórica y publicación (corrida supervisada con bitácora)
+        id: act
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+        run: |
+          set +e
+          python observar_corrida.py
+          echo "datos=$(python observar_corrida.py --codigo)" >> "$GITHUB_OUTPUT"
+      - name: Foto de mercado (tasa fija y dólar futuro; si falla queda la foto anterior; antes de los modelos porque cambia la identidad de los datos)
+        run: |
+          set +e; python actualizar_mercado.py; true
+      - name: Modelos ARIMA y SARIMA (0 éxito, 1 degradado con último válido, 2 fallo)
+        id: arima
+        run: |
+          set +e; python motor/series_temporales.py; echo "arima=$?" >> "$GITHUB_OUTPUT"
+      - name: Cointegración y VECM
+        id: vecm
+        run: |
+          set +e; python motor/cointegracion.py; echo "vecm=$?" >> "$GITHUB_OUTPUT"
+      - name: Simulacro semanal de falla y vuelta atrás (lunes)
+        if: github.event_name == 'workflow_dispatch' || github.event.schedule && format('{0}', github.run_number) != '' && (github.event.schedule == '17 12 * * 1')
+        run: python observar_corrida.py --simulacro
+      - name: Inventario de contenido, manifiesto sellado y verificación del artefacto
+        id: paquete
+        run: |
+          set +e
+          python empaquetar.py --sellar && python empaquetar.py --verificar .
+          if [ "$?" = "0" ]; then echo "paquete=0" >> "$GITHUB_OUTPUT"; else echo "paquete=2" >> "$GITHUB_OUTPUT"; fi
+      - name: Atestación técnica (fuera del artefacto, vinculada al manifiesto sellado)
+        run: |
+          set +e; python observar_corrida.py --atestar --sin-navegacion; true
+      - name: Verificar el despliegue y guardar el artefacto en el repositorio
+        id: despliegue
+        run: |
+          set +e
+          python actualizar_datos.py --verificar; v=$?
+          git config user.name "actualizador"
+          git config user.email "actualizador@users.noreply.github.com"
+          git add -A data.js datos_meta.js catalogo.js manifiesto_datos.js mercado.js inventario_guia.md mapa_navegacion.md laboratorio_series.js cointegracion_resultados.js motor/validos motor/estado_laboratorio.json motor/estado_cointegracion.json manifiesto.json inventario.json inventario.md evidencia_corrida.json nativas releases crudos cuarentena registro_actualizaciones.jsonl revisiones.jsonl alertas.json
+          git diff --cached --quiet || git commit -m "Datos: release $(cat releases/ACTUAL)"
+          git push; p=$?
+          python estado_actualizacion.py --despliegue verificacion=$v push=$p; echo "despliegue=$?" >> "$GITHUB_OUTPUT"
+      - name: Estado integral y registros operativos (fuera del artefacto sellado)
+        if: always()
+        run: |
+          python estado_actualizacion.py datos=${{ steps.act.outputs.datos }} arima=${{ steps.arima.outputs.arima }} vecm=${{ steps.vecm.outputs.vecm }} paquete=${{ steps.paquete.outputs.paquete }} despliegue=${{ steps.despliegue.outputs.despliegue }}
+          c=$?
+          git add estado_actualizacion.json bitacora_corridas.jsonl atestacion.json atestacion.md registro_despliegues.jsonl vintages/vintages.json && (git diff --cached --quiet || (git commit -m "Registros operativos de la actualización" && git push)) || true
+          exit $c

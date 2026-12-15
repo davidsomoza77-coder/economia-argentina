@@ -1,0 +1,48 @@
+# Publicación del sitio público en GitHub Pages.
+# Corre con cada cambio en la rama principal, a mano, y al terminar la actualización diaria de datos (los envíos que hace
+# esa corrida no disparan otros flujos por sí solos). Publica solo la carpeta que arma armar_sitio.py y, antes, verifica el
+# contenido del repositorio contra el manifiesto sellado: si no coincide, no publica y el sitio queda en la versión anterior.
+name: publicar-sitio
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch: {}
+  workflow_run:
+    workflows: ["actualizar-datos"]
+    types: [completed]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.despliegue.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Verificar el contenido contra el manifiesto sellado
+        run: python empaquetar.py --verificar .
+      - name: Armar la carpeta del sitio
+        run: python armar_sitio.py _sitio
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _sitio
+      - name: Publicar en GitHub Pages
+        id: despliegue
+        uses: actions/deploy-pages@v4

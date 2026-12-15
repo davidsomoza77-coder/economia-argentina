@@ -1,0 +1,136 @@
+{
+ "fecha": "2026-12-15 11:21",
+ "python": "3.13.18",
+ "suites": [
+  {
+   "suite": "cálculo (JavaScript)",
+   "pasaron": 301,
+   "fallaron": 0,
+   "codigo": 0,
+   "segundos": 12.2
+  },
+  {
+   "suite": "actualizador",
+   "pasaron": 69,
+   "fallaron": 0,
+   "codigo": 0,
+   "segundos": 22.1
+  },
+  {
+   "suite": "paquete y manifiesto",
+   "pasaron": 22,
+   "fallaron": 0,
+   "codigo": 0,
+   "segundos": 31.8
+  },
+  {
+   "suite": "contrastes con SciPy",
+   "pasaron": 4,
+   "fallaron": 0,
+   "codigo": 0,
+   "segundos": 2.2
+  },
+  {
+   "suite": "motor de series temporales",
+   "pasaron": 68,
+   "fallaron": 0,
+   "codigo": 0,
+   "segundos": 35.3
+  },
+  {
+   "suite": "cointegración y VECM",
+   "pasaron": 31,
+   "fallaron": 0,
+   "codigo": 0,
+   "segundos": 10.5
+  },
+  {
+   "suite": "contratos de resultados",
+   "pasaron": 65,
+   "fallaron": 0,
+   "codigo": 0,
+   "segundos": 23.7
+  },
+  {
+   "suite": "informes PDF y Excel",
+   "pasaron": 21,
+   "fallaron": 0,
+   "codigo": 0,
+   "segundos": 4.1
+  },
+  {
+   "suite": "servicio local y VECM configurable",
+   "pasaron": 42,
+   "fallaron": 0,
+   "codigo": 0,
+   "segundos": 46.2
+  },
+  {
+   "suite": "asistente y evaluación de 60 casos",
+   "pasaron": 17,
+   "fallaron": 0,
+   "codigo": 0,
+   "segundos": 1.6
+  },
+  {
+   "suite": "proveedor del asistente",
+   "pasaron": 15,
+   "fallaron": 0,
+   "codigo": 0,
+   "segundos": 2.1
+  },
+  {
+   "suite": "empresas, escenarios y contratos de dominio",
+   "pasaron": 41,
+   "fallaron": 0,
+   "codigo": 0,
+   "segundos": 1.1
+  },
+  {
+   "suite": "vintages",
+   "pasaron": 13,
+   "fallaron": 0,
+   "codigo": 0,
+   "segundos": 0.4
+  },
+  {
+   "suite": "foto de mercado",
+   "pasaron": 26,
+   "fallaron": 0,
+   "codigo": 0,
+   "segundos": 1.0
+  },
+  {
+   "suite": "aprobación técnica y publicación",
+   "pasaron": 40,
+   "fallaron": 0,
+   "codigo": 0,
+   "segundos": 0.9
+  },
+  {
+   "suite": "navegación (Chromium y WebKit) · WebKit",
+   "pasaron": 78,
+   "fallaron": 0,
+   "codigo": 0,
+   "segundos": 338.8
+  },
+  {
+   "suite": "navegación (Chromium y WebKit)",
+   "pasaron": 172,
+   "fallaron": 0,
+   "codigo": 0,
+   "segundos": 338.8
+  }
+ ],
+ "statsmodels": "0.15.0",
+ "total_pasaron": 1025,
+ "total_fallaron": 0,
+ "completo": true,
+ "huellas": {
+  "codigo": "b581910271e37256",
+  "configuracion": "52d6d41896e43190",
+  "catalogo": "fb6dfb6c14dd0567",
+  "motor": "6bfd6b1056024e8f",
+  "interfaz": "82b0f0e27a886cf8"
+ }
+}

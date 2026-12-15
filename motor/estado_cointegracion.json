@@ -1,0 +1,24 @@
+{
+ "corrida": "2026-12-15 11:19",
+ "version": "1.2.0",
+ "datos": "f699f999084fa473755f",
+ "clasificacion": "éxito",
+ "estados": {
+  "ccl_mep": {
+   "estado": "éxito",
+   "motivos": null
+  },
+  "tasas": {
+   "estado": "éxito",
+   "motivos": null
+  },
+  "ppp": {
+   "estado": "éxito",
+   "motivos": null
+  },
+  "dinero": {
+   "estado": "éxito",
+   "motivos": null
+  }
+ }
+}

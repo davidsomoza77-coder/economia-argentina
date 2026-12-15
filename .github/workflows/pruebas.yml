@@ -1,0 +1,71 @@
+# Integración continua de ECONOMÍA Argentina (revisión 06): cada cambio de código corre las pruebas de cálculo, las del
+# actualizador, los contrastes independientes con SciPy, las pruebas de navegación en Chromium y la verificación del paquete
+# contra su manifiesto. Si algo falla, el cambio no se puede dar por bueno.
+name: pruebas
+
+on:
+  push:
+    branches: ["**"]
+  pull_request: {}
+  workflow_dispatch: {}
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Dependencias
+        run: |
+          pip install -r requirements.lock playwright
+          python -m playwright install --with-deps chromium
+      - name: Pruebas de cálculo
+        run: node tests/run_tests.js
+      - name: Pruebas del actualizador (fuentes simuladas)
+        run: python tests/test_actualizar.py
+      - name: Pruebas del paquete y del manifiesto
+        run: python tests/test_paquete.py
+      - name: Contrastes independientes con SciPy
+        run: python tests/contraste_scipy.py
+      - name: Pruebas del motor de series temporales (statsmodels)
+        run: python -W ignore tests/test_motor.py
+      - name: Pruebas de cointegración y VECM
+        run: python -W ignore tests/test_cointegracion.py
+      - name: Pruebas de la puerta de producción
+        run: python tests/test_operacion.py
+      - name: Pruebas de navegación (Chromium)
+        run: python tests/e2e.py
+      - name: Verificar el contenido contra manifiesto.json
+        run: python empaquetar.py --verificar .
+
+  # Revisión 09, punto 89: el motor tiene que dar resultados válidos con todas las versiones admitidas de statsmodels
+  compatibilidad:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      matrix:
+        statsmodels: ["0.14.6", "0.15.0"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Dependencias con statsmodels ${{ matrix.statsmodels }}
+        run: |
+          grep -v '^statsmodels==' requirements.lock > /tmp/req.txt
+          pip install -r /tmp/req.txt "statsmodels==${{ matrix.statsmodels }}"
+      - name: Pruebas del motor
+        run: |
+          python -W ignore tests/test_motor.py
+          python -W ignore tests/test_cointegracion.py
+      - name: Regenerar los ocho modelos sin tocar el archivo estable
+        run: python -W ignore motor/series_temporales.py --salida /tmp/laboratorio_prueba.js
