@@ -1,12 +1,12 @@
 {
  "tipo": "atestacion-tecnica-v1",
- "generado": "2026-12-15T21:32:23",
- "paquete_id": "686b93ca6dfca087bf4c",
- "sha256_manifiesto": "39805da42585015977a6e613547de53d578926fdbf2391947f240540fece11ec",
+ "generado": "2026-12-15T21:46:38",
+ "paquete_id": "c8e1e82562b8eb35c978",
+ "sha256_manifiesto": "c89e4637b84c06e5c8fc84deec11b39e7ad3cb048544a18fc3c9da8ec1a33de8",
  "release_datos": "20261215T153321",
- "id_datos": "ae55c9dd89446517a7af",
- "sha256_inventario": "f3c93b84a92700d87a8716a930daf8ba1d3cb7acf9d5d89d7ef53cce9728c3c3",
- "alcance": "completo",
+ "id_datos": "55a5074f1728abaa49c2",
+ "sha256_inventario": "811674718c030ec46bfd8b9df3f735f3564b606dc5d258e9ca3caf59d6394c32",
+ "alcance": "datos y modelos",
  "estado": "aprobado",
  "aprobado": true,
  "flujos": {
@@ -92,7 +92,7 @@
    "flujo": "arima",
    "control": "el estado corresponde a los datos del release evaluado",
    "ok": true,
-   "detalle": "estado de los datos ae55c9dd89446517a7af, release ae55c9dd89446517a7af",
+   "detalle": "estado de los datos 55a5074f1728abaa49c2, release 55a5074f1728abaa49c2",
    "degradado": false
   },
   {
@@ -134,7 +134,7 @@
    "flujo": "vecm",
    "control": "el estado corresponde a los datos del release evaluado",
    "ok": true,
-   "detalle": "estado de los datos ae55c9dd89446517a7af, release ae55c9dd89446517a7af",
+   "detalle": "estado de los datos 55a5074f1728abaa49c2, release 55a5074f1728abaa49c2",
    "degradado": false
   },
   {
@@ -265,20 +265,6 @@
   },
   {
    "flujo": "pruebas",
-   "control": "batería navegación (Chromium y WebKit): código 0, sin fallas y completa",
-   "ok": true,
-   "detalle": "código 0, 184 pasaron (mínimo 184), 0 fallaron",
-   "degradado": false
-  },
-  {
-   "flujo": "pruebas",
-   "control": "batería navegación (Chromium y WebKit) · WebKit: código 0, sin fallas y completa",
-   "ok": true,
-   "detalle": "código 0, 78 pasaron (mínimo 78), 0 fallaron",
-   "degradado": false
-  },
-  {
-   "flujo": "pruebas",
    "control": "los totales coinciden con las baterías",
    "ok": true,
    "detalle": "totales 1061/0, baterías 1061/0",
@@ -287,13 +273,6 @@
   {
    "flujo": "pruebas",
    "control": "las pruebas corresponden al código evaluado (si cambió, hay que repetirlas)",
-   "ok": true,
-   "detalle": "",
-   "degradado": false
-  },
-  {
-   "flujo": "pruebas",
-   "control": "incluyen la navegación en el navegador",
    "ok": true,
    "detalle": "",
    "degradado": false

@@ -1,14 +1,19 @@
 {
  "tipo": "estado_integral",
  "artefacto": {
-  "paquete_id": "5f98f7729ce2d075b8a4",
-  "sha256_manifiesto": "1cebb3ae771dcd4869ac537c421cfd071b023387174245dee34e12af2627a599"
+  "paquete_id": "c8e1e82562b8eb35c978",
+  "sha256_manifiesto": "c89e4637b84c06e5c8fc84deec11b39e7ad3cb048544a18fc3c9da8ec1a33de8"
  },
  "verificacion_posterior": "sin divergencias",
- "inicio_utc": "2026-12-15T15:42:36",
+ "inicio_utc": "2026-12-15T21:46:43",
  "release": "20261215T153321",
  "componentes": {
   "datos": {
+   "codigo": 0,
+   "estado": "no corresponde a esta corrida",
+   "causa": null
+  },
+  "mercado": {
    "codigo": 0,
    "estado": "éxito",
    "causa": null
