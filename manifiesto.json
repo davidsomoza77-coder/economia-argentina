@@ -1,11 +1,11 @@
 {
- "generado": "2026-12-15 18:32:15",
+ "generado": "2026-12-15 21:46:35",
  "dependencias": {
   "python": "3.13.18",
   "numpy": "2.5.3",
   "pandas": "3.0.5",
   "statsmodels": "0.15.0",
-  "linearmodels": "7.1",
+  "linearmodels": null,
   "pyreadstat": null
  },
  "requirements": [
@@ -34181,8 +34181,8 @@
   },
   {
    "archivo": "mercado.js",
-   "bytes": 3770,
-   "sha256": "d553f2b7dd8ac6726a0d5777f6ec1b966289b951926534b944279d67767450f9"
+   "bytes": 4695,
+   "sha256": "841e6c54b53e0e4882039a1fa6b2e8d057c8a5c7695d87532b46af0b87b2feb4"
   }
  ],
  "codigo": [
@@ -34314,7 +34314,7 @@
   {
    "archivo": "cointegracion_resultados.js",
    "bytes": 47539,
-   "sha256": "527d07c1d051ce839f1c5a5a9be8a652bb4fdd779ca9a1e3d4bb4d5718f31ce4"
+   "sha256": "0cbcdc38ed72d49e7ed31bbf252c2033e3d5b0869567c1148f995ac7a2f1a976"
   },
   {
    "archivo": "contrato.js",
@@ -34413,13 +34413,13 @@
   },
   {
    "archivo": "laboratorio_series.js",
-   "bytes": 406150,
-   "sha256": "3d9fbf84810413e7245b37d69b52acf5eb9959bd6c75df12a8787ccb487d071f"
+   "bytes": 406149,
+   "sha256": "1b15e80967d34119c266e2da2f58256862c5b95cfa25402c9374ce0cc5bb20c9"
   },
   {
    "archivo": "manifiesto_datos.js",
    "bytes": 2558,
-   "sha256": "773b10d49dcd98f30058a57f009779431dcf49f77000260b14e064fd7e131319"
+   "sha256": "8c038fa6590c7aca0356aabc993b3316608e0fb5f1e8d94e42d2541877b7f804"
   },
   {
    "archivo": "observar_corrida.py",
@@ -34601,7 +34601,7 @@
   "data.js": "fa02405f565d64fd6cb5d18f33d5930ce99ed83305d830e7304e88ac98eaf4b8",
   "datos_meta.js": "813a85a2dbed6adf4d03a07530af55f03dba8c26733656334db5da815c24698b",
   "catalogo.js": "abac06a78a436175996bd4f7c518aab0d1fd120ce285d6eb256eb7ff2cbe0390",
-  "mercado.js": "d553f2b7dd8ac6726a0d5777f6ec1b966289b951926534b944279d67767450f9",
+  "mercado.js": "841e6c54b53e0e4882039a1fa6b2e8d057c8a5c7695d87532b46af0b87b2feb4",
   "prov.js": "3acd4e9976883d68242b8eaa77fa09c15a30af775b889bf6b9a74d2d9f159058",
   "eph_series.js": "eb74e0ea50da320de7fb9abfb82699a19a9a35cf7696906cf0c1ae33c42f7495",
   "eph_aglo.js": "b0d54d5edaf8ef9f77a5fe8a8a67db17c0bafd7cd068b863cea68455708b65ad",
@@ -34631,9 +34631,9 @@
  "nota": "Si entradas_eph o entradas_series_crudos están vacías, el manifiesto certifica la integridad de las salidas pero no que se hayan reconstruido desde crudos.",
  "paquete": {
   "raiz": "ecoarg",
-  "generado": "2026-12-15 18:32:16",
+  "generado": "2026-12-15 21:46:36",
   "release_datos": "20261215T153321",
-  "id_datos": "ae55c9dd89446517a7af",
+  "id_datos": "55a5074f1728abaa49c2",
   "archivos": {
    ".gitignore": {
     "bytes": 82,
@@ -34753,7 +34753,7 @@
    },
    "cointegracion_resultados.js": {
     "bytes": 47539,
-    "sha256": "527d07c1d051ce839f1c5a5a9be8a652bb4fdd779ca9a1e3d4bb4d5718f31ce4"
+    "sha256": "0cbcdc38ed72d49e7ed31bbf252c2033e3d5b0869567c1148f995ac7a2f1a976"
    },
    "contrato.js": {
     "bytes": 20599,
@@ -34861,11 +34861,11 @@
    },
    "inventario.json": {
     "bytes": 6310,
-    "sha256": "f3c93b84a92700d87a8716a930daf8ba1d3cb7acf9d5d89d7ef53cce9728c3c3"
+    "sha256": "811674718c030ec46bfd8b9df3f735f3564b606dc5d258e9ca3caf59d6394c32"
    },
    "inventario.md": {
     "bytes": 1625,
-    "sha256": "dd0e699412654fa84d2980bf22e966c73fde1aeeadce8aef3c6d28f7484d2b78"
+    "sha256": "a9636e8f605d72f6dff2d7e257b5290858b4261cd5976c091893382342d19a6c"
    },
    "inventario.py": {
     "bytes": 18307,
@@ -34873,23 +34873,23 @@
    },
    "inventario_guia.md": {
     "bytes": 1511,
-    "sha256": "195afbde898c34ce4846132653458266ffc966b50b6b7703ee9cfe35647f9223"
+    "sha256": "1661c9461c56b22ad9d4ebe24cec36c6bbd7c1b98327e1282b14ec9a96de7482"
    },
    "laboratorio_series.js": {
-    "bytes": 406150,
-    "sha256": "3d9fbf84810413e7245b37d69b52acf5eb9959bd6c75df12a8787ccb487d071f"
+    "bytes": 406149,
+    "sha256": "1b15e80967d34119c266e2da2f58256862c5b95cfa25402c9374ce0cc5bb20c9"
    },
    "manifiesto_datos.js": {
     "bytes": 2558,
-    "sha256": "773b10d49dcd98f30058a57f009779431dcf49f77000260b14e064fd7e131319"
+    "sha256": "8c038fa6590c7aca0356aabc993b3316608e0fb5f1e8d94e42d2541877b7f804"
    },
    "mapa_navegacion.md": {
     "bytes": 1739,
     "sha256": "0b09cc75e376bea395348963c3410aa5d7658111093df901843fe3aa15d39198"
    },
    "mercado.js": {
-    "bytes": 3770,
-    "sha256": "d553f2b7dd8ac6726a0d5777f6ec1b966289b951926534b944279d67767450f9"
+    "bytes": 4695,
+    "sha256": "841e6c54b53e0e4882039a1fa6b2e8d057c8a5c7695d87532b46af0b87b2feb4"
    },
    "navegacion.json": {
     "bytes": 3204,
@@ -62429,11 +62429,11 @@
    },
    "motor/estado_cointegracion.json": {
     "bytes": 375,
-    "sha256": "0e4e4ae433d7b2cc5505c86ab3b847af7ac7f902a24952f161d4c9d1676b838b"
+    "sha256": "b944c3f9b5751ff54ba7814bcc7aad818b5f989ab51b2ba976909e164954d8ff"
    },
    "motor/estado_laboratorio.json": {
-    "bytes": 1240,
-    "sha256": "f900d442c9381229f7e7ae7f8f81d43aa28a1e9f3c63c124e81bf3280a81487e"
+    "bytes": 1239,
+    "sha256": "17c5ba4f21dfe063fd9e782af1e86c6552dc1a4ab15145db7931ab8d63f81306"
    },
    "motor/estimar.py": {
     "bytes": 8940,
@@ -62481,35 +62481,35 @@
    },
    "motor/validos/badlar.json": {
     "bytes": 52393,
-    "sha256": "f58289ae5c16a973ea705edada4d1a6dde00d91507e6da756e431e61aa13f278"
+    "sha256": "b6ce9bed5475126e6f236e38bc4d38c1cf65f0358d3e2f9150addb0b1d8585be"
    },
    "motor/validos/desoc.json": {
     "bytes": 25704,
-    "sha256": "d7e8b5da6211edf138adb5f8c0097564f3788505f866f38d9592af94abd3b9fa"
+    "sha256": "16ed63050f224df01d2e9ed7dea5483a473207dbf763693baad537cc83f0bd30"
    },
    "motor/validos/emae.json": {
-    "bytes": 61179,
-    "sha256": "67b827c63465fce200037a7bfa9f6f76fe9fa8a337e9bb079b3e2d85fa37b3ca"
+    "bytes": 61178,
+    "sha256": "2a1bfc62d29dae08fa9abbd23c0997b88627ad780109d4ff104d8cbe95c4040b"
    },
    "motor/validos/expo.json": {
     "bytes": 60754,
-    "sha256": "9bb841bc476861179386d315ae8b7e7221c1cc5beac20746e3e7a23bed2e672b"
+    "sha256": "5fd17254e387b3698e62e6b0a7af7f8fff544deff6cc592d820c0904cfe89675"
    },
    "motor/validos/infm.json": {
     "bytes": 60856,
-    "sha256": "7a2fe91f5dfb8ce647b06a2d1881a71455ee4eadc5d725884405c3aa78a25703"
+    "sha256": "4c8aaa90cababe1f5c61f2ae6716a22d11ac4ef24d01741acd6aa72786d87cc8"
    },
    "motor/validos/infnuc.json": {
     "bytes": 54065,
-    "sha256": "32fbdcf4d3373b54f06424c42fbba1181a7be4bf024957a4404ededba2b68561"
+    "sha256": "e167948f68057c3510d70781c1a594a6ea7fbd7473bced7a552c4ea39d17ca30"
    },
    "motor/validos/ipi.json": {
     "bytes": 61063,
-    "sha256": "c3d05160ea80ad618d307922ffb73c5af8d1bbeb2955b1d330af4d2650151c1e"
+    "sha256": "d6617850acb6d8a808b0de208f5aee5a2a3b6c5badbc088c20e76396267fee61"
    },
    "motor/validos/pibr.json": {
     "bytes": 29638,
-    "sha256": "64048897e73ff55debf3b6f29037d6eed849e9a8442c0c5424c2ccbbce5277da"
+    "sha256": "dcc5b7885daf2f09ecfa931efa46ed09773d723a2287e9e6bfeee2f9cc754ed0"
    },
    "nativas/ars_por_brl.js": {
     "bytes": 71795,
@@ -66976,7 +66976,7 @@
     "sha256": "8c2def024c1bf31aacf3624ae3c4d701269b4ec3dc765c04830839f0d36b2d9e"
    }
   },
-  "id": "686b93ca6dfca087bf4c",
+  "id": "c8e1e82562b8eb35c978",
   "registros_operativos": {
    "archivos": [
     "bitacora_corridas.jsonl",
