@@ -33,7 +33,7 @@ jobs:
               bajar("https://data912.com/live/" + p, "d912_" + p + ".json")
           for t in ["GD30D", "AL30D", "GD35D", "GD29D", "AL35D", "AE38D", "GD38D", "GD41D", "GD46D", "AL29D", "AL41D", "GD30", "TX26", "TX28"]:
               bajar("https://data912.com/historical/bonds/" + t, "d912_hb_" + t + ".json")
-          for t in ["GGAL", "YPFD", "PAMP", "BMA"]:
+          for t in ["ALUA","BBAR","BMA","BYMA","CEPU","COME","CRES","CVH","EDN","GGAL","LOMA","MIRG","PAMP","SUPV","TECO2","TGNO4","TGSU2","TRAN","TXAR","VALO","YPFD"]:
               bajar("https://data912.com/historical/stocks/" + t, "d912_hs_" + t + ".json")
           EOF
           ls -la muestras
