@@ -1,11 +1,11 @@
 {
  "tipo": "atestacion-tecnica-v1",
- "generado": "2026-12-15T21:46:38",
- "paquete_id": "c8e1e82562b8eb35c978",
- "sha256_manifiesto": "c89e4637b84c06e5c8fc84deec11b39e7ad3cb048544a18fc3c9da8ec1a33de8",
- "release_datos": "20261215T153321",
- "id_datos": "55a5074f1728abaa49c2",
- "sha256_inventario": "811674718c030ec46bfd8b9df3f735f3564b606dc5d258e9ca3caf59d6394c32",
+ "generado": "2026-12-16T03:11:04",
+ "paquete_id": "3dec676bdadb859c3769",
+ "sha256_manifiesto": "2520630dc16afd12ef66ca589ff87d4ba5f1a4d398953720628b307696c2939f",
+ "release_datos": "20261216T030215",
+ "id_datos": "2c1e4ea05ffb45ccfa3a",
+ "sha256_inventario": "c3c71a7af304d80491154dcda3d71ad29bd20fc17c977dc2ea88961fddb730e7",
  "alcance": "datos y modelos",
  "estado": "aprobado",
  "aprobado": true,
@@ -22,7 +22,7 @@
    "flujo": "datos",
    "control": "hay una corrida registrada para el release evaluado",
    "ok": true,
-   "detalle": "la corrida es del release 20261215T153321, el evaluado es 20261215T153321",
+   "detalle": "la corrida es del release 20261216T030215, el evaluado es 20261216T030215",
    "degradado": false
   },
   {
@@ -92,7 +92,7 @@
    "flujo": "arima",
    "control": "el estado corresponde a los datos del release evaluado",
    "ok": true,
-   "detalle": "estado de los datos 55a5074f1728abaa49c2, release 55a5074f1728abaa49c2",
+   "detalle": "estado de los datos 2c1e4ea05ffb45ccfa3a, release 2c1e4ea05ffb45ccfa3a",
    "degradado": false
   },
   {
@@ -134,7 +134,7 @@
    "flujo": "vecm",
    "control": "el estado corresponde a los datos del release evaluado",
    "ok": true,
-   "detalle": "estado de los datos 55a5074f1728abaa49c2, release 55a5074f1728abaa49c2",
+   "detalle": "estado de los datos 2c1e4ea05ffb45ccfa3a, release 2c1e4ea05ffb45ccfa3a",
    "degradado": false
   },
   {
@@ -286,8 +286,8 @@
   "interfaz": "86e822eb34b0fac1"
  },
  "historial": {
-  "dias_observados": 1,
-  "dias_exitosos": 1,
+  "dias_observados": 2,
+  "dias_exitosos": 2,
   "dias_degradados": 0,
   "dias_con_falla": 0,
   "incidentes": 0
