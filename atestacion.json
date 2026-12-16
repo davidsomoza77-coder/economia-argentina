@@ -1,12 +1,12 @@
 {
  "tipo": "atestacion-tecnica-v1",
- "generado": "2026-12-16T04:16:50",
- "paquete_id": "3192b03699e6926d5459",
- "sha256_manifiesto": "2e3189f7f39484e5e6faae4e0103d8ea7f43973ef8b4d92334890394e6c80430",
+ "generado": "2026-12-16T04:22:18",
+ "paquete_id": "59fcd1ce4430360eaa12",
+ "sha256_manifiesto": "09b6d21bae6764c98dd0adf339de0661b332b62ae93a085cb3cf7af6a5c37794",
  "release_datos": "20261216T030215",
- "id_datos": "5b6337e233523634c458",
- "sha256_inventario": "81562cef03d8c7c93569886a97d40eb7ea2d549c1078d1de5436c18f9a295a6a",
- "alcance": "completo",
+ "id_datos": "3ada740bc92d520341a0",
+ "sha256_inventario": "a25a07684d732ec4db88c2a4dbfd765dab16a38214f2831dab775a501d973a37",
+ "alcance": "datos y modelos",
  "estado": "aprobado",
  "aprobado": true,
  "flujos": {
@@ -92,7 +92,7 @@
    "flujo": "arima",
    "control": "el estado corresponde a los datos del release evaluado",
    "ok": true,
-   "detalle": "estado de los datos 5b6337e233523634c458, release 5b6337e233523634c458",
+   "detalle": "estado de los datos 3ada740bc92d520341a0, release 3ada740bc92d520341a0",
    "degradado": false
   },
   {
@@ -134,7 +134,7 @@
    "flujo": "vecm",
    "control": "el estado corresponde a los datos del release evaluado",
    "ok": true,
-   "detalle": "estado de los datos 5b6337e233523634c458, release 5b6337e233523634c458",
+   "detalle": "estado de los datos 3ada740bc92d520341a0, release 3ada740bc92d520341a0",
    "degradado": false
   },
   {
@@ -279,20 +279,6 @@
   },
   {
    "flujo": "pruebas",
-   "control": "batería navegación (Chromium y WebKit): código 0, sin fallas y completa",
-   "ok": true,
-   "detalle": "código 0, 201 pasaron (mínimo 201), 0 fallaron",
-   "degradado": false
-  },
-  {
-   "flujo": "pruebas",
-   "control": "batería navegación (Chromium y WebKit) · WebKit: código 0, sin fallas y completa",
-   "ok": true,
-   "detalle": "código 0, 80 pasaron (mínimo 80), 0 fallaron",
-   "degradado": false
-  },
-  {
-   "flujo": "pruebas",
    "control": "los totales coinciden con las baterías",
    "ok": true,
    "detalle": "totales 1129/0, baterías 1129/0",
@@ -301,13 +287,6 @@
   {
    "flujo": "pruebas",
    "control": "las pruebas corresponden al código evaluado (si cambió, hay que repetirlas)",
-   "ok": true,
-   "detalle": "",
-   "degradado": false
-  },
-  {
-   "flujo": "pruebas",
-   "control": "incluyen la navegación en el navegador",
    "ok": true,
    "detalle": "",
    "degradado": false
