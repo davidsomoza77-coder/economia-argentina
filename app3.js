@@ -181,6 +181,7 @@ Object.assign(A.ECOR, { now: nwRun }); Object.assign(A.ECOB, { now: "ecoNow" });
 const MK = window.ECO_MERC;
 const fitLog = (pts) => { const o = E.ols(pts.map(r => r.y), pts.map(r => [1, Math.log(1 + r.x)]), { se: "clasico" }); return o ? (x => o.b[0] + o.b[1] * Math.log(1 + x)) : (() => null); };
 const dDays = (a, b) => Math.round((Date.parse(b + (b.length === 7 ? "-15" : "")) - Date.parse(a)) / 864e5);
+const fdt0 = x => x ? String(x).slice(0, 10).split("-").reverse().join("/") : "–";
 function curRun() {
   const MK = window.ECO_MERC, d0 = MK.fechaBonos;
   // Tasa fija: LECAP y BONCAP son cero cupón, así que su TIR efectiva anual es la tasa de contado a su plazo
@@ -193,7 +194,12 @@ function curRun() {
   const line = (f, a, b) => Array.from({ length: 31 }, (_, i) => { const x = a + (b - a) * i / 30; return { x, y: f(x) }; });
   chart("ycC1", { type: "scatter", data: { datasets: [ds("LECAP y BONCAP", fx.map(z => ({ x: z.x, y: z.y, t: z.t })), 0, { pointRadius: 5 }), ds("Ajuste (dentro del rango)", line(fF0, xMin, xMax), 3, { showLine: true, pointRadius: 0, borderDash: [5, 4] })] }, options: { plugins: tt("plazo"), scales: sc("TIR (% efectiva anual)", "Plazo al vencimiento (años)") } });
   chart("ycC2", { type: "scatter", data: { datasets: [ds("BONCER", MK.cer.map(r => ({ x: r[4], y: r[3], t: r[0] })), 2, { pointRadius: 5 })] }, options: { plugins: tt("duration"), scales: sc("TIR real (%)", "Duration modificada (años)") } });
-  chart("ycC3", { type: "scatter", data: { datasets: [ds("Globales (ley Nueva York)", MK.globales.map(r => ({ x: r[4], y: r[3], t: r[0] })), 0, { pointRadius: 5 }), ds("Bonares (ley argentina)", MK.bonares.map(r => ({ x: r[4], y: r[3], t: r[0] })), 1, { pointRadius: 5, pointStyle: "rectRot" })] }, options: { plugins: tt("duration"), scales: sc("TIR en dólares (%)", "Duration modificada (años)") } });
+  // v30: los Bonares y Globales del canje 2020 se calculan automáticamente con la rueda de cada día (MK.soberanos); la foto manual
+  // queda solo para los bonos sin flujos cargados (AO27, AO28, AO29, AN29), rotulada con su fecha
+  const SB = MK.soberanos && MK.soberanos.filas || [], enAuto = new Set(SB.map(r => r[0])), manual = MK.bonares.concat(MK.globales).filter(r => !enAuto.has(r[0]));
+  const glo = SB.length ? SB.filter(r => r[1] === "Nueva York") : MK.globales, bon = SB.length ? SB.filter(r => r[1] !== "Nueva York") : MK.bonares;
+  chart("ycC3", { type: "scatter", data: { datasets: [ds("Globales (ley Nueva York)" + (SB.length ? ", rueda del " + fdt0(MK.soberanos.rueda) : ""), glo.map(r => ({ x: r[4], y: r[3], t: r[0] })), 0, { pointRadius: 5 }), ds("Bonares (ley argentina)" + (SB.length ? ", rueda del " + fdt0(MK.soberanos.rueda) : ""), bon.map(r => ({ x: r[4], y: r[3], t: r[0] })), 1, { pointRadius: 5, pointStyle: "rectRot" })]
+    .concat(SB.length && manual.length ? [ds("Otros Bonares, foto manual del " + fdt0(MK.fechaManual), manual.map(r => ({ x: r[4], y: r[3], t: r[0] })), 4, { pointRadius: 5, pointStyle: "triangle" })] : []) }, options: { plugins: tt("duration"), scales: sc("TIR en dólares (%)", "Duration modificada (años)") } });
   // Futuros: depreciación al vencimiento y tasas equivalentes. Revisión v27 (153): con un spot de otra rueda no se calcula
   // la depreciación, y el retorno cubierto exige tasa fija y futuros de fechas compatibles.
   const CM = E.compatMercado(MK), fdt = x => x ? String(x).slice(0, 10).split("-").reverse().join("/") : "No disponible";
@@ -213,7 +219,7 @@ function curRun() {
   const be6 = be.filter(z => z.x >= 0.3 && z.x <= 0.6), beAvg = be6.length ? be6.reduce((a, z) => a + z.be, 0) / be6.length : null, xAvg = be6.length ? be6.reduce((a, z) => a + z.x, 0) / be6.length : null;
   // Expectativa REM a horizonte comparable: los 2 meses que releva mes a mes y, después, el equivalente mensual de su expectativa a 12 meses
   const RB = A.REMB, mE = Math.pow(1 + RB.e12 / 100, 1 / 12) - 1, remH = xAvg ? (() => { const m = Math.round(xAvg * 12); let g = 1; for (let i = 0; i < m; i++) g *= 1 + (i < 2 ? RB.m[i] / 100 : mE); return (Math.pow(g, 12 / m) - 1) * 100; })() : null;
-  const dec = rows[0], last = rows[rows.length - 1], gdAvg = MK.globales.reduce((a, r) => a + r[3], 0) / MK.globales.length;
+  const dec = rows[0], last = rows[rows.length - 1], gdL = MK.soberanos && MK.soberanos.filas ? MK.soberanos.filas.filter(r => r[1] === "Nueva York") : MK.globales, gdAvg = gdL.reduce((a, r) => a + r[3], 0) / gdL.length;
   const H = MK.historia || [], fh = H[H.length - 1] || {};
   // Revisión v27 (152): tasas a plazo constante solo dentro del rango con bonos; fuera, «No disponible»
   const tc = (m, x) => fF(x) != null ? nf(fF(x), 1) + "%" : "No disponible";
@@ -227,9 +233,9 @@ function curRun() {
     tile("Inflación implícita a 4-7 meses", beAvg != null ? nf(beAvg, 1) + "% anual" : "No disponible", beAvg != null && remH != null ? "Expectativa REM a horizonte comparable: " + nf(remH, 1) + "% anual" : CM.breakeven ? "Tasa fija y CER de fechas distintas" : ""),
     tile("Dólar futuro " + dec.c.replace("DLR/", ""), "ARS " + nf(dec.p, 1), tDev(dec)),
     tile("Dólar futuro " + last.c.replace("DLR/", ""), "ARS " + nf(last.p, 0), last.tea != null ? tDev(last) + " (TEA " + nf(last.tea, 1) + "%)" : tDev(last)),
-    tile("TIR promedio de los Globales", nf(gdAvg, 1) + "%", "Bonos en dólares, ley Nueva York")].join("");
+    tile("TIR promedio de los Globales", nf(gdAvg, 1) + "%", "Bonos en dólares, ley Nueva York" + (MK.soberanos ? ", rueda del " + fdt(MK.soberanos.rueda) : ", foto manual"))].join("");
   $("ycDolTiles").innerHTML = [tile("Dólar mayorista (spot)", "ARS " + nf(S0, 1), "Comunicación A3500 del " + fdt(MK.spotFecha)), tile("Dólar futuro " + dec.c.replace("DLR/", ""), "ARS " + nf(dec.p, 1), tDev(dec)), tile("Dólar futuro " + last.c.replace("DLR/", ""), "ARS " + nf(last.p, 0), tDev(last))].join("");
-  $("ycFechas").innerHTML = `<span>Tasa fija: <b>rueda del ${fdt(d0)}</b></span><span>CER y dólares: <b>${fdt(MK.fechaManual || d0)}</b></span><span>Dólar futuro: <b>rueda del ${fdt(df)}</b></span><span>Spot: <b>${fdt(MK.spotFecha)}</b></span>`;
+  $("ycFechas").innerHTML = `<span>Tasa fija: <b>rueda del ${fdt(d0)}</b></span><span>CER: <b>${fdt(MK.fechaManual || d0)}</b> (manual)</span><span>Soberanos en dólares: <b>${MK.soberanos ? "rueda del " + fdt(MK.soberanos.rueda) : fdt(MK.fechaManual || d0) + " (manual)"}</b></span><span>Dólar futuro: <b>rueda del ${fdt(df)}</b></span><span>Spot: <b>${fdt(MK.spotFecha)}</b></span>`;
   $("ycHistBox").hidden = H.length < 2;
   if (H.length >= 2) chart("ycC5", { type: "line", data: { labels: H.map(h => fdt(h.fecha)), datasets: [ds("Tasa fija a 3 meses (TEA %)", H.map(h => h.t3), 0), ds("Tasa fija a 6 meses (TEA %)", H.map(h => h.t6), 1), ds("Pendiente 6−3 meses (pp)", H.map(h => h.pendiente_6_3), 3, { yAxisID: "y1", borderDash: [5, 4] })] }, options: { scales: { y: { title: { display: true, text: "% anual" } }, y1: { position: "right", grid: { drawOnChartArea: false }, title: { display: true, text: "pp" } } } } });
   // Revisión v27 (150): la fecha del precio es la de la rueda, no la de la descarga; una foto vieja no se presenta como del día
@@ -238,7 +244,7 @@ function curRun() {
   $("ycAge").className = vieja ? "msg aviso" : "msg info";
   // Revisión 14: «datos al cierre», «última rueda disponible» y «carga manual» se distinguen; el calendario provisional se declara
   const prov = (MK.calendario && MK.calendario.provisionales || []).join(", ");
-  $("ycAge").innerHTML = `<b>Tasa fija:</b> datos al cierre de la rueda del ${fdt(d0)} (${MK.fijaAuto ? "última rueda disponible en la actualización automática" : "carga manual"}). <b>Curvas CER y en dólares:</b> carga manual del ${fdt(MK.fechaManual || d0)}. <b>Dólar futuro:</b> precios de ajuste de la rueda del ${fdt(df)} (A3 Mercados). <b>REM:</b> encuesta de ${esc(A.REMB.enc)}, no es una cotización.`
+  $("ycAge").innerHTML = `<b>Tasa fija:</b> datos al cierre de la rueda del ${fdt(d0)} (${MK.fijaAuto ? "última rueda disponible en la actualización automática" : "carga manual"}). <b>Curva CER:</b> carga manual del ${fdt(MK.fechaManual || d0)}. <b>Soberanos en dólares:</b> ${MK.soberanos ? "cierre de la rueda del " + fdt(MK.soberanos.rueda) + " (actualización automática)" : "carga manual del " + fdt(MK.fechaManual || d0)}. <b>Dólar futuro:</b> precios de ajuste de la rueda del ${fdt(df)} (A3 Mercados). <b>REM:</b> encuesta de ${esc(A.REMB.enc)}, no es una cotización.`
     + (prov ? ` Las TIR se calculan con liquidación T+1 hábil y pago el hábil siguiente si vence en feriado; para ${esc(prov)} el calendario es provisional (faltan los días no laborables turísticos), por eso no figuran como certificadas.` : "")
     + (vieja ? ` <b>Los precios tienen ${Math.max(age, ageB)} días: no son cotizaciones vigentes.</b>` : "");
   $("ycMsg").innerHTML = `<details class="meto"><summary>Metodología</summary><p class="small">La TIR de cada LECAP y BONCAP se calcula con su pago final verificado y liquidación al día hábil siguiente de la rueda. Las tasas a 3, 6 y 12 meses se interpolan con el ajuste TIR = a + b·ln(1 + plazo) solo dentro del rango de plazos con bonos. La inflación implícita es (1 + tasa fija)/(1 + tasa real) − 1: incluye primas por riesgo inflacionario y por liquidez, y el CER ajusta con unos 2 meses de rezago respecto del IPC. La depreciación implícita en los futuros incluye una prima de riesgo y el costo de cobertura: no es un pronóstico.</p></details>`;

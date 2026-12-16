@@ -77,7 +77,14 @@ jobs:
         id: mercado
         if: steps.alc.outputs.alcance != 'macro'
         run: |
-          set +e; python actualizar_mercado.py; echo "mercado=$?" >> "$GITHUB_OUTPUT"
+          # v30: después de la tasa fija y los futuros, las cotizaciones (dólar diario y foto, soberanos en dólares, acciones y ADR);
+          # el estado del componente mercado es el peor de los dos pasos
+          set +e; python actualizar_mercado.py; m=$?; python actualizar_cotizaciones.py; c=$?
+          echo "mercado=$(( m > c ? m : c ))" >> "$GITHUB_OUTPUT"
+      - name: Cotizaciones en corridas macro (dólar diario, soberanos y acciones; no cambian el estado del componente mercado)
+        if: steps.alc.outputs.alcance == 'macro'
+        run: |
+          set +e; python actualizar_cotizaciones.py; echo "codigo de cotizaciones: $?"
       - name: Modelos ARIMA y SARIMA (0 éxito, 1 degradado con último válido, 2 fallo)
         id: arima
         run: |
@@ -113,7 +120,7 @@ jobs:
           git config user.name "actualizador"
           git config user.email "actualizador@users.noreply.github.com"
           if [ "$v" = "0" ]; then
-            git add -A data.js datos_meta.js catalogo.js manifiesto_datos.js mercado.js inventario_guia.md mapa_navegacion.md laboratorio_series.js cointegracion_resultados.js motor/validos motor/estado_laboratorio.json motor/estado_cointegracion.json manifiesto.json inventario.json inventario.md evidencia_corrida.json nativas releases crudos cuarentena registro_actualizaciones.jsonl revisiones.jsonl alertas.json
+            git add -A data.js datos_meta.js catalogo.js manifiesto_datos.js mercado.js cotizaciones.js inventario_guia.md mapa_navegacion.md laboratorio_series.js cointegracion_resultados.js motor/validos motor/estado_laboratorio.json motor/estado_cointegracion.json manifiesto.json inventario.json inventario.md evidencia_corrida.json nativas releases crudos cuarentena registro_actualizaciones.jsonl revisiones.jsonl alertas.json
             git diff --cached --quiet || git commit -m "Datos: release $(cat releases/ACTUAL)"
             git push; p=$?
           else

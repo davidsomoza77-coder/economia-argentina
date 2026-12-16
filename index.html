@@ -66,7 +66,11 @@ main section{padding:20px 0 40px}
 .wsl{list-style:none;padding:0;margin:8px 0;display:grid;gap:6px}.wsl li{display:flex;justify-content:space-between;gap:8px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
 details.meto{margin-top:10px;border:1px solid var(--line);border-radius:var(--r);padding:8px 12px}details.meto summary{cursor:pointer;font-weight:700;font-size:14px}details.meto[open]{background:var(--panel)}
 .estado{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin:0 0 12px}.estado b{color:var(--ink);font-weight:700}
-.segm{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 12px}.segm button{min-height:32px;padding:4px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-weight:700;font-size:13px;cursor:pointer}.segm button[aria-pressed=true]{background:var(--azul);color:#fff;border-color:var(--azul)}
+.segm{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 12px}
+.dbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:10px 14px;margin:0 0 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.dbar .dt{font-weight:800}.dbar .dt small{font-weight:500;color:var(--mute);margin-left:4px}
+.dbar .dch{display:inline-flex;align-items:baseline;gap:6px}.dbar .dch .l{color:var(--mute);font-size:13px}.dbar .dch b{font-size:17px}.dbar .dch small{color:var(--mute);font-size:12px}
+tr.sel td{background:var(--bg)}.segm button{min-height:32px;padding:4px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-weight:700;font-size:13px;cursor:pointer}.segm button[aria-pressed=true]{background:var(--azul);color:#fff;border-color:var(--azul)}
 .tabsr{display:flex;gap:2px;border-bottom:1px solid var(--line);margin:4px 0 12px;flex-wrap:wrap}.tabsr button{border:0;background:none;padding:8px 12px;font-weight:700;font-size:14px;cursor:pointer;border-bottom:3px solid transparent;color:var(--mute)}.tabsr button[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--acento)}
 .ficha{border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;background:var(--panel);margin:0 0 14px}.ficha p{margin:2px 0;font-size:14px}.ficha .et{display:inline-block;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;padding:2px 8px;border-radius:6px;background:var(--line);margin-right:6px}
 button:disabled,.btn:disabled{opacity:.45;cursor:not-allowed}
@@ -159,7 +163,7 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
   </div>
   <div class="sub" id="obsSub"><button aria-pressed="true" data-v="coy">Tablero de coyuntura</button><button aria-pressed="false" data-v="cat">Explorador de series</button><button aria-pressed="false" data-v="exp">Expectativas de inflación</button><button aria-pressed="false" data-v="fm">Fiscal y monetario</button><button aria-pressed="false" data-v="prov">Empleo registrado por provincia</button></div>
   <div id="obsCoy">
-    <p class="estado" id="coyNota"></p>
+    <p class="estado" id="coyNota"></p> <div id="coyDolar"></div>
     <div class="tiles" id="coyTiles"></div>
     <div class="two">
       <div class="card"><h3>Dólar mayorista y banda cambiaria</h3><p class="note" style="margin:2px 0 6px">Promedio mensual del mayorista y valores de fin de mes del piso y el techo.</p><div class="cv sm"><canvas id="coyBanda"></canvas></div></div>
@@ -1207,24 +1211,57 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
 
 <!-- 06 FINANZAS -->
 <section id="finanzas">
-  <div class="head"><div><h2>Mercados y finanzas</h2><p class="mute">Precios de mercado de renta fija, dólar futuro y expectativas, con la fecha de cada dato, y calculadoras de tasas, bonos y carry.</p></div></div>
-  <div class="sub" id="finSub"><button aria-pressed="true" data-v="cur">Monitor</button><button aria-pressed="false" data-v="rf">Renta fija</button><button aria-pressed="false" data-v="dol">Dólar y expectativas</button><button aria-pressed="false" data-v="est">Estrategias y calculadoras</button></div>
-  <div id="finCur">
+  <div class="head"><div><h2>Mercados y finanzas</h2><p class="mute">Dólar en vivo e histórico, renta fija en pesos y en dólares, acciones, dólar futuro y expectativas, con la fecha de cada dato, y calculadoras de tasas, bonos y carry.</p></div></div>
+  <div class="sub" id="finSub"><button aria-pressed="true" data-v="cot">Dólar hoy</button><button aria-pressed="false" data-v="cur">Monitor</button><button aria-pressed="false" data-v="rf">Renta fija</button><button aria-pressed="false" data-v="acc">Acciones</button><button aria-pressed="false" data-v="dol">Dólar futuro y expectativas</button><button aria-pressed="false" data-v="est">Estrategias y calculadoras</button></div>
+  <div id="finCot">
+      <div class="prevbar"><p class="msg info" id="dvEstado" style="margin:0;flex:1"></p><button class="btn alt" id="dvAct">Actualizar</button></div>
+      <label class="row small" style="gap:6px;margin-top:6px"><input type="checkbox" id="dvAuto" checked> Consultar la cotización en vivo al abrir la página (tu navegador se conecta a dolarapi.com; no se envía ningún dato tuyo)</label>
+      <div class="tiles" id="dvTiles" style="margin-top:12px"></div>
+      <div class="card" style="margin-top:16px">
+        <div class="prevbar"><h3>Cotización histórica</h3><div class="row" style="gap:6px"><button class="btn alt" id="dvCsv">CSV</button><button class="btn alt" id="dvXls">Excel</button><button class="btn alt" id="dvPng">PNG</button></div></div>
+        <div class="row" style="flex-wrap:wrap;gap:10px 18px;margin:6px 0 10px"><div class="segm" id="dvRangos" style="margin:0" role="group" aria-label="Rango del gráfico"></div>
+          <label style="flex:0 1 auto">Mostrar<select id="dvModo" style="width:auto"><option value="niv">Cotización en pesos</option><option value="brecha">Brecha con el mayorista</option><option value="b100">Variación desde el inicio del rango (índice = 100)</option></select></label></div>
+        <div class="row" id="dvCasas" style="flex-wrap:wrap;gap:6px 16px;margin:0 0 10px" role="group" aria-label="Cotizaciones del gráfico"></div>
+        <div class="cv"><canvas id="dvC1" role="img" aria-label="Cotización histórica del dólar"></canvas></div>
+        <p class="note" id="dvNota"></p>
+      </div>
+      <details class="meto"><summary>Metodología y fuentes</summary><p class="small">Cotización en vivo: DolarApi (dolarapi.com), consultada desde tu navegador al abrir la página y cuando tocás «Actualizar», con una pausa mínima de un minuto entre consultas, como pide la fuente. Es la única conexión de la página con un servicio externo: no envía datos tuyos, pero ese servicio ve la dirección de tu conexión, como cualquier sitio que visitás. Podés desactivarla con la casilla de arriba; en ese caso se muestra la foto de la última actualización automática. El oficial es la cotización minorista del Banco Nación que informa Ámbito; MEP y contado con liquidación son dólares implícitos en títulos; el blue es el mercado informal. Si la consulta falla, se muestra la foto que bajó la actualización automática, con su hora. Histórico diario: ArgentinaDatos (api.argentinadatos.com), cotización de venta de cada día hábil desde 2017. La brecha compara cada cotización con el mayorista del mismo día. Los valores son informativos: las fuentes no garantizan su exactitud y pueden diferir de lo que paga cada entidad.</p></details>
+    </div>
+    <div id="finCur" hidden>
     <p class="msg" id="ycAge"></p>
     <div class="estado" id="ycFechas"></div>
     <div class="tiles" id="ycTiles"></div>
     <div class="card" id="ycHistBox" hidden style="margin-bottom:16px"><h3>Pendiente de rendimientos en el tiempo</h3><p class="note">Tasa fija a 3 meses, al plazo largo y su diferencia, día a día desde que el actualizador toma precios automáticos. Si la pendiente pasa a negativa, la curva se invirtió.</p><div class="cv sm"><canvas id="ycC5"></canvas></div></div>
   </div>
   <div id="finRf" hidden>
+      <div class="card" style="margin-bottom:16px"><h3>Soberanos en dólares: Bonares y Globales</h3><p class="note">Actualización automática con el cierre de cada rueda. TIR efectiva anual en dólares con los flujos de cada bono.</p>
+        <div id="rfSob"></div><div class="tiles" id="rfSobTiles"></div>
+        <div class="scroll"><table class="stack" id="rfSobTab"><thead><tr><th style="text-align:left">Bono</th><th style="text-align:left">Ley</th><th>Precio (USD c/100 VN)</th><th>TIR (%)</th><th>Duration modificada</th><th>Paridad (%)</th><th>Valor técnico</th><th>Residual</th><th>Próximo pago</th><th>Vencimiento</th></tr></thead><tbody></tbody></table></div>
+        <p class="note" id="rfSobFuente"></p>
+        <div class="two"><div><h3 style="font-size:15px">Curva: TIR contra duration</h3><div class="cv sm"><canvas id="rfSobC1" role="img" aria-label="Curva de soberanos en dólares"></canvas></div></div>
+          <div><h3 style="font-size:15px">TIR en el tiempo</h3><div class="cv sm"><canvas id="rfSobC2" role="img" aria-label="TIR diaria de los bonos elegidos"></canvas></div><p class="note" id="rfSobHistNota"></p></div></div>
+      </div>
     <div class="two">
       <div class="card"><h3>Curva en pesos a tasa fija (LECAP y BONCAP)</h3><p class="note">Son bonos cero cupón: su TIR efectiva anual es la tasa de contado al vencimiento. Puntos: plazo al vencimiento en años. Línea: ajuste TIR = a + b·ln(1 + plazo), solo dentro del rango de plazos con bonos; fuera de ese rango no hay tasa.</p><div class="cv"><canvas id="ycC1"></canvas></div></div>
       <div class="card"><h3>Curva en pesos ajustada por CER (BONCER)</h3><p class="note">TIR real contra duration modificada. Descriptiva: los bonos con cupón no dan tasas de contado.</p><div class="cv"><canvas id="ycC2"></canvas></div></div>
-      <div class="card"><h3>Curva en dólares: Globales y Bonares</h3><p class="note">TIR en dólares contra duration modificada, precios en dólar MEP. Descriptiva: la diferencia entre pares de bonos mezcla legislación, cupones, liquidez y quién los tiene.</p><div class="cv"><canvas id="ycC3"></canvas></div></div>
+      <div class="card"><h3>Curva en dólares: todos los bonos</h3><p class="note">TIR en dólares contra duration modificada, precios en dólar MEP. Descriptiva: la diferencia entre pares de bonos mezcla legislación, cupones, liquidez y quién los tiene.</p><div class="cv"><canvas id="ycC3"></canvas></div></div>
       <div class="card"><h3>Inflación implícita (breakeven)</h3><p class="note">Tasa fija al plazo equivalente de cada BONCER contra su TIR real. Solo dentro del rango de la curva de tasa fija y con precios de fechas compatibles.</p><div id="ycBeMsg"></div><div class="scroll"><table class="stack" id="ycBe"><thead><tr><th>BONCER</th><th>Plazo equivalente (años)</th><th>TIR real (%)</th><th>Tasa fija al mismo plazo (%)</th><th>Inflación implícita anual (%)</th></tr></thead><tbody></tbody></table></div></div>
     </div>
     <div id="ycMsg"></div>
   </div>
-  <div id="finDol" hidden>
+  <div id="finAcc" hidden>
+      <div id="acMsg"></div>
+      <div class="tiles" id="acTiles"></div>
+      <div class="two" style="margin-top:16px">
+        <div class="card"><div class="prevbar"><h3>Panel líder</h3><button class="btn alt" id="acCsv">CSV</button></div><p class="note">Tocá una acción para ver su historia; el encabezado ordena la tabla.</p>
+          <div class="scroll"><table class="stack" id="acTab"><thead><tr><th data-ord="0" style="text-align:left;cursor:pointer">Acción</th><th data-ord="1" style="cursor:pointer">Precio (ARS)</th><th data-ord="2" style="cursor:pointer">Día (%)</th><th data-ord="3" style="cursor:pointer">Un año (%)</th><th data-ord="4" style="cursor:pointer">En dólares CCL</th></tr></thead><tbody></tbody></table></div><p class="note" id="acEventos"></p></div>
+        <div class="card"><h3>ADR argentinos en Nueva York</h3><div class="scroll"><table class="stack" id="acAdr"><thead><tr><th style="text-align:left">ADR</th><th style="text-align:left">Empresa</th><th>Precio (USD)</th><th>Día (%)</th></tr></thead><tbody></tbody></table></div><p class="note" id="acAdrNota"></p></div>
+      </div>
+      <div class="card" style="margin-top:16px"><div class="prevbar"><h3>Historia de una acción</h3><button class="btn alt" id="acPng">PNG</button></div>
+        <div class="row" style="flex-wrap:wrap;gap:10px 18px;margin:6px 0 10px"><label style="flex:0 1 auto">Acción<select id="acSel" style="width:auto;min-width:120px"></select></label><div class="segm" id="acRangos" style="margin:0" role="group" aria-label="Rango"></div><label class="row" style="gap:6px"><input type="checkbox" id="acUsd"> En dólares CCL</label></div>
+        <div class="cv"><canvas id="acC1" role="img" aria-label="Historia del precio de la acción"></canvas></div><p class="note" id="acHistNota"></p></div>
+    </div>
+    <div id="finDol" hidden>
     <div class="tiles" id="ycDolTiles"></div>
     <div class="card"><h3>Dólar futuro y expectativa REM</h3><p class="note">Precio de ajuste de cada contrato y tipo de cambio promedio mensual esperado por el REM (no son el mismo concepto: cierre de fin de mes contra promedio del mes).</p><div class="cv"><canvas id="ycC4"></canvas></div></div>
     <div class="card" style="margin-top:16px"><div class="prevbar"><h3>Contratos de dólar futuro</h3><button class="btn alt" id="ycCsv">Exportar CSV</button></div>
@@ -1331,7 +1368,7 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
   <div id="ayudaCont"></div>
 </section>
 
-  <footer><p class="small mute">Series oficiales: API de Series de Tiempo de datos.gob.ar (INDEC y BCRA), API de estadísticas del BCRA, ArgentinaDatos y FRED, descargadas el 11 y 12/12/2026. Microdatos: bases individuales de la EPH (INDEC), 2T2016 a 2T2026. La opción simulada de diferencias en diferencias usa datos generados para practicar el diseño.</p></footer>
+  <footer><p class="small mute" id="pieDatos">Series oficiales: API de Series de Tiempo de datos.gob.ar (INDEC y BCRA), API de estadísticas del BCRA, ArgentinaDatos y FRED<span id="pieFecha">, según el release de datos indicado en el encabezado</span>. Microdatos: bases individuales de la EPH (INDEC), 2T2016 a 2T2026. Mercados: DolarApi, ArgentinaDatos, data912 y A3 Mercados. La opción simulada de diferencias en diferencias usa datos generados para practicar el diseño.</p></footer>
 </main>
 </div>
 <aside id="asDrawer" class="drawer" hidden aria-label="Asistente económico">
@@ -1358,6 +1395,7 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
 <script src="core4.js"></script>
 <script src="core5.js"></script>
 <script src="core6.js"></script>
+<script src="core7.js"></script>
 <script src="esquemas.js"></script>
 <script src="contrato.js"></script>
 <script src="servicio.js"></script>
@@ -1387,6 +1425,7 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
 <script src="app13.js"></script>
 <script src="app14.js"></script>
 <script src="app16.js"></script>
+<script src="app17.js"></script>
 <script src="estado_publico.js"></script><script src="app15.js"></script>
 </body>
 </html>

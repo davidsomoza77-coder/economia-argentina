@@ -1,7 +1,7 @@
 // Exportación reproducible (script de Python que replica la regresión) y proyectos guardados en el navegador.
 {
 const A = window.APP, { E, SR, $, esc } = A;
-const VERSION = "alfa 0.1 (v29)";
+const VERSION = "alfa 0.1 (v30)";
 const DATOS = () => "series hasta " + E.lab(SR.idx[SR.idx.length - 1]) + "; EPH hasta " + window.EPH_POB.q[window.EPH_POB.q.length - 1] + "; mercado del " + window.ECO_MERC.fechaFut;
 
 function download(name, text, type = "text/plain") {

@@ -1,7 +1,7 @@
 {
- "generado": "2026-12-16T03:10:59",
+ "generado": "2026-12-16T01:16:40",
  "release_datos": "20261216T030215",
- "id_datos": "2c1e4ea05ffb45ccfa3a",
+ "id_datos": "5b6337e233523634c458",
  "corrida_evidencia": "20261216T030215",
  "series": {
   "actualizador": 510,
@@ -45,55 +45,55 @@
  "modelos": {
   "arima": {
    "motor": "2.1.0",
-   "datos": "2c1e4ea05ffb45ccfa3a",
+   "datos": "5b6337e233523634c458",
    "statsmodels": "0.15.0",
    "clasificacion": "éxito",
    "especificaciones": {
     "infm": {
      "estado": "vigente",
      "huella_insumos": "e2aa0f0ad15d5d894bb04062c256fc60",
-     "huella_resultado": "9017534a6dfa5a3068567dbe27341bf2"
+     "huella_resultado": "1b0f9c81074116aafa9f9a019f559078"
     },
     "infnuc": {
      "estado": "vigente",
      "huella_insumos": "086582dd7dbeb4bba0126089170b4868",
-     "huella_resultado": "4aa267482aa9cf9b7bea611f9f9ee240"
+     "huella_resultado": "1d82c4f9dc45e9f990f2d5e6203828cc"
     },
     "emae": {
      "estado": "vigente",
      "huella_insumos": "44f81ced4acb1cc4712ac2f47714909e",
-     "huella_resultado": "7cdeb039cca14b62a20ec758f73a84f3"
+     "huella_resultado": "55b6498610874f2b041c48ca02831d6d"
     },
     "ipi": {
      "estado": "vigente",
      "huella_insumos": "bdc564cdca7bc9c7897060b7069178a5",
-     "huella_resultado": "b60ad783f116983f826bd8bf87a15290"
+     "huella_resultado": "78c1ecd6dcecb29028cb2af3b0ddbaf8"
     },
     "expo": {
      "estado": "vigente",
      "huella_insumos": "02f00197ef156455d3cd65cb81c128e5",
-     "huella_resultado": "588fd9f8504fdbb6d403f4018697b376"
+     "huella_resultado": "8516ba4f89ae35afbce2f9cbc6846bd2"
     },
     "badlar": {
      "estado": "vigente",
      "huella_insumos": "1cd44b24c2d16f6be51031753baddf58",
-     "huella_resultado": "4663b16dcfa7501d3ea1d9afd44f7532"
+     "huella_resultado": "ae7d1f125a7329d6930fa20b9d32823a"
     },
     "pibr": {
      "estado": "vigente",
      "huella_insumos": "29ee828047cef11a71611128a32118d6",
-     "huella_resultado": "b2d3bcb0d449b922a824b2fc729c2284"
+     "huella_resultado": "98a7dec11805fe075d26ac3f1f15eedc"
     },
     "desoc": {
      "estado": "vigente",
      "huella_insumos": "6db7f168d6291e4ffe337d6400ebd642",
-     "huella_resultado": "e8c95802cce5b9ef00616ae67e4b6bc9"
+     "huella_resultado": "e54fc0d27f51641a5bdea52166c8f1e8"
     }
    }
   },
   "cointegracion": {
    "version": "1.2.0",
-   "datos": "2c1e4ea05ffb45ccfa3a",
+   "datos": "5b6337e233523634c458",
    "clasificacion": "éxito",
    "especificaciones": {
     "ccl_mep": {
@@ -102,7 +102,7 @@
      "robusto": true,
      "orientacion": "VECM",
      "huella_insumos": "d4fa7fcbc349866d2c912915e14ec4dc",
-     "huella_resultado": "0b71594c2c5c8193277af7a39b60cf3a"
+     "huella_resultado": "afd93e6a902afe597f93ecbca532576c"
     },
     "tasas": {
      "estado": "vigente",
@@ -118,7 +118,7 @@
      "robusto": true,
      "orientacion": "exploratorio",
      "huella_insumos": "5d4dc3ebd2d11f31ef136ebba3a8fde2",
-     "huella_resultado": "c05c569000c808496165f463e5d48b9f"
+     "huella_resultado": "e3932b3ac3e345859a3779e9b36335b2"
     },
     "dinero": {
      "estado": "vigente",
@@ -126,13 +126,13 @@
      "robusto": true,
      "orientacion": "exploratorio",
      "huella_insumos": "e14a352d4ac887c00a5d34e0d428b566",
-     "huella_resultado": "e62a9483da5fa6974e414a2b711845cc"
+     "huella_resultado": "8b97dce92b81aa9dc91c7e85797d2082"
     }
    }
   }
  },
  "pruebas": {
-  "fecha": "2026-12-15 18:19",
+  "fecha": "2026-12-16 01:06",
   "python": "3.13.18",
   "statsmodels": "0.15.0",
   "suites": [
@@ -141,63 +141,63 @@
     "pasaron": 301,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 13.8
+    "segundos": 12.7
    },
    {
     "suite": "actualizador",
     "pasaron": 69,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 21.4
+    "segundos": 20.9
    },
    {
     "suite": "paquete y manifiesto",
     "pasaron": 22,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 49.5
+    "segundos": 44.7
    },
    {
     "suite": "contrastes con SciPy",
     "pasaron": 4,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 2.0
+    "segundos": 2.2
    },
    {
     "suite": "motor de series temporales",
     "pasaron": 68,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 36.0
+    "segundos": 34.6
    },
    {
     "suite": "cointegración y VECM",
     "pasaron": 31,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 9.9
+    "segundos": 10.0
    },
    {
     "suite": "contratos de resultados",
     "pasaron": 65,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 22.4
+    "segundos": 21.1
    },
    {
     "suite": "informes PDF y Excel",
     "pasaron": 21,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 4.4
+    "segundos": 3.8
    },
    {
     "suite": "servicio local y VECM configurable",
     "pasaron": 45,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 43.8
+    "segundos": 43.7
    },
    {
     "suite": "asistente y evaluación de 60 casos",
@@ -225,7 +225,7 @@
     "pasaron": 13,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 0.3
+    "segundos": 0.2
    },
    {
     "suite": "datos de mercado al cierre",
@@ -239,32 +239,46 @@
     "pasaron": 52,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 1.1
+    "segundos": 1.0
+   },
+   {
+    "suite": "cotizaciones: dólar, soberanos y acciones (JavaScript)",
+    "pasaron": 23,
+    "fallaron": 0,
+    "codigo": 0,
+    "segundos": 0.1
+   },
+   {
+    "suite": "cotizaciones: dólar, soberanos y acciones (actualizador)",
+    "pasaron": 26,
+    "fallaron": 0,
+    "codigo": 0,
+    "segundos": 0.3
    },
    {
     "suite": "navegación (Chromium y WebKit) · WebKit",
-    "pasaron": 78,
+    "pasaron": 80,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 371.4
+    "segundos": 366.9
    },
    {
     "suite": "navegación (Chromium y WebKit)",
-    "pasaron": 184,
+    "pasaron": 201,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 371.4
+    "segundos": 366.9
    }
   ],
-  "total_pasaron": 1061,
+  "total_pasaron": 1129,
   "total_fallaron": 0,
   "completo": true,
   "huellas": {
-   "codigo": "b581910271e37256",
-   "configuracion": "ed4de9a043349c42",
+   "codigo": "855b1215caf79122",
+   "configuracion": "b3ac9c28b5e5319c",
    "catalogo": "fb6dfb6c14dd0567",
-   "motor": "c0ed00bdc5683810",
-   "interfaz": "86e822eb34b0fac1"
+   "motor": "6872abb0c6bbf5f9",
+   "interfaz": "f34478c4aadb805c"
   }
  }
 }

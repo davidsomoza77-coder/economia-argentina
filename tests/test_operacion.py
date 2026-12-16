@@ -162,7 +162,7 @@ check("170 · descartar el candidato devuelve el release aprobado, borra lo nuev
       open(os.path.join(g, "data.js")).read() == "aprobado" and not os.path.exists(os.path.join(g, "releases", "nuevo")) and "falla registrada" in open(os.path.join(g, "bitacora_corridas.jsonl")).read(), run("status", "--short").stdout)
 wf = open(os.path.join(HERE, ".github", "workflows", "actualizar_datos.yml"), encoding="utf-8").read()
 check("170 · el flujo guarda y publica solo si la puerta aprobó, y descarta el candidato si no", "if: steps.puerta.outputs.puerta == '0'" in wf and "--descartar-candidato" in wf and wf.index("Puerta de publicación") < wf.index("Guardar el candidato aprobado"))
-check("169 · el mercado corre después del cierre en su propio horario y registra su código (sin «; true»)", '"40 21 * * 1-5"' in wf and 'echo "mercado=$?"' in wf and "actualizar_mercado.py; true" not in wf and "mercado=${{ steps.mercado.outputs.mercado" in wf)
+check("169 · el mercado corre después del cierre en su propio horario y registra su código (sin «; true»); v30: el peor de mercado y cotizaciones", '"40 21 * * 1-5"' in wf and ('echo "mercado=$?"' in wf or 'echo "mercado=$(( m > c ? m : c ))"' in wf) and "python actualizar_cotizaciones.py; c=$?" in wf and "actualizar_mercado.py; true" not in wf and "mercado=${{ steps.mercado.outputs.mercado" in wf)
 pw = open(os.path.join(HERE, ".github", "workflows", "publicar_sitio.yml"), encoding="utf-8").read()
 check("170 · la publicación verifica el artefacto antes de publicar y compara lo servido después", "empaquetar.py --verificar ." in pw and "verificar_servido.py" in pw)
 shutil.rmtree(tmp, ignore_errors=True); shutil.rmtree(g, ignore_errors=True)

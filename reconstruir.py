@@ -15,7 +15,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 MICRO_Q = ["2024T2", "2024T3", "2024T4", "2025T1", "2025T2", "2025T3", "2025T4", "2026T1", "2026T2"]
 PASOS = [["procesar_eph.py", ",".join(MICRO_Q)], ["eph_panel.py", ",".join(MICRO_Q)], ["procesar_pobreza.py", "{RAW}", HERE],
          ["armar_datos_extra.py"], ["armar_pib.py"], ["procesar_rem.py"], ["datos_v13.py"], ["actualizar_datos.py", "--offline"]]
-SALIDAS = ["data.js", "datos_meta.js", "catalogo.js", "mercado.js", "prov.js", "eph_series.js", "eph_aglo.js", "eph_trans.js", "eph_desoc.js", "eph_pobreza.js"] + \
+SALIDAS = ["data.js", "datos_meta.js", "catalogo.js", "mercado.js", "cotizaciones.js", "prov.js", "eph_series.js", "eph_aglo.js", "eph_trans.js", "eph_desoc.js", "eph_pobreza.js"] + \
     [f"microdatos/{p}_{q}.js" for p in ("eph", "hog") for q in MICRO_Q]
 
 
@@ -30,7 +30,7 @@ def huellas(paths, base):
     return [{"archivo": os.path.relpath(f, base), "bytes": os.path.getsize(f), "sha256": sha(f)} for f in sorted(paths) if os.path.isfile(f)]
 
 
-DATOS_PUBLICADOS = ["data.js", "mercado.js", "prov.js", "eph_series.js", "eph_aglo.js", "eph_trans.js", "eph_desoc.js", "eph_pobreza.js"]
+DATOS_PUBLICADOS = ["data.js", "mercado.js", "cotizaciones.js", "prov.js", "eph_series.js", "eph_aglo.js", "eph_trans.js", "eph_desoc.js", "eph_pobreza.js"]
 
 
 def escribir_manifiesto_datos(base=None):

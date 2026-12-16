@@ -15,7 +15,14 @@ VISTAS = [("observatorio", "obsSub", v) for v in ["coy", "cat", "act", "exp", "f
     [("econometria", "ecoSub", v) for v in ["ts", "var", "fc", "ari", "coi", "did", "bin", "mc", "pan", "stg", "rd", "exp", "iv", "csv", "now", "ej"]] + \
     [("microdatos", "mdSub", v) for v in ["ev", "tr", "ml", "hk", "dur", "trn", "dec", "pob", "msim"]] + \
     [("modelos", "modSub", v) for v in ["sim", "deu", "pf", "dd", "st", "mer", "cou", "olig", "islm", "oada", "tri", "dsge", "cag", "mf", "ml", "dorn", "kru", "ca", "dep", "ric", "ho", "fe", "est", "ntc", "mel", "sol", "ram", "samu", "lind", "pig", "coa", "mon", "inc", "exc", "rms", "oat", "ibc"]] + \
-    [("finanzas", "finSub", v) for v in ["cur", "rf", "dol", "est"]] + [("empresas", None, None)]
+    [("finanzas", "finSub", v) for v in ["cot", "cur", "rf", "acc", "dol", "est"]] + [("empresas", None, None)]
+
+def _dolarapi_simulada():
+    """Respuesta de DolarApi armada con la foto publicada en mercado.js, con una hora posterior (simula la consulta en vivo)."""
+    txt = open(os.path.join(ROOT, "mercado.js"), encoding="utf-8").read()
+    M = json.loads(txt.split("window.ECO_MERC = ", 1)[1].rstrip().rstrip(";"))
+    return json.dumps([{"moneda": "USD", "casa": c[0], "nombre": c[1], "compra": c[2], "venta": round(c[3] * 1.01, 2), "fechaActualizacion": "2099-01-02T15:00:00.000Z"} for c in M["dolarHoy"]["casas"]])
+VIVO = "https://dolarapi.com/"
 
 resultados = []
 def check(nombre, ok, detalle=""):
@@ -36,8 +43,12 @@ def chromium():
     with sync_playwright() as p:
         b = p.chromium.launch()
         ctx = b.new_context(viewport={"width": 1280, "height": 900}, accept_downloads=True)
-        externas, errs = [], []
-        ctx.route("**/*", lambda r: r.continue_() if r.request.url.startswith(f"http://127.0.0.1:{PORT}/") or r.request.url.startswith("data:") or r.request.url.startswith("blob:") else (externas.append(r.request.url), r.abort()))
+        externas, errs, vivas = [], [], []
+        RESP_VIVO = _dolarapi_simulada()
+        # v30: la única conexión externa permitida es la cotización en vivo de DolarApi; acá se simula su respuesta
+        ctx.route("**/*", lambda r: r.continue_() if r.request.url.startswith(f"http://127.0.0.1:{PORT}/") or r.request.url.startswith("data:") or r.request.url.startswith("blob:")
+                  else (vivas.append(r.request.url), r.fulfill(status=200, content_type="application/json", headers={"Access-Control-Allow-Origin": "*"}, body=RESP_VIVO)) if r.request.url.startswith(VIVO)
+                  else (externas.append(r.request.url), r.abort()))
         pg = ctx.new_page()
         pg.on("pageerror", lambda e: errs.append("pageerror: " + str(e)))
         pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
@@ -635,13 +646,59 @@ wb.save({xl2!r})"""], check=True)
         pg.evaluate("location.hash='#econometria'"); pg.select_option("#ecoMenu", "ari"); pg.wait_for_timeout(400)
         guia = pg.evaluate("window.ECO.guiaMotorLocal()")
         check("176 · A08: la guía del motor local indica el lanzador de Windows, el token y los navegadores soportados", "iniciar_motor_windows.bat" in guia and "token" in guia and "Safari" in guia, guia[:200])
+        # ---------------- v30: dólar en vivo e histórico, soberanos en dólares y acciones ----------------
+        pg.evaluate("location.hash='#observatorio'"); pg.click("#obsSub [data-v='coy']"); pg.wait_for_timeout(500)
+        franja = pg.inner_text("#coyDolar")
+        check("v30 · Panorama: franja con el dólar oficial, MEP, CCL y blue en vivo", all(x in franja for x in ("Oficial BNA", "MEP", "CCL", "Blue")) and "en vivo" in franja, franja[:200])
+        pg.evaluate("location.hash='#finanzas'"); pg.wait_for_timeout(300); pg.click("#finSub [data-v='cot']"); pg.wait_for_function("!!window.ECO_COT", timeout=20000); pg.wait_for_timeout(500)
+        est = pg.inner_text("#dvEstado"); tl = pg.query_selector_all("#dvTiles .tile")
+        check("v30 · Dólar hoy: cinco cotizaciones con compra, venta y hora de la fuente; estado «en vivo»", len(tl) == 5 and "en vivo" in est and "Informado" in pg.inner_text("#dvTiles"), (len(tl), est[:120]))
+        check("v30 · Dólar hoy: la variación se compara contra el cierre anterior", "contra el cierre del" in pg.inner_text("#dvTiles"))
+        n1 = pg.evaluate("window.APP.CH.dvC1 ? window.APP.CH.dvC1.data.labels.length : 0")
+        pg.click("#dvRangos [data-r='MAX']"); pg.wait_for_timeout(400); n2 = pg.evaluate("window.APP.CH.dvC1.data.labels.length")
+        check("v30 · histórico: el rango Máx muestra más días que 1 año y el último punto es la cotización en vivo", n2 > n1 > 200 and "(en vivo)" in pg.evaluate("window.APP.CH.dvC1.data.labels.slice(-1)[0]"), (n1, n2))
+        pg.select_option("#dvModo", "brecha"); pg.wait_for_timeout(300)
+        brs = pg.evaluate("window.APP.CH.dvC1.data.datasets.map(d=>d.data.filter(v=>v!=null).slice(-1)[0])")
+        check("v30 · brecha con el mayorista: valores entre −50% y 200%", brs and all(-50 < b < 200 for b in brs), brs)
+        pg.select_option("#dvModo", "niv"); pg.click("#dvRangos [data-r='1A']"); pg.wait_for_timeout(300)
+        with pg.expect_download(timeout=20000) as dl: pg.click("#dvXls")
+        xl = os.path.join(tempfile.mkdtemp(), "dolar.xlsx"); dl.value.save_as(xl)
+        try:
+            import openpyxl
+            wb = openpyxl.load_workbook(xl); ws = wb["Datos"]; c = ws.cell(row=2, column=1)
+            okx = c.number_format == "dd/mm/yyyy" and isinstance(c.value, __import__("datetime").datetime) and ws.max_row > 200 and "Metadatos" in wb.sheetnames
+        except Exception as e:  # noqa: BLE001
+            okx = str(e)
+        check("197 · Excel del dólar: fechas reales de Excel, datos y hoja de metadatos", okx is True, okx)
+        with pg.expect_download(timeout=20000) as dl: pg.click("#dvCsv")
+        csv = open(dl.value.path(), encoding="utf-8-sig").read().splitlines()
+        check("v30 · CSV del dólar: encabezado, separador «;» y coma decimal", csv[1].startswith("Fecha;") and ";" in csv[2] and "," in csv[2], csv[1:3])
+        pg.click("#finSub [data-v='rf']"); pg.wait_for_timeout(800)
+        filas = pg.query_selector_all("#rfSobTab tbody tr")
+        check("v30 · renta fija: 11 Bonares y Globales con TIR, duration y paridad", len(filas) == 11 and "%" in pg.inner_text("#rfSobTiles"), len(filas))
+        check("v30 · renta fija: la TIR diaria de los bonos elegidos se grafica", pg.evaluate("window.APP.CH.rfSobC2 ? window.APP.CH.rfSobC2.data.datasets.length : 0") >= 2)
+        pg.click("#finSub [data-v='acc']"); pg.wait_for_timeout(800)
+        fa = pg.query_selector_all("#acTab tbody tr")
+        check("v30 · acciones: panel líder con al menos 15 acciones y ADR en Nueva York", len(fa) >= 15 and len(pg.query_selector_all("#acAdr tbody tr")) >= 5, len(fa))
+        pg.click("#acTab [data-acc='YPFD']"); pg.wait_for_timeout(300); pg.check("#acUsd"); pg.wait_for_timeout(300)
+        check("v30 · acciones: la historia cambia de acción y se puede ver en dólares CCL", pg.input_value("#acSel") == "YPFD" and "en dólares" in pg.inner_text("#acHistNota") and "CCL" in pg.inner_text("#acHistNota"), pg.inner_text("#acHistNota")[:120])
+        check("v30 · acciones: se informan las divisiones de acciones detectadas", "10 a 1" in pg.inner_text("#acEventos"), pg.inner_text("#acEventos")[:160])
+        # sin la consulta en vivo (fuente caída): foto de respaldo con su hora
+        ctxF = b.new_context(viewport={"width": 1280, "height": 900}); ctxF.route("**/*", lambda r: r.continue_() if r.request.url.startswith(f"http://127.0.0.1:{PORT}/") or r.request.url.startswith(("data:", "blob:")) else r.abort())
+        pF = ctxF.new_page(); pF.goto(BASE); pF.wait_for_selector("#coyTiles .tile", state="attached", timeout=20000); pF.evaluate("location.hash='#finanzas'"); pF.wait_for_timeout(1500)
+        check("v30 · si DolarApi no responde, se muestra la foto de la última actualización con su hora", "No se pudo consultar en vivo" in pF.inner_text("#dvEstado") and len(pF.query_selector_all("#dvTiles .tile")) == 5, pF.inner_text("#dvEstado")[:160])
+        pF.uncheck("#dvAuto"); n_v = []
+        ctxF.route("https://dolarapi.com/**", lambda r: (n_v.append(1), r.abort())); pF.goto("about:blank"); pF.goto(BASE); pF.wait_for_selector("#coyTiles .tile", state="attached", timeout=20000); pF.evaluate("location.hash='#finanzas'"); pF.wait_for_timeout(800)
+        check("v30 · con la consulta automática desactivada, la página no se conecta a DolarApi al abrir", not n_v and not pF.is_checked("#dvAuto"), n_v)
+        ctxF.close()
         # Vista móvil
         mob = ctx.new_page(); mob.set_viewport_size({"width": 390, "height": 844}); m_errs = []
         mob.on("pageerror", lambda e: m_errs.append(str(e)))
         mob.goto(BASE + "#microdatos"); mob.wait_for_timeout(1500)
         wide = mob.evaluate("document.documentElement.scrollWidth > window.innerWidth + 2")
         check("vista móvil (390 px): sin errores ni desborde horizontal", not m_errs and not wide, {"errores": m_errs, "desborde": wide})
-        check("ninguna solicitud a servidores externos en toda la sesión", not externas, externas[:5])
+        check("ninguna solicitud a servidores externos en toda la sesión, salvo la cotización en vivo del dólar", not externas, externas[:5])
+        check("v30 · la cotización en vivo se consulta pocas veces (al abrir y a pedido, sin bucles)", 1 <= len(vivas) <= 6, len(vivas))
         # Rev. 13 · 138: si fallan los módulos avanzados (asistente, servicio local, registro, empresas), el observatorio y la
         # exportación básica siguen funcionando
         ctx2 = b.new_context(viewport={"width": 1280, "height": 900}, accept_downloads=True); errs2 = []

@@ -22,7 +22,8 @@
   "auditar_historia.py",
   "observar_corrida.py",
   "datajs.py",
-  "reconstruir.py"
+  "reconstruir.py",
+  "actualizar_cotizaciones.py"
  ],
  "archivos_configuracion": [
   "operacion.json",
@@ -42,7 +43,8 @@
   "motor/esquemas.json",
   "motor/estimar_vecm.py",
   "motor/servicio.py",
-  "motor/trabajo.py"
+  "motor/trabajo.py",
+  "motor/flujos_soberanos.json"
  ],
  "archivos_interfaz": [
   "index.html",
@@ -74,7 +76,9 @@
   "app13.js",
   "app14.js",
   "app15.js",
-  "app16.js"
+  "app16.js",
+  "core7.js",
+  "app17.js"
  ],
  "aprobacion": {
   "_doc": "Revisión 11, punto 116: componentes y baterías obligatorios por alcance. Cada batería tiene que estar presente, con código 0, sin fallas y con al menos el mínimo de pruebas (una batería truncada no aprueba). Las especificaciones obligatorias de ARIMA y VECM salen de motor/laboratorio.json y motor/cointegracion.json. El alcance completo agrega la navegación. No hay requisito de días.",
@@ -100,11 +104,13 @@
    "proveedor del asistente": 15,
    "empresas, escenarios y contratos de dominio": 47,
    "vintages": 11,
-   "datos de mercado al cierre": 29
+   "datos de mercado al cierre": 29,
+   "cotizaciones: dólar, soberanos y acciones (JavaScript)": 23,
+   "cotizaciones: dólar, soberanos y acciones (actualizador)": 26
   },
   "suites_navegacion": {
-   "navegación (Chromium y WebKit)": 184,
-   "navegación (Chromium y WebKit) · WebKit": 78
+   "navegación (Chromium y WebKit)": 201,
+   "navegación (Chromium y WebKit) · WebKit": 80
   }
  },
  "registros_operativos": {

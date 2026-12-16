@@ -65,7 +65,7 @@ function coyRun() {
     return `<tr><td style="text-align:left">${esc(n)}</td><td>${fmtV(f, L.v)}</td><td>${labT(k, L.t)}</td><td>${varTxt(kind, L.v, P && P.v)}</td><td>${fmtV(f, Y)}</td><td>${spark(k, L)}</td><td class="${st.c}">${st.t}</td></tr>`;
   }).join("")).join("");
   const META = window.ECO_META || {}, idD = E.dataId();
-  const act = META.generado ? `La última actualización automática corrió el ${new Date(META.generado).toLocaleString("es-AR")}.` : "Todavía no hubo una actualización automática: los datos vienen de la carga del 11 y 12/12/2026.";
+  const act = META.generado ? `La última actualización automática corrió el ${(window.ECO.horaAR && window.ECO.horaAR(META.generado)) || META.generado} (hora de Argentina).` : "Todavía no hubo una actualización automática: los datos vienen de la carga del 11 y 12/12/2026.";
   $("coyNota").innerHTML = `<span>Al día: <b>${nAl} de ${nTot} variables</b></span><span>Revisado: <b>${hoy.toLocaleDateString("es-AR")}</b></span><span>${esc(act)}</span>`;
   $("coyNotaL").textContent = `Las variables con demora son las que el organismo publicó y todavía no se incorporaron, o que dejó de publicar en la API. Identificador de los datos: ${idD.id}.`;
   $("obsLead").textContent = `El dólar mayorista promedió ARS ${nf(tc.v, 0)} en ${E.lab(tc.t)}, la inflación mensual fue ${nf(im.v)}% en ${E.lab(im.t)} (${nf(ia.v)}% interanual) y el riesgo país cerró ${E.lab(em.t)} en ${nf(em.v, 0)} puntos.`;

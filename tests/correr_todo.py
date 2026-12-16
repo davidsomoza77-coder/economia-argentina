@@ -9,7 +9,8 @@ SUITES = [("cálculo (JavaScript)", ["node", "tests/run_tests.js"]), ("actualiza
           ("contratos de resultados", [sys.executable, "-W", "ignore", "tests/test_contrato.py"]), ("informes PDF y Excel", [sys.executable, "-W", "ignore", "tests/test_informes.py"]), ("servicio local y VECM configurable", [sys.executable, "-W", "ignore", "tests/test_servicio.py"]),
           ("asistente y evaluación de 60 casos", ["node", "tests/test_asistente.js"]), ("proveedor del asistente", [sys.executable, "-W", "ignore", "tests/test_asistente_proveedor.py"]),
           ("empresas, escenarios y contratos de dominio", ["node", "tests/test_empresas.js"]), ("vintages", [sys.executable, "tests/test_vintages.py"]), ("datos de mercado al cierre", [sys.executable, "tests/test_mercado.py"]),
-          ("aprobación técnica y publicación", [sys.executable, "tests/test_operacion.py"])]
+          ("aprobación técnica y publicación", [sys.executable, "tests/test_operacion.py"]),
+          ("cotizaciones: dólar, soberanos y acciones (JavaScript)", ["node", "tests/test_cotizaciones.js"]), ("cotizaciones: dólar, soberanos y acciones (actualizador)", [sys.executable, "tests/test_cotizaciones.py"])]
 
 
 def main():

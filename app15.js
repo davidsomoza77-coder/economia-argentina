@@ -98,7 +98,10 @@ $("ayudaCont").innerHTML = `
 <div class="card" style="margin-top:16px"><h3>Estado de los datos</h3><div class="scroll"><table class="stack"><thead><tr><th style="text-align:left">Conjunto</th><th style="text-align:left">Fecha</th><th style="text-align:left">Origen</th></tr></thead><tbody>
   <tr><td>Series oficiales</td><td style="text-align:left">${META.generado ? "actualización del " + f(META.generado) : "carga del 11 y 12/12/2026"}</td><td style="text-align:left">datos.gob.ar, BCRA, ArgentinaDatos y FRED, con auditoría por release</td></tr>
   <tr><td>Tasa fija en pesos</td><td style="text-align:left">rueda del ${f(MK.fechaBonos)}</td><td style="text-align:left">${esc(MK.fijaAuto ? "actualización automática" : "carga manual")}; TIR con liquidación T+1 hábil y calendario de feriados ${esc(MK.calendario && MK.calendario.provisionales && MK.calendario.provisionales.length ? "(provisional para " + MK.calendario.provisionales.join(", ") + ")" : "")}</td></tr>
-  <tr><td>Curvas CER y en dólares</td><td style="text-align:left">${f(MK.fechaManual || MK.fechaBonos)}</td><td style="text-align:left">carga manual</td></tr>
+  <tr><td>Curva CER</td><td style="text-align:left">${f(MK.fechaManual || MK.fechaBonos)}</td><td style="text-align:left">carga manual</td></tr>
+  <tr><td>Soberanos en dólares (Bonares y Globales)</td><td style="text-align:left">${MK.soberanos ? "rueda del " + f(MK.soberanos.rueda) : f(MK.fechaManual)}</td><td style="text-align:left">${MK.soberanos ? "actualización automática (data912, flujos del canje 2020)" : "carga manual"}</td></tr>
+  <tr><td>Acciones del panel líder y ADR</td><td style="text-align:left">${MK.acciones ? "rueda del " + f(MK.acciones.rueda) : "No disponible"}</td><td style="text-align:left">actualización automática (data912)</td></tr>
+  <tr><td>Dólar oficial, MEP, CCL y blue</td><td style="text-align:left">en vivo al abrir la página; histórico diario desde 2017</td><td style="text-align:left">DolarApi (en vivo) y ArgentinaDatos (histórico)</td></tr>
   <tr><td>Dólar futuro</td><td style="text-align:left">rueda del ${f(MK.fechaFut)}</td><td style="text-align:left">A3 Mercados</td></tr>
   <tr><td>Microdatos</td><td style="text-align:left">2T2016 a 2T2026</td><td style="text-align:left">EPH del INDEC (aglomerados urbanos)</td></tr>
 </tbody></table></div></div>
@@ -108,8 +111,9 @@ $("ayudaCont").innerHTML = `
   <tr><td>BCRA (API de estadísticas)</td><td style="text-align:left">Variables monetarias y cambiarias, A3500</td><td style="text-align:left">Datos públicos, citando la fuente</td><td style="text-align:left">Permitida con atribución</td></tr>
   <tr><td>EPH del INDEC</td><td style="text-align:left">Microdatos de hogares</td><td style="text-align:left">Datos públicos, citando la fuente</td><td style="text-align:left">Permitida con atribución</td></tr>
   <tr><td>FRED (Reserva Federal de St. Louis)</td><td style="text-align:left">Tasa de la Fed e inflación de EE. UU.</td><td style="text-align:left">Términos de FRED; algunas series tienen derechos de terceros</td><td style="text-align:left">Permitida para las series usadas, con atribución</td></tr>
-  <tr><td>ArgentinaDatos</td><td style="text-align:left">Riesgo país y cotizaciones</td><td style="text-align:left">API abierta; el riesgo país es un índice de JP Morgan</td><td style="text-align:left">A verificar</td></tr>
-  <tr><td>data912.com</td><td style="text-align:left">Cierres de LECAP y BONCAP</td><td style="text-align:left">Sin términos formales publicados</td><td style="text-align:left">A verificar</td></tr>
+  <tr><td>ArgentinaDatos</td><td style="text-align:left">Riesgo país y cotizaciones diarias del dólar</td><td style="text-align:left">API abierta; el riesgo país es un índice de JP Morgan</td><td style="text-align:left">A verificar</td></tr>
+  <tr><td>DolarApi</td><td style="text-align:left">Cotización del dólar en vivo</td><td style="text-align:left">Permite usar y publicar los datos citando el servicio (dolarapi.com); pide no consultar en bucle</td><td style="text-align:left">Permitida citando la fuente; las series de terceros conservan su licencia</td></tr>
+  <tr><td>data912.com</td><td style="text-align:left">Cierres de LECAP, BONCAP, Bonares, Globales, acciones y ADR</td><td style="text-align:left">Sin términos formales; el sitio declara uso libre de los datos con fines educativos</td><td style="text-align:left">A verificar</td></tr>
   <tr><td>A3 Mercados</td><td style="text-align:left">Precios de ajuste del dólar futuro</td><td style="text-align:left">Servicio público de su visor de precios, sin licencia publicada</td><td style="text-align:left">A verificar</td></tr>
   <tr><td>Precios relevados a mano (BYMA)</td><td style="text-align:left">Curvas CER y en dólares</td><td style="text-align:left">Cotizaciones de mercado</td><td style="text-align:left">A verificar</td></tr>
 </tbody></table></div></div>
@@ -137,7 +141,12 @@ function pintarEstado() {
     ${parte("Mercado · tasa fija", "tasa_fija", "data912 (BYMA)")}
     ${parte("Mercado · futuros", "futuros", "A3 Mercados")}
     ${parte("Mercado · spot", "spot", "BCRA (A3500)")}
-    <tr><td>Mercado · curvas CER y en dólares</td><td>relevamiento manual</td><td>${sello("Carga manual", "supuesto")}</td><td>${esc(f(MK.fechaManual || MK.fechaBonos))}</td><td style="text-align:left">No se actualizan automáticamente.</td></tr>
+    ${parte("Mercado · soberanos en dólares", "soberanos", "data912 (BYMA)")}
+    ${parte("Mercado · acciones", "acciones", "data912 (BYMA)")}
+    ${parte("Mercado · ADR", "adrs", "data912 (Nueva York)")}
+    ${parte("Dólar · histórico diario", "dolar_historico", "ArgentinaDatos")}
+    ${parte("Dólar · foto de respaldo", "dolar_hoy", "DolarApi")}
+    <tr><td>Mercado · curva CER</td><td>relevamiento manual</td><td>${sello("Carga manual", "supuesto")}</td><td>${esc(f(MK.fechaManual || MK.fechaBonos))}</td><td style="text-align:left">No se actualiza automáticamente.</td></tr>
     <tr><td>Econometría</td><td>motores de la plataforma</td><td>${motor}</td><td>${esc(META.release || "")}</td><td style="text-align:left">${mods}. Las estimaciones propias en Python requieren el servicio local.</td></tr>
     <tr><td>Microdatos EPH</td><td>INDEC</td><td>${sello("Publicado", "ok")}</td><td>${esc(EPHQ.length ? EPHQ[EPHQ.length - 1] : "2T2026")}</td><td style="text-align:left">${EPHQ.length ? "Bases individuales " + esc(EPHQ[0]) + " a " + esc(EPHQ[EPHQ.length - 1]) + " (" + EPHQ.length + " trimestres); " : ""}31 aglomerados urbanos, que no equivalen a la población nacional.</td></tr>
     <tr><td>Publicación</td><td>GitHub Pages</td><td>${EST ? sello(EST.publicacion.codigo_despliegue === 0 ? "Paquete aprobado y verificado" : "Último despliegue con falla", EST.publicacion.codigo_despliegue === 0 ? "ok" : "aviso") : sello("Sin registro en esta copia", "supuesto")}</td><td>${EST ? esc(fechaHora(EST.publicacion.despliegue)) : "–"}</td><td style="text-align:left">${EST ? "Paquete " + esc(EST.publicacion.paquete || "") + "; verificación posterior: " + esc(typeof EST.publicacion.verificacion_posterior === "string" ? EST.publicacion.verificacion_posterior : "con divergencias") + "; la integridad del paquete no implica que cada mercado tenga una rueda reciente." : ""}</td></tr>

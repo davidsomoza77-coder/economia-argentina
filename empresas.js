@@ -531,6 +531,8 @@
     const rows = filas.map((f, i) => '<row r="' + (i + 1) + '">' + f.map((c, j) => {
       if (c == null || c === "") return "";
       const ref = col(j) + (i + 1);
+      // Revisión 16 (197): fecha real de Excel (número de serie con formato dd/mm/aaaa)
+      if (typeof c === "object" && c.d != null) return '<c r="' + ref + '" s="3"><v>' + c.d + "</v></c>";
       if (typeof c === "object" && c.f) return '<c r="' + ref + '"' + (c.s ? ' s="' + c.s + '"' : ' s="1"') + "><f>" + xe(c.f) + "</f>" + (fin(c.v) ? "<v>" + c.v + "</v>" : "") + "</c>";
       if (typeof c === "object" && c.t != null) return '<c r="' + ref + '" t="inlineStr" s="' + (c.s || 2) + '"><is><t>' + xe(c.t) + "</t></is></c>";
       if (typeof c === "number") return '<c r="' + ref + '" s="1"><v>' + c + "</v></c>";
@@ -542,12 +544,15 @@
     const enc = u => new TextEncoder().encode(u);
     const wb = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>' + Hs.map((h, i) => '<sheet name="' + h[0] + '" sheetId="' + (i + 1) + '" r:id="rId' + (i + 1) + '"/>').join("") + '</sheets><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>';
     const rels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' + Hs.map((h, i) => '<Relationship Id="rId' + (i + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet' + (i + 1) + '.xml"/>').join("") + '<Relationship Id="rId' + (Hs.length + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>';
-    const st = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0.00"/></numFmts><fonts count="2"><font><sz val="10"/><name val="Calibri"/></font><font><i/><sz val="9"/><color rgb="FF555555"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="3"><xf/><xf numFmtId="164" applyNumberFormat="1"/><xf fontId="1" applyFont="1"/></cellXfs></styleSheet>';
+    const st = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="2"><numFmt numFmtId="164" formatCode="#,##0.00"/><numFmt numFmtId="165" formatCode="dd/mm/yyyy"/></numFmts><fonts count="2"><font><sz val="10"/><name val="Calibri"/></font><font><i/><sz val="9"/><color rgb="FF555555"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="4"><xf/><xf numFmtId="164" applyNumberFormat="1"/><xf fontId="1" applyFont="1"/><xf numFmtId="165" applyNumberFormat="1"/></cellXfs></styleSheet>';
     const ct = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' + Hs.map((h, i) => '<Override PartName="/xl/worksheets/sheet' + (i + 1) + '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join("") + "</Types>";
     const root = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>';
     return C.zipAlmacenado([["[Content_Types].xml", enc(ct)], ["_rels/.rels", enc(root)], ["xl/workbook.xml", enc(wb)], ["xl/_rels/workbook.xml.rels", enc(rels)], ["xl/styles.xml", enc(st)]].concat(Hs.map((h, i) => ["xl/worksheets/sheet" + (i + 1) + ".xml", enc(h[1])])));
   }
   C.libroXlsx = libroXlsx;
+  C.hojaXlsx = hoja;
+  // Número de serie de Excel para una fecha AAAA-MM-DD (días desde el 30/12/1899)
+  C.serieExcel = f => Math.round((Date.UTC(+f.slice(0, 4), +f.slice(5, 7) - 1, +(f.slice(8, 10) || 1)) - Date.UTC(1899, 11, 30)) / 864e5);
   C.xlsxEmpresa = function (p, resultados) {
     const M = p.meses.length, enc = u => new TextEncoder().encode(u), Hs = [];
     // Presupuesto: parámetros de cada cuenta (columnas B a H) y valores base por mes (desde la columna I)
