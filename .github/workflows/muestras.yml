@@ -1,0 +1,27 @@
+name: muestras-indec
+on:
+  push:
+    branches: [muestras-indec]
+permissions:
+  contents: write
+jobs:
+  bajar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Descargar archivos y páginas del INDEC
+        run: |
+          mkdir -p m
+          B=https://www.indec.gob.ar
+          for f in serie_ipc_divisiones.csv serie_ipc_aperturas.csv sh_emae_mensual_base2004.xls sh_emae_actividad_base2004.xls sh_ipi_manufacturero_2019.xls sh_ipc_aperturas.xls; do
+            curl -sSL -A "Mozilla/5.0 (economia-argentina; datos publicos)" --max-time 120 -o "m/$f" -w "$f %{http_code} %{size_download} %{content_type}\n" "$B/ftp/cuadros/economia/$f" >> m/registro.txt || echo "$f error" >> m/registro.txt
+          done
+          for p in Nivel4-Tema-3-5-31 Nivel4-Tema-3-9-48 Nivel4-Tema-3-6-18 Nivel4-Tema-3-6-14 Calendario-Fecha-0; do
+            curl -sSL -A "Mozilla/5.0" --max-time 60 -o "m/$p.html" -w "$p %{http_code} %{size_download}\n" "$B/indec/web/$p" >> m/registro.txt || true
+          done
+          grep -oh 'ftp/cuadros/economia/[A-Za-z0-9_.-]*\.\(xls\|xlsx\|csv\|zip\)' m/*.html | sort -u > m/enlaces.txt || true
+          cat m/registro.txt; cat m/enlaces.txt
+      - name: Guardar
+        run: |
+          git config user.name actualizador; git config user.email actualizador@users.noreply.github.com
+          git add m && git commit -m "muestras INDEC" && git push
