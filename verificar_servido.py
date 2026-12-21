@@ -15,13 +15,22 @@ def archivos_publicos(raiz):
     return sorted(p.relative_to(raiz).as_posix() for p in Path(raiz).rglob("*") if p.is_file() and p.name != ".nojekyll")
 
 
+def a_verificar(raiz):
+    """v32: el catálogo ampliado (unos 260 bloques) y la EPH histórica (41 bases) pesan cientos de MB. De esas carpetas se
+    comparan los manifiestos, que llevan la huella de cada archivo, y una muestra fija de bloques; el resto, completo."""
+    todos = archivos_publicos(raiz)
+    pesados = [f for f in todos if f.startswith("series-masivas/bloques/") or (f.startswith("eph-historica/") and f != "eph-historica/manifiesto.json")]
+    muestra = pesados[::max(1, len(pesados) // 6)][:6]
+    return [f for f in todos if f not in pesados] + muestra
+
+
 def comparar(url, carpeta, leer=None):
     leer = leer or (lambda u: urllib.request.urlopen(urllib.request.Request(u, headers={"Cache-Control": "no-cache"}), timeout=30).read())
     dif = []
     raiz=Path(carpeta)
     if not raiz.is_dir() or not (raiz / "index.html").is_file():
         return ["carpeta publicable ausente o sin index.html"]
-    for f in archivos_publicos(raiz):
+    for f in a_verificar(raiz):
         local = raiz / f
         try:
             servido = leer(url.rstrip("/") + "/" + urllib.parse.quote(f) + "?v=" + str(int(time.time())))
@@ -38,7 +47,7 @@ def main(argv):
     for intento in range(6):
         dif = comparar(url, carpeta)
         if not dif:
-            print(f"Sitio servido verificado: {len(archivos_publicos(carpeta))} archivos publicables coinciden con lo publicado ({url}).")
+            print(f"Sitio servido verificado: {len(a_verificar(carpeta))} de {len(archivos_publicos(carpeta))} archivos publicables comparados; coinciden con lo publicado ({url}).")
             return 0
         time.sleep(20)
     print("El sitio servido no coincide con lo publicado: " + "; ".join(dif))

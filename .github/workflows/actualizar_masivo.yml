@@ -1,0 +1,78 @@
+# Actualización del catálogo ampliado (v32): unas 19.500 series de 7 catálogos oficiales de la API de Series de Tiempo de
+# datos.gob.ar (sspm, agroindustria, energía, BCRA, turismo, transporte y SIEP), incorporadas desde la beta.
+# Los datos viven en la rama «datos-masivos» y no en main, para que el historial de main no crezca con cada corrida
+# (cada versión del catálogo pesa unos 100 MB). La publicación del sitio toma main y esta rama y arma el sitio con ambas.
+# Corre una vez por día (07:35 de Buenos Aires) y a mano. Antes de guardar comprueba la importación, la exportación, el
+# perfil de calidad y las revisiones; si algo falla no guarda nada y el sitio sigue con la versión anterior del catálogo.
+# Se pausa igual que la actualización macro, con la variable ECOARG_PROGRAMACION_PAUSADA en "si".
+name: actualizar-masivo
+
+on:
+  schedule:
+    - cron: "35 10 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: actualizar-masivo
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  actualizar:
+    if: github.event_name == 'workflow_dispatch' || vars.ECOARG_PROGRAMACION_PAUSADA != 'si'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Catálogo vigente (rama datos-masivos)
+        uses: actions/checkout@v4
+        with:
+          ref: datos-masivos
+          path: series-masivas
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Dependencias
+        run: pip install -r requirements.lock
+      - name: Pruebas del importador y del exportador
+        run: |
+          python tests/test_importacion_masiva.py
+          python tests/test_exportacion_masiva.py
+          node tests/test_puente_masivo.cjs
+          node tests/test_motor_nativo.cjs
+          python tests/test_calidad_masiva.py
+          python tests/test_revisiones_masivas.py
+      - name: Descargar los catálogos y reconstruir
+        run: |
+          set -o pipefail
+          # construir_masivo compara con la versión anterior (revisiones) y reemplaza la carpeta solo si terminó bien
+          mv series-masivas/.git "$RUNNER_TEMP/git-masivos"
+          python -m motor.construir_masivo --work "$RUNNER_TEMP/bulk" --dest series-masivas | tee "$RUNNER_TEMP/masivo.log"
+          mv "$RUNNER_TEMP/git-masivos" series-masivas/.git
+      - name: Armonización de prueba contra las series principales
+        run: |
+          python armar_sitio.py _sitio
+          node pruebas_metodos/armonizacion_segura.cjs _sitio
+          node pruebas_metodos/buscador.cjs _sitio
+          node pruebas_metodos/empalmes_historicos.cjs _sitio .
+      - name: Guardar la nueva versión en la rama datos-masivos
+        working-directory: series-masivas
+        run: |
+          git add -A .
+          if git diff --cached --quiet; then echo "Sin cambios en el catálogo ampliado"; exit 0; fi
+          git config user.name "davidsomoza77-coder"
+          git config user.email "davidsomoza77-coder@users.noreply.github.com"
+          id=$(python -c "import json;print(json.load(open('manifiesto.json'))['id'][:20])")
+          git commit -q -m "Catálogo ampliado ${id} (corrida ${GITHUB_RUN_ID})"
+          git push origin HEAD:datos-masivos
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evidencia-masivo
+          path: ${{ runner.temp }}/masivo.log
+          retention-days: 30

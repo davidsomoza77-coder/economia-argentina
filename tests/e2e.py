@@ -23,6 +23,9 @@ def _dolarapi_simulada():
     M = json.loads(txt.split("window.ECO_MERC = ", 1)[1].rstrip().rstrip(";"))
     return json.dumps([{"moneda": "USD", "casa": c[0], "nombre": c[1], "compra": c[2], "venta": round(c[3] * 1.01, 2), "fechaActualizacion": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat()} for c in M["dolarHoy"]["casas"]])
 VIVO = "https://dolarapi.com/"
+# v32: el riesgo país diario se consulta en vivo con la misma preferencia que el dólar; acá se simula su respuesta
+RIESGO = "https://api.argentinadatos.com/v1/finanzas/indices/riesgo-pais"
+RESP_RIESGO = json.dumps([{"fecha": "2026-12-18", "valor": 612}, {"fecha": "2026-12-19", "valor": 605}])
 
 resultados = []
 def check(nombre, ok, detalle=""):
@@ -43,11 +46,12 @@ def chromium():
     with sync_playwright() as p:
         b = p.chromium.launch(executable_path=os.environ.get("ECOARG_CHROMIUM") or (shutil.which("chromium") if not os.path.exists(p.chromium.executable_path) else None), args=["--no-sandbox"])
         ctx = b.new_context(viewport={"width": 1280, "height": 900}, accept_downloads=True)
-        externas, errs, vivas = [], [], []
+        externas, errs, vivas, riesgos = [], [], [], []
         RESP_VIVO = _dolarapi_simulada()
         # v30: la única conexión externa permitida es la cotización en vivo de DolarApi; acá se simula su respuesta
         ctx.route("**/*", lambda r: r.continue_() if r.request.url.startswith(f"http://127.0.0.1:{PORT}/") or r.request.url.startswith("data:") or r.request.url.startswith("blob:")
                   else (vivas.append(r.request.url), r.fulfill(status=200, content_type="application/json", headers={"Access-Control-Allow-Origin": "*"}, body=RESP_VIVO)) if r.request.url.startswith(VIVO)
+                  else (riesgos.append(r.request.url), r.fulfill(status=200, content_type="application/json", headers={"Access-Control-Allow-Origin": "*"}, body=RESP_RIESGO)) if r.request.url.startswith(RIESGO)
                   else (externas.append(r.request.url), r.abort()))
         pg = ctx.new_page()
         pg.on("pageerror", lambda e: errs.append("pageerror: " + str(e)))
@@ -340,7 +344,7 @@ def chromium():
         check("fórmula propia: crea la serie, la guarda y la suma a Econometría", ok_fx, pg.inner_text("#xpFxMsg"))
         pg.fill("#xpFx", "constructor + window"); pg.click("#xpFxAdd"); pg.wait_for_timeout(200)
         check("fórmula propia: rechaza nombres que no son series con un mensaje", "No se pudo crear" in pg.inner_text("#xpFxMsg"), pg.inner_text("#xpFxMsg"))
-        pg.reload(); pg.wait_for_selector("#coyTiles .tile", state="attached", timeout=20000)
+        pg.reload(); pg.wait_for_function("document.readyState==='complete'&&!!document.querySelector('main section.on')", timeout=20000)
         check("fórmula propia: sigue disponible después de recargar", pg.evaluate("!!window.APP.SR.S.fx_brecha_ccl_calculada"), "")
         # Rev. 11 · 112: informes desde la interfaz (coyuntura en un clic y explorador → informe personalizado)
         pg.evaluate("location.hash='#informes'"); pg.wait_for_timeout(300)
@@ -365,7 +369,7 @@ def chromium():
         z = _zf.ZipFile(_io.BytesIO(open(dl.value.path(), "rb").read()))
         res = z.read("xl/worksheets/sheet1.xml").decode("utf-8")
         check("informe personalizado: el Excel lleva fórmulas que leen la hoja Datos", "<f>Datos!" in res, res[:200])
-        pg.reload(); pg.wait_for_selector("#coyTiles .tile", state="attached", timeout=20000); pg.evaluate("location.hash='#informes'"); pg.wait_for_timeout(300)
+        pg.reload(); pg.wait_for_function("document.readyState==='complete'&&!!document.querySelector('main section.on')", timeout=20000); pg.evaluate("location.hash='#informes'"); pg.wait_for_timeout(300)
         check("UX-45 · Informes no arma ningún informe al abrir: la vista previa se pide aparte", pg.evaluate("document.getElementById('infPrev').hidden && !document.getElementById('infVista').childElementCount"), "")
         check("informe personalizado: la especificación se conserva al recargar", pg.inner_text("#ipLista").count("Quitar") == 2, pg.inner_text("#ipLista")[:120])
         # Rev. 13 · 131: el resultado importado quedó en el registro (IndexedDB), sobrevive a la recarga y entra al informe
@@ -476,10 +480,10 @@ wb.save({xl!r})"""], check=True)
           g.forEach(x=>x.secciones.forEach(s=>{s.vistas=V[s.ruta]||[]}));return g})()""")
         esperado = [{"nombre": g["nombre"], "secciones": [{k: v for k, v in x.items() if k != "descripcion"} for x in g["secciones"]]} for g in nav["grupos"]]
         check("164 · rutas, títulos y vistas de la página coinciden con navegacion.json", vivo == esperado, [vivo, esperado])
-        # 163 · release de datos en el encabezado y período, frecuencia, fuente y condición en cada indicador
+        # 163 · release de datos en el encabezado y período, frecuencia, fuente y condición en cada indicador (v32: el riesgo país es diario y lleva su propia fecha; ningún número crudo)
         pg.evaluate("location.hash='#observatorio'"); pg.click("#obsSub button[data-v=coy]"); pg.wait_for_timeout(300)
         pies = pg.eval_on_selector_all("#coyTiles .tile .pie", "e=>e.map(x=>x.textContent)")
-        check("163 · el encabezado muestra el release de datos y cada indicador su período, frecuencia, fuente y condición", "Release de datos" in pg.inner_text("#barra") and "Datos hasta" not in pg.inner_text("#barra") and len(pies) == 8 and all(any(w in p for w in ("Publicado", "Calculado", "Parcial", "Estimado")) for p in pies) and "trimestral" in pies[6], pies)
+        check("163 · el encabezado muestra el release de datos y cada indicador su período, frecuencia, fuente y condición", "Release de datos" in pg.inner_text("#barra") and "Datos hasta" not in pg.inner_text("#barra") and len(pies) == 7 and all(any(w in p for w in ("Publicado", "Calculado", "Parcial", "Estimado")) for p in pies) and "trimestral" in pies[5] and not re.search(r"\d\.\d{4,}", " ".join(pies)) and "pb" in pg.inner_text("#coyTiles [data-riesgo-diario]"), pies)
         # P01 · explorador: buscar MEP por sinónimo, transformar cada serie por separado, comparar, exportar y enviar a econometría
         pg.click("#obsSub button[data-v=cat]"); pg.wait_for_timeout(300)
         for k in list(pg.evaluate("[...document.querySelectorAll('#xpSel [data-quitar]')].map(b=>b.dataset.quitar)")):
@@ -697,8 +701,9 @@ wb.save({xl2!r})"""], check=True)
         mob.goto(BASE + "#microdatos"); mob.wait_for_timeout(1500)
         wide = mob.evaluate("document.documentElement.scrollWidth > window.innerWidth + 2")
         check("vista móvil (390 px): sin errores ni desborde horizontal", not m_errs and not wide, {"errores": m_errs, "desborde": wide})
-        check("ninguna solicitud a servidores externos en toda la sesión, salvo la cotización en vivo del dólar", not externas, externas[:5])
+        check("ninguna solicitud a servidores externos en toda la sesión, salvo la cotización en vivo del dólar y el riesgo país diario", not externas, externas[:5])
         check("v30 · la cotización en vivo se consulta pocas veces (al abrir y a pedido, sin bucles)", 1 <= len(vivas) <= 6, len(vivas))
+        check("v32 · el riesgo país diario se consulta pocas veces (como máximo una cada 5 minutos por página)", len(riesgos) <= 4, len(riesgos))
         # Rev. 13 · 138: si fallan los módulos avanzados (asistente, servicio local, registro, empresas), el observatorio y la
         # exportación básica siguen funcionando
         ctx2 = b.new_context(viewport={"width": 1280, "height": 900}, accept_downloads=True); errs2 = []

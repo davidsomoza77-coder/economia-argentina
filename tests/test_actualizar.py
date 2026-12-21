@@ -7,6 +7,13 @@ series nuevas del catálogo (61) y reconstrucción desde crudos. Uso: python tes
 import hashlib, glob, importlib, json, os, re, shutil, sys, tempfile
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# Foto fija de los datos publicados (release del 21/12/2026): las pruebas del actualizador ejercitan la mecánica con un punto
+# de partida estable. Con los datos vivos, cada actualización programada movería los períodos que las pruebas esperan.
+import gzip as _gzip
+FOTO_DATOS = os.path.join(tempfile.gettempdir(), "ecoarg_foto_data.js")
+open(FOTO_DATOS, "wb").write(_gzip.open(os.path.join(HERE, "tests", "datos_actualizar", "data.js.gz")).read())
+def copiar_foto(dest):
+    shutil.copy(FOTO_DATOS, dest)
 sys.path.insert(0, HERE)
 OK, FAIL = [], []
 AHORA = "2026-12-12T10:00:00"
@@ -20,7 +27,7 @@ def check(nombre, cond, detalle=""):
 def entorno(cat_extra=None, cat_mod=None):
     d = tempfile.mkdtemp(prefix="ecoarg_act_")
     pub = os.path.join(d, "pub"); os.makedirs(pub)
-    shutil.copy(os.path.join(HERE, "data.js"), os.path.join(pub, "data.js"))
+    copiar_foto(os.path.join(pub, "data.js"))
     cat = json.load(open(os.path.join(HERE, "catalogo_series.json"), encoding="utf-8"))
     if cat_extra:
         cat["series"].update(cat_extra)
@@ -380,20 +387,20 @@ d, pub, ad = entorno()
 pv = pubserie(ad, pub, "ipcnuc")
 s = sim(d, "srec", dgob(ad, "ipcnuc", pv["v"] + [2.1], pv["start"]))
 ad.correr(simular=s, solo={"ipcnuc"}); nuevo = pubserie(ad, pub, "ipcnuc")
-shutil.copy(os.path.join(HERE, "data.js"), os.path.join(pub, "data.js"))
+copiar_foto(os.path.join(pub, "data.js"))
 os.environ["ECOARG_AHORA"] = "2026-12-12T11:00:00"
 r = ad.correr(offline=True, solo={"ipcnuc"})
 check("desde los crudos guardados se reconstruye la misma serie", pubserie(ad, pub, "ipcnuc") == nuevo, r)
 cr = [f for f in os.listdir(os.path.join(d, "crudos", "datosgob", "ipcnuc")) if f.endswith(".json") and not f.endswith(".meta.json")][0]
 open(os.path.join(d, "crudos", "datosgob", "ipcnuc", cr), "ab").write(b" ")
-shutil.copy(os.path.join(HERE, "data.js"), os.path.join(pub, "data.js"))
+copiar_foto(os.path.join(pub, "data.js"))
 os.environ["ECOARG_AHORA"] = "2026-12-12T12:00:00"
 r = ad.correr(offline=True, solo={"ipcnuc"})
 check("un crudo modificado se detecta por su huella y no se publica", r["fallidas"] == ["ipcnuc"] and pubserie(ad, pub, "ipcnuc") == pv, r)
 
 print("Catálogo")
 cat = json.load(open(os.path.join(HERE, "catalogo_series.json"), encoding="utf-8"))
-claves = set(re.findall(r"\n\s*(\w+): \{", open(os.path.join(HERE, "data.js"), encoding="utf-8").read()))
+claves = set(re.findall(r"\n\s*(\w+): \{", open(FOTO_DATOS, encoding="utf-8").read()))
 check("toda serie de data.js está en el catálogo o declarada como manual", claves <= set(cat["series"]) | set(cat["manuales"]), claves - set(cat["series"]) - set(cat["manuales"]))
 check("toda serie del catálogo declara tipo, unidad, categoría, licencia y política de faltantes", all(all(k in e for k in ("tipo", "unidad", "categoria", "licencia", "politica_na")) for e in cat["series"].values()), [k for k, e in cat["series"].items() if not all(x in e for x in ("tipo", "unidad", "categoria", "licencia", "politica_na"))])
 

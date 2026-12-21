@@ -1,7 +1,7 @@
 // Exportación reproducible (script de Python que replica la regresión) y proyectos guardados en el navegador.
 {
 const A = window.APP, { E, SR, $, esc } = A;
-const VERSION = "alfa 0.1 (v31)";
+const VERSION = "alfa 0.1 (v32)";
 const DATOS = () => "series hasta " + E.lab(SR.idx[SR.idx.length - 1]) + "; EPH hasta " + window.EPH_POB.q[window.EPH_POB.q.length - 1] + "; mercado del " + window.ECO_MERC.fechaFut;
 
 function download(name, text, type = "text/plain") {
@@ -36,7 +36,7 @@ const section = () => document.querySelector("main section.on") || document.quer
 const resumen = () => { const sec = section(); if (!sec) return ""; const vis = [...sec.querySelectorAll(".tiles, table")].filter(el => el.offsetParent !== null && !el.closest("[data-privado]")); return vis.map(el => el.innerText.replace(/\s+/g, " ").trim()).join(" | ").slice(0, 4000); };
 function snapshot(nombre) {
   const sec = section(), ctl = {};
-  ctlsIn(sec).forEach(el => { ctl[ctlKey(el)] = el.type === "checkbox" || el.type === "radio" ? el.checked : el.value; });
+  ctlsIn(sec).forEach(el => { if (el.type === "checkbox" && /^fx_/.test(el.value) && !el.checked) return; ctl[ctlKey(el)] = el.type === "checkbox" || el.type === "radio" ? el.checked : el.value; });
   const subs = {}; sec.querySelectorAll(".sub[id]").forEach(nv => { const b = nv.querySelector('button[aria-pressed="true"]'); if (b) subs[nv.id] = b.dataset.v; });
   const csv = A.csvInfo ? A.csvInfo() : null;
   // La versión del código y la de los datos se guardan por separado; la de los datos es una huella de todas las observaciones.
@@ -56,8 +56,8 @@ function apply(p, kinds) {
   let n = 0, miss = 0;
   for (const [key, v] of Object.entries(p.ctl)) {
     const el = key.includes("::") ? [...document.querySelectorAll("#" + CSS.escape(key.split("::")[0]) + " input, #" + CSS.escape(key.split("::")[0]) + " select")].find(x => (x.name || x.value) === key.split("::").slice(1).join("::")) : $(key);
-    // v31: una casilla desmarcada o un campo vacío que no existe en este navegador (serie de otra sesión, columna de un CSV propio) no cambia el análisis
-    if (!el) { if (v === false || v === "" || (p.csv && /^(cvX|cvZ)::/.test(key))) continue; miss++; continue; }  // las columnas de un CSV propio vuelven al cargar el archivo
+    // v31: una casilla desmarcada o un campo vacío que no existe en este navegador (serie de otra sesión, columna de un CSV propio, conversión cambiaria) no cambia el análisis
+    if (!el) { if (v === false || v === "" || key.includes("::fx_") || (p.csv && /^(cvX|cvZ)::/.test(key))) continue; miss++; continue; }
     const kind = el.tagName === "SELECT" ? "select" : el.type === "checkbox" || el.type === "radio" ? "check" : "input";
     if (!kinds.includes(kind)) continue;
     if (kind === "check") { if (el.checked !== v) { el.checked = !!v; el.dispatchEvent(new Event("change", { bubbles: true })); n++; } }
@@ -77,6 +77,8 @@ async function restore(p) {
   // Una especificación del explorador se vuelve a armar antes de aplicar los controles, para que existan sus variables
   if (p.espec && A.aplicarEspecUI && !A.aplicarEspecUI(p.espec)) $("pjMsg").textContent = "La especificación del explorador usa series que no existen en esta versión.";
   for (const [nv, v] of Object.entries(p.subs || {})) { const b = document.querySelector(`#${CSS.escape(nv)} button[data-v="${CSS.escape(v)}"]`); if (b && b.getAttribute("aria-pressed") !== "true") { b.click(); await wait(120); } }
+  // Las casillas de fórmulas no usadas pueden existir solo en el perfil destino.
+  for (const el of ctlsIn(section())) if (el.type === "checkbox" && /^fx_/.test(el.value) && !(ctlKey(el) in p.ctl) && el.checked) { el.checked = false; el.dispatchEvent(new Event("change", {bubbles:true})); }
   // Orden determinista: primero los desplegables (que pueden rehacer listas), después los campos y al final las casillas.
   // Se repite cuando terminan las cargas asíncronas de microdatos, porque algunas listas se arman después de cargar.
   let last = { miss: 0 };

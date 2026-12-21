@@ -23,7 +23,7 @@ import fnmatch, hashlib, json, os, sys, time, zipfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 RAIZ = "ecoarg"
 REGISTROS = json.load(open(os.path.join(HERE, "operacion.json"), encoding="utf-8")).get("registros_operativos", {}).get("archivos", [])
-EXCLUIR = REGISTROS + ["motor/.servicio_token", "motor/asistente_uso.jsonl", "motor/asistente.json", "evidencia_corrida.json.tmp", "__pycache__/*", "motor/cache/*", "*.staging", ".tmp_lab_*", "*/.tmp_lab_*", "*/__pycache__/*", "*.pyc", ".actualizar.lock", "staging/*", "*.zip", "eph_aglo.json", "eph_series.json", ".DS_Store", "eph_raw/*", "manifiesto.json", ".git/*", "_sitio/*", ".venv/*"]
+EXCLUIR = REGISTROS + ["series-masivas/*", "eph-historica/*", "motor/.servicio_token", "motor/asistente_uso.jsonl", "motor/asistente.json", "evidencia_corrida.json.tmp", "__pycache__/*", "motor/cache/*", "*.staging", ".tmp_lab_*", "*/.tmp_lab_*", "*/__pycache__/*", "*.pyc", ".actualizar.lock", "staging/*", "*.zip", "eph_aglo.json", "eph_series.json", ".DS_Store", "eph_raw/*", "manifiesto.json", ".git/*", "_sitio/*", ".venv/*"]
 REQUERIDOS = ["index.html", "data.js", "catalogo.js", "manifiesto_datos.js", "catalogo_series.json", "actualizar_datos.py", "reconstruir.py", "empaquetar.py",
               "requirements.txt", "auditar_historia.py", "observar_corrida.py", "auditar_sincronizacion.py", ".github/workflows/actualizar_datos.yml", ".github/workflows/pruebas.yml", ".github/workflows/publicar_sitio.yml", "armar_sitio.py", "verificar_servido.py", "motor/iniciar_motor_windows.bat", "estado_publico.js", "tests/run_tests.js", "tests/test_actualizar.py",
               "tests/test_motor.py", "operacion.json", "laboratorio_series.js", "motor/series_temporales.py", "motor/exportar_series.js", "motor/laboratorio.json",
@@ -35,6 +35,12 @@ REQUERIDOS = ["index.html", "data.js", "catalogo.js", "manifiesto_datos.js", "ca
 REQUERIDOS += ["resultados_comunes.js", "app20.js", "tests/test_rev23.js", "tests/test_rev23_seguridad.py", "tests/test_rev23_ui.py", "LEEME_Rev23_experimental.md"]
 
 REQUERIDOS += ["fuentes_indec.py", "tests/test_indec.py", "tests/datos_indec/sh_emae_mensual_base2004.xls", "tests/datos_indec/sh_emae_actividad_base2004.xls"]
+
+REQUERIDOS += ["motor_nativo.js", "acceso_masivo.js", "masivo_puente.js", "masivo_ui.js", "variables.js", "variables_ui.js", "comparador_frecuencias.js", "comparador_ui.js",
+               "chow_lin.js", "denton.js", "lineal_ui.js", "panel_universal.js", "panel_universal_ui.js", "did_cortes.js", "did_cortes_ui.js", "did_escalonado.js",
+               "did_escalonado_ui.js", "riesgo_diario.js", "estructura_datos.js", "clasificacion_variables.js", "utilizabilidad.js", "vigencia_ui.js", "observatorio_beta.js",
+               "biblioteca_beta.js", "cuentas_nacionales.py", "tests/test_metodos.py", "tests/datos_indec/sh_ipi_manufacturero_2026.xls",
+               ".github/workflows/actualizar_masivo.yml", "herramientas/armonizar.cjs", "herramientas/preparar_eph_historica.py", "herramientas/eph_historica_aprobada.json"]
 
 REQUERIDOS += ["tests/test_rev24.js", "tests/test_rev24_eph.py", "tests/test_rev24_ui.py", "LEEME_Rev24_experimental.md"]
 

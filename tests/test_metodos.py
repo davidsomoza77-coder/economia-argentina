@@ -1,0 +1,45 @@
+"""Métodos incorporados desde la beta: cada prueba contrasta el cálculo de la plataforma con una implementación
+independiente (NumPy, SciPy, statsmodels o Node sin la plataforma). Cuenta como pasada la prueba que termina con código 0."""
+import os, re, subprocess, sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PY = sys.executable
+PRUEBAS = [
+    ("frecuencias M, T, S y A", ["node", "pruebas_metodos/frecuencias.cjs"]),
+    ("comparador de frecuencias sobre datos reales", ["node", "pruebas_metodos/comparador.cjs", "."]),
+    ("Denton (fixtures)", ["node", "denton.js"]),
+    ("Denton contra SVD", [PY, "pruebas_metodos/denton_reference.py"]),
+    ("Chow-Lin contra GLS de SciPy", [PY, "pruebas_metodos/chow_lin_reference.py"]),
+    ("variables instrumentales (2SLS)", [PY, "pruebas_metodos/iv_reference.py"]),
+    ("variables instrumentales: primera etapa", [PY, "pruebas_metodos/iv_primera_etapa.py"]),
+    ("variables instrumentales con HAC", [PY, "pruebas_metodos/iv_hac_reference.py"]),
+    ("registro de series derivadas de la EPH", ["node", "pruebas_metodos/registro_eph.cjs"]),
+    ("modelos estructurales", ["node", "pruebas_metodos/modelos_estructurales.cjs"]),
+    ("FGLS", [PY, "pruebas_metodos/fgls_reference.py"]),
+    ("VAR y ARDL", [PY, "pruebas_metodos/var_ardl_reference.py"]),
+    ("VAR: impulso-respuesta y descomposición de varianza", [PY, "pruebas_metodos/var_irf_reference.py"]),
+    ("ARDL de largo plazo", [PY, "pruebas_metodos/ardl_largo_reference.py"]),
+    ("panel con efectos fijos", [PY, "pruebas_metodos/panel_reference.py"]),
+    ("diferencias en diferencias longitudinal", [PY, "pruebas_metodos/re_did_reference.py"]),
+    ("diferencias en diferencias con cortes repetidos", [PY, "pruebas_metodos/did_cortes_reference.py"]),
+    ("diferencias en diferencias escalonado", [PY, "pruebas_metodos/did_escalonado_reference.py"]),
+    ("Python reproducible para cualquier serie", [PY, "pruebas_metodos/python_universal.py"]),
+    ("diagnósticos lineales: HC2/HC3, VIF, Breusch-Godfrey e influencia", [PY, "pruebas_metodos/mat_001_reference.py"]),
+    ("armonización (fixtures)", ["node", "herramientas/armonizar.cjs", "--test"]),
+    ("contrato de resultados", ["node", "pruebas_metodos/contrato.cjs"]),
+    ("riesgo país diario", ["node", "pruebas_metodos/riesgo.cjs"]),
+    ("calendario nativo de frecuencias", ["node", "tests/test_motor_nativo.cjs"]),
+]
+
+ok = mal = 0
+for nombre, cmd in PRUEBAS:
+    try:
+        p = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=600)
+        bien = p.returncode == 0
+        resumen = (p.stdout + p.stderr).strip().splitlines()[-1:] or [""]
+    except subprocess.TimeoutExpired:
+        bien, resumen = False, ["tiempo agotado"]
+    ok += bien; mal += not bien
+    print(("  ok    " if bien else "  FALLA ") + nombre + " · " + re.sub(r"(\d+) pasaron, (\d+) fallaron", r"\1 bien, \2 mal", resumen[0][:160]))
+print(f"{ok} pasaron, {mal} fallaron")
+sys.exit(1 if mal else 0)

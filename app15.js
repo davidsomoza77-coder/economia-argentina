@@ -6,11 +6,13 @@ const norm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ
 const movil = () => matchMedia("(max-width:900px)").matches;
 
 /* ---------- menú lateral ---------- */
+const estadoMenu = () => $("menuBtn").setAttribute("aria-expanded", String(movil() ? document.body.classList.contains("menuabierto") : !document.body.classList.contains("sinmenu")));
 $("menuBtn").addEventListener("click", () => {
-  const c = movil() ? "menuabierto" : "sinmenu", on = document.body.classList.toggle(c);
-  $("menuBtn").setAttribute("aria-expanded", String(movil() ? on : !on));
+  const c = movil() ? "menuabierto" : "sinmenu"; document.body.classList.toggle(c);
+  estadoMenu();
 });
-$("nav").addEventListener("click", e => { if (e.target.closest("a") && movil()) document.body.classList.remove("menuabierto"); });
+$("nav").addEventListener("click", e => { if (e.target.closest("a") && movil()) { document.body.classList.remove("menuabierto"); estadoMenu(); } });
+matchMedia("(max-width:900px)").addEventListener("change", estadoMenu); estadoMenu();
 
 /* ---------- barra: proyectos y fecha de los datos ---------- */
 const bp = $("pjOpen"); if (bp) bp.textContent = "Guardar análisis";
@@ -28,10 +30,10 @@ const VISTAS = [];
 A.registrarVistaGlobal = v => { if(v && typeof v.t === "string" && typeof v.ir === "function" && !VISTAS.some(x=>x.t===v.t)) VISTAS.push(v); };
 for (const [sec, sub] of [["observatorio", "obsSub"], ["finanzas", "finSub"], ["microdatos", "mdSub"]]) {
   const secN = document.querySelector(`#nav a[href="#${sec}"]`).textContent;
-  $(sub).querySelectorAll("button[data-v]").forEach(b => VISTAS.push({ t: b.textContent, d: secN, ir: () => { location.hash = "#" + sec; b.click(); } }));
+  $(sub).querySelectorAll("button[data-v]").forEach(b => VISTAS.push({ t: b.textContent, alias: sec==="finanzas"&&b.dataset.v==="rf"?"lecap letras capitalizables renta fija": "", d: secN, ir: () => { location.hash = "#" + sec; b.click(); } }));
 }
 document.querySelectorAll("#ecoMenu option").forEach(o => VISTAS.push({ t: o.textContent, d: "Econometría", ir: () => { location.hash = "#econometria"; $("ecoMenu").value = o.value; $("ecoMenu").dispatchEvent(new Event("change")); } }));
-document.querySelectorAll("#modSub button[data-v]").forEach(b => VISTAS.push({ t: b.textContent, d: "Modelos y simulación", ir: () => { location.hash = "#modelos"; if (A.abrirModelo) A.abrirModelo(b.dataset.v); else { document.querySelector(`#modGrp [data-g="${b.dataset.g}"]`).click(); b.click(); } } }));
+document.querySelectorAll("#modSub button[data-v]").forEach(b => VISTAS.push({ t: b.textContent, alias:b.dataset.v==="sim"?"taylor regla monetaria": "", d: "Modelos y simulación", ir: () => { location.hash = "#modelos"; if (A.abrirModelo) A.abrirModelo(b.dataset.v); else { document.querySelector(`#modGrp [data-g="${b.dataset.g}"]`).click(); b.click(); } } }));
 for (const [h, t] of [["empresas", "Empresas"], ["informes", "Informes"], ["proyectos", "Proyectos"], ["ayuda", "Metodología y ayuda"]]) VISTAS.push({ t, d: "Sección", ir: () => { location.hash = "#" + h; } });
 // Revisión 15 (168): el índice global se reconstruye cuando cambia el catálogo (fórmulas creadas, importadas o borradas)
 let SERIES = E.catalogoSeries(SR, window.ECO_DATA, window.ECO_CAT).filter(r => r.key);
@@ -43,17 +45,39 @@ const abrirSerie = k => {
   setTimeout(() => { const c = document.querySelector(`#xpTab [data-fi="${CSS.escape(k)}"]`); if (c) c.click(); }, 50);
 };
 A.abrirSerie = abrirSerie;
-let res = [], sel = -1;
+let res = [], sel = -1, consultaMasiva=0;
 const pintarRes = () => {
   const q = norm($("gq").value).split(/\s+/).filter(Boolean);
   if (!q.length) { $("gqRes").hidden = true; return; }
   const ok = txt => q.every(w => norm(txt).includes(w));
-  const v = E.buscar(VISTAS,$("gq").value,6), s = E.buscar(SERIES,$("gq").value,10);
-  res = v.map(x => x.ir).concat(s.map(r => () => abrirSerie(r.key))); sel = res.length ? 0 : -1;
+  const v = E.buscar(VISTAS,$("gq").value,6), s = E.buscar(SERIES.filter(r=>!window.ECO_CAT?.series?.[r.raw||r.key]?.cuentas_nacionales),$("gq").value,10);
+  const cuentas=Object.entries(window.ECO_CAT?.series||{}).filter(([k,c])=>c.cuentas_nacionales&&window.ECO_DATA?.[k]?.v?.some(Number.isFinite))
+    .map(([key,c])=>({...c,key,desde:window.ECO_DATA[key].start}));
+  const oficiales=E.buscar(cuentas,$("gq").value,7);
+  res = v.map(x => x.ir).concat(oficiales.map(r=>()=>A.masivo.abrir("original:"+r.key)),s.map(r => () => abrirSerie(r.key))); sel = res.length ? 0 : -1;
   $("gqRes").innerHTML = (v.length ? '<div class="gt">Vistas y modelos</div>' + v.map((x, i) => `<button role="option" data-i="${i}">${esc(x.t)}<small>${esc(x.d)}</small></button>`).join("") : "")
-    + (s.length ? '<div class="gt">Series</div>' + s.map((r, i) => `<button role="option" data-i="${v.length + i}">${esc(r.nombre)}<small>${esc(r.unidad || "")} · ${esc(r.categoria)}</small></button>`).join("") : "")
-    + (!v.length && !s.length ? '<p class="small mute" style="margin:8px 10px">Sin resultados.</p>' : "");
+    + (oficiales.length ? '<div class="gt">Cuentas nacionales · INDEC</div>' + oficiales.map((r,i)=>`<button role="option" data-i="${v.length+i}">${esc(r.nombre)}<small>${esc(r.desde)} a ${esc(r.ultimo_periodo||"")} · ${esc(r.unidad)}</small></button>`).join("") : "")
+    + (s.length ? '<div class="gt">Series</div>'  + s.map((r, i) => `<button role="option" data-i="${v.length + oficiales.length + i}">${esc(r.nombre)}<small>${esc(r.unidad || "")} · ${esc(r.categoria)}</small></button>`).join("") : "")
+    + (!v.length && !s.length && !oficiales.length ? '<p class="small mute" style="margin:8px 10px">Sin resultados.</p>' : "");
   $("gqRes").hidden = false; marcar();
+  // El índice remoto se consulta sólo cuando el usuario busca; las respuestas viejas no pisan la búsqueda nueva.
+  const consulta=$("gq").value;
+  if(consulta.trim().length>=3 && A.masivo){
+    const gen=++consultaMasiva;
+    Promise.all([A.masivo.api.buscar(consulta,{limit:8}),A.masivo.api.armonizacion()]).then(([r,ar])=>{
+      if(gen!==consultaMasiva||$("gq").value!==consulta||$("gqRes").hidden||!ar)return;
+      for(const [j,item] of s.entries()){
+        const k=item.key,id=ar.detalle.find(p=>p.clave===k&&p.estado==="piloto_habilitado")?.id||"original:"+k;
+        const c=A.masivo.api.cobertura(id),node=$("gqRes").querySelector('button[data-i="'+(v.length+oficiales.length+j)+'"] small');
+        if(c&&node)node.textContent+=" · "+window.ECO_VIGENCIA.periodo(c.fin,window.ECO_CAT.series[k].f==="T"?"R/P3M":"R/P1M")+" · "+window.ECO_VIGENCIA.texto({fin:c.fin,frecuencia:window.ECO_CAT.series[k].f==="T"?"R/P3M":"R/P1M"},c);
+      }
+      if(!r.items.length)return;
+      $("gqRes").querySelector("p.mute")?.remove();
+      const title=document.createElement("div");title.className="gt";title.textContent="Catálogo ampliado";$("gqRes").append(title);
+      for(const m of r.items){const i=res.length;res.push(()=>A.masivo.abrir(m.id));const b=document.createElement("button");b.setAttribute("role","option");b.dataset.i=i;b.textContent=m.titulo||m.id;const d=document.createElement("small");const c=A.masivo.api.cobertura(m.id);const status=ar.canonicas[m.id]?"Armonizada hasta "+window.ECO_VIGENCIA.periodo(c.fin,m.frecuencia):window.ECO_VIGENCIA.texto(m,c);d.textContent=[m.unidad,m.frecuencia,m.catalogo,window.ECO_VIGENCIA.periodo(m.fin,m.frecuencia),status].filter(Boolean).join(" · ");b.append(d);$("gqRes").append(b);}
+      if(sel<0)sel=0;marcar();
+    }).catch(()=>{});
+  }
 };
 const marcar = () => $("gqRes").querySelectorAll("button").forEach(b => b.classList.toggle("on", +b.dataset.i === sel));
 const ir = i => { if (res[i]) { $("gqRes").hidden = true; $("gq").value = ""; res[i](); } };
@@ -128,6 +152,9 @@ $("ayudaCont").innerHTML = `
    (estado_publico.js, fuera del sello) y lo cruza con lo que la página tiene cargado; no anuncia actualización en vivo. */
 const fechaHora = t => t ? String(t).slice(0, 16).replace("T", " ").replace(/^(\d{4})-(\d{2})-(\d{2})/, "$3/$2/$1") : "No disponible";
 const sello = (t, cls) => `<span class="sello ${cls}">${esc(t)}</span>`;
+const cortesEPH=window.EPH_SERIES?.q||[],ampliadas=window.ECO_ESTADO?.eph?.bases||[];
+const coberturaEPH=cortesEPH.length?cortesEPH.length+" trimestres de "+cortesEPH[0]+" a "+cortesEPH.at(-1)+(ampliadas.length?" · "+ampliadas.length+" bases recientes ampliadas.":"."):"Cobertura sin verificar.";
+if($("coberturaEphBeta"))$("coberturaEphBeta").textContent=coberturaEPH;
 function pintarEstado() {
   const EST = window.ECO_ESTADO || null, M = window.ECO_MANIF || {}, EM = (MK.estadoMercado || {}).partes || {}, EPHQ = (EST && EST.eph && EST.eph.bases) || [];
   const coincide = EST ? EST.datos === M.id : null;

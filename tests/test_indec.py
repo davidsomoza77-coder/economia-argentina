@@ -7,6 +7,13 @@ conexión desde los crudos y el empalme con un respaldo que no agrega meses. Uso
 import hashlib, importlib, json, os, re, shutil, sys, tempfile
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# Foto fija de los datos publicados (release del 21/12/2026): las pruebas del actualizador ejercitan la mecánica con un punto
+# de partida estable. Con los datos vivos, cada actualización programada movería los períodos que las pruebas esperan.
+import gzip as _gzip
+FOTO_DATOS = os.path.join(tempfile.gettempdir(), "ecoarg_foto_data.js")
+open(FOTO_DATOS, "wb").write(_gzip.open(os.path.join(HERE, "tests", "datos_actualizar", "data.js.gz")).read())
+def copiar_foto(dest):
+    shutil.copy(FOTO_DATOS, dest)
 sys.path.insert(0, HERE)
 import fuentes_indec as FI  # noqa: E402
 
@@ -23,7 +30,7 @@ def check(nombre, cond, detalle=""):
 def publicado(clave):
     import datajs  # noqa: F401
     import actualizar_datos as ad
-    return ad.leer_publicado(clave, os.path.join(HERE, "data.js"))[0]
+    return ad.leer_publicado(clave, FOTO_DATOS)[0]
 
 
 def csv_ipc(series, extra=None):
@@ -117,7 +124,7 @@ print("193 · corrida con el INDEC como principal y datos.gob.ar como respaldo")
 def entorno():
     d = tempfile.mkdtemp(prefix="ecoarg_indec_")
     pub = os.path.join(d, "pub"); os.makedirs(pub)
-    shutil.copy(os.path.join(HERE, "data.js"), os.path.join(pub, "data.js"))
+    copiar_foto(os.path.join(pub, "data.js"))
     shutil.copy(os.path.join(HERE, "catalogo_series.json"), os.path.join(d, "catalogo.json"))
     os.environ.update(ECOARG_PUB=pub, ECOARG_BASE=d, ECOARG_CRUDOS=os.path.join(d, "crudos"), ECOARG_CATALOGO=os.path.join(d, "catalogo.json"),
                       ECOARG_SIN_ESPERA="1", ECOARG_AHORA=AHORA, ECOARG_HOY="2026-12-21")
@@ -189,6 +196,24 @@ try:
 except ValueError as e:
     r = str(e)
 check("una fuente de empalme que sí agrega meses se sigue contrastando con la principal", r and "rechazado" in r, r)
+
+# ------------------------------------------------------------------------------------------------ v32 · IPI manufacturero
+print("v32 · IPI manufacturero leído del INDEC")
+cuerpo_ipi = open(os.path.join(DATOS, "sh_ipi_manufacturero_2026.xls"), "rb").read()
+tab = FI.leer_archivo("sh_ipi_manufacturero_2026.xls", cuerpo_ipi)
+des = dict(FI.pares("sh_ipi_manufacturero_AAAA.xls#desestacionalizada", tab))
+check("IPI desestacionalizado: octubre de 2026 (116,11) y los años provisorios marcados «2025*» se leen con su año", abs(des.get("2026-10-01", 0) - 116.112024) < 1e-5 and abs(des.get("2025-01-01", 0) - 120.622421) < 1e-5 and len(des) == 130, (len(des), des.get("2026-10-01")))
+check("IPI: también la serie original y la tendencia-ciclo", abs(dict(FI.pares("sh_ipi_manufacturero_AAAA.xls#original", tab))["2026-10-01"] - 123.042604) < 1e-5 and len(tab["tendencia"]) == 130)
+os.environ["ECOARG_HOY"] = "2027-01-05"
+check("el nombre del archivo lleva el año de la corrida (el INDEC lo renueva cada año)", FI.nombre_real("sh_ipi_manufacturero_AAAA.xls") == "sh_ipi_manufacturero_2027.xls" and FI.nombre_real("sh_emae_mensual_base2004.xls") == "sh_emae_mensual_base2004.xls")
+os.environ["ECOARG_HOY"] = "2026-12-21"
+import tempfile as _tf
+_d = _tf.mkdtemp(); os.makedirs(os.path.join(_d, "indec", "_archivos")); _h = hashlib.sha256(cuerpo_ipi).hexdigest(); _n = _h[:16] + "_sh_ipi_manufacturero_2026.xls"
+open(os.path.join(_d, "indec", "_archivos", _n), "wb").write(cuerpo_ipi)
+_o = AH.obs_indec(_d, "sh_ipi_manufacturero_AAAA.xls#desestacionalizada", {"archivo": "sh_ipi_manufacturero_2026.xls", "crudo": _n, "sha256_archivo": _h})
+check("la auditoría independiente relee la planilla del IPI y llega a los mismos valores", _o == sorted(des.items()), (len(_o), len(des)))
+_cat = json.load(open(os.path.join(HERE, "catalogo_series.json"), encoding="utf-8"))["series"]["ipi"]["fuentes"]
+check("en el catálogo, el IPI se lee primero del INDEC y datos.gob.ar queda como respaldo", _cat[0]["fuente"] == "indec" and _cat[1].get("respaldo") is True, _cat)
 
 print(f"\n{len(OK)} pasaron, {len(FAIL)} fallaron.")
 sys.exit(1 if FAIL else 0)

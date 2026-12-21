@@ -423,8 +423,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "sh_ipi_manufacturero_AAAA.xls#desestacionalizada"
+    },
+    {
      "fuente": "datosgob",
-     "id": "453.1_SERIE_DESEADA_0_0_24_58"
+     "id": "453.1_SERIE_DESEADA_0_0_24_58",
+     "respaldo": true
     }
    ],
    "rango": [
@@ -437,7 +442,7 @@
    "etiquetas": [
     "industria"
    ],
-   "licencia": "Licencia abierta del Portal de Datos Abiertos (CC BY 4.0)",
+   "licencia": "Datos públicos del INDEC (cuadros publicados en indec.gob.ar); respaldo: Portal de Datos Abiertos (CC BY 4.0)",
    "empalme": {
     "solapamiento_min": 3,
     "tolerancia": 0.01

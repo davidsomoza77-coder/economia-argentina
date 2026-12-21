@@ -1,12 +1,12 @@
 {
  "tipo": "atestacion-tecnica-v1",
- "generado": "2026-12-21T17:39:31",
- "paquete_id": "bc3655e08c8fa5be9aed",
- "sha256_manifiesto": "b8a63909f80945f0dbe3afbfc6fe8e0c9028bdeec5424fbf366765018ea25ee8",
+ "generado": "2026-12-21T19:06:30",
+ "paquete_id": "55088578f0aa7b7814b4",
+ "sha256_manifiesto": "97e1c9541c726f266b6cf4183eab7ec3fae5a7cbf247f9b3a076810c24feac76",
  "release_datos": "20261221T172821",
  "id_datos": "1777cea5ab7fa68ce2ac",
- "sha256_inventario": "d9c17a64a2147465e2b336b016aef2a86b26eece39906225f0a2448a3c0d165f",
- "alcance": "datos y modelos",
+ "sha256_inventario": "daf46a9614148ef4eddb446a5d66e9407a24c97195fe92ed194bfd59b9301588",
+ "alcance": "completo",
  "estado": "aprobado",
  "aprobado": true,
  "flujos": {
@@ -281,7 +281,7 @@
    "flujo": "pruebas",
    "control": "batería INDEC directo con respaldo de datos.gob.ar: código 0, sin fallas y completa",
    "ok": true,
-   "detalle": "código 0, 21 pasaron (mínimo 21), 0 fallaron",
+   "detalle": "código 0, 26 pasaron (mínimo 26), 0 fallaron",
    "degradado": false
   },
   {
@@ -314,9 +314,44 @@
   },
   {
    "flujo": "pruebas",
+   "control": "batería métodos incorporados de la beta contra referencias independientes: código 0, sin fallas y completa",
+   "ok": true,
+   "detalle": "código 0, 24 pasaron (mínimo 24), 0 fallaron",
+   "degradado": false
+  },
+  {
+   "flujo": "pruebas",
+   "control": "batería navegación (Chromium y WebKit): código 0, sin fallas y completa",
+   "ok": true,
+   "detalle": "código 0, 203 pasaron (mínimo 201), 0 fallaron",
+   "degradado": false
+  },
+  {
+   "flujo": "pruebas",
+   "control": "batería navegación (Chromium y WebKit) · WebKit: código 0, sin fallas y completa",
+   "ok": true,
+   "detalle": "código 0, 81 pasaron (mínimo 80), 0 fallaron",
+   "degradado": false
+  },
+  {
+   "flujo": "pruebas",
+   "control": "batería Rev23 interfaz inline: código 0, sin fallas y completa",
+   "ok": true,
+   "detalle": "código 0, 20 pasaron (mínimo 20), 0 fallaron",
+   "degradado": false
+  },
+  {
+   "flujo": "pruebas",
+   "control": "batería Rev24 interfaz dirigida: código 0, sin fallas y completa",
+   "ok": true,
+   "detalle": "código 0, 28 pasaron (mínimo 28), 0 fallaron",
+   "degradado": false
+  },
+  {
+   "flujo": "pruebas",
    "control": "los totales coinciden con las baterías",
    "ok": true,
-   "detalle": "totales 1424/0, baterías 1424/0",
+   "detalle": "totales 1454/0, baterías 1454/0",
    "degradado": false
   },
   {
@@ -325,14 +360,21 @@
    "ok": true,
    "detalle": "",
    "degradado": false
+  },
+  {
+   "flujo": "pruebas",
+   "control": "incluyen la navegación en el navegador",
+   "ok": true,
+   "detalle": "",
+   "degradado": false
   }
  ],
  "huellas_software": {
-  "codigo": "99a7be48abd3707d",
-  "configuracion": "5edf19c9d3174d30",
-  "catalogo": "255b98d457a5b752",
-  "motor": "1fc4289e1300ba14",
-  "interfaz": "1e1521f7a703cfe7"
+  "codigo": "3555e6d929165293",
+  "configuracion": "5c73aeb592538ed7",
+  "catalogo": "e09a82c52246b435",
+  "motor": "134bf337732a6f41",
+  "interfaz": "a5e3f6ffd34fdf78"
  },
  "historial": {
   "dias_observados": 3,

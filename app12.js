@@ -15,6 +15,9 @@ async function preguntar() {
   salida("Planificando y ejecutando con las herramientas de la plataforma…");
   try {
     const X = Object.assign(A.informeCtx(), { registro: E.registro, motorLocal: E.motorLocal, incluir_propios: false });
+    // Cotizaciones ya disponibles: no se dispara una nueva consulta sin la política del módulo de mercado.
+    const V=A.dolarVivo; X.dolarDiario={};
+    for(const k of ["oficial","mayorista","bolsa","contadoconliqui","blue"]){const x=E.ultimoDolar(window.ECO_COT,k,V?.datos?.[k]);if(x)X.dolarDiario[k]={...x,fuente:x.origen==="cierre"?"ArgentinaDatos":V.origen==="foto"?"DolarApi (respaldo de la actualización)":"DolarApi (última respuesta)"};}
     let consentimiento = false;
     if ($("asModo").value === "proveedor") {  // 157: aviso y consentimiento antes de cada envío, con el texto que va a salir
       const priv = Object.entries(X.SR.S).filter(([, s]) => s && (s.propia || s.csv)).flatMap(([k, s]) => [k, s.n]), red = E.redactarConsulta(q, priv);

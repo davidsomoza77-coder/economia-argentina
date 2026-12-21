@@ -51,6 +51,7 @@ def obs_indec(crudos, id_, extracto):
     """Observaciones de un archivo del INDEC guardado en crudos/indec/_archivos, leído de forma independiente del actualizador.
     Verifica la huella del archivo contra la que anotó el extracto de la serie."""
     archivo, *resto = id_.split("#")
+    archivo = extracto.get("archivo") or archivo  # v32: el IPI lleva el año en el nombre (AAAA en el catálogo)
     ruta = os.path.join(crudos, "indec", "_archivos", extracto.get("crudo") or "")
     if not extracto.get("crudo") or not os.path.exists(ruta):
         raise ValueError(f"falta el archivo del INDEC {extracto.get('crudo')}")
@@ -71,6 +72,18 @@ def obs_indec(crudos, id_, extracto):
             serie = (serie / serie.shift(1) - 1) * 100
             serie = serie[pd.Series(mes, index=serie.index).diff() == 1]
         return [(str(d)[:10], float(v)) for d, v in serie.items() if pd.notna(v)]
+    if archivo.startswith("sh_ipi_manufacturero_"):  # v32: IPI manufacturero, Cuadro 1 (año en la columna 1 y mes en la 2)
+        t = pd.read_excel(io.BytesIO(b), sheet_name="Cuadro 1", header=None)
+        enc = [i for i in range(12) if str(t.iloc[i, 0]).strip().lower().startswith("período")][0]
+        palabra = {"original": "original", "desestacionalizada": "desestacionalizada", "tendencia": "tendencia"}[resto[0]]
+        j = [k for k in range(t.shape[1]) if palabra in str(t.iloc[enc, k]).lower()][0]
+        cuerpo = t.iloc[enc + 1:, [1, 2, j]].copy()
+        cuerpo.columns = ["anio", "mes", "v"]
+        cuerpo["anio"] = pd.to_numeric(cuerpo["anio"].astype(str).str.extract(r"((?:19|20)\d\d)")[0], errors="coerce").ffill()
+        cuerpo["mes"] = cuerpo["mes"].astype(str).str.strip().str.lower().str.rstrip("*").str.strip().map(MESES_ES)
+        cuerpo["v"] = pd.to_numeric(cuerpo["v"], errors="coerce")
+        cuerpo = cuerpo.dropna()
+        return [(f"{int(a)}-{int(m):02d}-01", float(v)) for a, m, v in cuerpo.itertuples(index=False)]
     t = pd.read_excel(io.BytesIO(b), sheet_name=0, header=None)
     enc = [i for i in range(10) if str(t.iloc[i, 0]).strip().lower().startswith("período")][0]
     cab = [str(x) for x in t.iloc[enc]]

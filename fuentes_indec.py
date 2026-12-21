@@ -13,6 +13,8 @@ Cada fuente del catálogo se escribe {"fuente": "indec", "id": "ARCHIVO#SERIE"}:
 - sh_emae_mensual_base2004.xls#original | #desestacionalizada | #tendencia   EMAE, índice 2004=100.
 - sh_emae_actividad_base2004.xls#LETRA            EMAE por sector de actividad (serie original), letra de la CLaNAE;
   #impuestos para los impuestos netos de subsidios.
+- sh_ipi_manufacturero_AAAA.xls#original | #desestacionalizada | #tendencia   IPI manufacturero, índice 2016=100 (v32).
+  El INDEC nombra el archivo con el año en curso: AAAA se reemplaza por el año de la corrida.
 
 Devuelve pares (AAAA-MM-01, valor), el mismo formato que las demás fuentes del actualizador.
 """
@@ -82,7 +84,7 @@ def _filas_mensuales(t, col_valores):
         a, m = t.iat[i, 0], t.iat[i, 1]
         if isinstance(a, (int, float)) and a == a and 1990 < float(a) < 2100:
             anio = int(a)
-        elif isinstance(a, str) and re.fullmatch(r"\s*(19|20)\d\d\s*(\(\*+\))?\s*", a):
+        elif isinstance(a, str) and re.fullmatch(r"\s*(19|20)\d\d\s*(\(\*+\)|\*+)?\s*", a):  # v32: el IPI marca los años provisorios con «2025*»
             anio = int(re.search(r"\d{4}", a).group())
         mes = MESES.get(str(m).strip().lower().rstrip("*").strip()) if isinstance(m, str) else None
         if anio and mes:
@@ -132,15 +134,59 @@ def leer_emae_actividad(body):
     return _filas_mensuales(t.iloc[enc + 1:].reset_index(drop=True), col)
 
 
+def leer_ipi(body):
+    """v32: IPI manufacturero (Cuadro 1). El año va en la columna 1 (solo en enero, a veces con asterisco) y el mes en la 2;
+    los niveles de la serie original, la desestacionalizada y la tendencia-ciclo se ubican por sus títulos."""
+    import pandas as pd
+    hojas = pd.ExcelFile(io.BytesIO(body), engine="xlrd").sheet_names
+    if "Cuadro 1" not in hojas:
+        raise FormatoIndec("cambio de esquema en la planilla del IPI: no hay «Cuadro 1»")
+    t = pd.read_excel(io.BytesIO(body), sheet_name="Cuadro 1", header=None, engine="xlrd")
+    if "ipi manufacturero nivel general" not in str(t.iat[0, 0]).lower():
+        raise FormatoIndec("cambio de esquema en la planilla del IPI: el Cuadro 1 no es el nivel general")
+    enc = next((i for i in range(min(12, len(t))) if str(t.iat[i, 0]).strip().lower().startswith("período")), None)
+    if enc is None:
+        raise FormatoIndec("cambio de esquema en la planilla del IPI: no se encuentra la fila «Período»")
+    col = {}
+    for j in range(t.shape[1]):
+        c = str(t.iat[enc, j]).lower()
+        for k, palabra in (("original", "serie original"), ("desestacionalizada", "desestacionalizada"), ("tendencia", "tendencia")):
+            if palabra in c and "índice" in str(t.iat[enc + 3, j]).lower():
+                col[k] = j
+    if set(col) != {"original", "desestacionalizada", "tendencia"}:
+        raise FormatoIndec(f"cambio de esquema en la planilla del IPI: columnas encontradas {sorted(col)}")
+    cuerpo = t.iloc[enc + 1:, 1:].reset_index(drop=True)  # año en la columna 0 y mes en la 1, como en el EMAE
+    cuerpo.columns = range(cuerpo.shape[1])
+    return _filas_mensuales(cuerpo, {k: j - 1 for k, j in col.items()})
+
+
+def nombre_real(archivo, hoy=None):
+    """sh_ipi_manufacturero_AAAA.xls → nombre con el año en curso (ECOARG_HOY en las pruebas)."""
+    if "AAAA" not in archivo:
+        return archivo
+    import datetime as _dt, os as _os
+    anio = (hoy or _os.environ.get("ECOARG_HOY") or _dt.date.today().isoformat())[:4]
+    return archivo.replace("AAAA", anio)
+
+
+def _lector(archivo):
+    if archivo in LECTORES:
+        return LECTORES[archivo]
+    if re.fullmatch(r"sh_ipi_manufacturero_(\d{4}|AAAA)\.xls", archivo):
+        return leer_ipi
+    return None
+
+
 LECTORES = {"serie_ipc_divisiones.csv": leer_ipc, "sh_emae_mensual_base2004.xls": leer_emae, "sh_emae_actividad_base2004.xls": leer_emae_actividad}
 
 
 def leer_archivo(archivo, body):
-    if archivo not in LECTORES:
+    lector = _lector(archivo)
+    if lector is None:
         raise FormatoIndec(f"archivo del INDEC sin lector: {archivo}")
     if archivo.endswith(".xls") and not body.startswith(b"\xd0\xcf\x11\xe0"):
         raise FormatoIndec(f"cambio de formato: {archivo} no es una planilla xls")
-    return LECTORES[archivo](body)
+    return lector(body)
 
 
 def pares(id_, tabla):

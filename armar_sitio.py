@@ -4,8 +4,16 @@ Copia solo lo que la página necesita para funcionar en el navegador: index.html
 microdatos, nativas y vendor. Crudos, motores, pruebas, registros y bitácoras quedan en el repositorio pero no se publican
 como parte del sitio. Antes de copiar verifica que cada script que carga index.html exista, para no publicar una página rota.
 
+v32: si existe la carpeta series-masivas (la rama datos-masivos, que la publicación descarga ahí), verifica cada archivo
+contra su manifiesto, lo copia al sitio y corre la armonización entre el catálogo ampliado y las series principales
+(herramientas/armonizar.cjs). Si existe eph-historica (bases históricas de la EPH preparadas por la publicación a partir de
+los archivos oficiales del INDEC, con huellas aprobadas), también la copia. Sin esas carpetas el sitio funciona con las
+series principales.
+
 Uso: python armar_sitio.py [carpeta_destino]   (por defecto: _sitio)
 """
+import hashlib
+import subprocess
 import datetime as dt
 import json
 import pathlib
@@ -57,6 +65,56 @@ def estado_publico():
             "pruebas": {"fecha": (inv.get("pruebas") or {}).get("fecha"), "total": sum(x.get("pasaron", 0) for x in (inv.get("pruebas") or {}).get("suites", [])), "fallas": sum(x.get("fallaron", 0) for x in (inv.get("pruebas") or {}).get("suites", []))}}
 
 
+def _sha(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for b in iter(lambda: f.read(1 << 20), b""):
+            h.update(b)
+    return h.hexdigest()
+
+
+def masivos(destino):
+    """v32: catálogo ampliado y EPH histórica. Devuelve la cantidad de archivos copiados."""
+    n = 0
+    raiz_m = RAIZ / "series-masivas"
+    if (raiz_m / "manifiesto.json").is_file():
+        man = json.loads((raiz_m / "manifiesto.json").read_text(encoding="utf-8"))
+        if man.get("version") != 2 or not man.get("series") or not man.get("archivos"):
+            raise SystemExit("Manifiesto del catálogo ampliado inválido")
+        for nombre, info in man["archivos"].items():
+            p = (raiz_m / nombre).resolve()
+            if not p.is_relative_to(raiz_m.resolve()) or not p.is_file() or p.stat().st_size != info["bytes"] or _sha(p) != info["sha256"]:
+                raise SystemExit("El catálogo ampliado no coincide con su manifiesto: " + nombre)
+            (destino / "series-masivas" / nombre).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(p, destino / "series-masivas" / nombre)
+            n += 1
+        shutil.copy2(raiz_m / "manifiesto.json", destino / "series-masivas" / "manifiesto.json")
+        n += 1
+        ep = destino / "estado_publico.js"
+        estado = json.loads(re.search(r"window\.ECO_ESTADO = (.*);\s*$", ep.read_text(encoding="utf-8"), re.S).group(1))
+        estado["catalogo_ampliado"] = {"id": man["id"], "series": man["series"], "estado": man.get("estado")}
+        q = raiz_m / "calidad.json"
+        if q.is_file():
+            perfil = json.loads(q.read_text(encoding="utf-8"))
+            if perfil.get("auditadas") != man["series"]:
+                raise SystemExit("Perfil de calidad del catálogo ampliado incompleto")
+            estado["catalogo_ampliado"]["calidad"] = {"fecha": perfil["fecha"], "auditadas": perfil["auditadas"], "vigencia": perfil["vigencia"]}
+        ep.write_text("// Estado público generado por armar_sitio.py al publicar; no forma parte del artefacto sellado.\nwindow.ECO_ESTADO = "
+                      + json.dumps(estado, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")
+        # Armonización: relaciona cada serie principal con su par del catálogo ampliado, decide empalmes y vigencia, y deja el
+        # informe en armonizacion.json (con su huella en el estado público).
+        r = subprocess.run(["node", str(RAIZ / "herramientas" / "armonizar.cjs"), str(RAIZ), str(destino)], capture_output=True, text=True)
+        if r.returncode:
+            raise SystemExit("Falló la armonización del catálogo ampliado: " + (r.stderr or r.stdout)[-600:])
+        n += 1
+        print("Catálogo ampliado:", man["series"], "series ·", [l[:160] for l in r.stdout.splitlines() if l.startswith("VIGENCIA_INTEGRADA")][:1])
+    eph = RAIZ / "eph-historica"
+    if (eph / "manifiesto.json").is_file():
+        shutil.copytree(eph, destino / "eph-historica")
+        n += sum(1 for p in (destino / "eph-historica").rglob("*") if p.is_file())
+    return n
+
+
 def armar(destino):
     destino = pathlib.Path(destino)
     if destino.exists():
@@ -80,6 +138,7 @@ def armar(destino):
     (destino / "estado_publico.js").write_text("// Estado público generado por armar_sitio.py al publicar; no forma parte del artefacto sellado.\nwindow.ECO_ESTADO = "
                                                 + json.dumps(estado_publico(), ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")
     archivos += 1
+    archivos += masivos(destino)
     # Sin procesamiento de Jekyll: GitHub Pages sirve los archivos tal cual.
     (destino / ".nojekyll").write_text("", encoding="utf-8")
     print(f"Sitio armado en {destino}: {archivos} archivos.")

@@ -35,6 +35,90 @@ button,select,input{font:inherit;font-size:16px;color:inherit}[hidden]{display:n
 <style>
 .sugerencias{display:grid;gap:3px;max-height:250px;overflow:auto;padding:4px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);position:relative;z-index:4;box-shadow:0 4px 14px #0f28431a}.sugerencias[hidden]{display:none!important}.sugerencias button{display:block;width:100%;text-align:left;border:0;border-radius:6px;padding:8px 10px;background:transparent;color:inherit;font:inherit;cursor:pointer}.sugerencias button:hover,.sugerencias button.on{background:var(--panel);outline:1px solid var(--line)}.sugerencias small{display:block;font-weight:400;color:var(--mute);margin-top:3px}.sugerencias p{margin:6px}.pk{min-width:0}.pk input,.pk select{min-width:0;max-width:100%}#tsAddRes.sugerencias{position:relative;top:auto!important;left:auto;right:auto;max-height:230px}#modLib{align-items:start}.ws-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.ws-tools input{flex:1;min-width:130px}.ws-empty{padding:12px;background:var(--panel);border-radius:8px}.modelo-pasos{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.modelo-pasos span{flex:1;min-width:140px;border:1px solid var(--line);padding:8px;border-radius:7px}.modelo-pasos small{display:block;color:var(--mute)}#tsFqInfo{margin:6px 0}.eph-puente{margin:12px 0}.eph-puente select{max-width:100%}.eph-puente .row{align-items:end;flex-wrap:wrap}
 </style><style>@media(max-width:560px){#barra{display:flex;flex-wrap:nowrap!important;height:56px;gap:5px!important;padding:0 8px!important}#barra .gq{flex:1 1 0!important;min-width:48px;margin-left:0}#barra .top{flex:0 0 auto;margin:0;gap:0}#barra #pjOpen{display:inline-flex!important;align-items:center;font-size:0!important;padding:4px 7px!important;white-space:nowrap}#barra #pjOpen::after{font-size:12px;content:"Guardar"}#barra #asBtn{font-size:12px;padding:4px 7px;flex:none}#barra .ib{min-width:32px;flex:none}}</style>
+<style>
+#vigPanel{min-width:0;overflow-wrap:anywhere;margin:0 0 14px;scroll-margin-top:70px}
+#vigPanel summary{font-weight:700;cursor:pointer}
+#vigPanel>summary{font-size:17px}
+#vigCorte{margin-inline-start:6px}
+#vigPanel :is(p,summary,.btn){white-space:normal;line-height:1.5}
+#vigPanel p{margin:8px 0}
+#vigPanel :is(label,.btn,select,input,article,.vigTools,article>div){min-width:0;max-width:100%}
+#vigPanel :is(input,select){background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;color:var(--ink);min-height:44px;font-size:14px;width:100%}
+#vigPanel :is(.btn,select,input,summary):focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+#vigPanel .btn{height:auto;min-height:40px;padding:7px 12px;font-size:13px}
+#vigPanel .btn:disabled{opacity:.55}
+#vigResumen,.vigBusca{display:grid;gap:10px;margin:16px 0;grid-template-columns:repeat(4,minmax(0,1fr))}
+#vigResumen button{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;text-align:left;padding:12px;background:var(--panel);border:1px solid var(--line);font-weight:600}
+#vigResumen b{font-size:23px;font-variant-numeric:tabular-nums}
+#vigResumen [aria-pressed=true]{background:var(--info);box-shadow:inset 0 0 0 2px var(--ink)}
+.vigBusca{grid-template-columns:1.3fr 1.25fr .8fr 1fr}
+.vigBusca label{display:grid;gap:4px;font-size:13px;font-weight:650}
+.vigTools{display:flex;gap:8px;flex-wrap:wrap}
+#vigPanel .vigAyuda{margin-block:15px;font-size:14px}
+#vigEstado{font-size:14px;font-weight:750;scroll-margin-top:78px}
+#vigLista article{display:grid;grid-template-columns:minmax(0,1fr) minmax(155px,24%);align-items:center;gap:12px;padding:14px 0;border-top:1px solid var(--line)}
+#vigCruce{margin:12px 0;padding:12px 14px;background:var(--bg);border:1px solid var(--line);border-radius:10px;font-size:14px}
+#vigCruce summary{font-size:15px}
+#vigCruce .vigTools{margin-block:10px 2px}
+#vigLista .vigPrueba{padding:10px 12px;margin-block:10px;border-left:3px solid var(--line);background:var(--bg);border-radius:4px;line-height:1.5}
+#vigLista .vigPrueba p{margin:6px 0}
+#vigLista .vigPrueba a{display:inline-block;margin:6px 12px 0 0;text-decoration:underline;text-underline-offset:3px;min-height:24px}
+#vigLista .vigCifra{font-variant-numeric:tabular-nums}
+#vigLista h4{margin:0 0 3px;font-size:15px}
+#vigLista details{font-size:13px;margin-top:6px}
+#vigLista .vigTools{flex-direction:column}
+.vigAviso{display:block;max-width:100%;overflow-wrap:anywhere;font-size:13px;line-height:1.5;padding:4px 8px;background:var(--panel);border-radius:5px;margin:4px 0;font-weight:600;color:var(--ink)}
+.vigAviso[data-estado=confirmada]{background:var(--info)}
+.vigAviso:is([data-estado=demorada],[data-estado=revision],[data-estado=discontinuada]){background:var(--aviso)}
+@media(max-width:850px){.vigBusca,#vigResumen{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){#vigPanel{padding:12px}#vigCorte{display:block;margin:4px 0 0 16px}.vigBusca,#vigLista article{grid-template-columns:1fr}#vigPanel .btn{min-height:44px;flex:1 1 auto}#vigResumen button{padding:9px}#vigPanel :is(input,select){font-size:16px}#vigLista .vigTools{flex-direction:row}}
+#varPanel{border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--panel)}
+#varPanel>summary{color:var(--ink);font-size:16px}
+#varPanel #varEstado:not(:empty){background:var(--info);padding:10px;border-radius:8px}
+#varPanel :is(#varEstado,#varProyectos){scroll-margin-top:76px}
+#varPanel :is(#varLista,#varProyectos)>.freqFila{border-top:1px solid var(--line);padding:10px 0;align-items:center}
+#freqPanel{margin:0 0 16px;scroll-margin-top:76px;overflow-wrap:anywhere;min-width:0}
+#freqPanel>summary{font-size:17px;font-weight:750;cursor:pointer}
+#freqContador{display:inline-block;color:var(--acento);margin-inline-start:8px;font-weight:600}
+#freqPanel .freqCuerpo{margin-top:12px}
+#freqPanel :is(.freqFila,.freqCuerpo,#freqSeries,#freqLeyenda){display:flex;gap:10px;min-width:0}
+#freqPanel :is(.freqCuerpo,#freqSeries,#freqLeyenda){flex-direction:column}
+#freqPanel .freqFila{align-items:end;flex-wrap:wrap}
+#freqPanel .freqFila>*,#freqPanel *{min-width:0;max-width:100%}
+#freqPanel .freqAncho{flex:1 1 230px}
+#freqPanel label{display:grid;gap:4px;font-size:13px;font-weight:600}
+#freqPanel input:not([type=checkbox]),#freqPanel select{width:100%;min-height:44px;border-radius:8px;background:var(--bg);color:var(--ink);padding:6px 8px;border:1px solid var(--line);font-size:15px}
+#freqPanel .btn{white-space:normal;overflow-wrap:anywhere;font-size:14px}
+#freqPanel .note,#freqPanel p{margin:4px 0}
+#freqPanel :is(#freqDetalle,.freqGuia,.freqSerie details){margin:10px 0 0;font-size:14px}
+#freqPanel summary{cursor:pointer;font-weight:650}
+#freqPanel .freqSerie{border-radius:9px;background:var(--panel);padding:12px}
+#freqPanel .freqSerie b{font-size:15px}
+#freqPanel .freqSerie .freqMetodo{flex:0 1 305px}
+#freqPanel .freqSerie details[open]{display:grid;gap:7px}
+#freqPanel .freqSerie label:has(input[type=checkbox]){display:flex;align-items:center}
+#freqPanel #freqResultados{max-height:275px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+#freqResultados button{display:block;text-align:left;width:100%;background:var(--bg);color:var(--ink);border:0;border-bottom:1px solid var(--line);padding:10px 12px;border-radius:0}
+#freqResultados button:hover,#freqResultados button:focus-visible{background:var(--info);outline-offset:-3px}
+#freqResultados button span{display:block;color:var(--mute);font-weight:500}
+#freqPanel #freqEstado:not(:empty){padding:10px 12px;font-size:14px;background:var(--info);border-radius:8px;font-weight:600}
+#freqPanel #freqAlertas:not(:empty){padding:10px 12px;background:var(--aviso);border-radius:8px;margin-bottom:12px;font-size:14px}
+#freqPanel #freqLeyenda{margin:10px 0 16px;font-size:13px;gap:5px}
+#freqLeyenda i{display:inline-block;width:26px;vertical-align:middle;margin-right:7px}
+#freqPanel #freqPaginador,#freqPanel #freqPagTabla{align-items:center;margin-top:6px;font-size:13px}
+#freqPanel #freqTabla{width:100%;font-variant-numeric:tabular-nums}
+#freqPanel #freqTabla td,#freqPanel #freqTabla th{white-space:nowrap;padding:8px;vertical-align:top;text-align:right}
+#freqPanel #freqTabla td small{display:block;white-space:normal;min-width:125px}
+#freqPanel :is(.scroll,#freqEstado,button,input,select){scroll-margin-top:76px}
+#masivoMco{scroll-margin-top:76px}
+@media(max-width:650px){
+ #freqPanel{padding:12px}
+ #freqContador{display:block;margin:5px 0 0}
+ #freqPanel .freqFila>label,#freqPanel .freqFila>.freqAncho,#freqPanel .freqSerie .freqMetodo{flex:1 1 100%}
+ #freqPanel .freqFila>button{flex:1 1 auto}
+ #freqPanel .cv{height:255px}
+}
+</style>
 </head>
 <body>
 
@@ -62,8 +146,8 @@ button,select,input{font:inherit;font-size:16px;color:inherit}[hidden]{display:n
 #nav a:hover{background:var(--line)}#nav a[aria-current=page]{background:var(--azul);color:#fff}
 #nav a:focus-visible{outline:3px solid var(--acento);outline-offset:1px}
 body.sinmenu .app{grid-template-columns:0 minmax(0,1fr)}body.sinmenu #lateral{display:none}
-main.wrap{max-width:1280px;padding:0 24px;margin:0;width:100%}
-@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}#lateral{position:fixed;left:0;top:56px;width:270px;z-index:35;box-shadow:0 0 40px rgba(0,0,0,.25);display:none}body.menuabierto #lateral{display:block}main.wrap{padding:0 14px}#barra .top p{display:none}.gq{flex:1 1 auto}#barra .marca span.t{display:none}}
+main.wrap{grid-column:2;min-width:0;max-width:1280px;padding:0 24px;margin:0;width:100%}
+@media(max-width:900px){.app,body.sinmenu .app{grid-template-columns:minmax(0,1fr)}#lateral{position:fixed;left:0;top:56px;width:270px;z-index:35;box-shadow:0 0 40px rgba(0,0,0,.25);display:none}body.menuabierto #lateral{display:block}main.wrap{grid-column:1;padding:0 14px}#barra .top p{display:none}.gq{flex:1 1 auto}#barra .marca span.t{display:none}}
 @media(max-width:560px){#barra .marca{font-size:0}#barra .marca .sol{font-size:18px}#barra .top .btn{display:none}}
 main section{padding:20px 0 40px}
 .head{margin-bottom:12px}.head h2{font-size:24px}.head p{margin:4px 0 0;max-width:900px;font-size:15px}
@@ -201,8 +285,138 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
   </div>
   </div>
   <div id="obsCat" hidden>
+    <details id="vigPanel" class="card">
+      <summary>Vigencia de las series <span id="vigCorte" class="small mute"></span></summary>
+      <p class="note" id="vigExplica"></p>
+      <div id="vigResumen" aria-label="Filtros rápidos de cobertura"></div>
+      <details id="vigCruce" hidden>
+        <summary>Conciliación de fuentes</summary>
+        <p id="vigBalance"></p>
+        <p>El archivo masivo, la API y el CSV son canales del mismo portal. El contraste con el INDEC se indica aparte y se limita a los períodos documentados.</p>
+        <div class="vigTools" id="vigAtajos"></div>
+      </details>
+      <div class="vigBusca">
+        <label>Indicador o fuente<input type="search" id="vigTexto" placeholder="IPC, industria, salarios…" autocomplete="off"></label>
+        <label>Estado o control<select id="vigFiltro"><option value="">Todos los estados</option></select></label>
+        <label>Periodicidad<select id="vigFrecuencia"><option value="">Todas</option></select></label>
+        <label>Catálogo<select id="vigOrigen"><option value="">Todos</option></select></label>
+      </div>
+      <div class="vigTools">
+        <button type="button" class="btn alt" id="vigReset">Quitar filtros</button>
+        <button type="button" class="btn alt" id="vigCsv" disabled>Descargar CSV</button>
+        <button type="button" class="btn alt" id="vigJson" disabled>Descargar JSON</button>
+      </div>
+      <details class="vigAyuda"><summary>Cómo interpretar la vigencia</summary>
+        <p><b>Al día con la fuente consultada.</b> El último período coincide con la referencia de INDEC o con el último cierre de la API. El contraste con la API compara dos canales de la misma fuente. Verificá la fecha de control.</p>
+        <p><b>Hay períodos posteriores.</b> La consulta detectó datos adicionales. Una ampliación solo está disponible si supera los controles de identidad, continuidad y solapamiento. Elegirla conserva la descarga original.</p>
+        <p><b>Reciente e histórica.</b> Son categorías orientativas. Usamos hasta 14 días, 4 meses, 3 trimestres, 3 semestres o 2 años de distancia según la frecuencia. No acreditan el calendario oficial.</p>
+        <p><b>En revisión.</b> Hay diferencias de valor, cobertura o metadatos, un calendario pendiente de validar o un período abierto. <b>Discontinuada</b> requiere una constancia explícita en el catálogo.</p>
+        <p>Las fechas de inicio de trimestre o semestre representan el período completo. El inventario excluye las series personales. Las descargas incluyen todas las páginas de la selección.</p>
+      </details>
+      <p id="vigEstado" role="status" tabindex="-1"></p>
+      <div id="vigLista"></div>
+      <div class="vigTools" id="vigPag"></div>
+    </details>
+    <details id="freqPanel" class="card">
+      <summary>Comparar series de distintas frecuencias · Crear variables <span id="freqContador" class="small">Mensual · Trimestral · Semestral · Anual</span></summary>
+      <div class="freqCuerpo">
+        <details id="varPanel">
+          <summary>Mis variables y proyectos <span id="varContador" class="small"></span></summary>
+          <div class="freqCuerpo">
+            <div class="freqFila">
+              <label class="freqAncho">Origen de la variable<select id="varTipo">
+                <option value="laboral">Asalariados de la EPH</option>
+                <option value="itcrm">ITCRM armonizado del BCRA</option>
+                <option value="dummy">Crear variable dummy</option>
+                <option value="csv">Importar serie CSV</option>
+                <option value="formula">Fórmula del Explorador</option>
+              </select></label>
+              <label class="freqAncho">Nombre de la variable<input id="varNombre" maxlength="120"></label>
+            </div>
+            <div id="varLaboral">
+              <div class="freqFila">
+                <label class="freqAncho">Indicador<select id="varMedida"><option value="total">Total ponderado de asalariados</option><option value="tasa">Tasa de asalarización</option></select></label>
+                <label class="freqAncho">Cobertura<select id="varCobertura"><option value="disponible">Aglomerados disponibles</option><option value="comun">Códigos comunes a todos los trimestres</option></select></label>
+              </div>
+              <p class="note">Personas de 14 años o más, ocupadas y asalariadas. Se suma PONDERA positivo sin exigir ingresos declarados. La tasa divide el total por los ocupados ponderados del mismo universo. El primer cálculo descarga las bases de cada trimestre.</p>
+            </div>
+            <div id="varItcrm" hidden>
+              <p class="note">Índice de tipo de cambio real multilateral · 116.3_TCRMA_0_M_36. Se promedian tres niveles mensuales completos por trimestre antes de transformar. Se conservan los meses y el canal de cada dato.</p>
+            </div>
+            <div id="varDummy" hidden>
+              <div class="freqFila"><label>Trimestre inicial<input id="varInicio"></label><label>Trimestre final<input id="varFin"></label><label>Trimestre con valor 1<input id="varEvento" value="2020T2"></label></div>
+              <p class="note">El resto del calendario vale 0. Fuera del intervalo no se asigna valor.</p>
+            </div>
+            <div id="varCsv" hidden>
+              <div class="freqFila">
+                <label class="freqAncho">Archivo CSV<input id="varArchivo" type="file" accept=".csv,text/csv"></label>
+                <label>Frecuencia<select id="varFrecuencia"></select></label>
+                <label>Unidad<input id="varUnidad" maxlength="80"></label>
+                <label>Decimal<select id="varDecimal"><option value=".">Punto</option><option value=",">Coma</option></select></label>
+              </div>
+              <p class="note">Dos columnas con encabezados, fecha de inicio AAAA-MM-DD y valor. Dejá los faltantes vacíos. Al guardar, los datos quedarán en este navegador y en las copias que descargues.</p>
+            </div>
+            <div id="varFormula" hidden><label>Fórmula creada en el Explorador<select id="varExpresion"></select></label></div>
+            <div class="freqFila">
+              <label class="freqAncho" id="varTrLabel">Transformación al usarla<select id="varTr"></select></label>
+              <button type="button" class="btn" id="varGuardar">Guardar variable</button>
+            </div>
+            <div class="freqFila">
+              <button type="button" class="btn alt" id="varEjemplo">Armar ejemplo de empleo, ITCRM y dummy</button>
+              <span class="small freqAncho">Guarda tres variables en este navegador y abre su comparación. Es una prueba de MCO sin interpretación causal.</span>
+            </div>
+            <div id="varEstado" role="status" tabindex="-1"></div>
+            <div id="varLista"></div>
+            <div id="varProyectos" tabindex="-1" role="region" aria-label="Proyectos locales de MCO"></div>
+          </div>
+        </details>
+        <p class="note">Buscá hasta siete series del catálogo o de tus variables. Para guardar otra serie con nombre propio, elegila y abrí «Guardar con esta regla».</p>
+        <div class="freqFila">
+          <label class="freqAncho">Buscar series<input id="freqBuscar" type="search" autocomplete="off" placeholder="Nombre, código o fuente" aria-controls="freqResultados" aria-describedby="freqBusquedaEstado"></label>
+          <label>Frecuencia de origen<select id="freqOrigen"><option value="">Todas</option><option value="R/P1D">Diaria</option></select></label>
+          <button class="btn alt" type="button" id="freqEjemplo">Probar ingresos EPH e IPC</button>
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="freqHistoria" style="width:18px;height:18px;flex-shrink:0">Solo series originales con historia verificada en la API</label>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="freqApi" style="width:18px;height:18px;flex-shrink:0">Solo series con nuevos períodos de la API</label>
+        <div id="freqBusquedaEstado" class="small mute" role="status"></div>
+        <div id="freqMenu" hidden><div id="freqResultados" aria-label="Series encontradas"></div><div id="freqPaginador" class="freqFila"></div></div>
+        <div id="freqConfig" hidden>
+          <div class="freqFila">
+            <label>Frecuencia común<select id="freqDestino"></select></label>
+            <label class="freqAncho">Escala para todas<select id="freqEscala"></select></label>
+            <label>Desde<input type="date" id="freqDesde"></label>
+            <label>Hasta<input type="date" id="freqHasta"></label>
+            <button type="button" class="btn alt" id="freqReset">Limpiar comparación</button>
+          </div>
+          <p class="note">Las fechas corresponden al inicio de cada período. La variación se calcula después de convertir y antes de acotar el intervalo.</p>
+          <div id="freqSeries"></div>
+          <details class="freqGuia"><summary>¿Qué regla uso?</summary>
+            <p>Sumá flujos como exportaciones. Para un nivel medio promediá los índices. Para un saldo al final del período elegí cierre. Capitalizá tasas efectivas sucesivas, por ejemplo, las variaciones mensuales del IPC. Cada grupo necesita todos sus datos.</p>
+            <p>Al aumentar la frecuencia, el reparto uniforme conserva el total, el nivel constante repite un valor y la tasa efectiva equivalente reproduce la tasa acumulada al capitalizar. Esta última requiere porcentajes efectivos del período de origen. Una tasa nominal anual o una variación interanual móvil requieren otro tratamiento.</p>
+            <p>Denton, Denton-Cholette y Chow-Lin usan indicadores auxiliares. Revisá su relación económica con la serie y la cobertura completa del intervalo. La base 100 usa el primer período con datos simultáneos y exige niveles positivos en esa fecha.</p>
+          </details>
+        </div>
+        <div id="freqEstado" role="status" tabindex="-1"></div>
+        <div id="freqSalida" hidden>
+          <div id="freqAlertas" role="note"></div>
+          <div class="cv"><canvas id="freqGrafico" role="img" aria-label="Trayectorias comparadas" aria-describedby="freqEstado freqLeyenda"></canvas></div>
+          <div id="freqLeyenda"></div>
+          <div class="freqFila">
+            <button type="button" class="btn" id="freqModelo">Preparar MCO</button>
+            <button type="button" class="btn alt" id="freqCsv">Descargar CSV</button>
+            <button type="button" class="btn alt" id="freqJson">Descargar JSON con fuentes</button>
+          </div>
+          <p class="note" id="freqModeloNota"></p>
+          <details id="freqDetalle"><summary>Valores y procedencia por período</summary>
+            <div class="scroll" role="region" aria-label="Valores comparados" tabindex="0"><table id="freqTabla"></table></div>
+            <div id="freqPagTabla" class="freqFila"></div>
+          </details>
+        </div>
+      </div>
+    </details>
     <div class="xpw">
       <aside class="card xpl" aria-label="Buscar y elegir series">
+        <details id="masivoPanel" class="meto" style="margin:0 0 12px"><summary>Catálogo ampliado · fuentes oficiales</summary><div id="masivoCont" style="margin-top:8px"><label>Buscar en la base ampliada<input type="search" id="masivoQ" placeholder="Producto, precios, empleo, fuente…"></label><details class="meto" id="masivoFiltros"><summary>Filtros de calidad e investigación</summary><div class="xpf"><label>Catálogo de origen<select id="masivoCat"><option value="">Todos</option></select></label><label>Frecuencia<select id="masivoF"><option value="">Todas</option><option value="R/P1D">Diaria</option><option value="R/P1M">Mensual</option><option value="R/P3M">Trimestral</option><option value="R/P6M">Semestral</option><option value="R/P1Y">Anual</option></select></label><label>Vigencia orientativa<select id="masivoV"><option value="">Todas</option><option value="reciente">Reciente</option><option value="historica">Histórica</option><option value="no_evaluable">No evaluable</option></select></label><label>Observaciones mínimas<input id="masivoMin" type="number" min="0" step="1" value="0"></label><label>Faltantes máximos (%)<input id="masivoMax" type="number" min="0" max="100" step="1" placeholder="Sin límite"></label><label>Señal de revisión<select id="masivoAlerta"><option value="">Todas</option><option value="coincidencia_valores">Coincidencia exacta de valores</option><option value="coincidencia_titulo">Coincidencia de título</option><option value="saltos_atipicos">Saltos atípicos</option><option value="calendario_no_validado">Calendario no validado</option><option value="faltantes_mayor_5pct">Más de 5% faltantes</option><option value="muestra_corta">Muestra corta</option><option value="fuente_primaria_no_declarada">Fuente primaria no declarada</option></select></label><label class="chkl"><input id="masivoNC" type="checkbox">Excluir constantes</label><label class="chkl"><input id="masivoCV" type="checkbox">Calendario validado</label></div><button class="btn alt" id="masivoPreset" type="button">Mensuales recientes, 120+ obs., ≤5% faltantes</button><button class="btn alt" id="masivoReset" type="button">Restablecer filtros</button><p class="small mute">Vigencia orientativa, no calendario oficial. Diarias sin calendario hábil no se incluyen al fijar máximo de faltantes. Las señales de saltos y coincidencias no implican errores.</p><p id="masivoResumen" class="small mute"></p></details><p class="note" id="masivoEstado" role="status">Abrí el catálogo para consultar.</p><div id="masivoResultados"></div><div id="masivoPag" class="xppag"></div><div id="masivoFicha"></div></div></details>
         <label>Buscar<input type="search" id="xpQ" placeholder="Nombre, sinónimo, identificador o fuente (MEP, CER, reservas)"></label>
         <div class="xpf">
           <label>Categoría<select id="xpCat"></select></label>
@@ -215,6 +429,11 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
         <div id="xpPag" class="xppag"></div>
       </aside>
       <div class="xpm">
+        <div class="card" id="masivoNativo" hidden>
+          <h3 id="masivoNativoTitulo">Serie en frecuencia nativa</h3>
+          <div class="exbar"><label>Transformación<select id="masivoNativoTr"><option value="niv">Nivel publicado</option><option value="vp">Variación % contra período anterior</option><option value="vi">Variación % interanual</option><option value="dif">Diferencia contra período anterior</option><option value="log">Logaritmo</option><option value="b100">Base 100 (primer valor)</option></select></label><label>Ventana<select id="masivoNativoRango"><option value="0">Toda la historia</option><option value="120">Últimos 120 períodos</option><option value="36">Últimos 36 períodos</option></select></label></div>
+          <p class="note" id="masivoNativoInfo"></p><div class="cv"><canvas id="masivoNativoCanvas"></canvas></div>
+        </div>
         <div class="card">
           <div class="prevbar" style="flex-wrap:wrap"><h3 style="margin:0">Análisis</h3>
             <span class="xpacc"><button class="btn alt" id="xpCsv">CSV</button><button class="btn alt" id="xpXls">Excel</button><button class="btn alt" id="xpPng">PNG</button><button class="btn alt" id="xpEco">A Econometría</button><button class="btn alt" id="xpInf">Crear informe</button><button class="btn alt" id="xpGuardar">Guardar análisis</button></span></div>
@@ -335,7 +554,9 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
       <label>Frecuencia de estimación<select id="tsFq"><option value="auto">Nativa (misma frecuencia)</option><option value="T">Trimestral · agregar mensuales</option></select></label><p class="note" id="tsFqInfo">Para combinar EPH e inflación, elegí trimestral. Los rezagos se cuentan en trimestres.</p><label>Transformación por defecto de los regresores<select id="tsXt"><option value="niv">Nivel</option><option value="log">Logaritmo</option><option value="dm">Variación % contra el período anterior</option><option value="da">Variación % interanual</option><option value="dif">Diferencia contra el período anterior</option><option value="sm12">Suma móvil de 12 meses</option><option value="pm3">Promedio móvil de 3 meses</option><option value="pm12">Promedio móvil de 12 meses</option></select></label>
       <label>Rezagos por defecto de los regresores <output id="tsLo">3</output><input type="range" id="tsL" aria-label="Rezagos de regresores" min="0" max="6" value="3"></label>
       <div class="chk"><label><input type="checkbox" id="tsYlag" checked>Incluir la dependiente rezagada</label></div>
-      <label>Errores estándar<select id="tsSe"><option value="hac">HAC (Newey-West)</option><option value="hc1">Robustos (HC1)</option><option value="clasico">Clásicos</option><option value="mcpf">Mínimos cuadrados ponderados factibles</option></select></label>
+      <label>Errores estándar<select id="tsSe"><option value="hac">HAC (Newey-West)</option><option value="hc1">Robustos (HC1)</option><option value="hc2">Robustos (HC2)</option><option value="hc3">Robustos (HC3)</option><option value="clasico">Clásicos</option><option value="mcpf">Mínimos cuadrados ponderados factibles</option></select></label>
+      <label id="tsBgLabel">Orden de Breusch–Godfrey<input id="tsBgOrder" type="number" min="1" step="1" value="1" list="tsBgSuggested" aria-describedby="tsBgRange"><datalist id="tsBgSuggested"></datalist></label>
+      <p class="note" id="tsBgRange" role="status"></p>
       <div class="two"><label>Desde<select id="tsFrom"></select></label><label>Hasta<select id="tsTo"></select></label></div>
     </div>
     <div>
@@ -343,6 +564,7 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
       <div class="two"><div class="card"><h3>Observado y ajustado</h3><div class="cv sm"><canvas id="tsChart"></canvas></div></div><div class="card"><h3 id="tsScT">Dispersión con el primer regresor</h3><div class="cv sm"><canvas id="tsSc"></canvas></div></div></div>
       <div class="scroll" style="margin-top:14px"><table class="stack" id="tsTab"><thead><tr><th>Variable</th><th>Coef.</th><th>E.E.</th><th>t</th><th>Valor p</th></tr></thead><tbody></tbody></table></div>
       <div id="tsMsg"></div>
+      <div id="tsLineal" hidden></div>
     </div>
   </div>
 
@@ -472,14 +694,15 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
       <p class="note" style="margin:0">Procesamiento local en el navegador: el archivo no se envía.</p>
       <label>Separador de campos<select id="cvSep"><option value="auto">Detectar</option><option value=",">Coma</option><option value=";">Punto y coma</option><option value="tab">Tabulación</option><option value="|">Barra vertical</option></select></label>
       <label>Separador decimal<select id="cvDec"><option value="auto">Detectar</option><option value=",">Coma (1.234,5)</option><option value=".">Punto (1,234.5)</option></select></label>
-      <label>Estimador<select id="cvM"><option value="ols">Mínimos cuadrados (robustos)</option><option value="cl">Mínimos cuadrados (clusterizados)</option><option value="logit">Logit</option><option value="probit">Probit</option><option value="iv">Variables instrumentales (2SLS)</option><option value="fe">Panel con efectos fijos</option><option value="qr">Regresión mediana</option></select></label>
+      <label>Estimador<select id="cvM"><option value="ols">Mínimos cuadrados</option><option value="cl">Mínimos cuadrados (clusterizados)</option><option value="logit">Logit</option><option value="probit">Probit</option><option value="iv">Variables instrumentales (2SLS)</option><option value="fe">Panel con efectos fijos</option><option value="qr">Regresión mediana</option></select></label>
+      <label id="cvSeLabel">Errores estándar<select id="cvSe"><option value="hc1">Robustos (HC1)</option><option value="hc2">Robustos (HC2)</option><option value="hc3">Robustos (HC3)</option></select></label>
       <label>Variable dependiente<select id="cvY"></select></label>
       <div><b class="small">Regresores</b><div class="chk" id="cvX" style="margin-top:6px;max-height:200px;overflow:auto"></div></div>
       <label id="cvEL">Variable endógena<select id="cvE"></select></label>
       <div id="cvZL"><b class="small">Instrumentos</b><div class="chk" id="cvZ" style="margin-top:6px;max-height:160px;overflow:auto"></div></div>
       <label id="cvGL">Identificador de grupo o unidad<select id="cvG"></select></label>
     </div>
-    <div><div class="tiles" id="cvTiles"></div><div class="scroll"><table class="stack" id="cvTab"><thead><tr><th>Variable</th><th>Coef.</th><th>E.E.</th><th>Valor p</th></tr></thead><tbody></tbody></table></div><div id="cvMsg"><p class="msg">Subí un archivo para empezar.</p></div><div id="cvDiag" data-privado></div></div>
+    <div><div class="tiles" id="cvTiles"></div><div class="scroll"><table class="stack" id="cvTab"><thead><tr><th>Variable</th><th>Coef.</th><th>E.E.</th><th>Valor p</th></tr></thead><tbody></tbody></table></div><div id="cvMsg"><p class="msg">Subí un archivo para empezar.</p></div><div id="cvLineal" data-privado hidden></div><div id="cvDiag" data-privado></div></div>
   </div>
   <div id="ecoAri" class="grid" hidden>
     <div class="ctl">
@@ -611,7 +834,7 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
 
 <!-- 03 MICRODATOS -->
 <section id="microdatos">
-  <div class="head"><div><h2>Microdatos de la EPH</h2><p class="mute">Todo lo de esta sección usa la Encuesta Permanente de Hogares (EPH). Agregados históricos procesados del 2T2016 al 2T2026. El constructor personalizado dispone de nueve bases individuales (2T2024–2T2026); los indicadores agregados nuevos comienzan en 1T2017. No constituyen un panel individual.</p></div></div>
+  <div class="head"><div><h2>Microdatos de la EPH</h2><p class="mute">El constructor combina bases históricas compactas y bases recientes ampliadas de la Encuesta Permanente de Hogares. La cobertura depende del indicador. Los cortes repetidos no constituyen un panel individual. <span id="coberturaEphBeta"></span></p></div></div>
   <div class="sub" id="mdSub"><span class="subl">Panorama</span><button aria-pressed="true" data-v="ev">Evolución 2016-2026</button><button aria-pressed="false" data-v="tr">Un trimestre en detalle</button><button aria-pressed="false" data-v="pob">Pobreza e indigencia</button><span class="subl">Mercado de trabajo</span><button aria-pressed="false" data-v="ml">Estados laborales</button><button aria-pressed="false" data-v="trn">Transiciones</button><button aria-pressed="false" data-v="dur">Duración del desempleo</button><span class="subl">Métodos</span><button aria-pressed="false" data-v="dec">Descomposiciones</button><button aria-pressed="false" data-v="hk">Selección y censura</button></div>
   <p class="note" id="mdDesc" style="margin:-8px 0 14px"></p>
 
@@ -651,6 +874,8 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
       <h3 style="margin:22px 0 6px">Ecuación de Mincer</h3>
       <p class="note" style="margin:0 0 8px">Logaritmo del ingreso de la ocupación principal, mínimos cuadrados ponderados con errores robustos.</p>
       <div class="scroll"><table class="stack" id="mdMin"><thead><tr><th>Variable</th><th>Coef.</th><th>E.E.</th><th>Efecto aprox.</th><th>Valor p</th></tr></thead><tbody></tbody></table></div>
+      <p id="mdMinMsg" class="note" role="status"></p>
+      <div id="mdMinLineal" hidden></div>
       <div class="two" style="margin-top:18px">
         <div class="card"><h3>Regresión por cuantiles</h3><p class="note" style="margin:2px 0 6px">Coeficientes de la ecuación de Mincer en distintos puntos de la distribución del ingreso (efecto aproximado en %).</p><div class="cv sm"><canvas id="mdQr"></canvas></div></div>
         <div class="card"><h3>Brecha de ingresos por género</h3><p class="note" style="margin:2px 0 6px">Descomposición de Oaxaca-Blinder del logaritmo del ingreso horario, con los coeficientes de los varones como referencia.</p><div id="mdOax"></div></div>
@@ -1360,13 +1585,18 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
 <section id="proyectos">
   <div class="head"><div><h2>Proyectos</h2><p class="mute">Análisis, resultados, presupuestos e informes guardados en este navegador.</p></div></div>
   <div class="two">
-    <div class="card"><h3>Análisis guardados</h3><p class="note">Guardan la vista, sus controles y un resumen de resultados. Para guardar el análisis abierto usá «Guardar análisis» en la barra superior.</p><ul id="wsPj" class="wsl"></ul><p style="margin:8px 0 0"><button class="btn alt" id="wsPjAbrir">Importar o exportar proyectos</button></p></div>
+    <div class="card"><h3>1. Análisis reproducibles</h3><p class="note">Guardan la vista, sus controles y un resumen de resultados. Para guardar el análisis abierto usá «Guardar análisis» en la barra superior.</p><ul id="wsPj" class="wsl"></ul><p style="margin:8px 0 0"><button class="btn alt" id="wsPjAbrir">Importar o exportar proyectos</button></p></div>
     <div class="card"><h3>Presupuestos de Empresas</h3><p class="note">El presupuesto se guarda solo en este navegador.</p><ul id="wsEmp" class="wsl"></ul></div>
   </div>
-  <details class="card" id="rgCard" open style="margin-top:16px"><summary><b>Resultados guardados y proyectos</b> <span class="small mute">(estimaciones guardadas, exportar e importar proyectos)</span></summary>
+  <div class="card" style="margin-top:16px">
+    <h3>Proyectos locales de MCO</h3>
+    <p class="note">Reabrí una estimación con las variables, las transformaciones y el intervalo guardados en este navegador.</p>
+    <button type="button" class="btn alt" id="varProyectosAbrir">Abrir proyectos MCO locales</button>
+  </div>
+  <details class="card" id="rgCard" open style="margin-top:16px"><summary><b>2. Estimaciones registradas</b> <span class="small mute">(resultados numéricos con especificación e integridad)</span></summary>
       <p class="note" style="margin:2px 0 6px">Las estimaciones del motor local y los resultados importados se guardan en este navegador con su especificación, insumos y huella. El contenido no se edita (solo la etiqueta y las notas); la vigencia se verifica contra los datos publicados cada vez. Marcá los que quieras sumar al informe personalizado.</p>
       <div class="scroll"><table class="stack inf-tab" id="rgTab"><thead><tr><th></th><th style="text-align:left">Etiqueta</th><th>Tipo</th><th>Guardado</th><th>Estado</th><th></th></tr></thead><tbody></tbody></table></div>
-      <p style="margin:8px 0;display:flex;gap:8px;flex-wrap:wrap"><button class="btn alt" id="rgExp">Exportar proyecto</button><label class="btn alt" style="cursor:pointer">Importar proyecto<input id="rgImp" type="file" accept=".json,application/json" hidden></label><label class="chkl small"><input type="checkbox" id="rgPriv">Incluir análisis con datos propios</label></p>
+      <p style="margin:8px 0;display:flex;gap:8px;flex-wrap:wrap"><button class="btn alt" id="rgExp">Exportar selección de estimaciones</button><label class="btn alt" style="cursor:pointer">Importar paquete de estimaciones<input id="rgImp" type="file" accept=".json,application/json" hidden></label><label class="chkl small"><input type="checkbox" id="rgPriv">Incluir análisis con datos propios</label></p>
       <p class="msg" id="rgMsg" hidden></p>
     </details>
   <div class="card" style="margin-top:16px"><h3>Informes personalizados</h3><p class="note" id="wsInf"></p><p style="margin:0"><a class="btn alt" href="#informes">Ir a Informes</a></p></div>
@@ -1407,13 +1637,17 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
 <script src="core6.js"></script>
 <script src="core7.js"></script>
 <script src="busqueda.js"></script>
+<script src="estructura_datos.js"></script>
 <script src="micro_laboratorio.js"></script>
 <script src="esquemas.js"></script>
 <script src="contrato.js"></script>
 <script src="servicio.js"></script>
 <script src="informes.js"></script>
 <script src="resultados_comunes.js"></script>
+<script src="lineal_ui.js"></script>
 <script src="registro.js"></script>
+<script src="nativas/embi.js"></script>
+<script src="riesgo_diario.js"></script>
 <script src="asistente.js"></script>
 <script src="empresas.js"></script>
 <script src="eph_trans.js"></script>
@@ -1443,5 +1677,26 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
 <script src="app18.js"></script>
 <script src="app19.js"></script>
 <script src="app20.js"></script>
+<script src="acceso_masivo.js"></script>
+<script src="masivo_puente.js"></script>
+<script src="denton.js"></script>
+<script src="chow_lin.js"></script>
+<script src="motor_nativo.js"></script>
+<script src="utilizabilidad.js"></script>
+<script src="clasificacion_variables.js"></script>
+<script src="variables.js"></script>
+<script src="variables_ui.js"></script>
+<script src="comparador_frecuencias.js"></script>
+<script src="vigencia_ui.js"></script>
+<script src="comparador_ui.js"></script>
+<script src="masivo_ui.js"></script>
+<script src="panel_universal.js"></script>
+<script src="panel_universal_ui.js"></script>
+<script src="did_cortes.js"></script>
+<script src="did_cortes_ui.js"></script>
+<script src="did_escalonado.js"></script>
+<script src="did_escalonado_ui.js"></script>
+<script src="observatorio_beta.js"></script>
+<script src="biblioteca_beta.js"></script>
 </body>
 </html>

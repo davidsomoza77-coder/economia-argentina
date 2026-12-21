@@ -146,7 +146,7 @@ def url_de(src, desde, off=0):
     if k == "bcraxlsx":
         return BCRAXLSX.format(archivo=src["id"].split("#")[0])
     if k == "indec":
-        return FI.URL.format(archivo=src["id"].split("#")[0])
+        return FI.URL.format(archivo=FI.nombre_real(src["id"].split("#")[0]))
     if k == "fred":
         key = os.environ.get("FRED_API_KEY")
         return FRED_API.format(id=src["id"], key=key, desde=desde + "-01") if key else FRED.format(id=src["id"])
@@ -275,7 +275,7 @@ INDEC_CACHE = {}  # un archivo del INDEC sirve a muchas series: se descarga y se
 def bajar_indec(clave, src, simular, ahora):
     """Revisión 16, punto 193: series leídas del archivo que publica el INDEC. El archivo completo se guarda una vez por
     contenido en crudos/indec/_archivos (nombre = huella + archivo) y cada serie guarda su extracto con la huella del archivo."""
-    archivo = src["id"].split("#")[0]
+    archivo = FI.nombre_real(src["id"].split("#")[0])
     url = url_de(src, "")
     if url not in INDEC_CACHE:
         t0 = time.time(); est, body, nint = descargar(url, simular, aceptar="*/*"); ms = round((time.time() - t0) * 1000)  # el INDEC responde 406 si se pide solo JSON o CSV

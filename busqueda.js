@@ -2,7 +2,7 @@
 (function(E){
 'use strict';
 const normal = s => String(s??'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
-const aliases = [
+const aliases = [[/reservas internacionales|reservas brutas/, "reservas brutas reservas internacionales bcra"], [/saldo comercial|balanza comercial|saldo de comercio/, "balanza comercial saldo comercial comercio exterior"], [/letras del tesoro|lecap|letras capitalizables/, "lecap letras capitalizables"], [/taylor|regla monetaria|simulador de politica/, "taylor regla de politica monetaria"],
  [/\bmep\b|dolar bolsa/, 'dolar bolsa dolar mep'], [/contado con liquidacion|\bccl\b/, 'dolar ccl cable'], [/mayorista|a3500/, 'dolar oficial a3500 tipo cambio mayorista'], [/\bipc\b|inflacion|precios al consumidor/, 'ipc inflacion'], [/\bpib\b|producto bruto interno|producto interno bruto/, 'pbi pib producto bruto interno'], [/desocupacion|desocupados/, 'desempleo tasa de desempleo'], [/riesgo pais|\bembi\b/, 'riesgo pais embi'], [/salario|remuneracion/, 'sueldo salarios'], [/solow|ramsey|crecimiento economico/, 'crecimiento economico'], [/\bislm\b|\bis lm\b/, 'islm is lm hicks hansen'], [/badlar/, 'badlar tasa de interes plazo fijo'] ];
 const tokens=s=>normal(s).split(/\s+/).filter(Boolean);
 function dist(a,b){let p=Array.from({length:b.length+1},(_,i)=>i), prev=null;for(let i=1;i<=a.length;i++){const r=[i];for(let j=1;j<=b.length;j++){r[j]=Math.min(r[j-1]+1,p[j]+1,p[j-1]+(a[i-1]!==b[j-1]));if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])r[j]=Math.min(r[j],prev[j-2]+1);}prev=p;p=r;}return p[b.length];}

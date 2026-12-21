@@ -4,6 +4,8 @@
 # contenido del repositorio contra el manifiesto sellado: si no coincide, no publica y el sitio queda en la versión anterior.
 # Revisión 15 (170): después de publicar compara lo que sirve el sitio con lo publicado. Para volver atrás se corre a mano con
 # el commit de un release aprobado anterior: pasa por la misma verificación.
+# v32: también toma el catálogo ampliado de la rama datos-masivos (si la rama no existe, publica solo las series principales)
+# y prepara las bases históricas de la EPH desde los archivos oficiales del INDEC, con huellas aprobadas y caché entre corridas.
 name: publicar-sitio
 
 on:
@@ -15,7 +17,7 @@ on:
         description: "Commit o rama a publicar (para volver a un release aprobado anterior, indicá su commit)"
         default: main
   workflow_run:
-    workflows: ["actualizar-datos"]
+    workflows: ["actualizar-datos", "actualizar-masivo"]
     types: [completed]
 
 permissions:
@@ -30,7 +32,7 @@ concurrency:
 jobs:
   publicar:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 45
     environment:
       name: github-pages
       url: ${{ steps.despliegue.outputs.page_url }}
@@ -43,8 +45,36 @@ jobs:
           python-version: "3.13"
       - name: Verificar el contenido contra el manifiesto sellado
         run: python empaquetar.py --verificar .
+      - name: Catálogo ampliado (rama datos-masivos)
+        id: masivos
+        continue-on-error: true
+        uses: actions/checkout@v4
+        with:
+          ref: datos-masivos
+          path: series-masivas
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Dependencias para la EPH histórica
+        run: pip install -r requirements.lock
+      - name: Caché de las bases históricas de la EPH
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/eph-cache
+          key: eph-historica-v1-${{ hashFiles('herramientas/eph_historica_aprobada.json') }}
+          restore-keys: |
+            eph-historica-v1-
+      - name: Bases históricas de la EPH (archivos oficiales del INDEC con huellas aprobadas)
+        continue-on-error: true
+        run: python herramientas/preparar_eph_historica.py --manifest herramientas/eph_historica_aprobada.json --cache "$RUNNER_TEMP/eph-cache" --dest eph-historica
       - name: Armar la carpeta del sitio
         run: python armar_sitio.py _sitio
+      - name: Controles del sitio armado (búsqueda única, armonización y empalmes)
+        if: hashFiles('_sitio/series-masivas/manifiesto.json') != ''
+        run: |
+          node pruebas_metodos/armonizacion_segura.cjs _sitio
+          node pruebas_metodos/buscador.cjs _sitio
+          node pruebas_metodos/empalmes_historicos.cjs _sitio .
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
