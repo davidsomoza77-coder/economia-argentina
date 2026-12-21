@@ -1,3 +1,4 @@
-Atestación técnica del 2026-12-21 16:04 UTC para el paquete 3ef60712c3477f5acae8 (manifiesto 9b7b123671a4742b…), release de datos 20261216T030215.
-- Decisión (completo): aprobado (datos ok, paquete ok, arima ok, vecm ok, pruebas ok).
-- Historial de operación (informativo, no es condición): 2 días observados, 2 exitosos, 0 degradados, 0 con falla; 0 incidentes registrados.
+Atestación técnica del 2026-12-21 16:19 UTC para el paquete 122bfceb3f3ad6c4f477 (manifiesto 23490eb9c2586bd8…), release de datos 20261221T160926.
+- Decisión (datos y modelos): no aprobado (datos ok, paquete ok, arima ok, vecm ok, pruebas falla).
+- Controles con falla: [pruebas] las pruebas corresponden al código evaluado (si cambió, hay que repetirlas) (cambió: motor, interfaz).
+- Historial de operación (informativo, no es condición): 3 días observados, 3 exitosos, 0 degradados, 0 con falla; 0 incidentes registrados.
