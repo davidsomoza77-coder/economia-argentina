@@ -1,3 +1,3 @@
-serie_ipc_divisiones.csv ERROR HTTP Error 406: Not Acceptable
-sh_emae_mensual_base2004.xls ERROR HTTP Error 406: Not Acceptable
-sh_emae_actividad_base2004.xls ERROR HTTP Error 406: Not Acceptable
+serie_ipc_divisiones.csv 200 1263534 b'Codigo;D'
+sh_emae_mensual_base2004.xls 200 72192 b'\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1'
+sh_emae_actividad_base2004.xls 200 216064 b'\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1'
