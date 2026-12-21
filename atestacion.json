@@ -1,20 +1,20 @@
 {
  "tipo": "atestacion-tecnica-v1",
- "generado": "2026-12-21T16:19:25",
- "paquete_id": "122bfceb3f3ad6c4f477",
- "sha256_manifiesto": "23490eb9c2586bd8c3507a046694fd6305b9a897eb9c73757310cefbb5833f75",
+ "generado": "2026-12-21T16:46:02",
+ "paquete_id": "7988410cceecb71f3c56",
+ "sha256_manifiesto": "131bfed2c0350a3992d8b204da7f5adc4339e4e7081138f9e04b95cde3cd8ff5",
  "release_datos": "20261221T160926",
  "id_datos": "a20737019a0faff0e204",
- "sha256_inventario": "42ae2753e3560ea9c130c07ccff4789bff1b3718335699e8b1dc0672697340fd",
- "alcance": "datos y modelos",
- "estado": "no aprobado",
- "aprobado": false,
+ "sha256_inventario": "06b8d193c84fea12eebe0c750843d8099055a01cd92fe9383610404952b0f9b0",
+ "alcance": "completo",
+ "estado": "aprobado",
+ "aprobado": true,
  "flujos": {
   "datos": "ok",
   "paquete": "ok",
   "arima": "ok",
   "vecm": "ok",
-  "pruebas": "falla"
+  "pruebas": "ok"
  },
  "degradaciones": [],
  "controles": [
@@ -307,6 +307,34 @@
   },
   {
    "flujo": "pruebas",
+   "control": "batería navegación (Chromium y WebKit): código 0, sin fallas y completa",
+   "ok": true,
+   "detalle": "código 0, 202 pasaron (mínimo 201), 0 fallaron",
+   "degradado": false
+  },
+  {
+   "flujo": "pruebas",
+   "control": "batería navegación (Chromium y WebKit) · WebKit: código 0, sin fallas y completa",
+   "ok": true,
+   "detalle": "código 0, 81 pasaron (mínimo 80), 0 fallaron",
+   "degradado": false
+  },
+  {
+   "flujo": "pruebas",
+   "control": "batería Rev23 interfaz inline: código 0, sin fallas y completa",
+   "ok": true,
+   "detalle": "código 0, 20 pasaron (mínimo 20), 0 fallaron",
+   "degradado": false
+  },
+  {
+   "flujo": "pruebas",
+   "control": "batería Rev24 interfaz dirigida: código 0, sin fallas y completa",
+   "ok": true,
+   "detalle": "código 0, 28 pasaron (mínimo 28), 0 fallaron",
+   "degradado": false
+  },
+  {
+   "flujo": "pruebas",
    "control": "los totales coinciden con las baterías",
    "ok": true,
    "detalle": "totales 1403/0, baterías 1403/0",
@@ -315,17 +343,24 @@
   {
    "flujo": "pruebas",
    "control": "las pruebas corresponden al código evaluado (si cambió, hay que repetirlas)",
-   "ok": false,
-   "detalle": "cambió: motor, interfaz",
+   "ok": true,
+   "detalle": "",
+   "degradado": false
+  },
+  {
+   "flujo": "pruebas",
+   "control": "incluyen la navegación en el navegador",
+   "ok": true,
+   "detalle": "",
    "degradado": false
   }
  ],
  "huellas_software": {
   "codigo": "98a40ae4ad7ffaa8",
-  "configuracion": "c8b71492067ad81c",
+  "configuracion": "16a5996bd9ca8133",
   "catalogo": "fb6dfb6c14dd0567",
-  "motor": "d80f1799932534ad",
-  "interfaz": "be7ba00c0ca22d88"
+  "motor": "1fc4289e1300ba14",
+  "interfaz": "d3c060edbe45e204"
  },
  "historial": {
   "dias_observados": 3,
