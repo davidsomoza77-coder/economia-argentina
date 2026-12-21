@@ -191,7 +191,8 @@
   "herramientas/recuento_catalogo.cjs",
   "pruebas_metodos/catalogo_unico.cjs",
   "empalmes.py",
-  "tests/test_empalmes.py"
+  "tests/test_empalmes.py",
+  "depurar_masivo.py"
  ],
  "archivos_configuracion": [
   ".github/workflows/actualizar_datos.yml",
@@ -327,7 +328,7 @@
    "Rev24 validación adversaria": 13,
    "Rev24 conciliación EPH": 9,
    "métodos incorporados de la beta contra referencias independientes": 25,
-   "empalmes por concepto": 14
+   "empalmes por concepto": 18
   },
   "suites_navegacion": {
    "navegación (Chromium y WebKit)": 201,

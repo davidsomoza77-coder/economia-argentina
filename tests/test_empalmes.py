@@ -69,6 +69,39 @@ c3 = EM.clave_concepto({"descripcion": "PIB a precios de comprador, en millones 
 c4 = EM.clave_concepto({"descripcion": "PIB a precios de comprador, en millones de pesos de 2004", "unidad": "Millones de pesos a precios de 2004"})
 check("precios corrientes y constantes son conceptos distintos", c3 != c4, (c3, c4))
 
+print("Base única: depuración del catálogo ampliado")
+import hashlib, shutil
+import depurar_masivo as DM
+with tempfile.TemporaryDirectory() as t:
+    src, dst = os.path.join(t, "src"), os.path.join(t, "dst")
+    os.makedirs(os.path.join(src, "bloques"))
+    mens = mensual("2010-01", [100 * 1.01 ** i for i in range(120)])
+    anual = sorted(EM.agregar(mens, 12, 1, False).items())
+    def ser(i, obs, f="R/P1M", unidad="Índice", extra=None):
+        return dict({"id": i, "titulo": i, "descripcion": i, "unidad": unidad, "frecuencia": f, "inicio": obs[0][0], "fin": obs[-1][0], "n": len(obs), "bloque": "aa",
+                     "calidad": {"vigencia": "reciente"}}, **(extra or {}))
+    datos = {"10.1_BASE_M": mens, "10.2_ANUAL_A": [(f"{y}-01-01", v) for y, v in anual], "11.1_REBASE_M": [(d, v * 3.5) for d, v in mens],
+             "12.1_COPIA_M": list(mens), "13.1_CORTA_M": mens[:5], "14.1_ALIAS_M": [(d, 50 + (i % 7)) for i, (d, v) in enumerate(mens)]}
+    cat = [ser("10.1_BASE_M", datos["10.1_BASE_M"], extra={"calidad": {"vigencia": "reciente", "coincidencia_valores": {"grupo": "g", "cantidad": 2}}}),
+           ser("10.2_ANUAL_A", datos["10.2_ANUAL_A"], "R/P1Y"), ser("11.1_REBASE_M", datos["11.1_REBASE_M"]),
+           ser("12.1_COPIA_M", datos["12.1_COPIA_M"], extra={"calidad": {"vigencia": "reciente", "coincidencia_valores": {"grupo": "g", "cantidad": 2}}}),
+           ser("13.1_CORTA_M", datos["13.1_CORTA_M"]), ser("14.1_ALIAS_M", datos["14.1_ALIAS_M"])]
+    json.dump({k: [[d, v] for d, v in o] for k, o in datos.items()}, open(os.path.join(src, "bloques", "aa.json"), "w"))
+    json.dump(cat, open(os.path.join(src, "catalogo.json"), "w"))
+    json.dump({"auditadas": len(cat), "fecha": "2026-12-21", "vigencia": {"reciente": len(cat)}}, open(os.path.join(src, "calidad.json"), "w"))
+    json.dump({"emae": {"id": "14.1_ALIAS_M", "escala": 1.0}}, open(os.path.join(src, "alias.json"), "w"))
+    json.dump({"version": 2, "id": "0" * 64, "series": len(cat), "archivos": {}, "fuentes": {}}, open(os.path.join(src, "manifiesto.json"), "w"))
+    man = DM.depurar(src, dst, {"no_viables": {"13.1_CORTA_M": ["muy corta"]}, "absorbidas": {}})
+    dep = json.load(open(os.path.join(dst, "depuracion.json"), encoding="utf-8"))["detalle"]
+    quedan = {m["id"] for m in json.load(open(os.path.join(dst, "catalogo.json"), encoding="utf-8"))}
+    check("se borra la serie que no sirve, la copia idéntica, la misma serie en otra base y la anual que es el promedio de la mensual",
+          set(dep) == {"13.1_CORTA_M", "12.1_COPIA_M", "11.1_REBASE_M", "10.2_ANUAL_A"}, dep)
+    check("queda una sola serie por concepto y la que es par de una serie principal no se toca", quedan == {"10.1_BASE_M", "14.1_ALIAS_M"}, quedan)
+    check("cada borrado dice el motivo y la serie que la reemplaza", dep["12.1_COPIA_M"]["referencia"] == "10.1_BASE_M" and "agregando" in dep["10.2_ANUAL_A"]["motivo"])
+    arch = man["archivos"]
+    check("la base depurada declara cada archivo con su huella y el perfil de calidad coincide con la cantidad de series",
+          all(hashlib.sha256(open(os.path.join(dst, f), "rb").read()).hexdigest() == a["sha256"] for f, a in arch.items()) and json.load(open(os.path.join(dst, "calidad.json")))["auditadas"] == man["series"] == 2)
+
 carpeta = os.path.join(HERE, "series-masivas")
 if os.path.exists(os.path.join(carpeta, "catalogo.json")):
     print("Datos reales del catálogo ampliado")
@@ -79,6 +112,10 @@ if os.path.exists(os.path.join(carpeta, "catalogo.json")):
     check("las uniones del EMAE pasan los controles (variaciones a menos de 3 puntos)", e and all(t.get("controles", {}).get("dif_variacion_pp", 0) < 3 for t in e["tramos"][1:]))
     pib = d.get("pibr")
     check("PIB real: empalma la base 1993 con la original (no con la desestacionalizada)", pib and pib["tramos"][-1]["id"] == "2.2_OGP_1993_T_17", pib and [t["id"] for t in pib["tramos"]])
+    ipc = next((x for x in res if x.get("id_fijo") == "empalme:ipc_largo"), None)
+    check("IPC largo con fuentes alternativas: INDEC, San Luis, CABA, IPC-GBA e IPC nacional, desde 1943", ipc and len(ipc["tramos"]) == 5 and min(ipc["serie"]) == EM.periodo("1943-01-01", 12), inf.get("curados"))
+    dic = lambda y: ipc["serie"][EM.periodo(f"{y}-12-01", 12)]
+    check("la inflación anual que resulta es la conocida (2002: 41%, 2016: 40,7%, 2017: 24,9%)", ipc and abs(100 * (dic(2002) / dic(2001) - 1) - 41.0) < 0.2 and abs(100 * (dic(2017) / dic(2016) - 1) - 24.9) < 0.2)
     check("hay series que no sirven para análisis y quedan marcadas con su motivo", inf["no_viables"] > 0 and all(isinstance(v, list) and v for v in nv.values()))
     with tempfile.TemporaryDirectory() as t:
         man = EM.exportar(res, inf, t, nv)

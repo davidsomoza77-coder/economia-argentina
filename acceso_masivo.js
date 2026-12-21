@@ -340,6 +340,7 @@ function crear(base="series-masivas",fetcher=globalThis.fetch){
     const {list,porId,byKey,armonizadas}=indexarCatalogo(all,report,keys||null);
     const dup=opt.agrupar?agruparCopias(all,new Set(Object.keys(report?.canonicas||{}))):null;
     const emp=opt.agrupar?await empalmes():null;
+    const pares=new Set((report?.detalle||[]).map(p=>p.id));
     if(emp)for(const m of emp.lista)if(!opt.frecuencia||m.frecuencia===opt.frecuencia)dynamic.push(indexar({id:m.id,titulo:m.titulo,unidad:m.unidad,frecuencia:m.frecuencia,n:m.n,inicio:m.inicio,fin:m.fin,
       fuente:m.fuente,origen:"empalmada",clave_original:m.clave_original||null,tramos:m.tramos.length,_texto:norm([m.id,m.titulo,m.descripcion,m.clave_original,keys?.[m.clave_original]?.nombre,keys?.[m.clave_original]?.categoria,(keys?.[m.clave_original]?.etiquetas||[]).join(" "),...m.tramos.map(t=>t.id+" "+t.titulo)].join(" "))}));
     const directas=opt.origen==="historia";
@@ -392,6 +393,8 @@ function crear(base="series-masivas",fetcher=globalThis.fetch){
       if(query&&!terms.every(t=>x._texto.includes(t)))continue;
       if(dup?.de.has(x.id)&&x._id!==query)continue;
       if(emp&&x.origen==="masiva"&&(emp.utilidad.absorbidas[x.id]||emp.utilidad.no_viables[x.id])&&x._id!==query)continue;
+      // Par de una serie principal (armonización): la plataforma ya la muestra; queda accesible por su identificador.
+      if(opt.agrupar&&x.origen==="masiva"&&pares.has(x.id)&&x._id!==query)continue;
       const ficha=covered(x);
       if(!incluir(x,ficha))continue;
       // Los identificadores exactos conservan prioridad, incluso para una versión menos reciente.

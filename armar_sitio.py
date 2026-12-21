@@ -16,6 +16,7 @@ import hashlib
 import subprocess
 import datetime as dt
 import json
+import os
 import pathlib
 import re
 import shutil
@@ -75,49 +76,61 @@ def _sha(path):
 
 
 def masivos(destino):
-    """v32: catálogo ampliado y EPH histórica. Devuelve la cantidad de archivos copiados."""
+    """v32: catálogo ampliado (base única depurada), series empalmadas y EPH histórica. Devuelve la cantidad de archivos."""
     n = 0
     raiz_m = RAIZ / "series-masivas"
     if (raiz_m / "manifiesto.json").is_file():
-        man = json.loads((raiz_m / "manifiesto.json").read_text(encoding="utf-8"))
-        if man.get("version") != 2 or not man.get("series") or not man.get("archivos"):
+        man0 = json.loads((raiz_m / "manifiesto.json").read_text(encoding="utf-8"))
+        if man0.get("version") != 2 or not man0.get("series") or not man0.get("archivos"):
             raise SystemExit("Manifiesto del catálogo ampliado inválido")
-        for nombre, info in man["archivos"].items():
+        for nombre, info in man0["archivos"].items():
             p = (raiz_m / nombre).resolve()
             if not p.is_relative_to(raiz_m.resolve()) or not p.is_file() or p.stat().st_size != info["bytes"] or _sha(p) != info["sha256"]:
                 raise SystemExit("El catálogo ampliado no coincide con su manifiesto: " + nombre)
-            (destino / "series-masivas" / nombre).parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(p, destino / "series-masivas" / nombre)
-            n += 1
-        shutil.copy2(raiz_m / "manifiesto.json", destino / "series-masivas" / "manifiesto.json")
-        n += 1
         ep = destino / "estado_publico.js"
-        estado = json.loads(re.search(r"window\.ECO_ESTADO = (.*);\s*$", ep.read_text(encoding="utf-8"), re.S).group(1))
-        estado["catalogo_ampliado"] = {"id": man["id"], "series": man["series"], "estado": man.get("estado")}
-        q = raiz_m / "calidad.json"
-        if q.is_file():
-            perfil = json.loads(q.read_text(encoding="utf-8"))
-            if perfil.get("auditadas") != man["series"]:
-                raise SystemExit("Perfil de calidad del catálogo ampliado incompleto")
-            estado["catalogo_ampliado"]["calidad"] = {"fecha": perfil["fecha"], "auditadas": perfil["auditadas"], "vigencia": perfil["vigencia"]}
-        ep.write_text("// Estado público generado por armar_sitio.py al publicar; no forma parte del artefacto sellado.\nwindow.ECO_ESTADO = "
-                      + json.dumps(estado, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")
-        # v32: series empalmadas por concepto y utilidad de cada serie del catálogo ampliado (empalmes.py).
-        import empalmes
+        leer_estado = lambda: json.loads(re.search(r"window\.ECO_ESTADO = (.*);\s*$", ep.read_text(encoding="utf-8"), re.S).group(1))
+        guardar_estado = lambda e: ep.write_text("// Estado público generado por armar_sitio.py al publicar; no forma parte del artefacto sellado.\nwindow.ECO_ESTADO = "
+                                                 + json.dumps(e, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")
+        # 1) Series empalmadas por concepto, calculadas con la descarga completa (empalmes.py)
+        import empalmes, depurar_masivo
         res, inf, nv = empalmes.calcular(str(raiz_m), str(RAIZ))
         me = empalmes.exportar(res, inf, str(destino / "series-empalmadas"), nv)
-        estado["empalmes"] = {"id": me["id"], "series": me["series"], "metodo": me["metodo"], "no_viables": inf["no_viables"], "descartes": inf["descartes"]}
-        ep.write_text("// Estado público generado por armar_sitio.py al publicar; no forma parte del artefacto sellado.\nwindow.ECO_ESTADO = "
-                      + json.dumps(estado, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")
         n += sum(1 for p in (destino / "series-empalmadas").rglob("*") if p.is_file())
-        print("Series empalmadas:", me["series"], "· no recomendadas para análisis:", inf["no_viables"], "· tramos descartados:", inf["descartes"])
-        # Armonización: relaciona cada serie principal con su par del catálogo ampliado, decide empalmes y vigencia, y deja el
-        # informe en armonizacion.json (con su huella en el estado público).
-        r = subprocess.run(["node", str(RAIZ / "herramientas" / "armonizar.cjs"), str(RAIZ), str(destino)], capture_output=True, text=True)
+        utilidad = json.loads((destino / "series-empalmadas" / "utilidad.json").read_text(encoding="utf-8"))
+        # 2) Base única: se publica el catálogo sin series inútiles, copias, derivables ni tramos ya empalmados
+        cat_principal = json.loads((RAIZ / "catalogo_series.json").read_text(encoding="utf-8"))["series"]
+        orig = empalmes.originales(str(RAIZ), list(cat_principal))
+        principales = {k: ({empalmes.periodo(d, o["ppy"]): v for d, v in o["obs"]}, o["ppy"]) for k, o in orig.items()}
+        empalmadas = {}
+        for x in json.loads((destino / "series-empalmadas" / "catalogo.json").read_text(encoding="utf-8")):
+            k = x.get("clave_original")
+            if k and k in orig and empalmes.PPY.get(x["frecuencia"]) == orig[k]["ppy"]:
+                empalmadas[k] = min(empalmadas.get(k, 10 ** 9), empalmes.periodo(x["inicio"], orig[k]["ppy"]))
+        man = depurar_masivo.depurar(str(raiz_m), str(destino / "series-masivas"), utilidad, principales, empalmadas)
+        n += sum(1 for p in (destino / "series-masivas").rglob("*") if p.is_file())
+        perfil = json.loads((destino / "series-masivas" / "calidad.json").read_text(encoding="utf-8"))
+        if perfil.get("auditadas") != man["series"]:
+            raise SystemExit("Perfil de calidad del catálogo depurado incompleto")
+        estado = leer_estado()
+        estado["catalogo_ampliado"] = {"id": man["id"], "series": man["series"], "estado": man.get("estado"),
+                                       "calidad": {"fecha": perfil["fecha"], "auditadas": perfil["auditadas"], "vigencia": perfil["vigencia"]},
+                                       "depuracion": man["depuracion"]}
+        estado["empalmes"] = {"id": me["id"], "series": me["series"], "metodo": me["metodo"], "descartes": inf["descartes"], "curados": inf.get("curados", {})}
+        guardar_estado(estado)
+        print("Series empalmadas:", me["series"], "· catálogo ampliado:", man0["series"], "→", man["series"], "series; borradas:", man["depuracion"]["por_motivo"])
+        # 3) Armonización con las series principales sobre la base depurada (herramientas/armonizar.cjs). El motor que lee la
+        # herramienta es el repositorio, con la carpeta del catálogo reemplazada por la versión depurada.
+        import tempfile
+        with tempfile.TemporaryDirectory() as motor:
+            for x in RAIZ.iterdir():
+                if x.name not in ("series-masivas", ".git", "_sitio") and not x.name.startswith("."):
+                    os.symlink(x, os.path.join(motor, x.name))
+            os.symlink((destino / "series-masivas").resolve(), os.path.join(motor, "series-masivas"))
+            r = subprocess.run(["node", str(RAIZ / "herramientas" / "armonizar.cjs"), motor, str(destino)], capture_output=True, text=True)
         if r.returncode:
             raise SystemExit("Falló la armonización del catálogo ampliado: " + (r.stderr or r.stdout)[-600:])
         n += 1
-        print("Catálogo ampliado:", man["series"], "series ·", [l[:160] for l in r.stdout.splitlines() if l.startswith("VIGENCIA_INTEGRADA")][:1])
+        print("Armonización:", [l[:160] for l in r.stdout.splitlines() if l.startswith("VIGENCIA_INTEGRADA")][:1])
     eph = RAIZ / "eph-historica"
     if (eph / "manifiesto.json").is_file():
         shutil.copytree(eph, destino / "eph-historica")

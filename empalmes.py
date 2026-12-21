@@ -207,6 +207,70 @@ def construir(segmentos, ppy, modo):
     return {"serie": actual, "tramos": tramos, "descartes": descartes}
 
 
+# Conceptos con una cadena definida a mano, cuando no hay una sucesión oficial con solapamiento. Cada tramo se usa desde
+# su fecha "desde"; la unión con el tramo siguiente se calcula en los 12 meses anteriores ("antes") o posteriores ("despues")
+# al corte, donde existen los dos tramos.
+CURADOS = [{
+    "id": "ipc_largo", "clave_original": "ipc", "ppy": 12,
+    "titulo": "IPC nivel general, serie larga con fuentes alternativas",
+    "unidad": "índice dic-2016=100",
+    "nota": ("Empalme con fuentes alternativas para el período en que el IPC del INDEC fue intervenido (2007-2015) o no se "
+             "publicó: INDEC hasta diciembre de 2006, IPC de San Luis de enero de 2007 a junio de 2012, IPC de la Ciudad de "
+             "Buenos Aires de julio de 2012 a marzo de 2016, IPC-GBA del INDEC de abril a noviembre de 2016 e IPC nacional del "
+             "INDEC desde diciembre de 2016. Las coberturas geográficas difieren entre tramos."),
+    "tramos": [  # del más reciente al más antiguo
+        {"id": "original:ipc", "desde": "2016-12"},
+        {"id": "101.1_I2NG_2016_M_22", "desde": "2016-04", "ventana": "despues", "nombre": "IPC-GBA del INDEC (base dic. 2016)"},
+        {"id": "193.1_NIVEL_GENERAL_JULI_0_13", "desde": "2012-07", "ventana": "despues", "nombre": "IPC de la Ciudad de Buenos Aires"},
+        {"id": "197.1_NIVEL_GENERAL_2014_0_13", "desde": "2007-01", "ventana": "despues", "nombre": "IPC de la provincia de San Luis"},
+        {"id": "178.1_NL_GENERAL_0_0_13", "desde": None, "ventana": "antes", "nombre": "IPC histórico del INDEC"}]}]
+TOL_CURADO = 5.0
+
+
+def cadena_curada(c, series):
+    """series: {id: {periodo: valor}} en la frecuencia del concepto. Devuelve el resultado o (None, motivo)."""
+    ppy = c["ppy"]
+    t0 = c["tramos"][0]
+    if t0["id"] not in series:
+        return None, "falta el tramo más reciente " + t0["id"]
+    corte = periodo(t0["desde"] + "-01", ppy)
+    actual = {p: v for p, v in series[t0["id"]].items() if p >= corte}
+    tramos = [{"id": t0["id"], "titulo": t0.get("nombre") or "IPC nacional del INDEC (serie principal de la plataforma)", "desde": fecha_de(min(actual), ppy), "hasta": fecha_de(max(actual), ppy),
+               "coeficiente": 1.0, "papel": "tramo más reciente"}]
+    for t, sig in zip(c["tramos"][1:], c["tramos"]):
+        if t["id"] not in series:
+            return None, "falta el tramo " + t["id"]
+        viejo = series[t["id"]]
+        nuevo_full = series[sig["id"]]
+        corte = min(actual)
+        if t["ventana"] == "antes":
+            ventana = [p for p in range(corte - ppy, corte) if p in viejo and p in nuevo_full]
+        else:
+            ventana = [p for p in range(corte, corte + ppy) if p in viejo and p in actual]
+        if len(ventana) < ppy:
+            return None, f"la unión de {t['id']} no tiene un año completo de solapamiento"
+        ref = nuevo_full if t["ventana"] == "antes" else actual
+        escala = actual[corte] / nuevo_full[corte] if t["ventana"] == "antes" else 1.0
+        coef = escala * sum(ref[p] for p in ventana) / sum(viejo[p] for p in ventana)
+        control = ventana if t["ventana"] == "antes" else list(range(corte, corte + 3 * ppy))  # las variaciones interanuales necesitan un año previo
+        vn = variaciones(nuevo_full, ppy, control)
+        vv = variaciones(viejo, ppy, control)
+        pares = [p for p in vn if p in vv]
+        dif = statistics.fmean(abs(vn[p] - vv[p]) for p in pares) if pares else None
+        if dif is not None and dif > TOL_CURADO:
+            return None, f"en la unión con {t['id']} las variaciones interanuales difieren {dif:.1f} puntos"
+        desde = periodo(t["desde"] + "-01", ppy) if t.get("desde") else min(viejo)
+        agregados = 0
+        for p, v in viejo.items():
+            if desde <= p < corte:
+                actual[p] = v * coef
+                agregados += 1
+        tramos.append({"id": t["id"], "titulo": t.get("nombre") or t["id"], "desde": fecha_de(desde if t.get("desde") else min(viejo), ppy), "hasta": fecha_de(corte - 1, ppy),
+                       "coeficiente": coef, "papel": "tramo empalmado", "controles": {"ventana": t["ventana"], "periodos_union": len(ventana),
+                       "dif_variacion_pp": None if dif is None else round(dif, 3), "periodos_agregados": agregados}})
+    return {"serie": actual, "tramos": tramos, "descartes": []}, None
+
+
 def leer_masivo(carpeta):
     cat = json.load(open(os.path.join(carpeta, "catalogo.json"), encoding="utf-8"))
     obs = {}
@@ -309,6 +373,23 @@ def calcular(carpeta_masiva, raiz):
             nuevo = meta[r["tramos"][0]["id"]]
             resultado.append({"clave_original": None, "titulo": nuevo.get("titulo_legible") or nuevo["descripcion"], "unidad": nuevo["unidad"], "ppy": ppy,
                               "fuente": nuevo.get("fuente") or nuevo.get("catalogo"), **r})
+    # 3) Conceptos con cadena definida a mano (reemplazan al empalme automático de la misma serie principal)
+    for c in CURADOS:
+        ppy = c["ppy"]
+        series = {}
+        for t in c["tramos"]:
+            if t["id"].startswith("original:"):
+                o = orig.get(t["id"][9:]) or originales(raiz, [t["id"][9:]]).get(t["id"][9:])
+                if o:
+                    series[t["id"]] = agregar(o["obs"], o["ppy"], ppy, False)
+            elif t["id"] in obs:
+                series[t["id"]] = agregar(obs[t["id"]], PPY[meta[t["id"]]["frecuencia"]], ppy, False)
+        r, motivo = cadena_curada(c, series)
+        informe.setdefault("curados", {})[c["id"]] = motivo or "aplicado"
+        if r:
+            resultado = [x for x in resultado if not (x["clave_original"] == c["clave_original"] and not x.get("frecuencia_menor"))]
+            resultado.append({"clave_original": c["clave_original"], "id_fijo": "empalme:" + c["id"], "titulo": c["titulo"], "unidad": c["unidad"], "ppy": ppy,
+                              "fuente": "INDEC y direcciones de estadística provinciales", "nota": c["nota"], **r})
     no_viables = {}
     for m in cat:
         q = m.get("calidad") or {}
@@ -344,6 +425,7 @@ def exportar(resultado, informe, destino, utilidad):
         ppy = r["ppy"]
         base = r["clave_original"] or r["tramos"][0]["id"]
         sid = "empalme:" + re.sub(r"[^A-Za-z0-9_.-]", "_", base) + ("" if r["clave_original"] and not r.get("frecuencia_menor") else "_" + NOMBRE_FREC[ppy][0])
+        sid = r.get("id_fijo") or sid
         if sid in vistos:
             continue
         vistos.add(sid)
@@ -351,12 +433,12 @@ def exportar(resultado, informe, destino, utilidad):
         filas = [[fecha_de(p, ppy), round(r["serie"][p], 10)] for p in ps]
         bloque = hashlib.sha256(sid.encode()).hexdigest()[:2]
         bloques[bloque][sid] = filas
-        titulo = legible(r["titulo"])
+        titulo = r["titulo"] if r.get("id_fijo") else legible(r["titulo"])
         desde, hasta = filas[0][0], filas[-1][0]
-        catalogo.append({"id": sid, "titulo": titulo + " · serie larga empalmada", "descripcion": titulo + ". Serie " + NOMBRE_FREC[ppy] + " que une " + str(len(r["tramos"])) + " tramos oficiales.",
-                         "unidad": r["unidad"] + (" (nivel del tramo más reciente)" if r["tramos"][1]["coeficiente"] != 1.0 else ""), "frecuencia": FREC[ppy], "inicio": desde, "fin": hasta, "n": len(filas),
+        catalogo.append({"id": sid, "titulo": titulo + ("" if r.get("id_fijo") else " · serie larga empalmada"), "descripcion": titulo + ". Serie " + NOMBRE_FREC[ppy] + " que une " + str(len(r["tramos"])) + " tramos oficiales.",
+                         "unidad": r["unidad"] + (" (nivel del tramo más reciente)" if r["tramos"][1]["coeficiente"] != 1.0 and not r.get("id_fijo") else ""), "frecuencia": FREC[ppy], "inicio": desde, "fin": hasta, "n": len(filas),
                          "fuente": r["fuente"], "catalogo": "empalmes", "bloque": bloque, "clave_original": r["clave_original"],
-                         "tramos": r["tramos"], "descartes": r["descartes"], "metodo": {"version": VERSION, "tolerancias": {"cociente": TOL_COCIENTE, "variacion_pp": TOL_VARIACION, "tasa_puntos": TOL_TASA},
+                         "tramos": r["tramos"], "descartes": r["descartes"], "nota": r.get("nota"), "metodo": {"version": VERSION, "tolerancias": {"cociente": TOL_COCIENTE, "variacion_pp": TOL_VARIACION, "tasa_puntos": TOL_TASA},
                          "descripcion": "Encadenamiento hacia atrás con el coeficiente promedio del primer año de solapamiento; agregación exacta de frecuencias; sin desagregar."}})
     utilidad = {"no_viables": utilidad, "absorbidas": {}}
     for x in catalogo:

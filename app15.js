@@ -64,7 +64,7 @@ const pintarRes = () => {
   const consulta=$("gq").value;
   if(consulta.trim().length>=3 && A.masivo){
     const gen=++consultaMasiva;
-    Promise.all([A.masivo.api.buscarUniversal(consulta,{limit:40,agrupar:true}).then(u=>({total:u.total,items:u.items.filter(x=>x.origen==="empalmada"||((x.origen==="masiva"||x.origen==="armonizada")&&!(x.clave_original&&window.ECO_DATA?.[x.clave_original]))).map(x=>[x,(x.origen==="empalmada"?10:0)+norm(consulta).split(/\s+/).filter(w=>w&&norm(x.titulo).includes(w)).length*3]).sort((a,b)=>b[1]-a[1]).map(z=>z[0]).slice(0,8)})),A.masivo.api.armonizacion()]).then(([r,ar])=>{
+    Promise.all([A.masivo.api.buscarUniversal(consulta,{limit:40,agrupar:true}).then(u=>({total:u.total,items:u.items.filter(x=>(x.origen==="empalmada"||x.origen==="masiva"||x.origen==="armonizada")&&!(x.clave_original&&window.ECO_DATA?.[x.clave_original])).map(x=>[x,(x.origen==="empalmada"?10:0)+norm(consulta).split(/\s+/).filter(w=>w&&norm(x.titulo).includes(w)).length*3]).sort((a,b)=>b[1]-a[1]).map(z=>z[0]).slice(0,8)})),A.masivo.api.armonizacion()]).then(([r,ar])=>{
       if(gen!==consultaMasiva||$("gq").value!==consulta||$("gqRes").hidden||!ar)return;
       for(const [j,item] of s.entries()){
         const k=item.key,id=ar.detalle.find(p=>p.clave===k&&p.estado==="piloto_habilitado")?.id||"original:"+k;
