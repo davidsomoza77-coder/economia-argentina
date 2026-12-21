@@ -299,9 +299,15 @@ console.log("Adaptador de series originales: calendario, nulos, parciales y proc
   if(h===k)continue;
   pares++;
   const origen=make(a,108/h,i=>5+i%11+Math.sin(i)), copia=structuredClone(origen);
-  const rules=h<k?["suma","media","cierre","compuesta_pct"]:["reparto_uniforme","nivel_constante","tasa_equivalente_pct"];
+  const rules=h<k?["suma","media","cierre","compuesta_pct"]:["suave_media","suave_suma","reparto_uniforme","nivel_constante","tasa_equivalente_pct"];
   assert.deepEqual(N.reglas(a,b).map(r=>r[0]),rules);
-  for(const regla of rules){
+  // v32: la interpolación suave conserva exactamente el promedio o el total de cada período de origen
+  for(const regla of rules.filter(r=>r.startsWith("suave_"))){
+   const z=N.convertir(origen,b,regla),n=k>h?0:h/k;
+   assert.equal(z.meta.conversion.naturaleza,"estimado");
+   origen.observaciones.forEach(([d,v],j)=>{const g=z.observaciones.slice(j*n,j*n+n).map(r=>r[1]),t=g.reduce((p,q)=>p+q,0);near(regla==="suave_suma"?t:t/n,v);});
+  }
+  for(const regla of rules.filter(r=>!r.startsWith("suave_"))){
    const z=N.convertir(origen,b,regla);
    assert.equal(z.meta.n,108/k);
    assert.equal(z.meta.conversion.desde,a);assert.equal(z.meta.conversion.hasta,b);

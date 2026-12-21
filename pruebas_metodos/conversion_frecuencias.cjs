@@ -1,0 +1,30 @@
+/* v32 · cambio de frecuencia: interpolación suave que conserva promedios o totales, agregación exacta y nota para el investigador. */
+"use strict";
+const assert=require("node:assert/strict");
+globalThis.window=globalThis;
+globalThis.ECO_DENTON=require("../denton.js");
+const N=require("../motor_nativo.js");
+let ok=0;const T=(n,c)=>{assert.ok(c,n);ok++;console.log("  ok    "+n);};
+const anual=(desde,vals,extra={})=>({meta:{id:"a",titulo:"Serie anual",frecuencia:"R/P1Y",unidad:"índice",vintage:"v",...extra},observaciones:vals.map((v,i)=>[(desde+i)+"-01-01",v])});
+// 116 años: más que una ventana de cálculo, para probar el armado por ventanas
+const vals=Array.from({length:116},(_,i)=>100*Math.pow(1.03,i)*(1+0.05*Math.sin(i/3)));
+const s=anual(1910,vals);
+const m=N.convertir(s,"R/P1M","suave_media");
+const obs=m.observaciones.map(x=>x[1]);
+T("de anual a mensual con interpolación suave: 116 años, 1.392 meses",obs.length===1392&&obs.every(Number.isFinite));
+T("el promedio de cada año es exactamente el dato anual",vals.every((v,a)=>Math.abs(obs.slice(12*a,12*a+12).reduce((x,y)=>x+y,0)/12-v)<1e-6*v));
+const salto=Math.max(...obs.slice(1).map((v,i)=>Math.abs(v-obs[i])/obs[i]));
+const escalon=N.convertir(s,"R/P1M","nivel_constante").observaciones.map(x=>x[1]);
+const saltoEsc=Math.max(...escalon.slice(1).map((v,i)=>Math.abs(v-escalon[i])/escalon[i]));
+T("la trayectoria es suave: el mayor salto mensual es mucho menor que el escalón de repetir el nivel",salto<saltoEsc/4);
+const f=N.convertir(anual(2000,[120,240,360],{unidad:"millones"}),"R/P3M","suave_suma");
+const q=f.observaciones.map(x=>x[1]);
+T("para flujos, la suma de los trimestres reproduce cada total anual",[120,240,360].every((v,a)=>Math.abs(q.slice(4*a,4*a+4).reduce((x,y)=>x+y,0)-v)<1e-6));
+const hueco=N.convertir(anual(2000,[100,null,120,130]),"R/P1M","suave_media").observaciones;
+T("un año sin dato queda sin dato en los meses (no se inventa)",hueco.slice(12,24).every(x=>x[1]===null)&&hueco.slice(24).every(x=>Number.isFinite(x[1])));
+T("la nota avisa la conversión y que los valores son estimados",/de anual a mensual/.test(N.notaConversion(m.meta.conversion))&&/estimados, no observados/.test(N.notaConversion(m.meta.conversion)));
+const mens={meta:{id:"m",titulo:"M",frecuencia:"R/P1M",unidad:"índice",vintage:"v"},observaciones:Array.from({length:24},(_,i)=>[`${2020+Math.floor(i/12)}-${String(i%12+1).padStart(2,"0")}-01`,i+1])};
+const ag=N.convertir(mens,"R/P1Y","media");
+T("de mensual a anual: promedio exacto y la nota dice que es una agregación exacta",ag.observaciones[0][1]===6.5&&/Agregación exacta/.test(N.notaConversion(ag.meta.conversion)));
+T("las reglas de desagregación ofrecen primero la interpolación suave",N.reglas("R/P1Y","R/P1M",{})[0][0]==="suave_media");
+console.log(`${ok} pasaron, 0 fallaron`);

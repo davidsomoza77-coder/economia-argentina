@@ -223,6 +223,20 @@ def cargar_eventos(ruta=None):
     return {t: {f: v.get("factor") for f, v in fs.items() if isinstance(v, dict)} for t, fs in d.items() if isinstance(fs, dict)}
 
 
+def ccl_con_foto(ccl, foto):
+    """Agrega a {fecha: venta} el CCL de la foto de DolarApi para su fecha local (UTC-3), solo si esa fecha no está."""
+    z = dict(ccl)
+    for f in foto:
+        try:
+            if f[0] != "contadoconliqui" or not isinstance(f[3], (int, float)) or f[3] <= 0:
+                continue
+            d = (dt.datetime.fromisoformat(str(f[4]).replace("Z", "+00:00")) - dt.timedelta(hours=3)).date()
+            z.setdefault(d, f[3])
+        except (IndexError, ValueError, TypeError):
+            continue
+    return z
+
+
 def acciones(cierres, ccl, hoy):
     """cierres: {ticker: {fecha: precio}}; ccl: {fecha: venta}. Filas del panel líder en la rueda más reciente común y su historia."""
     avisos = []; ult = {t: max(h) for t, h in cierres.items() if h}
@@ -361,6 +375,9 @@ def main(argv):
         cas = ((C.get("dolar") or {}).get("casas") or {}).get("contadoconliqui")
         if cas:
             ccl = {DESDE + dt.timedelta(days=d): v for d, v in zip(cas["d"], cas["v"])}
+        # v32: la historia diaria del CCL suele publicarse con un día de atraso; si falta el día de la rueda, se usa el CCL
+        # de ese mismo día que informa la foto de DolarApi (nunca el de otro día)
+        ccl = ccl_con_foto(ccl, (M.get("dolarHoy") or {}).get("casas") or [])
         rueda, filas, hist, av = acciones(cierres, ccl, hoy); avisos += ["acciones: " + a for a in av]
         if not rueda:
             raise RuntimeError("; ".join(av)[:200] or "sin acciones")

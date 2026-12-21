@@ -81,6 +81,8 @@ function reglas(origen,dest,meta){
  if(!f||!target||target==="D"||f===target)return [];
  if(meta?.cuentas_nacionales)return meta.cuentas_nacionales.anualizado&&step[target]>step[f]?[["media","Media de los niveles anualizados"]]:[];
  if(step[f]>step[target])return [
+  ["suave_media","Interpolación suave que conserva los promedios · niveles, índices y tasas"],
+  ["suave_suma","Interpolación suave que conserva los totales · flujos"],
   ["reparto_uniforme","Reparto uniforme · flujo estimado"],
   ["nivel_constante","Nivel constante · estimado"],
   ["tasa_equivalente_pct","Tasa efectiva equivalente (%) · estimada"]
@@ -123,6 +125,24 @@ function convertir(s,dest,regla){
    }
   }else{
    const n=from/to;
+   if(regla==="suave_media"||regla==="suave_suma"){
+    // v32: interpolación suave (Denton-Cholette aditiva con indicador constante): la trayectoria intraperíodo más pareja que
+    // reproduce exactamente cada promedio (o total) de origen. Cada tramo sin huecos se resuelve aparte, en ventanas
+    // solapadas de hasta 40 períodos de origen para no armar sistemas enormes.
+    const kernel=typeof module==="object"&&module.exports?require("./denton.js"):root.ECO_DENTON;
+    if(!kernel)throw Error("Motor de interpolación no disponible");
+    const ts=[];for(let t=first;t<=last;t+=from)ts.push(t);
+    const runs=[];let cur=[];for(const t of ts){const v=by.get(t);if(Number.isFinite(v))cur.push([t,v]);else{if(cur.length)runs.push(cur);cur=[];runs.push([[t,null]]);}}if(cur.length)runs.push(cur);
+    for(const run of runs){
+     if(run.length===1&&run[0][1]===null){for(let i=0;i<n;i++){rows.push([label(run[0][0]+i*to),null]);origin.push([label(run[0][0]+i*to),[label(run[0][0])]]);}continue;}
+     const vals=run.map(x=>x[1]),out=new Array(vals.length*n);
+     if(vals.length===1){for(let i=0;i<n;i++)out[i]=regla==="suave_suma"?vals[0]/n:vals[0];}
+     else{const W=40,O=4;for(let a=0;a<vals.length;a+=W-2*O){const lo=Math.max(0,a-O),hi=Math.min(vals.length,a+W-O);
+      const z=kernel.denton({benchmarks:vals.slice(lo,hi),indicator:Array((hi-lo)*n).fill(1),ratio:n,aggregation:regla==="suave_suma"?"sum":"mean",method:"cholette",mode:"additive",allowNegative:true});
+      const from0=a===0?lo:a,to0=hi===vals.length?hi:Math.min(hi,a+W-2*O);for(let b=from0;b<to0;b++)for(let i=0;i<n;i++)out[b*n+i]=z.values[(b-lo)*n+i];if(hi===vals.length)break;}}
+     run.forEach(([t],b)=>{for(let i=0;i<n;i++){rows.push([label(t+i*to),out[b*n+i]]);origin.push([label(t+i*to),[label(t)]]);}});
+    }
+   }else
    for(let t=first;t<=last;t+=from){
     const v=by.get(t)??null;
     let x=v;
@@ -139,8 +159,15 @@ function convertir(s,dest,regla){
   }
  }
  const valid=rows.filter(x=>x[1]!==null);
- const conversion={version:1,desde:s.meta.frecuencia,hasta:dest,regla,naturaleza:aggregate?"agregado":"estimado",observaciones_origen:obs.filter(x=>x[1]!==null).length,politica_faltantes:"estricta; sin rellenar ni extrapolar",supuesto:aggregate?"regla elegida por usuario":regla==="tasa_equivalente_pct"?"Tasa efectiva constante por subperíodo. Capitalizarla reproduce la tasa de origen sin añadir información independiente.":"distribución intraperíodo supuesta; no observaciones independientes",vintage_origen:s.meta.vintage||null};
+ const conversion={version:1,desde:s.meta.frecuencia,hasta:dest,regla,naturaleza:aggregate?"agregado":"estimado",observaciones_origen:obs.filter(x=>x[1]!==null).length,politica_faltantes:"estricta; sin rellenar ni extrapolar",supuesto:aggregate?"regla elegida por usuario":regla.startsWith("suave_")?"Interpolación suave (Denton-Cholette con indicador constante): conserva exactamente cada "+(regla==="suave_suma"?"total":"promedio")+" de origen; la trayectoria dentro del período es estimada.":regla==="tasa_equivalente_pct"?"Tasa efectiva constante por subperíodo. Capitalizarla reproduce la tasa de origen sin añadir información independiente.":"distribución intraperíodo supuesta; no observaciones independientes",vintage_origen:s.meta.vintage||null};
  return {meta:{...s.meta,frecuencia:dest,inicio:valid[0]?.[0]??null,fin:valid.at(-1)?.[0]??null,n:valid.length,calidad:null,conversion},observaciones:rows,periodos_origen:origin};
+}
+// v32: nota breve para el investigador cada vez que una serie se muestra en otra frecuencia.
+function notaConversion(c){
+ if(!c)return "";
+ const N={"R/P1D":"diaria","R/P1M":"mensual","R/P3M":"trimestral","R/P6M":"semestral","R/P1Y":"anual"},R={suma:"suma de los subperíodos",media:"promedio de los subperíodos",cierre:"último subperíodo",compuesta_pct:"capitalización de las variaciones",media_observada:"promedio de los días observados",cierre_observado:"último día observado",suave_media:"interpolación suave que conserva los promedios",suave_suma:"interpolación suave que conserva los totales",reparto_uniforme:"reparto en partes iguales",nivel_constante:"repetición del nivel",tasa_equivalente_pct:"tasa equivalente"};
+ const base="Frecuencia convertida de "+(N[c.desde]||c.desde)+" a "+(N[c.hasta]||c.hasta)+" ("+(R[c.regla]||String(c.regla).replaceAll("_"," "))+").";
+ return base+(c.naturaleza==="estimado"?" Los valores en la nueva frecuencia son estimados, no observados: no agregan información y pueden sesgar regresiones.":" Agregación exacta de datos observados.");
 }
 function desagregar(s,dest,aux,op={}){
  if(s.meta.cuentas_nacionales)throw Error("Las series de cuentas nacionales se conservan en su frecuencia oficial.");
@@ -497,5 +524,5 @@ function deflactarEPH(s,ipc,base){
  const obs=s.observaciones.map(([d,v])=>[d,v!==null&&p.get(d)>0?v*b/p.get(d):null]),valid=obs.filter(r=>r[1]!==null);if(!valid.length)throw Error("No hay solapamiento con IPC completo");
  return {...s,meta:{...s.meta,id:s.meta.id+":real:"+ipc.meta.id+":"+base,titulo:s.meta.titulo+" · real ("+base+")",unidad:"ARS de "+base,inicio:valid[0][0],fin:valid.at(-1)[0],n:valid.length,deflactacion:{ipc:ipc.meta.id,vintage:ipc.meta.vintage||null,base,regla:"promedio de tres niveles mensuales completos",indice_base:b,periodos_sin_ipc:s.observaciones.filter(([d,v])=>v!==null&&!(p.get(d)>0)).map(([d])=>d)}},observaciones:obs};
 }
-const api={frec,reglas,anterior:prev,requiereAdvertencia,preparar,transformar,alinear,malla,convertir,desagregar,desdeOriginal,muestra,estimar,estimarIV,estimarVAR,estimarARDL,estimarFGLS,solicitudPython,macroEPH,EPH_INDICADORES,EPH_REGIONES,serieEPH,serieEPHPersonalizada,serieEPHPersonalizadaSecuencial,deflactarEPH};if(typeof module==="object"&&module.exports)module.exports=api;else root.ECO_NATIVO=api;
+const api={frec,reglas,notaConversion,anterior:prev,requiereAdvertencia,preparar,transformar,alinear,malla,convertir,desagregar,desdeOriginal,muestra,estimar,estimarIV,estimarVAR,estimarARDL,estimarFGLS,solicitudPython,macroEPH,EPH_INDICADORES,EPH_REGIONES,serieEPH,serieEPHPersonalizada,serieEPHPersonalizadaSecuencial,deflactarEPH};if(typeof module==="object"&&module.exports)module.exports=api;else root.ECO_NATIVO=api;
 })(typeof window!=="undefined"?window:globalThis);

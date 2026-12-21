@@ -215,7 +215,7 @@ function comparar() {
   const fqSel = $("xpFq").value; pintarSel();
   const borrar = id => { if (A.CH[id]) { A.CH[id].destroy(); delete A.CH[id]; } };
   const borrarExtra = () => { Object.keys(A.CH).filter(id => /^xpChart\d+$/.test(id)).forEach(borrar); $("xpPaneles").innerHTML = ""; };
-  if (!sel.length) { borrar("xpChart"); borrarExtra(); paneles = []; $("xpNota").textContent = ""; $("xpCor").innerHTML = '<p class="note">Elegí al menos dos series con período común.</p>'; $("xpDatos").tHead.innerHTML = ""; $("xpDatos").tBodies[0].innerHTML = ""; $("xpMet").innerHTML = ""; return null; }
+  if (!sel.length) { if ($("xpAvisoFrec")) $("xpAvisoFrec").hidden = true; borrar("xpChart"); borrarExtra(); paneles = []; $("xpNota").textContent = ""; $("xpCor").innerHTML = '<p class="note">Elegí al menos dos series con período común.</p>'; $("xpDatos").tHead.innerHTML = ""; $("xpDatos").tBodies[0].innerHTML = ""; $("xpMet").innerHTML = ""; return null; }
   const sp = espec(), z = E.aplicarEspec(sp, SR, window.ECO_CAT), { fq, V: M, I, comun } = z, trs = z.trs;
   if (trs.includes("b100")) sp.base = z.base;
   const lab = i => fq === "T" ? E.labQ(idx[i]) : E.lab(idx[i]);
@@ -244,6 +244,8 @@ function comparar() {
   pgs.slice(1).forEach((gs, i) => dibujar("xpChart" + (i + 2), gs));
   paneles = pgs.map((gs, i) => ({ canvas: i ? "xpChart" + (i + 1) : "xpChart", unidades: gs, titulo: titulo(gs), series: sel.filter((k, j) => gs.includes(unid[j])) }));
   const reglas = fq === "T" ? sel.map((k, j) => `${j + 1}. ${S[k].n}: ${z.reglas[j]}`).join("; ") + ". " : "";
+  // v32: aviso breve, a la vista, cuando alguna serie elegida fue convertida de frecuencia
+  { const av = sel.filter(k => S[k] && S[k].nota && /^Frecuencia convertida/.test(S[k].nota)).map(k => S[k].n + ": " + S[k].nota), e = $("xpAvisoFrec"); if (e) { e.hidden = !av.length; e.textContent = av.join(" "); } }
   $("xpNota").textContent = (fq === "T" && fqSel === "M" ? "Hay series trimestrales: todo se muestra trimestral (las trimestrales no se desagregan ni se inventan meses intermedios). " : "") + (fq === "T" ? "Cómo se pasa cada serie a trimestral: " + reglas + "Un trimestre con algún mes faltante queda vacío. " : "")
     + "Cada serie se lleva primero a la frecuencia común y después se transforma, una sola vez. "
     + (fq === "T" && trs.some(t => t === "vp" || t === "dif") ? "La variación se calcula contra el trimestre anterior. " : "")

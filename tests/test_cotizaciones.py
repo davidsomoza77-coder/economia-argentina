@@ -121,5 +121,12 @@ check("v30 · con un salto en el blue y sin bonos: código 1 y se conservan la s
       (c2, M2["estadoMercado"]["partes"]["dolar_historico"]["motivo"]))
 shutil.rmtree(tmp)
 
+# v32: precio en dólares de las acciones cuando la historia del CCL todavía no trae el día de la rueda
+foto = [["contadoconliqui", "Contado con liquidación", 1757.6, 1762.4, "2026-12-21T21:05:00.000Z"], ["blue", "Blue", 1685, 1705, "2026-12-21T21:05:00.000Z"]]
+z = AC.ccl_con_foto({dt.date(2026, 12, 18): 1748.2}, foto)
+check("v32 · CCL: si falta el día de la rueda en la historia, se toma el de la foto de DolarApi de ese mismo día", z.get(dt.date(2026, 12, 21)) == 1762.4 and z[dt.date(2026, 12, 18)] == 1748.2, z)
+check("v32 · CCL: la foto nunca pisa un dato histórico del mismo día ni agrega días distintos", AC.ccl_con_foto({dt.date(2026, 12, 21): 1700}, foto) == {dt.date(2026, 12, 21): 1700}
+      and AC.ccl_con_foto({}, [["contadoconliqui", "C", 1, 1762.4, "2026-12-22T02:30:00.000Z"]]) == {dt.date(2026, 12, 21): 1762.4})
+
 print(f"\n{ok} pasaron, {len(mal)} fallaron")
 sys.exit(1 if mal else 0)
