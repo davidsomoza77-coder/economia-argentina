@@ -67,7 +67,7 @@ def sim(d, nombre, pares):
 def dgob(ad, clave, valores, start, freq="month", unidad=None, pagina=None):
     """Respuestas de datos.gob.ar, paginadas como la API real (limit/start)."""
     cat = json.load(open(ad.CATALOGO, encoding="utf-8"))["series"][clave]
-    src = cat["fuentes"][0]; escala = src.get("escala", 1)
+    src = next(x for x in cat["fuentes"] if x["fuente"] == "datosgob"); escala = src.get("escala", 1)  # con el INDEC como principal, la API es el respaldo
     filas = [[f, None if v is None else v / escala] for f, v in zip(meses(start, len(valores)), valores)]
     lim = ad.LIMITE["datosgob"]; out = []; desde = start
     for off in range(0, max(len(filas), 1), lim):
@@ -163,7 +163,7 @@ r = ad.correr(simular=s, solo={"ipcnuc"})
 _man = os.path.join(ad.PUB, "manifiesto_datos.js")
 _m = json.loads(open(_man, encoding="utf-8").read().split("=", 1)[1].rstrip().rstrip(";")) if os.path.exists(_man) else {}
 check("al desplegar un release se actualiza la identidad de los datos (manifiesto_datos.js) con la huella del data.js publicado", (_m.get("archivos") or {}).get("data.js") == hashlib.sha256(open(os.path.join(ad.PUB, "data.js"), "rb").read()).hexdigest(), _m.get("archivos"))
-check("429 y 503 se reintentan con espera y la tercera respuesta se usa", r["publicadas"] == ["ipcnuc"] and registro(d)[-1]["consultas"][0]["intentos"] == 3, registro(d)[-1].get("consultas"))
+check("429 y 503 se reintentan con espera y la tercera respuesta se usa", r["publicadas"] == ["ipcnuc"] and next(q for q in registro(d)[-1]["consultas"] if q.get("fuente") == "datosgob" and "intentos" in q)["intentos"] == 3, registro(d)[-1].get("consultas"))
 s = sim(d, "s58c", [(pages[0][0], "HTTP 500")])
 r = ad.correr(simular=s, solo={"ipcnuc"})
 check("500 persistente: falla registrada, queda la versión anterior y hay alerta", r["fallidas"] == ["ipcnuc"] and "500" in registro(d)[-1]["detalle"] and json.load(open(os.path.join(d, "alertas.json")))["alertas"], registro(d)[-1])
@@ -171,7 +171,7 @@ trunc = dgob(ad, "ipcnuc", pv["v"][:50], pv["start"], pagina=len(pv["v"]))
 s = sim(d, "s58d", trunc)
 r = ad.correr(simular=s, solo={"ipcnuc"})
 check("respuesta truncada (declara más observaciones de las que llegan) se rechaza", r["fallidas"] == ["ipcnuc"] and "truncada" in registro(d)[-1]["detalle"], registro(d)[-1])
-_c = json.load(open(ad.CATALOGO, encoding="utf-8"))["series"]["ipcnuc"]; _src = _c["fuentes"][0]; _esc = _src.get("escala", 1)
+_c = json.load(open(ad.CATALOGO, encoding="utf-8"))["series"]["ipcnuc"]; _src = next(x for x in _c["fuentes"] if x["fuente"] == "datosgob"); _esc = _src.get("escala", 1)
 _fil = [[f, v / _esc] for f, v in zip(meses(pv["start"], len(pv["v"])), pv["v"])]
 def _resp(filas, fin):
     return [(ad.url_de(_src, pv["start"], 0), json.dumps({"data": filas, "count": len(_fil), "meta": [{"frequency": "month", "end_date": fin}, {"field": {"units": _c.get("unidad_fuente") or "x"}}]}).encode())]

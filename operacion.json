@@ -19,6 +19,8 @@
   "hora_programada": "09:17",
   "archivos_codigo": [
     "actualizar_cotizaciones.py",
+    "fuentes_indec.py",
+    "tests/test_indec.py",
     "actualizar_datos.py",
     "actualizar_mercado.py",
     "armar_datos_extra.py",
@@ -188,6 +190,7 @@
       "datos de mercado al cierre": 29,
       "cotizaciones: dólar, soberanos y acciones (JavaScript)": 23,
       "cotizaciones: dólar, soberanos y acciones (actualizador)": 26,
+      "INDEC directo con respaldo de datos.gob.ar": 21,
       "Rev23 contrato común": 10,
       "Rev23 seguridad HTTP loopback": 10,
       "Rev24 validación adversaria": 13,

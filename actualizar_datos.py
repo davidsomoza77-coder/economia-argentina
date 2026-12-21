@@ -32,6 +32,7 @@ import calendar, datetime as dt, glob, hashlib, json, math, os, re, shutil, sys,
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import datajs  # noqa: E402
+import fuentes_indec as FI  # noqa: E402
 
 PUB = os.environ.get("ECOARG_PUB", HERE)                      # carpeta pública (la que sirve la página)
 BASE = os.environ.get("ECOARG_BASE", HERE)                    # carpeta de trabajo del actualizador
@@ -54,7 +55,7 @@ FRED = "https://fred.stlouisfed.org/graph/fredgraph.csv?id={id}"
 FRED_API = "https://api.stlouisfed.org/fred/series/observations?series_id={id}&api_key={key}&file_type=json&observation_start={desde}"
 ocultar = lambda u: re.sub(r"(api_key=)[^&]+", r"\1***", u)
 LIMITE = {"datosgob": 1000, "bcra": 3000, "bcracamb": 1000}
-PAUSA = {"datosgob": 0.3, "bcra": 0.3, "argdatos": 0.3, "fred": 0.5, "bcraxlsx": 0.3, "bcracamb": 0.3}
+PAUSA = {"indec": 0.3, "datosgob": 0.3, "bcra": 0.3, "argdatos": 0.3, "fred": 0.5, "bcraxlsx": 0.3, "bcracamb": 0.3}
 
 
 def ruta(nombre, base=None):
@@ -86,7 +87,7 @@ class FalloFuente(Exception):
 _SIM_ESTADO = {}
 
 
-def descargar(url, simular=None, timeout=60, intentos=4):
+def descargar(url, simular=None, timeout=60, intentos=4, aceptar="application/json, text/csv"):
     """Devuelve (estado, bytes, intentos usados). Reintenta 429, 5xx y errores de red con espera creciente (respeta Retry-After)."""
     for k in range(intentos):
         if simular:
@@ -100,7 +101,7 @@ def descargar(url, simular=None, timeout=60, intentos=4):
                 b = open(os.path.join(simular, v), "rb").read()
                 est, body, retry = (int(b[5:8]), b"", None) if b.startswith(b"HTTP ") else (0, b"", None) if b.startswith(b"TIMEOUT") else (200, b, None)
         else:
-            req = urllib.request.Request(url, headers={"User-Agent": "ECONOMIA-Argentina/actualizador", "Accept": "application/json, text/csv"})
+            req = urllib.request.Request(url, headers={"User-Agent": "ECONOMIA-Argentina/actualizador", "Accept": aceptar})
             retry = None
             try:
                 with urllib.request.urlopen(req, timeout=timeout) as r:
@@ -144,6 +145,8 @@ def url_de(src, desde, off=0):
         return BCRACAMB.format(moneda=src["id"].split("#")[0], desde=desde + "-01", hasta=os.environ.get("ECOARG_HOY", dt.date.today().isoformat()), lim=LIMITE["bcracamb"], off=off)
     if k == "bcraxlsx":
         return BCRAXLSX.format(archivo=src["id"].split("#")[0])
+    if k == "indec":
+        return FI.URL.format(archivo=src["id"].split("#")[0])
     if k == "fred":
         key = os.environ.get("FRED_API_KEY")
         return FRED_API.format(id=src["id"], key=key, desde=desde + "-01") if key else FRED.format(id=src["id"])
@@ -166,6 +169,11 @@ def leer_pagina(src, body):
     """Interpreta una respuesta y verifica su esquema. Devuelve (pares [(fecha, valor)], total declarado o None, metadatos)."""
     k = src["fuente"]
     try:
+        if k == "indec":  # crudo por serie: extracto del archivo del INDEC (el archivo completo queda en crudos/indec/_archivos)
+            j = json.loads(body)
+            if not isinstance(j, dict) or not isinstance(j.get("pares"), list):
+                raise FalloFuente("cambio de esquema: el extracto del INDEC no trae 'pares'")
+            return [(a, b) for a, b in j["pares"]], None, {}
         if k == "datosgob":
             j = json.loads(body)
             if "data" not in j or not isinstance(j["data"], list):
@@ -261,8 +269,53 @@ def periodos_iniciales(desde, primera, frecuencia):
     return max(0, -(-meses // paso))
 
 
+INDEC_CACHE = {}  # un archivo del INDEC sirve a muchas series: se descarga y se lee una sola vez por corrida
+
+
+def bajar_indec(clave, src, simular, ahora):
+    """Revisión 16, punto 193: series leídas del archivo que publica el INDEC. El archivo completo se guarda una vez por
+    contenido en crudos/indec/_archivos (nombre = huella + archivo) y cada serie guarda su extracto con la huella del archivo."""
+    archivo = src["id"].split("#")[0]
+    url = url_de(src, "")
+    if url not in INDEC_CACHE:
+        t0 = time.time(); est, body, nint = descargar(url, simular, aceptar="*/*"); ms = round((time.time() - t0) * 1000)  # el INDEC responde 406 si se pide solo JSON o CSV
+        tabla = err = nombre = h = None
+        if est == 200 and body:
+            h = sha(body); nombre = f"{h[:16]}_{archivo}"
+            d = os.path.join(CRUDOS, "indec", "_archivos"); os.makedirs(d, exist_ok=True)
+            if not os.path.exists(os.path.join(d, nombre)):
+                open(os.path.join(d, nombre), "wb").write(body)
+                json.dump({"archivo": archivo, "url": url, "consulta": ahora.isoformat(timespec="seconds"), "bytes": len(body), "sha256": h},
+                          open(os.path.join(d, nombre + ".meta.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+            try:
+                tabla = FI.leer_archivo(archivo, body)
+            except FI.FormatoIndec as e:
+                err = str(e)
+            except Exception as e:  # noqa: BLE001
+                err = f"archivo ilegible: {e}"
+        INDEC_CACHE[url] = (est, h, nint, ms, tabla, err, nombre)
+        time.sleep(ESPERA * PAUSA["indec"])
+    est, h, nint, ms, tabla, err, nombre = INDEC_CACHE[url]
+    if est != 200 or (tabla is None and err is None):
+        m = guardar_crudo(clave, src, url, est, b"", ahora, 0, nint, ms)
+        raise FalloFuente(f"el INDEC respondió {est or 'sin conexión o tiempo agotado'} después de {nint} intentos")
+    if err:
+        raise FalloFuente(err)
+    try:
+        pares = FI.pares(src["id"], tabla)
+    except FI.FormatoIndec as e:
+        raise FalloFuente(str(e))
+    if not pares:
+        raise FalloFuente(f"el archivo {archivo} no trae datos para {src['id']}")
+    cuerpo = json.dumps({"archivo": archivo, "crudo": nombre, "sha256_archivo": h, "pares": pares}, ensure_ascii=False).encode()
+    m = guardar_crudo(clave, src, url, est, cuerpo, ahora, 0, nint, ms)
+    return pares, {}, [{k: m[k] for k in ("fuente", "url", "consulta", "sha256", "intentos", "ms", "estado_http")}]
+
+
 def bajar(clave, src, desde, simular, ahora):
     """Descarga todas las páginas de una fuente. Devuelve (pares sin duplicados, metadatos, consultas)."""
+    if src["fuente"] == "indec":
+        return bajar_indec(clave, src, simular, ahora)
     pares, metas, consultas, off, pag, repetidas = [], {}, [], 0, 0, 0
     while True:
         url = url_de(src, desde, off)
@@ -403,10 +456,13 @@ def combinar(cat, partes):
     origen = {t: partes[0][0] for t in base}
     emp = cat.get("empalme", {})
     nmin, tol = emp.get("solapamiento_min", 3), emp.get("tolerancia", 0.01)
+    respaldos = {f"{s['fuente']}:{s['id']}" for s in cat.get("fuentes", []) if s.get("respaldo")}
     for fuente, extra in partes[1:]:
         if not extra or not base:
             continue
         ult = max(base)
+        if fuente in respaldos and not any(t > ult for t in extra):
+            continue  # el respaldo solo se usa si la principal falla o queda atrás
         comunes = sorted(t for t in extra if t in base)[-12:]
         if len(comunes) < nmin and not emp.get("aprobado"):
             raise ValueError(f"empalme con {fuente} rechazado: {len(comunes)} períodos en común (se exigen {nmin}) y no hay un empalme aprobado en el catálogo")
@@ -675,9 +731,12 @@ def correr(simular=None, offline=False, solo=None):
                         per, parc, falt = agregar(pares, c, src, corte)
                         partes.append((f"{src['fuente']}:{src['id']}", per, parc, falt, pares if src["frecuencia_nativa"] == "D" else None))
                     except FalloFuente as e:
-                        if j == 0:
+                        # la principal puede caer a un respaldo declarado en el catálogo (por ejemplo, el INDEC a datos.gob.ar)
+                        if j == 0 and not any(x.get("respaldo") for x in c["fuentes"][1:]):
                             raise
                         consultas.append({"fuente": src["fuente"], "error": str(e)})
+                if not partes:
+                    raise FalloFuente("fallaron la fuente principal y sus respaldos: " + "; ".join(q["error"] for q in consultas if q.get("error")))
                 per, origen = combinar(c, [(n, p) for n, p, _, _, _ in partes])
                 parcial = {}
                 for _, _, parc, _, _ in partes:  # el parcial más reciente de cualquier fuente posterior al último período cerrado

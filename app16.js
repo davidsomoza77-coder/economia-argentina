@@ -165,7 +165,7 @@ pintarRegs();
    panorama muestra su período observado, frecuencia, fuente y condición (publicado, calculado, estimado o parcial). */
 (() => {
   const CAT = new Map(E.catalogoSeries(SR, window.ECO_DATA, window.ECO_CAT).filter(r => r.key).map(r => [r.key, r]));
-  const ORG = { datosgob: "datos.gob.ar", bcra: "BCRA", bcracamb: "BCRA", argdatos: "ArgentinaDatos", fred: "FRED", manual: "carga manual" };
+  const ORG = { indec: "INDEC", datosgob: "datos.gob.ar", bcra: "BCRA", bcracamb: "BCRA", argdatos: "ArgentinaDatos", fred: "FRED", manual: "carga manual" };
   const fuenteRaw = k => { const m = ((window.ECO_META || {}).series || {})[k], r = CAT.get(k);
     if (m && m.origen && m.origen.length) return [...new Set(m.origen.map(o => ORG[String(o.fuente).split(":")[0]] || o.fuente))].join(" y ");
     return r && r.fuente ? r.fuente : "carga manual"; };

@@ -1,0 +1,168 @@
+"""Lectura directa de los cuadros que publica el INDEC (revisión 16, punto 193).
+
+La API de Series de Tiempo de datos.gob.ar replica las series del INDEC con semanas de atraso. Para las series que el INDEC
+publica en archivos estables, el actualizador lee primero el archivo del INDEC y deja la API como respaldo.
+
+Cada fuente del catálogo se escribe {"fuente": "indec", "id": "ARCHIVO#SERIE"}:
+
+- serie_ipc_divisiones.csv#CODIGO#REGION#indice   índice del IPC (dic-2016=100). CODIGO: 0 (nivel general), 01 a 12
+  (divisiones), Núcleo, Regulados, Estacional, B (bienes) o S (servicios). REGION: Nacional, GBA, Pampeana, Noreste,
+  Noroeste, Cuyo o Patagonia.
+- serie_ipc_divisiones.csv#CODIGO#REGION#vm       variación mensual en %, calculada con el índice (más precisa que la columna
+  redondeada a un decimal).
+- sh_emae_mensual_base2004.xls#original | #desestacionalizada | #tendencia   EMAE, índice 2004=100.
+- sh_emae_actividad_base2004.xls#LETRA            EMAE por sector de actividad (serie original), letra de la CLaNAE;
+  #impuestos para los impuestos netos de subsidios.
+
+Devuelve pares (AAAA-MM-01, valor), el mismo formato que las demás fuentes del actualizador.
+"""
+import csv, io, math, re
+
+URL = "https://www.indec.gob.ar/ftp/cuadros/economia/{archivo}"
+MESES = {m: i + 1 for i, m in enumerate(["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre",
+                                          "octubre", "noviembre", "diciembre"])}
+REGIONES = {"Nacional", "GBA", "Pampeana", "Noreste", "Noroeste", "Cuyo", "Patagonia"}
+
+
+class FormatoIndec(Exception):
+    pass
+
+
+def _num(x):
+    if x is None:
+        return None
+    if isinstance(x, (int, float)):
+        return float(x) if math.isfinite(x) else None
+    s = str(x).strip().replace(".", "").replace(",", ".") if "," in str(x) else str(x).strip()
+    if s in ("", "NA", "///", "-", "s", "..."):
+        return None
+    try:
+        v = float(s)
+    except ValueError:
+        return None
+    return v if math.isfinite(v) else None
+
+
+def leer_ipc(body):
+    """{(codigo, region): {AAAA-MM: índice}} desde serie_ipc_divisiones.csv (ISO-8859-1, separador ;)."""
+    try:
+        t = body.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        t = body.decode("latin1")
+    filas = list(csv.reader(io.StringIO(t), delimiter=";"))
+    if not filas:
+        raise FormatoIndec("el CSV del IPC está vacío")
+    cab = [c.strip() for c in filas[0]]
+    faltan = {"Codigo", "Periodo", "Indice_IPC", "Region"} - set(cab)
+    if faltan:
+        raise FormatoIndec(f"cambio de esquema en el CSV del IPC: faltan las columnas {sorted(faltan)}")
+    ic, ip, ii, ir = (cab.index(k) for k in ("Codigo", "Periodo", "Indice_IPC", "Region"))
+    out = {}
+    for f in filas[1:]:
+        if len(f) < len(cab):
+            continue
+        per = f[ip].strip()
+        if not re.fullmatch(r"\d{6}", per):
+            continue
+        reg = f[ir].strip()
+        if reg not in REGIONES:
+            raise FormatoIndec(f"región desconocida en el CSV del IPC: {reg!r}")
+        v = _num(f[ii])
+        if v is not None:
+            out.setdefault((f[ic].strip(), reg), {})[per[:4] + "-" + per[4:]] = v
+    if ("0", "Nacional") not in out:
+        raise FormatoIndec("el CSV del IPC no trae el nivel general nacional")
+    return out
+
+
+def _filas_mensuales(t, col_valores):
+    """Recorre una planilla del EMAE: el año aparece solo en enero (columna 0) y el mes en la columna 1."""
+    out, anio = {}, None
+    for i in range(len(t)):
+        a, m = t.iat[i, 0], t.iat[i, 1]
+        if isinstance(a, (int, float)) and a == a and 1990 < float(a) < 2100:
+            anio = int(a)
+        elif isinstance(a, str) and re.fullmatch(r"\s*(19|20)\d\d\s*(\(\*+\))?\s*", a):
+            anio = int(re.search(r"\d{4}", a).group())
+        mes = MESES.get(str(m).strip().lower().rstrip("*").strip()) if isinstance(m, str) else None
+        if anio and mes:
+            per = f"{anio}-{mes:02d}"
+            for k, j in col_valores.items():
+                v = _num(t.iat[i, j])
+                if v is not None:
+                    out.setdefault(k, {})[per] = v
+    return out
+
+
+def leer_emae(body):
+    import pandas as pd
+    t = pd.read_excel(io.BytesIO(body), sheet_name=0, header=None)
+    enc = next((i for i in range(min(10, len(t))) if str(t.iat[i, 0]).strip().lower().startswith("período")), None)
+    if enc is None:
+        raise FormatoIndec("cambio de esquema en la planilla del EMAE: no se encuentra la fila «Período»")
+    cab = [str(x).lower() for x in t.iloc[enc]]
+    col = {}
+    for j, c in enumerate(cab):
+        if "índice" in c and "original" in c:
+            col["original"] = j
+        elif "índice" in c and "desestacionalizada" in c:
+            col["desestacionalizada"] = j
+        elif "índice" in c and "tendencia" in c:
+            col["tendencia"] = j
+    if set(col) != {"original", "desestacionalizada", "tendencia"}:
+        raise FormatoIndec(f"cambio de esquema en la planilla del EMAE: columnas encontradas {sorted(col)}")
+    return _filas_mensuales(t.iloc[enc + 1:].reset_index(drop=True), col)
+
+
+def leer_emae_actividad(body):
+    import pandas as pd
+    t = pd.read_excel(io.BytesIO(body), sheet_name=0, header=None)
+    enc = next((i for i in range(min(10, len(t))) if str(t.iat[i, 0]).strip().lower().startswith("período")), None)
+    if enc is None:
+        raise FormatoIndec("cambio de esquema en la planilla del EMAE por sector: no se encuentra la fila «Período»")
+    col = {}
+    for j, c in enumerate(t.iloc[enc]):
+        m = re.match(r"\s*([A-Z])\s*-", str(c))
+        if m:
+            col[m.group(1)] = j
+        elif str(c).strip().lower().startswith("impuestos netos de subsidios"):
+            col["impuestos"] = j
+    if len(col) < 10:
+        raise FormatoIndec(f"cambio de esquema en la planilla del EMAE por sector: solo {len(col)} sectores")
+    return _filas_mensuales(t.iloc[enc + 1:].reset_index(drop=True), col)
+
+
+LECTORES = {"serie_ipc_divisiones.csv": leer_ipc, "sh_emae_mensual_base2004.xls": leer_emae, "sh_emae_actividad_base2004.xls": leer_emae_actividad}
+
+
+def leer_archivo(archivo, body):
+    if archivo not in LECTORES:
+        raise FormatoIndec(f"archivo del INDEC sin lector: {archivo}")
+    if archivo.endswith(".xls") and not body.startswith(b"\xd0\xcf\x11\xe0"):
+        raise FormatoIndec(f"cambio de formato: {archivo} no es una planilla xls")
+    return LECTORES[archivo](body)
+
+
+def pares(id_, tabla):
+    """Pares (AAAA-MM-01, valor) de una serie a partir de la tabla leída del archivo."""
+    partes = id_.split("#")
+    archivo = partes[0]
+    if archivo == "serie_ipc_divisiones.csv":
+        if len(partes) != 4 or partes[3] not in ("indice", "vm"):
+            raise FormatoIndec(f"identificador del IPC mal formado: {id_}")
+        s = tabla.get((partes[1], partes[2]))
+        if not s:
+            raise FormatoIndec(f"el CSV del IPC no trae la serie {partes[1]} de {partes[2]}")
+        per = sorted(s)
+        if partes[3] == "indice":
+            return [(p + "-01", s[p]) for p in per]
+        out = []
+        for a, b in zip(per, per[1:]):
+            ya, ma = map(int, a.split("-")); yb, mb = map(int, b.split("-"))
+            if yb * 12 + mb - (ya * 12 + ma) == 1 and s[a]:
+                out.append((b + "-01", (s[b] / s[a] - 1) * 100))
+        return out
+    if len(partes) != 2 or partes[1] not in tabla:
+        raise FormatoIndec(f"la planilla {archivo} no trae la serie {partes[-1]}")
+    s = tabla[partes[1]]
+    return [(p + "-01", s[p]) for p in sorted(s)]

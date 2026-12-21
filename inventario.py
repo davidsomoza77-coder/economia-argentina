@@ -78,7 +78,7 @@ def texto(inv):
     return "\n".join(md) + "\n"
 
 
-FUENTES_GUIA = {"datosgob": "datos.gob.ar", "bcra": "BCRA", "bcracamb": "BCRA cambiario", "argdatos": "ArgentinaDatos", "fred": "FRED"}
+FUENTES_GUIA = {"indec": "INDEC (archivos directos)", "datosgob": "datos.gob.ar", "bcra": "BCRA", "bcracamb": "BCRA cambiario", "argdatos": "ArgentinaDatos", "fred": "FRED"}
 MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"]
 
 

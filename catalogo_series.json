@@ -1,5 +1,5 @@
 {
- "descripcion": "Catálogo de series que actualiza actualizar_datos.py. La primera fuente es la principal; las siguientes solo extienden los meses que la principal todavía no publicó, con control de empalme. Las series sin fuente automática (población, deuda puntual) se mantienen a mano y figuran en manuales. Campos: tipo (stock, flujo, tasa, índice o precio) define la agregación a la frecuencia de publicación; frecuencia_nativa D, M, T o auto (la informa la fuente); politica_na 'na' deja los faltantes como faltantes y solo 'geometrica_aislada' imputa, con motivo y aparte de los datos.",
+ "descripcion": "Catálogo de series que actualiza actualizar_datos.py. La primera fuente es la principal; las siguientes solo extienden los meses que la principal todavía no publicó, con control de empalme. Una fuente marcada como respaldo reemplaza a la principal si esta falla (por ejemplo, datos.gob.ar cuando no se puede leer el archivo del INDEC) y no se contrasta mientras no agregue meses. Las series sin fuente automática (población, deuda puntual) se mantienen a mano y figuran en manuales. Campos: tipo (stock, flujo, tasa, índice o precio) define la agregación a la frecuencia de publicación; frecuencia_nativa D, M, T o auto (la informa la fuente); politica_na 'na' deja los faltantes como faltantes y solo 'geometrica_aislada' imputa, con motivo y aparte de los datos.",
  "manuales": {
   "pob": "Proyecciones de población del INDEC (cuadro 1): se publican por única vez con cada censo.",
   "deudaac": "Dato puntual del boletín mensual de la Secretaría de Finanzas (PDF, sin API)."
@@ -10,8 +10,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "serie_ipc_divisiones.csv#0#Nacional#indice"
+    },
+    {
      "fuente": "datosgob",
-     "id": "148.3_INIVELNAL_DICI_M_26"
+     "id": "148.3_INIVELNAL_DICI_M_26",
+     "respaldo": true
     }
    ],
    "rango": [
@@ -25,7 +30,7 @@
     "inflación",
     "IPC"
    ],
-   "licencia": "Licencia abierta del Portal de Datos Abiertos (CC BY 4.0)",
+   "licencia": "Datos públicos del INDEC (cuadros publicados en indec.gob.ar); respaldo: Portal de Datos Abiertos (CC BY 4.0)",
    "empalme": {
     "solapamiento_min": 3,
     "tolerancia": 0.01
@@ -73,8 +78,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "sh_emae_mensual_base2004.xls#desestacionalizada"
+    },
+    {
      "fuente": "datosgob",
-     "id": "143.3_NO_PR_2004_A_31"
+     "id": "143.3_NO_PR_2004_A_31",
+     "respaldo": true
     }
    ],
    "rango": [
@@ -88,7 +98,7 @@
     "actividad",
     "EMAE"
    ],
-   "licencia": "Licencia abierta del Portal de Datos Abiertos (CC BY 4.0)",
+   "licencia": "Datos públicos del INDEC (cuadros publicados en indec.gob.ar); respaldo: Portal de Datos Abiertos (CC BY 4.0)",
    "empalme": {
     "solapamiento_min": 3,
     "tolerancia": 0.01
@@ -1397,9 +1407,14 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "serie_ipc_divisiones.csv#Núcleo#Nacional#vm"
+    },
+    {
      "fuente": "datosgob",
      "id": "173.1_INUCLEOLEO_DIC-_0_10",
-     "escala": 100
+     "escala": 100,
+     "respaldo": true
     }
    ],
    "rango": [
@@ -1413,7 +1428,7 @@
     "inflación",
     "núcleo"
    ],
-   "licencia": "Licencia abierta del Portal de Datos Abiertos (CC BY 4.0)",
+   "licencia": "Datos públicos del INDEC (cuadros publicados en indec.gob.ar); respaldo: Portal de Datos Abiertos (CC BY 4.0)",
    "empalme": {
     "solapamiento_min": 3,
     "tolerancia": 0.01
@@ -1426,9 +1441,14 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "serie_ipc_divisiones.csv#Regulados#Nacional#vm"
+    },
+    {
      "fuente": "datosgob",
      "id": "173.1_RLADOSDOS_DIC-_0_9",
-     "escala": 100
+     "escala": 100,
+     "respaldo": true
     }
    ],
    "rango": [
@@ -1442,7 +1462,7 @@
     "inflación",
     "regulados"
    ],
-   "licencia": "Licencia abierta del Portal de Datos Abiertos (CC BY 4.0)",
+   "licencia": "Datos públicos del INDEC (cuadros publicados en indec.gob.ar); respaldo: Portal de Datos Abiertos (CC BY 4.0)",
    "empalme": {
     "solapamiento_min": 3,
     "tolerancia": 0.01
@@ -1455,9 +1475,14 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "serie_ipc_divisiones.csv#Estacional#Nacional#vm"
+    },
+    {
      "fuente": "datosgob",
      "id": "173.1_ECIONALLES_DIC-_0_12",
-     "escala": 100
+     "escala": 100,
+     "respaldo": true
     }
    ],
    "rango": [
@@ -1471,7 +1496,7 @@
     "inflación",
     "estacionales"
    ],
-   "licencia": "Licencia abierta del Portal de Datos Abiertos (CC BY 4.0)",
+   "licencia": "Datos públicos del INDEC (cuadros publicados en indec.gob.ar); respaldo: Portal de Datos Abiertos (CC BY 4.0)",
    "empalme": {
     "solapamiento_min": 3,
     "tolerancia": 0.01
@@ -2037,8 +2062,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "sh_emae_actividad_base2004.xls#B"
+    },
+    {
      "fuente": "datosgob",
-     "id": "11.3_VIPAA_2004_M_5"
+     "id": "11.3_VIPAA_2004_M_5",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -2048,7 +2078,7 @@
     "actividad",
     "EMAE por sector"
    ],
-   "licencia": "Licencia abierta del Portal de Datos Abiertos (CC BY 4.0)",
+   "licencia": "Datos públicos del INDEC (cuadros publicados en indec.gob.ar); respaldo: Portal de Datos Abiertos (CC BY 4.0)",
    "empalme": {
     "solapamiento_min": 3,
     "tolerancia": 0.01
@@ -2068,8 +2098,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "sh_emae_actividad_base2004.xls#M"
+    },
+    {
      "fuente": "datosgob",
-     "id": "11.3_CMMR_2004_M_10"
+     "id": "11.3_CMMR_2004_M_10",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -2079,7 +2114,7 @@
     "actividad",
     "EMAE por sector"
    ],
-   "licencia": "Licencia abierta del Portal de Datos Abiertos (CC BY 4.0)",
+   "licencia": "Datos públicos del INDEC (cuadros publicados en indec.gob.ar); respaldo: Portal de Datos Abiertos (CC BY 4.0)",
    "empalme": {
     "solapamiento_min": 3,
     "tolerancia": 0.01
@@ -2099,8 +2134,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "sh_emae_actividad_base2004.xls#F"
+    },
+    {
      "fuente": "datosgob",
-     "id": "11.3_VMATC_2004_M_12"
+     "id": "11.3_VMATC_2004_M_12",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -2110,7 +2150,7 @@
     "actividad",
     "EMAE por sector"
    ],
-   "licencia": "Licencia abierta del Portal de Datos Abiertos (CC BY 4.0)",
+   "licencia": "Datos públicos del INDEC (cuadros publicados en indec.gob.ar); respaldo: Portal de Datos Abiertos (CC BY 4.0)",
    "empalme": {
     "solapamiento_min": 3,
     "tolerancia": 0.01
@@ -2130,8 +2170,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "sh_emae_actividad_base2004.xls#D"
+    },
+    {
      "fuente": "datosgob",
-     "id": "11.3_VMASD_2004_M_23"
+     "id": "11.3_VMASD_2004_M_23",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -2141,7 +2186,7 @@
     "actividad",
     "EMAE por sector"
    ],
-   "licencia": "Licencia abierta del Portal de Datos Abiertos (CC BY 4.0)",
+   "licencia": "Datos públicos del INDEC (cuadros publicados en indec.gob.ar); respaldo: Portal de Datos Abiertos (CC BY 4.0)",
    "empalme": {
     "solapamiento_min": 3,
     "tolerancia": 0.01
@@ -2161,8 +2206,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "sh_emae_actividad_base2004.xls#impuestos"
+    },
+    {
      "fuente": "datosgob",
-     "id": "11.3_IF_2004_M_25"
+     "id": "11.3_IF_2004_M_25",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -2172,7 +2222,7 @@
     "actividad",
     "EMAE por sector"
    ],
-   "licencia": "Licencia abierta del Portal de Datos Abiertos (CC BY 4.0)",
+   "licencia": "Datos públicos del INDEC (cuadros publicados en indec.gob.ar); respaldo: Portal de Datos Abiertos (CC BY 4.0)",
    "empalme": {
     "solapamiento_min": 3,
     "tolerancia": 0.01
@@ -2192,8 +2242,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "sh_emae_actividad_base2004.xls#J"
+    },
+    {
      "fuente": "datosgob",
-     "id": "11.3_IM_2004_M_25"
+     "id": "11.3_IM_2004_M_25",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -2203,7 +2258,7 @@
     "actividad",
     "EMAE por sector"
    ],
-   "licencia": "Licencia abierta del Portal de Datos Abiertos (CC BY 4.0)",
+   "licencia": "Datos públicos del INDEC (cuadros publicados en indec.gob.ar); respaldo: Portal de Datos Abiertos (CC BY 4.0)",
    "empalme": {
     "solapamiento_min": 3,
     "tolerancia": 0.01
@@ -2223,8 +2278,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "sh_emae_actividad_base2004.xls#K"
+    },
+    {
      "fuente": "datosgob",
-     "id": "11.3_SEGA_2004_M_48"
+     "id": "11.3_SEGA_2004_M_48",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -2234,7 +2294,7 @@
     "actividad",
     "EMAE por sector"
    ],
-   "licencia": "Licencia abierta del Portal de Datos Abiertos (CC BY 4.0)",
+   "licencia": "Datos públicos del INDEC (cuadros publicados en indec.gob.ar); respaldo: Portal de Datos Abiertos (CC BY 4.0)",
    "empalme": {
     "solapamiento_min": 3,
     "tolerancia": 0.01
@@ -2254,8 +2314,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "sh_emae_actividad_base2004.xls#O"
+    },
+    {
      "fuente": "datosgob",
-     "id": "11.3_TAC_2004_M_60"
+     "id": "11.3_TAC_2004_M_60",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -2265,7 +2330,7 @@
     "actividad",
     "EMAE por sector"
    ],
-   "licencia": "Licencia abierta del Portal de Datos Abiertos (CC BY 4.0)",
+   "licencia": "Datos públicos del INDEC (cuadros publicados en indec.gob.ar); respaldo: Portal de Datos Abiertos (CC BY 4.0)",
    "empalme": {
     "solapamiento_min": 3,
     "tolerancia": 0.01
@@ -2285,8 +2350,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "sh_emae_actividad_base2004.xls#N"
+    },
+    {
      "fuente": "datosgob",
-     "id": "11.3_HR_2004_M_24"
+     "id": "11.3_HR_2004_M_24",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -2296,7 +2366,7 @@
     "actividad",
     "EMAE por sector"
    ],
-   "licencia": "Licencia abierta del Portal de Datos Abiertos (CC BY 4.0)",
+   "licencia": "Datos públicos del INDEC (cuadros publicados en indec.gob.ar); respaldo: Portal de Datos Abiertos (CC BY 4.0)",
    "empalme": {
     "solapamiento_min": 3,
     "tolerancia": 0.01
@@ -2316,8 +2386,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "sh_emae_actividad_base2004.xls#H"
+    },
+    {
      "fuente": "datosgob",
-     "id": "11.3_P_2004_M_20"
+     "id": "11.3_P_2004_M_20",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -2327,7 +2402,7 @@
     "actividad",
     "EMAE por sector"
    ],
-   "licencia": "Licencia abierta del Portal de Datos Abiertos (CC BY 4.0)",
+   "licencia": "Datos públicos del INDEC (cuadros publicados en indec.gob.ar); respaldo: Portal de Datos Abiertos (CC BY 4.0)",
    "empalme": {
     "solapamiento_min": 3,
     "tolerancia": 0.01
@@ -2347,8 +2422,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "sh_emae_actividad_base2004.xls#I"
+    },
+    {
      "fuente": "datosgob",
-     "id": "11.3_EMC_2004_M_25"
+     "id": "11.3_EMC_2004_M_25",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -2358,7 +2438,7 @@
     "actividad",
     "EMAE por sector"
    ],
-   "licencia": "Licencia abierta del Portal de Datos Abiertos (CC BY 4.0)",
+   "licencia": "Datos públicos del INDEC (cuadros publicados en indec.gob.ar); respaldo: Portal de Datos Abiertos (CC BY 4.0)",
    "empalme": {
     "solapamiento_min": 3,
     "tolerancia": 0.01
@@ -2378,8 +2458,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "sh_emae_actividad_base2004.xls#E"
+    },
+    {
      "fuente": "datosgob",
-     "id": "11.3_ITC_2004_M_21"
+     "id": "11.3_ITC_2004_M_21",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -2389,7 +2474,7 @@
     "actividad",
     "EMAE por sector"
    ],
-   "licencia": "Licencia abierta del Portal de Datos Abiertos (CC BY 4.0)",
+   "licencia": "Datos públicos del INDEC (cuadros publicados en indec.gob.ar); respaldo: Portal de Datos Abiertos (CC BY 4.0)",
    "empalme": {
     "solapamiento_min": 3,
     "tolerancia": 0.01
@@ -2409,8 +2494,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "sh_emae_actividad_base2004.xls#A"
+    },
+    {
      "fuente": "datosgob",
-     "id": "11.3_ISOM_2004_M_39"
+     "id": "11.3_ISOM_2004_M_39",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -2420,7 +2510,7 @@
     "actividad",
     "EMAE por sector"
    ],
-   "licencia": "Licencia abierta del Portal de Datos Abiertos (CC BY 4.0)",
+   "licencia": "Datos públicos del INDEC (cuadros publicados en indec.gob.ar); respaldo: Portal de Datos Abiertos (CC BY 4.0)",
    "empalme": {
     "solapamiento_min": 3,
     "tolerancia": 0.01
@@ -2440,8 +2530,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "sh_emae_actividad_base2004.xls#G"
+    },
+    {
      "fuente": "datosgob",
-     "id": "11.3_AGCS_2004_M_41"
+     "id": "11.3_AGCS_2004_M_41",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -2451,7 +2546,7 @@
     "actividad",
     "EMAE por sector"
    ],
-   "licencia": "Licencia abierta del Portal de Datos Abiertos (CC BY 4.0)",
+   "licencia": "Datos públicos del INDEC (cuadros publicados en indec.gob.ar); respaldo: Portal de Datos Abiertos (CC BY 4.0)",
    "empalme": {
     "solapamiento_min": 3,
     "tolerancia": 0.01
@@ -2471,8 +2566,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "sh_emae_actividad_base2004.xls#L"
+    },
+    {
      "fuente": "datosgob",
-     "id": "11.3_C_2004_M_60"
+     "id": "11.3_C_2004_M_60",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -2482,7 +2582,7 @@
     "actividad",
     "EMAE por sector"
    ],
-   "licencia": "Licencia abierta del Portal de Datos Abiertos (CC BY 4.0)",
+   "licencia": "Datos públicos del INDEC (cuadros publicados en indec.gob.ar); respaldo: Portal de Datos Abiertos (CC BY 4.0)",
    "empalme": {
     "solapamiento_min": 3,
     "tolerancia": 0.01
@@ -2502,8 +2602,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "sh_emae_actividad_base2004.xls#C"
+    },
+    {
      "fuente": "datosgob",
-     "id": "11.3_ISD_2004_M_26"
+     "id": "11.3_ISD_2004_M_26",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -2513,7 +2618,7 @@
     "actividad",
     "EMAE por sector"
    ],
-   "licencia": "Licencia abierta del Portal de Datos Abiertos (CC BY 4.0)",
+   "licencia": "Datos públicos del INDEC (cuadros publicados en indec.gob.ar); respaldo: Portal de Datos Abiertos (CC BY 4.0)",
    "empalme": {
     "solapamiento_min": 3,
     "tolerancia": 0.01
@@ -6402,8 +6507,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "serie_ipc_divisiones.csv#0#GBA#indice"
+    },
+    {
      "fuente": "datosgob",
-     "id": "148.3_INIVELGBA_DICI_M_21"
+     "id": "148.3_INIVELGBA_DICI_M_21",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -6415,7 +6525,7 @@
     "IPC regional",
     "nivel general"
    ],
-   "licencia": "Licencia abierta del Portal de Datos Abiertos (CC BY 4.0)",
+   "licencia": "Datos públicos del INDEC (cuadros publicados en indec.gob.ar); respaldo: Portal de Datos Abiertos (CC BY 4.0)",
    "fuente_texto": "Instituto Nacional de Estadística y Censos (INDEC)",
    "rango": [
     0,
@@ -6441,8 +6551,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "serie_ipc_divisiones.csv#0#Pampeana#indice"
+    },
+    {
      "fuente": "datosgob",
-     "id": "148.3_INIVELANA_DICI_M_26"
+     "id": "148.3_INIVELANA_DICI_M_26",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -6454,7 +6569,7 @@
     "IPC regional",
     "nivel general"
    ],
-   "licencia": "Licencia abierta del Portal de Datos Abiertos (CC BY 4.0)",
+   "licencia": "Datos públicos del INDEC (cuadros publicados en indec.gob.ar); respaldo: Portal de Datos Abiertos (CC BY 4.0)",
    "fuente_texto": "Instituto Nacional de Estadística y Censos (INDEC)",
    "rango": [
     0,
@@ -6480,8 +6595,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "serie_ipc_divisiones.csv#0#Noreste#indice"
+    },
+    {
      "fuente": "datosgob",
-     "id": "148.3_INIVELNEA_DICI_M_21"
+     "id": "148.3_INIVELNEA_DICI_M_21",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -6493,7 +6613,7 @@
     "IPC regional",
     "nivel general"
    ],
-   "licencia": "Licencia abierta del Portal de Datos Abiertos (CC BY 4.0)",
+   "licencia": "Datos públicos del INDEC (cuadros publicados en indec.gob.ar); respaldo: Portal de Datos Abiertos (CC BY 4.0)",
    "fuente_texto": "Instituto Nacional de Estadística y Censos (INDEC)",
    "rango": [
     0,
@@ -6519,8 +6639,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "serie_ipc_divisiones.csv#0#Noroeste#indice"
+    },
+    {
      "fuente": "datosgob",
-     "id": "148.3_INIVELNOA_DICI_M_21"
+     "id": "148.3_INIVELNOA_DICI_M_21",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -6532,7 +6657,7 @@
     "IPC regional",
     "nivel general"
    ],
-   "licencia": "Licencia abierta del Portal de Datos Abiertos (CC BY 4.0)",
+   "licencia": "Datos públicos del INDEC (cuadros publicados en indec.gob.ar); respaldo: Portal de Datos Abiertos (CC BY 4.0)",
    "fuente_texto": "Instituto Nacional de Estadística y Censos (INDEC)",
    "rango": [
     0,
@@ -6558,8 +6683,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "serie_ipc_divisiones.csv#0#Cuyo#indice"
+    },
+    {
      "fuente": "datosgob",
-     "id": "148.3_INIVELUYO_DICI_M_22"
+     "id": "148.3_INIVELUYO_DICI_M_22",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -6571,7 +6701,7 @@
     "IPC regional",
     "nivel general"
    ],
-   "licencia": "Licencia abierta del Portal de Datos Abiertos (CC BY 4.0)",
+   "licencia": "Datos públicos del INDEC (cuadros publicados en indec.gob.ar); respaldo: Portal de Datos Abiertos (CC BY 4.0)",
    "fuente_texto": "Instituto Nacional de Estadística y Censos (INDEC)",
    "rango": [
     0,
@@ -6597,8 +6727,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "serie_ipc_divisiones.csv#0#Patagonia#indice"
+    },
+    {
      "fuente": "datosgob",
-     "id": "148.3_INIVELNIA_DICI_M_27"
+     "id": "148.3_INIVELNIA_DICI_M_27",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -6610,7 +6745,7 @@
     "IPC regional",
     "nivel general"
    ],
-   "licencia": "Licencia abierta del Portal de Datos Abiertos (CC BY 4.0)",
+   "licencia": "Datos públicos del INDEC (cuadros publicados en indec.gob.ar); respaldo: Portal de Datos Abiertos (CC BY 4.0)",
    "fuente_texto": "Instituto Nacional de Estadística y Censos (INDEC)",
    "rango": [
     0,
@@ -6636,8 +6771,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "serie_ipc_divisiones.csv#Estacional#GBA#indice"
+    },
+    {
      "fuente": "datosgob",
-     "id": "148.3_IESTACIGBA_DICI_M_20"
+     "id": "148.3_IESTACIGBA_DICI_M_20",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -6649,7 +6789,7 @@
     "IPC regional",
     "estacionales"
    ],
-   "licencia": "Licencia abierta del Portal de Datos Abiertos (CC BY 4.0)",
+   "licencia": "Datos públicos del INDEC (cuadros publicados en indec.gob.ar); respaldo: Portal de Datos Abiertos (CC BY 4.0)",
    "fuente_texto": "Instituto Nacional de Estadística y Censos (INDEC)",
    "rango": [
     0,
@@ -6675,8 +6815,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "serie_ipc_divisiones.csv#Estacional#Pampeana#indice"
+    },
+    {
      "fuente": "datosgob",
-     "id": "148.3_IESTACIANA_DICI_M_25"
+     "id": "148.3_IESTACIANA_DICI_M_25",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -6688,7 +6833,7 @@
     "IPC regional",
     "estacionales"
    ],
-   "licencia": "Licencia abierta del Portal de Datos Abiertos (CC BY 4.0)",
+   "licencia": "Datos públicos del INDEC (cuadros publicados en indec.gob.ar); respaldo: Portal de Datos Abiertos (CC BY 4.0)",
    "fuente_texto": "Instituto Nacional de Estadística y Censos (INDEC)",
    "rango": [
     0,
@@ -6714,8 +6859,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "serie_ipc_divisiones.csv#Estacional#Noreste#indice"
+    },
+    {
      "fuente": "datosgob",
-     "id": "148.3_IESTACINEA_DICI_M_20"
+     "id": "148.3_IESTACINEA_DICI_M_20",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -6727,7 +6877,7 @@
     "IPC regional",
     "estacionales"
    ],
-   "licencia": "Licencia abierta del Portal de Datos Abiertos (CC BY 4.0)",
+   "licencia": "Datos públicos del INDEC (cuadros publicados en indec.gob.ar); respaldo: Portal de Datos Abiertos (CC BY 4.0)",
    "fuente_texto": "Instituto Nacional de Estadística y Censos (INDEC)",
    "rango": [
     0,
@@ -6753,8 +6903,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "serie_ipc_divisiones.csv#Estacional#Noroeste#indice"
+    },
+    {
      "fuente": "datosgob",
-     "id": "148.3_IESTACINOA_DICI_M_20"
+     "id": "148.3_IESTACINOA_DICI_M_20",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -6766,7 +6921,7 @@
     "IPC regional",
     "estacionales"
    ],
-   "licencia": "Licencia abierta del Portal de Datos Abiertos (CC BY 4.0)",
+   "licencia": "Datos públicos del INDEC (cuadros publicados en indec.gob.ar); respaldo: Portal de Datos Abiertos (CC BY 4.0)",
    "fuente_texto": "Instituto Nacional de Estadística y Censos (INDEC)",
    "rango": [
     0,
@@ -6792,8 +6947,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "serie_ipc_divisiones.csv#Estacional#Cuyo#indice"
+    },
+    {
      "fuente": "datosgob",
-     "id": "148.3_IESTACIUYO_DICI_M_21"
+     "id": "148.3_IESTACIUYO_DICI_M_21",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -6805,7 +6965,7 @@
     "IPC regional",
     "estacionales"
    ],
-   "licencia": "Licencia abierta del Portal de Datos Abiertos (CC BY 4.0)",
+   "licencia": "Datos públicos del INDEC (cuadros publicados en indec.gob.ar); respaldo: Portal de Datos Abiertos (CC BY 4.0)",
    "fuente_texto": "Instituto Nacional de Estadística y Censos (INDEC)",
    "rango": [
     0,
@@ -6831,8 +6991,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "serie_ipc_divisiones.csv#Estacional#Patagonia#indice"
+    },
+    {
      "fuente": "datosgob",
-     "id": "148.3_IESTACINIA_DICI_M_26"
+     "id": "148.3_IESTACINIA_DICI_M_26",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -6844,7 +7009,7 @@
     "IPC regional",
     "estacionales"
    ],
-   "licencia": "Licencia abierta del Portal de Datos Abiertos (CC BY 4.0)",
+   "licencia": "Datos públicos del INDEC (cuadros publicados en indec.gob.ar); respaldo: Portal de Datos Abiertos (CC BY 4.0)",
    "fuente_texto": "Instituto Nacional de Estadística y Censos (INDEC)",
    "rango": [
     0,
@@ -6870,8 +7035,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "serie_ipc_divisiones.csv#Núcleo#GBA#indice"
+    },
+    {
      "fuente": "datosgob",
-     "id": "148.3_INUCLEOGBA_DICI_M_14"
+     "id": "148.3_INUCLEOGBA_DICI_M_14",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -6883,7 +7053,7 @@
     "IPC regional",
     "núcleo"
    ],
-   "licencia": "Licencia abierta del Portal de Datos Abiertos (CC BY 4.0)",
+   "licencia": "Datos públicos del INDEC (cuadros publicados en indec.gob.ar); respaldo: Portal de Datos Abiertos (CC BY 4.0)",
    "fuente_texto": "Instituto Nacional de Estadística y Censos (INDEC)",
    "rango": [
     0,
@@ -6909,8 +7079,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "serie_ipc_divisiones.csv#Núcleo#Pampeana#indice"
+    },
+    {
      "fuente": "datosgob",
-     "id": "148.3_INUCLEOANA_DICI_M_19"
+     "id": "148.3_INUCLEOANA_DICI_M_19",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -6922,7 +7097,7 @@
     "IPC regional",
     "núcleo"
    ],
-   "licencia": "Licencia abierta del Portal de Datos Abiertos (CC BY 4.0)",
+   "licencia": "Datos públicos del INDEC (cuadros publicados en indec.gob.ar); respaldo: Portal de Datos Abiertos (CC BY 4.0)",
    "fuente_texto": "Instituto Nacional de Estadística y Censos (INDEC)",
    "rango": [
     0,
@@ -6948,8 +7123,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "serie_ipc_divisiones.csv#Núcleo#Noreste#indice"
+    },
+    {
      "fuente": "datosgob",
-     "id": "148.3_INUCLEONEA_DICI_M_14"
+     "id": "148.3_INUCLEONEA_DICI_M_14",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -6961,7 +7141,7 @@
     "IPC regional",
     "núcleo"
    ],
-   "licencia": "Licencia abierta del Portal de Datos Abiertos (CC BY 4.0)",
+   "licencia": "Datos públicos del INDEC (cuadros publicados en indec.gob.ar); respaldo: Portal de Datos Abiertos (CC BY 4.0)",
    "fuente_texto": "Instituto Nacional de Estadística y Censos (INDEC)",
    "rango": [
     0,
@@ -6987,8 +7167,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "serie_ipc_divisiones.csv#Núcleo#Noroeste#indice"
+    },
+    {
      "fuente": "datosgob",
-     "id": "148.3_INUCLEONOA_DICI_M_14"
+     "id": "148.3_INUCLEONOA_DICI_M_14",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -7000,7 +7185,7 @@
     "IPC regional",
     "núcleo"
    ],
-   "licencia": "Licencia abierta del Portal de Datos Abiertos (CC BY 4.0)",
+   "licencia": "Datos públicos del INDEC (cuadros publicados en indec.gob.ar); respaldo: Portal de Datos Abiertos (CC BY 4.0)",
    "fuente_texto": "Instituto Nacional de Estadística y Censos (INDEC)",
    "rango": [
     0,
@@ -7026,8 +7211,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "serie_ipc_divisiones.csv#Núcleo#Cuyo#indice"
+    },
+    {
      "fuente": "datosgob",
-     "id": "148.3_INUCLEOUYO_DICI_M_15"
+     "id": "148.3_INUCLEOUYO_DICI_M_15",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -7039,7 +7229,7 @@
     "IPC regional",
     "núcleo"
    ],
-   "licencia": "Licencia abierta del Portal de Datos Abiertos (CC BY 4.0)",
+   "licencia": "Datos públicos del INDEC (cuadros publicados en indec.gob.ar); respaldo: Portal de Datos Abiertos (CC BY 4.0)",
    "fuente_texto": "Instituto Nacional de Estadística y Censos (INDEC)",
    "rango": [
     0,
@@ -7065,8 +7255,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "serie_ipc_divisiones.csv#Núcleo#Patagonia#indice"
+    },
+    {
      "fuente": "datosgob",
-     "id": "148.3_INUCLEONIA_DICI_M_20"
+     "id": "148.3_INUCLEONIA_DICI_M_20",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -7078,7 +7273,7 @@
     "IPC regional",
     "núcleo"
    ],
-   "licencia": "Licencia abierta del Portal de Datos Abiertos (CC BY 4.0)",
+   "licencia": "Datos públicos del INDEC (cuadros publicados en indec.gob.ar); respaldo: Portal de Datos Abiertos (CC BY 4.0)",
    "fuente_texto": "Instituto Nacional de Estadística y Censos (INDEC)",
    "rango": [
     0,
@@ -7104,8 +7299,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "serie_ipc_divisiones.csv#Regulados#GBA#indice"
+    },
+    {
      "fuente": "datosgob",
-     "id": "148.3_IREGULAGBA_DICI_M_17"
+     "id": "148.3_IREGULAGBA_DICI_M_17",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -7117,7 +7317,7 @@
     "IPC regional",
     "regulados"
    ],
-   "licencia": "Licencia abierta del Portal de Datos Abiertos (CC BY 4.0)",
+   "licencia": "Datos públicos del INDEC (cuadros publicados en indec.gob.ar); respaldo: Portal de Datos Abiertos (CC BY 4.0)",
    "fuente_texto": "Instituto Nacional de Estadística y Censos (INDEC)",
    "rango": [
     0,
@@ -7143,8 +7343,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "serie_ipc_divisiones.csv#Regulados#Pampeana#indice"
+    },
+    {
      "fuente": "datosgob",
-     "id": "148.3_IREGULAANA_DICI_M_22"
+     "id": "148.3_IREGULAANA_DICI_M_22",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -7156,7 +7361,7 @@
     "IPC regional",
     "regulados"
    ],
-   "licencia": "Licencia abierta del Portal de Datos Abiertos (CC BY 4.0)",
+   "licencia": "Datos públicos del INDEC (cuadros publicados en indec.gob.ar); respaldo: Portal de Datos Abiertos (CC BY 4.0)",
    "fuente_texto": "Instituto Nacional de Estadística y Censos (INDEC)",
    "rango": [
     0,
@@ -7182,8 +7387,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "serie_ipc_divisiones.csv#Regulados#Noreste#indice"
+    },
+    {
      "fuente": "datosgob",
-     "id": "148.3_IREGULANEA_DICI_M_17"
+     "id": "148.3_IREGULANEA_DICI_M_17",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -7195,7 +7405,7 @@
     "IPC regional",
     "regulados"
    ],
-   "licencia": "Licencia abierta del Portal de Datos Abiertos (CC BY 4.0)",
+   "licencia": "Datos públicos del INDEC (cuadros publicados en indec.gob.ar); respaldo: Portal de Datos Abiertos (CC BY 4.0)",
    "fuente_texto": "Instituto Nacional de Estadística y Censos (INDEC)",
    "rango": [
     0,
@@ -7221,8 +7431,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "serie_ipc_divisiones.csv#Regulados#Noroeste#indice"
+    },
+    {
      "fuente": "datosgob",
-     "id": "148.3_IREGULANOA_DICI_M_17"
+     "id": "148.3_IREGULANOA_DICI_M_17",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -7234,7 +7449,7 @@
     "IPC regional",
     "regulados"
    ],
-   "licencia": "Licencia abierta del Portal de Datos Abiertos (CC BY 4.0)",
+   "licencia": "Datos públicos del INDEC (cuadros publicados en indec.gob.ar); respaldo: Portal de Datos Abiertos (CC BY 4.0)",
    "fuente_texto": "Instituto Nacional de Estadística y Censos (INDEC)",
    "rango": [
     0,
@@ -7260,8 +7475,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "serie_ipc_divisiones.csv#Regulados#Cuyo#indice"
+    },
+    {
      "fuente": "datosgob",
-     "id": "148.3_IREGULAUYO_DICI_M_18"
+     "id": "148.3_IREGULAUYO_DICI_M_18",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -7273,7 +7493,7 @@
     "IPC regional",
     "regulados"
    ],
-   "licencia": "Licencia abierta del Portal de Datos Abiertos (CC BY 4.0)",
+   "licencia": "Datos públicos del INDEC (cuadros publicados en indec.gob.ar); respaldo: Portal de Datos Abiertos (CC BY 4.0)",
    "fuente_texto": "Instituto Nacional de Estadística y Censos (INDEC)",
    "rango": [
     0,
@@ -7299,8 +7519,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "serie_ipc_divisiones.csv#Regulados#Patagonia#indice"
+    },
+    {
      "fuente": "datosgob",
-     "id": "148.3_IREGULANIA_DICI_M_23"
+     "id": "148.3_IREGULANIA_DICI_M_23",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -7312,7 +7537,7 @@
     "IPC regional",
     "regulados"
    ],
-   "licencia": "Licencia abierta del Portal de Datos Abiertos (CC BY 4.0)",
+   "licencia": "Datos públicos del INDEC (cuadros publicados en indec.gob.ar); respaldo: Portal de Datos Abiertos (CC BY 4.0)",
    "fuente_texto": "Instituto Nacional de Estadística y Censos (INDEC)",
    "rango": [
     0,
@@ -7338,8 +7563,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "serie_ipc_divisiones.csv#01#Nacional#indice"
+    },
+    {
      "fuente": "datosgob",
-     "id": "146.3_IALIMENNAL_DICI_M_45"
+     "id": "146.3_IALIMENNAL_DICI_M_45",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -7351,7 +7581,7 @@
     "IPC por división",
     "alimentos y bebidas no alcohólicas"
    ],
-   "licencia": "Licencia abierta del Portal de Datos Abiertos (CC BY 4.0)",
+   "licencia": "Datos públicos del INDEC (cuadros publicados en indec.gob.ar); respaldo: Portal de Datos Abiertos (CC BY 4.0)",
    "fuente_texto": "Instituto Nacional de Estadística y Censos (INDEC)",
    "rango": [
     0,
@@ -7377,8 +7607,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "serie_ipc_divisiones.csv#02#Nacional#indice"
+    },
+    {
      "fuente": "datosgob",
-     "id": "146.3_IBEBIDANAL_DICI_M_39"
+     "id": "146.3_IBEBIDANAL_DICI_M_39",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -7390,7 +7625,7 @@
     "IPC por división",
     "bebidas alcohólicas y tabaco"
    ],
-   "licencia": "Licencia abierta del Portal de Datos Abiertos (CC BY 4.0)",
+   "licencia": "Datos públicos del INDEC (cuadros publicados en indec.gob.ar); respaldo: Portal de Datos Abiertos (CC BY 4.0)",
    "fuente_texto": "Instituto Nacional de Estadística y Censos (INDEC)",
    "rango": [
     0,
@@ -7416,8 +7651,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "serie_ipc_divisiones.csv#03#Nacional#indice"
+    },
+    {
      "fuente": "datosgob",
-     "id": "146.3_IPRENDANAL_DICI_M_35"
+     "id": "146.3_IPRENDANAL_DICI_M_35",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -7429,7 +7669,7 @@
     "IPC por división",
     "prendas de vestir y calzado"
    ],
-   "licencia": "Licencia abierta del Portal de Datos Abiertos (CC BY 4.0)",
+   "licencia": "Datos públicos del INDEC (cuadros publicados en indec.gob.ar); respaldo: Portal de Datos Abiertos (CC BY 4.0)",
    "fuente_texto": "Instituto Nacional de Estadística y Censos (INDEC)",
    "rango": [
     0,
@@ -7455,8 +7695,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "serie_ipc_divisiones.csv#04#Nacional#indice"
+    },
+    {
      "fuente": "datosgob",
-     "id": "146.3_IVIVIENNAL_DICI_M_52"
+     "id": "146.3_IVIVIENNAL_DICI_M_52",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -7468,7 +7713,7 @@
     "IPC por división",
     "vivienda, agua, electricidad, gas y otros combustibles"
    ],
-   "licencia": "Licencia abierta del Portal de Datos Abiertos (CC BY 4.0)",
+   "licencia": "Datos públicos del INDEC (cuadros publicados en indec.gob.ar); respaldo: Portal de Datos Abiertos (CC BY 4.0)",
    "fuente_texto": "Instituto Nacional de Estadística y Censos (INDEC)",
    "rango": [
     0,
@@ -7494,8 +7739,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "serie_ipc_divisiones.csv#05#Nacional#indice"
+    },
+    {
      "fuente": "datosgob",
-     "id": "146.3_IEQUIPANAL_DICI_M_46"
+     "id": "146.3_IEQUIPANAL_DICI_M_46",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -7507,7 +7757,7 @@
     "IPC por división",
     "equipamiento y mantenimiento del hogar"
    ],
-   "licencia": "Licencia abierta del Portal de Datos Abiertos (CC BY 4.0)",
+   "licencia": "Datos públicos del INDEC (cuadros publicados en indec.gob.ar); respaldo: Portal de Datos Abiertos (CC BY 4.0)",
    "fuente_texto": "Instituto Nacional de Estadística y Censos (INDEC)",
    "rango": [
     0,
@@ -7533,8 +7783,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "serie_ipc_divisiones.csv#06#Nacional#indice"
+    },
+    {
      "fuente": "datosgob",
-     "id": "146.3_ISALUDNAL_DICI_M_18"
+     "id": "146.3_ISALUDNAL_DICI_M_18",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -7546,7 +7801,7 @@
     "IPC por división",
     "salud"
    ],
-   "licencia": "Licencia abierta del Portal de Datos Abiertos (CC BY 4.0)",
+   "licencia": "Datos públicos del INDEC (cuadros publicados en indec.gob.ar); respaldo: Portal de Datos Abiertos (CC BY 4.0)",
    "fuente_texto": "Instituto Nacional de Estadística y Censos (INDEC)",
    "rango": [
     0,
@@ -7572,8 +7827,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "serie_ipc_divisiones.csv#07#Nacional#indice"
+    },
+    {
      "fuente": "datosgob",
-     "id": "146.3_ITRANSPNAL_DICI_M_23"
+     "id": "146.3_ITRANSPNAL_DICI_M_23",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -7585,7 +7845,7 @@
     "IPC por división",
     "transporte"
    ],
-   "licencia": "Licencia abierta del Portal de Datos Abiertos (CC BY 4.0)",
+   "licencia": "Datos públicos del INDEC (cuadros publicados en indec.gob.ar); respaldo: Portal de Datos Abiertos (CC BY 4.0)",
    "fuente_texto": "Instituto Nacional de Estadística y Censos (INDEC)",
    "rango": [
     0,
@@ -7611,8 +7871,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "serie_ipc_divisiones.csv#08#Nacional#indice"
+    },
+    {
      "fuente": "datosgob",
-     "id": "146.3_ICOMUNINAL_DICI_M_27"
+     "id": "146.3_ICOMUNINAL_DICI_M_27",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -7624,7 +7889,7 @@
     "IPC por división",
     "comunicación"
    ],
-   "licencia": "Licencia abierta del Portal de Datos Abiertos (CC BY 4.0)",
+   "licencia": "Datos públicos del INDEC (cuadros publicados en indec.gob.ar); respaldo: Portal de Datos Abiertos (CC BY 4.0)",
    "fuente_texto": "Instituto Nacional de Estadística y Censos (INDEC)",
    "rango": [
     0,
@@ -7650,8 +7915,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "serie_ipc_divisiones.csv#09#Nacional#indice"
+    },
+    {
      "fuente": "datosgob",
-     "id": "146.3_IRECREANAL_DICI_M_31"
+     "id": "146.3_IRECREANAL_DICI_M_31",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -7663,7 +7933,7 @@
     "IPC por división",
     "recreación y cultura"
    ],
-   "licencia": "Licencia abierta del Portal de Datos Abiertos (CC BY 4.0)",
+   "licencia": "Datos públicos del INDEC (cuadros publicados en indec.gob.ar); respaldo: Portal de Datos Abiertos (CC BY 4.0)",
    "fuente_texto": "Instituto Nacional de Estadística y Censos (INDEC)",
    "rango": [
     0,
@@ -7689,8 +7959,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "serie_ipc_divisiones.csv#10#Nacional#indice"
+    },
+    {
      "fuente": "datosgob",
-     "id": "146.3_IEDUCACNAL_DICI_M_22"
+     "id": "146.3_IEDUCACNAL_DICI_M_22",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -7702,7 +7977,7 @@
     "IPC por división",
     "educación"
    ],
-   "licencia": "Licencia abierta del Portal de Datos Abiertos (CC BY 4.0)",
+   "licencia": "Datos públicos del INDEC (cuadros publicados en indec.gob.ar); respaldo: Portal de Datos Abiertos (CC BY 4.0)",
    "fuente_texto": "Instituto Nacional de Estadística y Censos (INDEC)",
    "rango": [
     0,
@@ -7728,8 +8003,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "serie_ipc_divisiones.csv#11#Nacional#indice"
+    },
+    {
      "fuente": "datosgob",
-     "id": "146.3_IRESTAUNAL_DICI_M_33"
+     "id": "146.3_IRESTAUNAL_DICI_M_33",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -7741,7 +8021,7 @@
     "IPC por división",
     "restaurantes y hoteles"
    ],
-   "licencia": "Licencia abierta del Portal de Datos Abiertos (CC BY 4.0)",
+   "licencia": "Datos públicos del INDEC (cuadros publicados en indec.gob.ar); respaldo: Portal de Datos Abiertos (CC BY 4.0)",
    "fuente_texto": "Instituto Nacional de Estadística y Censos (INDEC)",
    "rango": [
     0,
@@ -7767,8 +8047,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "serie_ipc_divisiones.csv#12#Nacional#indice"
+    },
+    {
      "fuente": "datosgob",
-     "id": "146.3_IBIENESNAL_DICI_M_36"
+     "id": "146.3_IBIENESNAL_DICI_M_36",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -7780,7 +8065,7 @@
     "IPC por división",
     "bienes y servicios varios"
    ],
-   "licencia": "Licencia abierta del Portal de Datos Abiertos (CC BY 4.0)",
+   "licencia": "Datos públicos del INDEC (cuadros publicados en indec.gob.ar); respaldo: Portal de Datos Abiertos (CC BY 4.0)",
    "fuente_texto": "Instituto Nacional de Estadística y Censos (INDEC)",
    "rango": [
     0,
@@ -7806,8 +8091,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "serie_ipc_divisiones.csv#01#GBA#indice"
+    },
+    {
      "fuente": "datosgob",
-     "id": "146.3_IALIMENGBA_DICI_M_40"
+     "id": "146.3_IALIMENGBA_DICI_M_40",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -7819,7 +8109,7 @@
     "IPC regional",
     "alimentos"
    ],
-   "licencia": "Licencia abierta del Portal de Datos Abiertos (CC BY 4.0)",
+   "licencia": "Datos públicos del INDEC (cuadros publicados en indec.gob.ar); respaldo: Portal de Datos Abiertos (CC BY 4.0)",
    "fuente_texto": "Instituto Nacional de Estadística y Censos (INDEC)",
    "rango": [
     0,
@@ -7845,8 +8135,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "serie_ipc_divisiones.csv#01#Pampeana#indice"
+    },
+    {
      "fuente": "datosgob",
-     "id": "146.3_IALIMENANA_DICI_M_45"
+     "id": "146.3_IALIMENANA_DICI_M_45",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -7858,7 +8153,7 @@
     "IPC regional",
     "alimentos"
    ],
-   "licencia": "Licencia abierta del Portal de Datos Abiertos (CC BY 4.0)",
+   "licencia": "Datos públicos del INDEC (cuadros publicados en indec.gob.ar); respaldo: Portal de Datos Abiertos (CC BY 4.0)",
    "fuente_texto": "Instituto Nacional de Estadística y Censos (INDEC)",
    "rango": [
     0,
@@ -7884,8 +8179,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "serie_ipc_divisiones.csv#01#Noreste#indice"
+    },
+    {
      "fuente": "datosgob",
-     "id": "146.3_IALIMENNEA_DICI_M_40"
+     "id": "146.3_IALIMENNEA_DICI_M_40",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -7897,7 +8197,7 @@
     "IPC regional",
     "alimentos"
    ],
-   "licencia": "Licencia abierta del Portal de Datos Abiertos (CC BY 4.0)",
+   "licencia": "Datos públicos del INDEC (cuadros publicados en indec.gob.ar); respaldo: Portal de Datos Abiertos (CC BY 4.0)",
    "fuente_texto": "Instituto Nacional de Estadística y Censos (INDEC)",
    "rango": [
     0,
@@ -7923,8 +8223,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "serie_ipc_divisiones.csv#01#Noroeste#indice"
+    },
+    {
      "fuente": "datosgob",
-     "id": "146.3_IALIMENNOA_DICI_M_40"
+     "id": "146.3_IALIMENNOA_DICI_M_40",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -7936,7 +8241,7 @@
     "IPC regional",
     "alimentos"
    ],
-   "licencia": "Licencia abierta del Portal de Datos Abiertos (CC BY 4.0)",
+   "licencia": "Datos públicos del INDEC (cuadros publicados en indec.gob.ar); respaldo: Portal de Datos Abiertos (CC BY 4.0)",
    "fuente_texto": "Instituto Nacional de Estadística y Censos (INDEC)",
    "rango": [
     0,
@@ -7962,8 +8267,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "serie_ipc_divisiones.csv#01#Cuyo#indice"
+    },
+    {
      "fuente": "datosgob",
-     "id": "146.3_IALIMENUYO_DICI_M_41"
+     "id": "146.3_IALIMENUYO_DICI_M_41",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -7975,7 +8285,7 @@
     "IPC regional",
     "alimentos"
    ],
-   "licencia": "Licencia abierta del Portal de Datos Abiertos (CC BY 4.0)",
+   "licencia": "Datos públicos del INDEC (cuadros publicados en indec.gob.ar); respaldo: Portal de Datos Abiertos (CC BY 4.0)",
    "fuente_texto": "Instituto Nacional de Estadística y Censos (INDEC)",
    "rango": [
     0,
@@ -8001,8 +8311,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "serie_ipc_divisiones.csv#01#Patagonia#indice"
+    },
+    {
      "fuente": "datosgob",
-     "id": "146.3_IALIMENNIA_DICI_M_46"
+     "id": "146.3_IALIMENNIA_DICI_M_46",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -8014,7 +8329,7 @@
     "IPC regional",
     "alimentos"
    ],
-   "licencia": "Licencia abierta del Portal de Datos Abiertos (CC BY 4.0)",
+   "licencia": "Datos públicos del INDEC (cuadros publicados en indec.gob.ar); respaldo: Portal de Datos Abiertos (CC BY 4.0)",
    "fuente_texto": "Instituto Nacional de Estadística y Censos (INDEC)",
    "rango": [
     0,
@@ -8040,8 +8355,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "serie_ipc_divisiones.csv#B#GBA#indice"
+    },
+    {
      "fuente": "datosgob",
-     "id": "147.3_IBIENESGBA_DICI_T_14"
+     "id": "147.3_IBIENESGBA_DICI_T_14",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -8052,7 +8372,7 @@
     "IPC",
     "bienes y servicios"
    ],
-   "licencia": "Licencia abierta del Portal de Datos Abiertos (CC BY 4.0)",
+   "licencia": "Datos públicos del INDEC (cuadros publicados en indec.gob.ar); respaldo: Portal de Datos Abiertos (CC BY 4.0)",
    "fuente_texto": "Instituto Nacional de Estadística y Censos (INDEC)",
    "rango": [
     0,
@@ -8078,8 +8398,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "serie_ipc_divisiones.csv#B#Pampeana#indice"
+    },
+    {
      "fuente": "datosgob",
-     "id": "147.3_IBIENESANA_DICI_T_19"
+     "id": "147.3_IBIENESANA_DICI_T_19",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -8090,7 +8415,7 @@
     "IPC",
     "bienes y servicios"
    ],
-   "licencia": "Licencia abierta del Portal de Datos Abiertos (CC BY 4.0)",
+   "licencia": "Datos públicos del INDEC (cuadros publicados en indec.gob.ar); respaldo: Portal de Datos Abiertos (CC BY 4.0)",
    "fuente_texto": "Instituto Nacional de Estadística y Censos (INDEC)",
    "rango": [
     0,
@@ -8116,8 +8441,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "serie_ipc_divisiones.csv#B#Noreste#indice"
+    },
+    {
      "fuente": "datosgob",
-     "id": "147.3_IBIENESNEA_DICI_T_14"
+     "id": "147.3_IBIENESNEA_DICI_T_14",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -8128,7 +8458,7 @@
     "IPC",
     "bienes y servicios"
    ],
-   "licencia": "Licencia abierta del Portal de Datos Abiertos (CC BY 4.0)",
+   "licencia": "Datos públicos del INDEC (cuadros publicados en indec.gob.ar); respaldo: Portal de Datos Abiertos (CC BY 4.0)",
    "fuente_texto": "Instituto Nacional de Estadística y Censos (INDEC)",
    "rango": [
     0,
@@ -8154,8 +8484,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "serie_ipc_divisiones.csv#B#Noroeste#indice"
+    },
+    {
      "fuente": "datosgob",
-     "id": "147.3_IBIENESNOA_DICI_T_14"
+     "id": "147.3_IBIENESNOA_DICI_T_14",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -8166,7 +8501,7 @@
     "IPC",
     "bienes y servicios"
    ],
-   "licencia": "Licencia abierta del Portal de Datos Abiertos (CC BY 4.0)",
+   "licencia": "Datos públicos del INDEC (cuadros publicados en indec.gob.ar); respaldo: Portal de Datos Abiertos (CC BY 4.0)",
    "fuente_texto": "Instituto Nacional de Estadística y Censos (INDEC)",
    "rango": [
     0,
@@ -8192,8 +8527,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "serie_ipc_divisiones.csv#B#Cuyo#indice"
+    },
+    {
      "fuente": "datosgob",
-     "id": "147.3_IBIENESUYO_DICI_T_15"
+     "id": "147.3_IBIENESUYO_DICI_T_15",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -8204,7 +8544,7 @@
     "IPC",
     "bienes y servicios"
    ],
-   "licencia": "Licencia abierta del Portal de Datos Abiertos (CC BY 4.0)",
+   "licencia": "Datos públicos del INDEC (cuadros publicados en indec.gob.ar); respaldo: Portal de Datos Abiertos (CC BY 4.0)",
    "fuente_texto": "Instituto Nacional de Estadística y Censos (INDEC)",
    "rango": [
     0,
@@ -8230,8 +8570,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "serie_ipc_divisiones.csv#B#Patagonia#indice"
+    },
+    {
      "fuente": "datosgob",
-     "id": "147.3_IBIENESNIA_DICI_T_20"
+     "id": "147.3_IBIENESNIA_DICI_T_20",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -8242,7 +8587,7 @@
     "IPC",
     "bienes y servicios"
    ],
-   "licencia": "Licencia abierta del Portal de Datos Abiertos (CC BY 4.0)",
+   "licencia": "Datos públicos del INDEC (cuadros publicados en indec.gob.ar); respaldo: Portal de Datos Abiertos (CC BY 4.0)",
    "fuente_texto": "Instituto Nacional de Estadística y Censos (INDEC)",
    "rango": [
     0,
@@ -8268,8 +8613,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "serie_ipc_divisiones.csv#B#Nacional#indice"
+    },
+    {
      "fuente": "datosgob",
-     "id": "147.3_IBIENESNAL_DICI_T_19"
+     "id": "147.3_IBIENESNAL_DICI_T_19",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -8280,7 +8630,7 @@
     "IPC",
     "bienes y servicios"
    ],
-   "licencia": "Licencia abierta del Portal de Datos Abiertos (CC BY 4.0)",
+   "licencia": "Datos públicos del INDEC (cuadros publicados en indec.gob.ar); respaldo: Portal de Datos Abiertos (CC BY 4.0)",
    "fuente_texto": "Instituto Nacional de Estadística y Censos (INDEC)",
    "rango": [
     0,
@@ -8306,8 +8656,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "serie_ipc_divisiones.csv#S#GBA#indice"
+    },
+    {
      "fuente": "datosgob",
-     "id": "147.3_ISERVICGBA_DICI_T_17"
+     "id": "147.3_ISERVICGBA_DICI_T_17",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -8318,7 +8673,7 @@
     "IPC",
     "bienes y servicios"
    ],
-   "licencia": "Licencia abierta del Portal de Datos Abiertos (CC BY 4.0)",
+   "licencia": "Datos públicos del INDEC (cuadros publicados en indec.gob.ar); respaldo: Portal de Datos Abiertos (CC BY 4.0)",
    "fuente_texto": "Instituto Nacional de Estadística y Censos (INDEC)",
    "rango": [
     0,
@@ -8344,8 +8699,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "serie_ipc_divisiones.csv#S#Pampeana#indice"
+    },
+    {
      "fuente": "datosgob",
-     "id": "147.3_ISERVICANA_DICI_T_22"
+     "id": "147.3_ISERVICANA_DICI_T_22",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -8356,7 +8716,7 @@
     "IPC",
     "bienes y servicios"
    ],
-   "licencia": "Licencia abierta del Portal de Datos Abiertos (CC BY 4.0)",
+   "licencia": "Datos públicos del INDEC (cuadros publicados en indec.gob.ar); respaldo: Portal de Datos Abiertos (CC BY 4.0)",
    "fuente_texto": "Instituto Nacional de Estadística y Censos (INDEC)",
    "rango": [
     0,
@@ -8382,8 +8742,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "serie_ipc_divisiones.csv#S#Noreste#indice"
+    },
+    {
      "fuente": "datosgob",
-     "id": "147.3_ISERVICNEA_DICI_T_17"
+     "id": "147.3_ISERVICNEA_DICI_T_17",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -8394,7 +8759,7 @@
     "IPC",
     "bienes y servicios"
    ],
-   "licencia": "Licencia abierta del Portal de Datos Abiertos (CC BY 4.0)",
+   "licencia": "Datos públicos del INDEC (cuadros publicados en indec.gob.ar); respaldo: Portal de Datos Abiertos (CC BY 4.0)",
    "fuente_texto": "Instituto Nacional de Estadística y Censos (INDEC)",
    "rango": [
     0,
@@ -8420,8 +8785,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "serie_ipc_divisiones.csv#S#Noroeste#indice"
+    },
+    {
      "fuente": "datosgob",
-     "id": "147.3_ISERVICNOA_DICI_T_17"
+     "id": "147.3_ISERVICNOA_DICI_T_17",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -8432,7 +8802,7 @@
     "IPC",
     "bienes y servicios"
    ],
-   "licencia": "Licencia abierta del Portal de Datos Abiertos (CC BY 4.0)",
+   "licencia": "Datos públicos del INDEC (cuadros publicados en indec.gob.ar); respaldo: Portal de Datos Abiertos (CC BY 4.0)",
    "fuente_texto": "Instituto Nacional de Estadística y Censos (INDEC)",
    "rango": [
     0,
@@ -8458,8 +8828,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "serie_ipc_divisiones.csv#S#Cuyo#indice"
+    },
+    {
      "fuente": "datosgob",
-     "id": "147.3_ISERVICUYO_DICI_T_18"
+     "id": "147.3_ISERVICUYO_DICI_T_18",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -8470,7 +8845,7 @@
     "IPC",
     "bienes y servicios"
    ],
-   "licencia": "Licencia abierta del Portal de Datos Abiertos (CC BY 4.0)",
+   "licencia": "Datos públicos del INDEC (cuadros publicados en indec.gob.ar); respaldo: Portal de Datos Abiertos (CC BY 4.0)",
    "fuente_texto": "Instituto Nacional de Estadística y Censos (INDEC)",
    "rango": [
     0,
@@ -8496,8 +8871,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "serie_ipc_divisiones.csv#S#Patagonia#indice"
+    },
+    {
      "fuente": "datosgob",
-     "id": "147.3_ISERVICNIA_DICI_T_23"
+     "id": "147.3_ISERVICNIA_DICI_T_23",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -8508,7 +8888,7 @@
     "IPC",
     "bienes y servicios"
    ],
-   "licencia": "Licencia abierta del Portal de Datos Abiertos (CC BY 4.0)",
+   "licencia": "Datos públicos del INDEC (cuadros publicados en indec.gob.ar); respaldo: Portal de Datos Abiertos (CC BY 4.0)",
    "fuente_texto": "Instituto Nacional de Estadística y Censos (INDEC)",
    "rango": [
     0,
@@ -8534,8 +8914,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "serie_ipc_divisiones.csv#S#Nacional#indice"
+    },
+    {
      "fuente": "datosgob",
-     "id": "147.3_ISERVICNAL_DICI_T_22"
+     "id": "147.3_ISERVICNAL_DICI_T_22",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -8546,7 +8931,7 @@
     "IPC",
     "bienes y servicios"
    ],
-   "licencia": "Licencia abierta del Portal de Datos Abiertos (CC BY 4.0)",
+   "licencia": "Datos públicos del INDEC (cuadros publicados en indec.gob.ar); respaldo: Portal de Datos Abiertos (CC BY 4.0)",
    "fuente_texto": "Instituto Nacional de Estadística y Censos (INDEC)",
    "rango": [
     0,

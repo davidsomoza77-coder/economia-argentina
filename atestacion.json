@@ -1,11 +1,11 @@
 {
  "tipo": "atestacion-tecnica-v1",
- "generado": "2026-12-21T16:46:02",
- "paquete_id": "7988410cceecb71f3c56",
- "sha256_manifiesto": "131bfed2c0350a3992d8b204da7f5adc4339e4e7081138f9e04b95cde3cd8ff5",
+ "generado": "2026-12-21T17:25:33",
+ "paquete_id": "b42ab76b2779bc68394e",
+ "sha256_manifiesto": "53bc51d7bdedab4118ca5d9685e727174bcd0d5ed58aa21997be2fa0fb576d4a",
  "release_datos": "20261221T160926",
  "id_datos": "a20737019a0faff0e204",
- "sha256_inventario": "06b8d193c84fea12eebe0c750843d8099055a01cd92fe9383610404952b0f9b0",
+ "sha256_inventario": "d0567b4e4fb383ce188adb9e356d118ec950af425d19b42cd572d1e5d598bd13",
  "alcance": "completo",
  "estado": "aprobado",
  "aprobado": true,
@@ -279,6 +279,13 @@
   },
   {
    "flujo": "pruebas",
+   "control": "batería INDEC directo con respaldo de datos.gob.ar: código 0, sin fallas y completa",
+   "ok": true,
+   "detalle": "código 0, 21 pasaron (mínimo 21), 0 fallaron",
+   "degradado": false
+  },
+  {
+   "flujo": "pruebas",
    "control": "batería Rev23 contrato común: código 0, sin fallas y completa",
    "ok": true,
    "detalle": "código 0, 10 pasaron (mínimo 10), 0 fallaron",
@@ -337,7 +344,7 @@
    "flujo": "pruebas",
    "control": "los totales coinciden con las baterías",
    "ok": true,
-   "detalle": "totales 1403/0, baterías 1403/0",
+   "detalle": "totales 1424/0, baterías 1424/0",
    "degradado": false
   },
   {
@@ -356,11 +363,11 @@
   }
  ],
  "huellas_software": {
-  "codigo": "98a40ae4ad7ffaa8",
-  "configuracion": "16a5996bd9ca8133",
-  "catalogo": "fb6dfb6c14dd0567",
+  "codigo": "99a7be48abd3707d",
+  "configuracion": "5edf19c9d3174d30",
+  "catalogo": "255b98d457a5b752",
   "motor": "1fc4289e1300ba14",
-  "interfaz": "d3c060edbe45e204"
+  "interfaz": "1e1521f7a703cfe7"
  },
  "historial": {
   "dias_observados": 3,

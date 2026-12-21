@@ -1,6 +1,7 @@
 # Actualización diaria de las series de ECONOMÍA Argentina.
-# La corrida programada solo corre si la variable del repositorio ECOARG_PROGRAMACION_APROBADA vale "si": es una decisión del
-# responsable, separada de la evaluación técnica, y no depende de ningún contador de días (revisión 10). A mano corre siempre.
+# La corrida programada está habilitada por decisión del responsable (21/12/2026). Se pausa poniendo la variable del
+# repositorio ECOARG_PROGRAMACION_PAUSADA en "si"; la evaluación técnica es aparte y no depende de ningún contador de días
+# (revisión 10). A mano corre siempre.
 # Cada componente (datos, ARIMA, VECM, paquete y despliegue) registra su código 0/1/2 y el paso final arma el estado integral:
 # si algo quedó degradado o falló, el trabajo termina en error con el detalle en el resumen (revisión 10, punto 108).
 # Revisión 11, punto 117: primero se sella el artefacto (evidencia, inventario de contenido y manifiesto, al final) y se verifica;
@@ -37,7 +38,7 @@ permissions:
 
 jobs:
   actualizar:
-    if: github.event_name == 'workflow_dispatch' || vars.ECOARG_PROGRAMACION_APROBADA == 'si'
+    if: github.event_name == 'workflow_dispatch' || vars.ECOARG_PROGRAMACION_PAUSADA != 'si'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:

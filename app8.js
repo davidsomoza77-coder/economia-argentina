@@ -91,7 +91,7 @@ const regs = () => {
   return R;
 };
 const FREQ = { M: "Mensual", T: "Trimestral", D: "Diaria" };
-const ORG = { datosgob: "datos.gob.ar", bcra: "BCRA", bcracamb: "BCRA", argdatos: "ArgentinaDatos", fred: "FRED (Reserva Federal de St. Louis)" };
+const ORG = { indec: "INDEC", datosgob: "datos.gob.ar", bcra: "BCRA", bcracamb: "BCRA", argdatos: "ArgentinaDatos", fred: "FRED (Reserva Federal de St. Louis)" };
 // sinónimos de uso habitual para el buscador (revisión 14): se buscan por nombre, sinónimo o fuente
 const SIN = [[/\bmep\b/i, "dolar bolsa mep"], [/contado con liqui|\bccl\b/i, "ccl cable contado con liquidacion"], [/mayorista|a3500/i, "dolar oficial tipo de cambio mayorista a3500"], [/\bipc\b|precios al consumidor/i, "inflacion precios ipc"],
   [/\bemae\b/i, "actividad economica pbi mensual"], [/badlar/i, "tasa plazo fijo mayorista"], [/reservas/i, "reservas bcra dolares"], [/riesgo pa|embi/i, "riesgo pais embi spread"], [/salario/i, "sueldos remuneraciones"], [/desocup/i, "desempleo"], [/\bblue\b|informal/i, "dolar blue paralelo"]];

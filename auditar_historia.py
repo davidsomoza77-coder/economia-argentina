@@ -18,7 +18,7 @@ explicar bloquea el release (lo usa actualizar_datos.py antes de publicar) y su 
 
 Uso: python auditar_historia.py CARPETA_BASE ARCHIVO_DATA_JS [CORRIDA] [--series a,b,c] [--salida informe.json]
 """
-import calendar, datetime as dt, glob, json, os, subprocess, sys
+import calendar, datetime as dt, glob, io, json, os, subprocess, sys
 import pandas as pd
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -44,6 +44,51 @@ def habiles(t):
     return len(pd.bdate_range(dt.date(y, m, 1), dt.date(y, m, calendar.monthrange(y, m)[1])))
 
 
+MESES_ES = {m: i + 1 for i, m in enumerate(["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"])}
+
+
+def obs_indec(crudos, id_, extracto):
+    """Observaciones de un archivo del INDEC guardado en crudos/indec/_archivos, leído de forma independiente del actualizador.
+    Verifica la huella del archivo contra la que anotó el extracto de la serie."""
+    archivo, *resto = id_.split("#")
+    ruta = os.path.join(crudos, "indec", "_archivos", extracto.get("crudo") or "")
+    if not extracto.get("crudo") or not os.path.exists(ruta):
+        raise ValueError(f"falta el archivo del INDEC {extracto.get('crudo')}")
+    b = open(ruta, "rb").read()
+    import hashlib
+    if hashlib.sha256(b).hexdigest() != extracto.get("sha256_archivo"):
+        raise ValueError(f"el archivo del INDEC {extracto.get('crudo')} no coincide con su huella")
+    if archivo == "serie_ipc_divisiones.csv":
+        codigo, region, campo = resto
+        t = pd.read_csv(io.BytesIO(b), sep=";", decimal=",", encoding="latin1", dtype={"Codigo": str, "Periodo": str})
+        t = t[(t["Codigo"].str.strip() == codigo) & (t["Region"].str.strip() == region)].copy()
+        t["Indice_IPC"] = pd.to_numeric(t["Indice_IPC"], errors="coerce")
+        t = t.dropna(subset=["Indice_IPC"]).sort_values("Periodo")
+        fechas = pd.to_datetime(t["Periodo"].str.strip(), format="%Y%m")
+        serie = pd.Series(t["Indice_IPC"].values, index=fechas)
+        if campo == "vm":
+            mes = serie.index.year * 12 + serie.index.month
+            serie = (serie / serie.shift(1) - 1) * 100
+            serie = serie[pd.Series(mes, index=serie.index).diff() == 1]
+        return [(str(d)[:10], float(v)) for d, v in serie.items() if pd.notna(v)]
+    t = pd.read_excel(io.BytesIO(b), sheet_name=0, header=None)
+    enc = [i for i in range(10) if str(t.iloc[i, 0]).strip().lower().startswith("período")][0]
+    cab = [str(x) for x in t.iloc[enc]]
+    clave = resto[0]
+    if archivo == "sh_emae_mensual_base2004.xls":
+        palabra = {"original": "original", "desestacionalizada": "desestacionalizada", "tendencia": "tendencia"}[clave]
+        j = [k for k, x in enumerate(cab) if "índice" in x.lower() and palabra in x.lower()][0]
+    else:
+        j = [k for k, x in enumerate(cab) if (x.strip().startswith(clave + " ") or x.strip().startswith(clave + "-")) or (clave == "impuestos" and x.lower().startswith("impuestos netos"))][0]
+    cuerpo = t.iloc[enc + 1:, [0, 1, j]].copy()
+    cuerpo.columns = ["anio", "mes", "v"]
+    cuerpo["anio"] = pd.to_numeric(cuerpo["anio"].astype(str).str.extract(r"((?:19|20)\d\d)")[0], errors="coerce").ffill()
+    cuerpo["mes"] = cuerpo["mes"].astype(str).str.strip().str.lower().str.rstrip("*").str.strip().map(MESES_ES)
+    cuerpo["v"] = pd.to_numeric(cuerpo["v"], errors="coerce")
+    cuerpo = cuerpo.dropna()
+    return [(f"{int(a)}-{int(m):02d}-01", float(v)) for a, m, v in cuerpo.itertuples(index=False)]
+
+
 def obs_de_crudos(crudos, rid, clave, src):
     if rid == "ultima":  # reconstrucción sin conexión: los crudos de la última corrida guardada de esa serie (como hace el actualizador)
         metas = sorted(glob.glob(os.path.join(crudos, src["fuente"], clave, "*.meta.json")))
@@ -67,6 +112,9 @@ def obs_de_crudos(crudos, rid, clave, src):
             continue
         txt = open(f, encoding="utf-8").read()
         if not txt.strip():
+            continue
+        if src["fuente"] == "indec":  # se vuelve a leer el archivo completo del INDEC, con pandas y sin el lector del actualizador
+            obs += obs_indec(crudos, src["id"], json.loads(txt))
             continue
         if txt.lstrip().startswith(("{", "[")):
             j = json.loads(txt)

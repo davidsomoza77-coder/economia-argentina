@@ -31,7 +31,9 @@ def leer_crudos(clave, src):
         b = open(f, "rb").read(); meta = json.load(open(f.rsplit(".", 1)[0] + ".meta.json", encoding="utf-8")) if os.path.exists(f.rsplit(".", 1)[0] + ".meta.json") else {}
         ok = hashlib.sha256(b).hexdigest() == meta.get("sha256")
         ev.append({"archivo": os.path.relpath(f, base), "url": meta.get("url"), "estado": meta.get("estado_http"), "bytes": len(b), "sha256": hashlib.sha256(b).hexdigest(), "huella_coincide": ok, "consultado": meta.get("consulta")})
-        if src["fuente"] == "datosgob":
+        if src["fuente"] == "indec":  # extracto por serie del archivo del INDEC (el archivo completo queda en crudos/indec/_archivos)
+            obs += [(x[0], x[1]) for x in json.loads(b)["pares"]]
+        elif src["fuente"] == "datosgob":
             obs += [(r[0], r[1]) for r in json.loads(b)["data"]]
         elif src["fuente"] == "bcra":
             obs += [(x["fecha"], x["valor"]) for x in json.loads(b)["results"][0]["detalle"]]
@@ -51,7 +53,10 @@ def leer_crudos(clave, src):
 filas = []
 for l in reg:
     k, c = l["serie"], cat[l["serie"]]
-    src = c["fuentes"][-1] if (l.get("hasta") and len(c["fuentes"]) > 1) else c["fuentes"][0]
+    if any(x.get("respaldo") for x in c["fuentes"][1:]):  # principal con respaldo: la que efectivamente respondió en esta corrida
+        src = next((x for x in c["fuentes"] if any(not f.endswith(".meta.json") for f in glob.glob(os.path.join(base, "crudos", x["fuente"], k, f"{rid}_{x['fuente']}_*")))), c["fuentes"][0])
+    else:
+        src = c["fuentes"][-1] if (l.get("hasta") and len(c["fuentes"]) > 1) else c["fuentes"][0]
     fila = {"serie": k, "resultado": l["resultado"], "motivo": l.get("motivo"), "fuentes": [f"{x['fuente']}:{x['id']}" for x in c["fuentes"]]}
     try:
         s, ev = leer_crudos(k, src)

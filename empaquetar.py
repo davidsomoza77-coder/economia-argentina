@@ -34,6 +34,8 @@ REQUERIDOS = ["index.html", "data.js", "catalogo.js", "manifiesto_datos.js", "ca
 
 REQUERIDOS += ["resultados_comunes.js", "app20.js", "tests/test_rev23.js", "tests/test_rev23_seguridad.py", "tests/test_rev23_ui.py", "LEEME_Rev23_experimental.md"]
 
+REQUERIDOS += ["fuentes_indec.py", "tests/test_indec.py", "tests/datos_indec/sh_emae_mensual_base2004.xls", "tests/datos_indec/sh_emae_actividad_base2004.xls"]
+
 REQUERIDOS += ["tests/test_rev24.js", "tests/test_rev24_eph.py", "tests/test_rev24_ui.py", "LEEME_Rev24_experimental.md"]
 
 def sha_bytes(b):
