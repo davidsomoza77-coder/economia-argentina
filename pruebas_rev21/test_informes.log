@@ -1,0 +1,26 @@
+119/120 · informe retrospectivo 2022
+  ok    2022: el último IPC informado es el de dic-2022 (5,12%) y ninguna cifra principal es posterior
+  ok    2022: cada valor del Resumen con respaldo es una fórmula a Datos (37 indicadores; el informe v23 tenía 0)
+  ok    2022: LibreOffice recalcula las 195 fórmulas (Resumen, Tablero y transformaciones en Datos) con el mismo resultado que el valor guardado
+  ok    2022: las comparaciones sin dato quedan en NA con su causa (sin números fijos)
+  ok    Datos: período visible y filas de apoyo rotuladas (24 meses antes de la ventana), con fechas reales
+  ok    gráficos editables: leen la hoja Datos y solo el rango visible
+  ok    Excel: hojas Tablero, Resumen, Gráficos, Datos, Econometría, Metodología y Fuentes
+  ok    Excel: filtros en el Resumen, encabezados congelados y formato condicional documentado en el Tablero
+  ok    2022: los modelos estimados hasta 2026 quedan afuera con su causa en el Excel
+112/126 · informe de coyuntura vigente
+  ok    el PDF es válido (qpdf --check)
+  ok    el PDF muestra cada cifra de las tablas con el mismo valor que el Excel y el modelo
+  ok    el PDF lleva la fecha de corte y el release en el encabezado de cada página interior
+  ok    portada funcional: indicadores destacados y resumen ejecutivo en la primera página
+  ok    sin páginas casi vacías: todas menos la última con 30 líneas o más ([46, 45, 44, 58, 54, 62, 56, 66, 56])
+  ok    coyuntura: LibreOffice recalcula las 217 fórmulas sin diferencias
+  ok    reproducible: con los mismos datos y la misma hora el modelo y los archivos son idénticos
+  ok    tiempo de exportación del informe de coyuntura: modelo 163 ms, PDF 44 ms, Excel 16 ms (menos de 10 s)
+126 · plantilla con 1 y 8 secciones
+  ok    una sección: PDF de 3 páginas, sin páginas casi vacías salvo la última ([32, 49, 51])
+  ok    dos ejes elegidos: un gráfico con eje derecho rotulado en el PDF y en el Excel
+  ok    ocho secciones: 11 páginas, ninguna casi vacía salvo la última ([46, 57, 47, 58, 54, 62, 41, 44, 59, 66, 56])
+  ok    Excel abre en LibreOffice con gráficos (conversión a PDF)
+
+21 pasaron, 0 fallaron.

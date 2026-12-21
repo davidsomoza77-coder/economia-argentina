@@ -1,0 +1,69 @@
+  ok    esquemas.js es exactamente el que se genera de motor/esquemas.json (una sola fuente para Python y la página)
+  ok    113 · ARIMA infm: cumple el contrato v2 y su huella coincide
+  ok    113 · ARIMA infnuc: cumple el contrato v2 y su huella coincide
+  ok    113 · ARIMA emae: cumple el contrato v2 y su huella coincide
+  ok    113 · ARIMA ipi: cumple el contrato v2 y su huella coincide
+  ok    113 · ARIMA expo: cumple el contrato v2 y su huella coincide
+  ok    113 · ARIMA badlar: cumple el contrato v2 y su huella coincide
+  ok    113 · ARIMA pibr: cumple el contrato v2 y su huella coincide
+  ok    113 · ARIMA desoc: cumple el contrato v2 y su huella coincide
+  ok    115 · VECM ccl_mep: cumple el contrato y su huella coincide
+  ok    115 · VECM tasas: cumple el contrato y su huella coincide
+  ok    115 · VECM ppp: cumple el contrato y su huella coincide
+  ok    115 · VECM dinero: cumple el contrato y su huella coincide
+  ok    113 · con la huella original se rechaza: error estándar a 12.345
+  ok    113 · con la huella original se rechaza: RMSE del modelo a cero
+  ok    113 · con la huella original se rechaza: valor p de un parámetro
+  ok    113 · con la huella original se rechaza: Jarque-Bera
+  ok    113 · con la huella original se rechaza: un candidato de la selección
+  ok    113 · con la huella original se rechaza: una celda de los registros
+  ok    113 · con la huella original se rechaza: el código exportado
+  ok    113 · con la huella original se rechaza: la versión de statsmodels
+  ok    114 · eliminar la comparación con el ingenuo se rechaza con su ruta
+  ok    114 · un RMSE que no sale de los registros se rechaza aunque tenga el tipo correcto
+  ok    113 · un error estándar alterado se detecta por la huella
+  ok    113 · un resultado del contrato v1 se rechaza de forma visible y pide recalcularlo
+  ok    113 · un resultado publicable sin huella se rechaza
+  ok    113 · los metadatos operativos declarados no cambian la huella
+  ok    113 · el orden de las claves no cambia la huella
+  ok    114 · un Ljung-Box no calculable con su causa (y sin cifras) es un resultado válido
+  ok    114 · un no calculable con un valor p inventado se rechaza
+  ok    114 · un Diebold-Mariano no calculable con su causa es válido
+  ok    114 · se rechaza con la ruta del campo: un número como texto
+  ok    114 · se rechaza con la ruta del campo: un nulo en el pronóstico
+  ok    114 · se rechaza con la ruta del campo: NaN en un parámetro
+  ok    114 · se rechaza con la ruta del campo: infinito en el AIC
+  ok    114 · se rechaza con la ruta del campo: un horizonte decimal
+  ok    114 · se rechaza con la ruta del campo: un valor p negativo
+  ok    114 · se rechaza con la ruta del campo: un MAE negativo
+  ok    114 · se rechaza con la ruta del campo: una lista en lugar de un objeto
+  ok    114 · se rechaza con la ruta del campo: un campo extra
+  ok    114 · se rechaza con la ruta del campo: un orden fuera de rango
+  ok    114 · coherencia entre métricas, registros y dimensiones: por_estado que no suma
+  ok    114 · coherencia entre métricas, registros y dimensiones: n de la comparación
+  ok    114 · coherencia entre métricas, registros y dimensiones: horizontes distintos
+  ok    114 · coherencia entre métricas, registros y dimensiones: un parámetro AR de más
+  ok    114 · coherencia entre métricas, registros y dimensiones: un período del pronóstico repetido
+  ok    114 · coherencia entre métricas, registros y dimensiones: faltantes que no cierran
+  ok    114 · borrar cualquier campo de los cuatro resultados base se rechaza (1482 campos)
+  ok    115 · VECM: se rechaza límites invertidos
+  ok    115 · VECM: se rechaza una variable eliminada del pronóstico
+  ok    115 · VECM: se rechaza α con una fila de menos
+  ok    115 · VECM: se rechaza Γ con una columna de menos
+  ok    115 · VECM: se rechaza rango igual a K
+  ok    115 · VECM: se rechaza NaN en β
+  ok    115 · VECM: se rechaza fecha duplicada
+  ok    115 · VECM: se rechaza un período de más en la media
+  ok    115 · un resultado exploratorio con un pronóstico inventado se rechaza
+  ok    115 · un exploratorio con coeficientes estimados no coincide con su orientación
+  ok    115 · un exploratorio sin estimaciones es un resultado válido
+  ok    113 · 4019 mutaciones de todos los campos sustantivos con la huella original: ninguna se acepta
+  (4019 mutaciones en Python en 7.7 s)
+  ok    113 · vectores comunes: misma serialización canónica en Python y JavaScript (fechas, decimales, NA, orden de claves, Unicode)
+  ok    113 · el orden de las claves no cambia la serialización (Python y JavaScript)
+  ok    113 · 12 y 12.0 se serializan igual; −0 como 0; 2⁵³ + 1 con el mismo redondeo
+  ok    113 · las cuatro bases tienen la misma huella en Python y JavaScript y ninguna da error
+  ok    113 a 115 · paridad: JavaScript da exactamente los mismos errores que Python en 4026 mutaciones
+  (paridad en JavaScript en 18.1 s)
+
+65 pasaron, 0 fallaron

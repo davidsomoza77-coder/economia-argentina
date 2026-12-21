@@ -1,0 +1,55 @@
+110 · seguridad del servicio local
+  ok    capacidades: sin token solo dice que existe; con token informa motores, límites e identidad de datos
+  ok    escucha solo en 127.0.0.1
+  ok    token equivocado o ausente: 401
+  ok    origen no permitido: 403; origen local permitido con CORS explícito
+176 · sitio público autorizado de forma explícita
+  ok    176 · con el origen exacto autorizado, el sitio publicado se conecta (CORS explícito); otro github.io, un dominio que lo imita y un token inválido se rechazan
+  ok    176 · sin autorizarlo, el sitio publicado no se conecta (por defecto solo orígenes locales)
+  ok    176 · un origen con ruta, barra final, comodín o http remoto no se acepta como autorizado
+  ok    encabezado Host ajeno (rebinding de DNS): 403
+  ok    pedido previo (CORS) con red privada permitido solo para el origen local
+  ok    cuerpo demasiado grande: 413; tipo de contenido equivocado: 415; JSON roto: 400
+  ok    entradas inválidas (tipo desconocido, campos extra, rutas, más de 4 variables, rango fuera de lugar) se rechazan con su detalle antes de encolar
+110 · ejecución, paridad y estados
+  ok    paridad UI/CLI (ARIMA): misma especificación, mismo orden, coeficientes, AIC/BIC, pronósticos y huella del resultado
+  ok    paridad UI/CLI (VECM): α, β, Γ, pronóstico y huella coinciden
+  ok    resultado no listo: 409 y trabajo inexistente: 404
+  ok    límite de tiempo: el trabajo termina en fallo con su causa y sin resultado
+  ok    concurrencia: un trabajo por vez y cola acotada (el pedido que no entra recibe 429)
+  ok    cancelación: un trabajo corriendo y uno en cola quedan cancelados, sin resultado
+  ok    resultado obsoleto: si los datos publicados cambian durante la estimación, el resultado no se entrega
+  ok    caché por insumos, especificación y versión: el segundo pedido igual sale de la caché
+110 · cliente de la página (servicio.js en Node)
+  ok    cliente: sin servicio informa cómo arrancarlo; rechaza direcciones que no son de esta computadora y un token equivocado
+  ok    cliente: estima un VECM con el servicio, lo valida (contrato y huella) y verifica su vigencia contra los datos de la página
+  ok    cliente: cancelar desde la página detiene el trabajo
+129 · esquemas de solicitud: validación antes de encolar
+  ok    400 estructurado (ruta y motivo) para mes 99, booleanos, decimales, orígenes negativos, ventana desconocida, fecha numérica, fechas invertidas, órdenes y textos fuera de límite
+  ok    422 cuando los datos no permiten estimar (muestra corta, faltantes sin política, serie inexistente, tramo común corto), sin crear trabajos
+  ok    fuzz de 220 solicitudes con tipos, faltantes, fechas, tamaños y extremos: ningún 500 ([202, 400, 422, 429]) y ninguna inválida crea un trabajo
+  ok    la página valida igual que el motor (mismos casos rechazados y aceptados en JavaScript y en Python)
+130 · revalidación al entregar
+  ok    si cambió una serie usada después de terminar: 409 obsoleto; el histórico sale identificado y nunca como vigente; un cambio ajeno no lo invalida
+  ok    archivo truncado después de terminar: 409 dañado, sin entregar contenido
+  ok    un resultado que sale de la caché también se revalida al entregar
+  ok    capacidades informan las solicitudes versionadas y si el límite de memoria es efectivo en este sistema
+133 · ciclo de vida: límites, vencimiento, cuota, cancelación y reinicio
+  ok    reinicio limpio: se borran los temporales de servicios muertos y se conservan los de procesos vivos
+  ok    100 trabajos fallidos (señal, salida rota, código 2): quedan 20 terminados (máximo 20), 0 archivos temporales y la memoria crece 0 MB
+  ok    vencimiento: con TTL cumplido se borran los trabajos terminados no guardados
+  ok    cancelar mata el grupo de procesos completo (sin huérfanos) y borra los archivos del trabajo
+  ok    cierre controlado: borra el directorio temporal del servicio
+  ok    cuota de la caché: se borran las entradas menos usadas hasta la cuota y no se tocan otros archivos
+109 · Johansen y VECM configurables
+  ok    rango 0 sintético (tres paseos independientes): VAR en primeras diferencias, sin VECM
+  ok    rango intermedio sintético (K = 3, una relación): rango 1 y VECM
+  ok    rango completo sintético (series estacionarias): VAR en niveles, sin VECM
+  ok    contraste con statsmodels: α, β, Γ, pronóstico e intervalos coinciden con un VECM estimado directamente
+  ok    resultados sintéticos: cumplen el contrato del VECM (dimensiones, intervalos, rango) y la huella
+  ok    elegir el rango no fuerza un VECM: con órdenes mixtos queda exploratorio; con justificación escrita se estima y la justificación queda en el resultado
+  ok    reproduce los 4 ejemplos publicados con la especificación configurable (huella de insumos, rango, α)
+  ok    códigos de fallo: especificaciones inválidas y series inexistentes terminan con código 2 y su causa
+  ok    línea de comandos: exporta el resultado y el script, y el script corre (contraste y VECM)
+
+45 pasaron, 0 fallaron.

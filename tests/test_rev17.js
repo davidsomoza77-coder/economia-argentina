@@ -1,0 +1,26 @@
+// Pruebas independientes de la compilación experimental; no requieren red.
+const fs=require('fs'),path=require('path'),vm=require('vm'),assert=require('assert');
+const ctx={console,Math,Date,JSON,Number,String,Array,Object,Map,Set,Intl,TextEncoder,crypto:require('crypto').webcrypto,Uint8Array,Uint32Array,DataView,ArrayBuffer,RegExp,Promise,Error,TypeError};ctx.window=ctx;vm.createContext(ctx);
+for(const f of ['data.js','catalogo.js','datos_meta.js','manifiesto_datos.js','eph_series.js','core.js','core2.js','core3.js','core4.js','core5.js','core6.js','core7.js','busqueda.js','esquemas.js','contrato.js','informes.js','registro.js','asistente.js','empresas.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'..',f),'utf8'),ctx,{filename:f});
+const E=ctx.ECO,SR=E.buildSeries(ctx.ECO_DATA),ids=E.registrarEPH(SR,ctx.EPH_SERIES),cat=E.catalogoSeries(SR,ctx.ECO_DATA,ctx.ECO_CAT),X={SR,CAT:ctx.ECO_CAT,DATA:ctx.ECO_DATA,META:ctx.ECO_META,MANIF:ctx.ECO_MANIF};let ok=0,fail=0;
+const T=(n,f)=>{try{assert(f(),n);console.log('ok',n);ok++}catch(e){console.log('FALLA',n,e.message);fail++}};
+for(const [q,k] of [['dolar bolsa','mep'],['dolar bolza','mep'],['inflasión','infm'],['riegso pais','embi'],['pbi','pib']])T('182: '+q+' → '+k,()=>E.buscar(cat,q,5).some(r=>r.key===k)&& (q==='pbi'?E.buscar(cat,q,1)[0].key==='pib':true));
+T('198: sin coincidencias',()=>E.buscar(cat,'inexistentexyz').length===0);
+T('Biblioteca: ISLM y Solou',()=>E.buscar([{key:'islm',nombre:'IS-LM'},{key:'sol',nombre:'Solow'}],'islm',1)[0].key==='islm'&&E.buscar([{key:'sol',nombre:'Solow'}],'solou',1)[0].key==='sol');
+T('EPH: ocho series, valores solo en cierre trimestral',()=>ids.length===8&&ids.every(k=>SR.S[k].f==='T'&&SR.S[k].v.every((v,i)=>v===null||SR.idx[i]%3===2)));
+const q=E.aTrimestral('infm',SR,ctx.ECO_CAT);T('EPH: IPC trimestral compone los tres meses',()=>q.regla==='comp'&&q.v.every((v,i)=>v===null||Math.abs(v-(SR.S.infm.v.slice(i-2,i+1).reduce((a,b)=>a*(1+b/100),1)-1)*100)<1e-9));
+const r=E.tsReg({idx:SR.idx,S:{y:SR.S.eph_ag_des,x:{...SR.S.infm,v:q.v,f:'T'}}},{y:'y',x:['x'],from:E.mi('2017-01'),to:SR.idx.at(-1),lags:0,se:'hac'});
+T('EPH: regresión de frecuencia común y coeficiente por covarianza independiente',()=>{if(r.err||r.step!==3||r.n!==38)return false;const x=r.X.map(a=>a[1]),y=r.yv,mx=x.reduce((a,b)=>a+b)/x.length,my=y.reduce((a,b)=>a+b)/y.length,b=x.reduce((a,v,i)=>a+(v-mx)*(y[i]-my),0)/x.reduce((a,v)=>a+(v-mx)**2,0);return Math.abs(r.b[1]-b)<1e-10});
+T('EPH: mezcla nativa bloqueada',()=>!!E.tsReg(SR,{y:'eph_ag_des',x:['infm'],from:0,to:99999,lags:0,se:'hac'}).err);
+T('203: brecha de diferentes fechas no se calcula',()=>E.brechaComparable({venta:1700,fecha:'2026-12-16'},{venta:1600,fecha:'2026-12-14'})===null);
+T('203: mismo día',()=>Math.abs(E.brechaComparable({venta:1700,fecha:'2026-12-16'},{venta:1600,fecha:'2026-12-16'})-6.25)<1e-9);
+const C={dolar:{base:'2026-12-14',casas:{blue:{d:[0,1],v:[1500,1600]}}}};
+T('210: sin fecha no desplaza cierre',()=>E.ultimoDolar(C,'blue',{venta:9999,fecha:null}).venta===1600);
+T('205: cambio usa fecha del cierre mostrado',()=>Math.abs(E.variacionDia(C,'blue',E.ultimoDolar(C,'blue',null)).var-(1600/1500-1)*100)<1e-9);
+T('211: fin de mes',()=>E.rangoDesde('2026-03-31','1M')==='2026-02-28');
+T('212: mediana de cuatro acciones',()=>E.resumenPanel([['A',10,1],['B',10,3],['C',10,5],['D',10,7],['E',10,null]]).mediana===4);
+T('184: escala ARS declarada',()=>E.escalaARS('pesos')===1&&E.escalaARS('miles de pesos')===1000&&E.escalaARS('millones de pesos')===1000000&&E.escalaARS('otra')===null);
+T('199: período explícito',()=>{let a=E.planificarReglas('inflación noviembre 2026',X).pasos[0].argumentos;return a.desde==='2026-11'&&a.hasta==='2026-11'});
+T('200: dólar bolsa no se confunde con mayorista',()=>E.planificarReglas('dólar bolsa',X).pasos[0].argumentos.id==='mep');
+T('201: acumulación no se sustituye por una tasa mensual',()=>E.planificarReglas('inflación acumulada desde enero 2026',X).pasos[0].herramienta==='acumular_ipc');
+console.log(`${ok} pasaron, ${fail} fallaron`);process.exit(fail?1:0);

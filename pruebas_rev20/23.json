@@ -1,0 +1,13 @@
+{
+  "id": 23,
+  "suite": "Rev17 interfaz",
+  "comando": [
+    "/opt/pyvenv/bin/python",
+    "tests/test_rev17_ui.py"
+  ],
+  "codigo": 0,
+  "estado": "recorrido sin contador",
+  "conteo": null,
+  "segundos": 11.6,
+  "log": "23_test_rev17_ui.log"
+}

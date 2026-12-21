@@ -1,0 +1,16 @@
+{
+  "id": 14,
+  "suite": "aprobación técnica y publicación",
+  "comando": [
+    "/opt/pyvenv/bin/python",
+    "tests/test_operacion.py"
+  ],
+  "codigo": 0,
+  "estado": "completada",
+  "conteo": [
+    52,
+    0
+  ],
+  "segundos": 2.5,
+  "log": "14_test_operacion.log"
+}

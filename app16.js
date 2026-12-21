@@ -27,22 +27,8 @@ $("tsRegs").addEventListener("click", e => {
   const b = e.target.closest("[data-q]"); if (!b) return; const k = b.closest(".rg").dataset.k, sp = spec(); delete sp[k]; ponerSpec(sp);
   const i = $("tsX").querySelector(`input[value="${CSS.escape(k)}"]`); if (i) i.checked = false; reestimar(); pintarRegs();
 });
-let addRes = [], addSel = 0;
-const candidatos = () => [...$("tsX").querySelectorAll("input")].filter(i => !i.checked && SR.S[i.value]).map(i => i.value);
-function buscarReg() {
-  const t = norm($("tsAdd").value).split(/\s+/).filter(Boolean); if (!t.length) { $("tsAddRes").hidden = true; return; }
-  addRes = candidatos().filter(k => t.every(w => norm(SR.S[k].n + " " + k).includes(w))).slice(0, 10); addSel = 0;
-  $("tsAddRes").innerHTML = addRes.length ? addRes.map((k, i) => `<button type="button" data-a="${i}" class="${i ? "" : "on"}">${esc(SR.S[k].n)}<small>${esc(SR.S[k].u || "")}</small></button>`).join("") : '<p class="small mute" style="margin:8px 10px">Sin resultados.</p>';
-  $("tsAddRes").hidden = false;
-}
-const agregar = i => { const k = addRes[i]; if (!k) return; const c = $("tsX").querySelector(`input[value="${CSS.escape(k)}"]`); if (c) c.checked = true; $("tsAdd").value = ""; $("tsAddRes").hidden = true; reestimar(); pintarRegs(); };
-$("tsAdd").addEventListener("input", buscarReg);
-$("tsAdd").addEventListener("keydown", e => {
-  if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); addSel = Math.max(0, Math.min(addRes.length - 1, addSel + (e.key === "ArrowDown" ? 1 : -1))); $("tsAddRes").querySelectorAll("button").forEach((b, i) => b.classList.toggle("on", i === addSel)); }
-  else if (e.key === "Enter") { e.preventDefault(); agregar(addSel); } else if (e.key === "Escape") $("tsAddRes").hidden = true;
-});
-$("tsAddRes").addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (b) agregar(+b.dataset.a); });
-document.addEventListener("click", e => { if (!e.target.closest("#tsAdd, #tsAddRes")) $("tsAddRes").hidden = true; });
+const candidatos = () => [...$("tsX").querySelectorAll("input")].filter(i => !i.checked && i.value!==$("tsY").value && SR.S[i.value]).map(i => ({key:i.value,nombre:SR.S[i.value].n,unidad:SR.S[i.value].u,fuente:SR.S[i.value].src?.fuente,detalle:[SR.S[i.value].f==="T"?"Trimestral":"Mensual",SR.S[i.value].u,SR.S[i.value].src?.fuente].filter(Boolean).join(" · ")}));
+E.sugerencias($("tsAdd"),candidatos,x=>{const c=$("tsX").querySelector(`input[value="${CSS.escape(x.key)}"]`);if(c)c.checked=true;reestimar();pintarRegs();},{panel:$("tsAddRes")});
 for (const id of ["tsX", "tsPreset", "tsXt", "tsL"]) $(id).addEventListener(id === "tsL" ? "input" : "change", pintarRegs);
 const tsOrig = A.ECOR.ts; A.ECOR.ts = () => { pintarRegs(); tsOrig(); };
 pintarRegs();
@@ -146,15 +132,15 @@ pintarRegs();
   const pintarSel = () => {
     const t = norm($("modQ").value).split(/\s+/).filter(Boolean), cur = $("modSel").value || (sub.querySelector('[aria-pressed="true"]') || {}).dataset?.v || "sim";
     const ok = m => t.every(w => norm(m.t + " " + G[m.g] + " " + m.f[0] + " " + m.f[1]).includes(w)), por = new Map();
-    M.filter(m => ok(m) || m.v === cur).forEach(m => { if (!por.has(m.g)) por.set(m.g, []); por.get(m.g).push(m); });
+    M.forEach(m => { if (!por.has(m.g)) por.set(m.g, []); por.get(m.g).push(m); });
     $("modSel").innerHTML = [...por].map(([g, l]) => `<optgroup label="${esc(G[g])}">` + l.map(m => `<option value="${m.v}">${esc(m.t)}</option>`).join("") + "</optgroup>").join("");
     $("modSel").value = cur;
   };
   const pintarFicha = v => { const m = M.find(x => x.v === v); if (!m) return; const n = NAT[m.f[2]];
-    ficha.innerHTML = `<p><span class="et">${esc(G[m.g])}</span><span class="sello ${n[1]}">${esc(n[0])}</span></p><p><b>Pregunta:</b> ${esc(m.f[0])}</p>${m.f[1] ? `<p class="small mute">Referencia: ${esc(m.f[1])}</p>` : ""}`; };
+    ficha.innerHTML = `<p><span class="et">${esc(G[m.g])}</span><span class="sello ${n[1]}">${esc(n[0])}</span></p><p><b>Pregunta:</b> ${esc(m.f[0])}</p><div class="modelo-pasos">${m.v==="sim"?'<span><b>1. Datos de referencia</b><small>REM del BCRA y traspaso estimado</small></span><span><b>2. Supuestos</b><small>Shock y parámetros editables</small></span><span><b>3. Resultado</b><small>Simulación condicional, no pronóstico</small></span>':m.v==="deu"?'<span><b>Datos iniciales</b><small>Deuda publicada y resultado fiscal calculado (ver período y calidad)</small></span><span><b>Supuestos</b><small>Trayectoria de tasas y crecimiento</small></span><span><b>Resultado</b><small>Proyección condicional</small></span>':'<span><b>Parámetros teóricos</b><small>Valores elegidos por el usuario</small></span><span><b>Resultado del modelo</b><small>No es una observación de Argentina</small></span>'}</div>${m.f[1] ? `<details><summary class="small">Referencia metodológica</summary><p class="small mute">${esc(m.f[1])}</p></details>` : ""}`; };
   const abrir = v => { const m = M.find(x => x.v === v); if (!m) return; const gb = grp.querySelector(`[data-g="${m.g}"]`); if (gb.getAttribute("aria-pressed") !== "true") gb.click(); const b = sub.querySelector(`[data-v="${v}"]`); if (b.getAttribute("aria-pressed") !== "true") b.click(); $("modSel").value = v; pintarFicha(v); };
   A.abrirModelo = v => { location.hash = "#modelos"; setTimeout(() => abrir(v), 0); };
-  $("modQ").addEventListener("input", pintarSel);
+  E.sugerencias($("modQ"),()=>M.map(m=>({key:m.v,nombre:m.t,categoria:G[m.g],alias:m.f[1]+" "+m.f[0]+(m.v==="islm"?" ISLM IS LM":""),detalle:G[m.g]+" · "+NAT[m.f[2]][0]})),m=>abrir(m.key));
   $("modSel").addEventListener("change", () => abrir($("modSel").value));
   sub.addEventListener("click", () => setTimeout(() => { const b = sub.querySelector('[aria-pressed="true"]'); if (b) { if ($("modSel").value !== b.dataset.v) pintarSel(); $("modSel").value = b.dataset.v; pintarFicha(b.dataset.v); } }, 0));
   pintarSel(); pintarFicha($("modSel").value);
@@ -187,13 +173,13 @@ pintarRegs();
     const r = CAT.get(k); if (!r) return { estado: "No disponible", periodo: "No disponible", frecuencia: "", fuente: "" };
     const deps = (r.dep ? [].concat(r.dep) : []).filter(d => SR.S[d] && SR.S[d].raw).map(d => SR.S[d].raw);
     const fuente = r.derivada ? (deps.length ? "calculado con " + [...new Set(deps.map(fuenteRaw))].join(" y ") : "calculado por la plataforma") : fuenteRaw(r.raw);
-    const estado = r.imp ? "Estimado" : r.parcial ? "Parcial" : r.derivada ? "Calculado" : "Publicado";
-    return { estado, periodo: r.f === "T" ? E.labQ(r.hasta - 1) : E.lab(r.hasta), frecuencia: r.f === "T" ? "trimestral" : "mensual", fuente, parcial: r.parcial };
+    const i=SR.idx.indexOf(r.hasta); const fiscal=/^(rprimp|rfinp|intp|ivap|ganp|dexp|aporp|recp|pib|pibusd|pibpc|pibpcp|pibpcr)$/.test(k); const estimado=fiscal&&[0,3,6,9].some(j=>E.PIB_EST?.[i-j]); const parcial=r.parcial&&r.parcial.per===Math.floor(r.hasta/12)+"-"+String(r.hasta%12+1).padStart(2,"0"); const estado = estimado||r.imp ? "Estimado" : parcial ? "Parcial" : r.derivada ? "Calculado" : "Publicado";
+    return { estado, periodo: r.f === "T" ? E.labQ(r.hasta - 1) : E.lab(r.hasta), frecuencia: r.f === "T" ? "trimestral" : "mensual", fuente, parcial: r.parcial, estimado };
   };
-  const pie = k => { const f = A.fichaIndicador(k); return `<div class="pie" data-k="${esc(k)}">${esc(f.periodo)} · ${esc(f.frecuencia)} · ${esc(f.fuente)} · <b>${esc(f.estado)}</b></div>`; };
+  const pie = k => { const f = A.fichaIndicador(k); const p=f.parcial; const n=window.ECO_CAT?.[k]?.parcial?.n; return `<div class="pie" data-k="${esc(k)}"><b>${esc(f.estado)}</b> · ${esc(f.periodo)}${p&&f.estado!=="Parcial"?`<small>Parcial posterior ${esc(p.per)}: ${esc(String(p.v))} · corte ${esc(String(p.corte||"sin fecha"))} · ${Number.isInteger(n)?n+" observaciones":"N no disponible"}</small>`:""}${f.estimado?"<small>Incluye PIB estimado; no es un cociente definitivo.</small>":""}<details><summary>Fuente y frecuencia</summary>${esc(f.frecuencia)} · ${esc(f.fuente)}</details><button type="button" class="lnk" data-indicador="${esc(k)}">Ver serie</button></div>`; };
   const CLAVES = ["infm", "tc", "badlar", "embi", "res", "emaea", "desoc", "rprimp"];
   const coy = A.OBR.coy;
-  A.OBR.coy = () => { coy(); $("coyTiles").querySelectorAll(".tile").forEach((t, i) => { if (CLAVES[i] && !t.querySelector(".pie")) t.insertAdjacentHTML("beforeend", pie(CLAVES[i])); }); };
+  A.OBR.coy = () => { coy(); $("coyTiles").querySelectorAll(".tile").forEach((t, i) => { if (CLAVES[i] && !t.querySelector(".pie")) t.insertAdjacentHTML("beforeend", pie(CLAVES[i])); }); const el=$("coyTiles"); el.querySelectorAll("[data-indicador]").forEach(b=>b.onclick=()=>A.abrirSerie(b.dataset.indicador)); let notice=$("rev21Publicaciones"); if(!notice){notice=document.createElement("details");notice.id="rev21Publicaciones";notice.className="msg warn";el.before(notice);}const pubs=[["infm","2026-11","IPC noviembre 2026 (INDEC, publicado el 15/12)"],["emaea","2026-09","EMAE septiembre 2026 (INDEC; titular serie original)"],["ipia","2026-10","IPI octubre 2026 (INDEC; titular serie original)"]].filter(([k,per])=>(CAT.get(k)?.hasta??-1)<E.mi(per));notice.hidden=!pubs.length;notice.innerHTML="<summary>"+(pubs.length===1?"1 publicación oficial reciente todavía no incorporada":pubs.length+" publicaciones oficiales recientes todavía no incorporadas")+"</summary><ul>"+pubs.map(([k,per,n])=>"<li>"+esc(n)+" · todavía no figura en la fuente de datos que usa la plataforma; se suma cuando aparezca.</li>").join("")+"</ul><a href=\"https://www.indec.gob.ar/indec/Portada\" target=\"_blank\" rel=\"noopener noreferrer\">Consultar INDEC</a>"; };
   const rel = String((window.ECO_META || {}).release || ""), mm = rel.match(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})/);
   const relTxt = mm ? `${mm[3]}/${mm[2]}/${mm[1]} ${mm[4]}:${mm[5]} UTC` : "sin release";
   const fd = document.querySelector("#barra .top p");

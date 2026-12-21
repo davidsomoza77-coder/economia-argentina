@@ -16,7 +16,7 @@ Cada parte se valida por separado; si falla, conserva la última foto válida co
 Uso: python actualizar_cotizaciones.py [--simular DIR] [--ahora AAAA-MM-DDTHH:MM] [--archivo mercado.js] [--cotizaciones cotizaciones.js]
 Código de salida: 0 todo actualizado o sin rueda nueva, 1 alguna parte conserva la foto anterior, 2 ninguna parte con dato válido.
 """
-import datetime as dt, json, os, sys
+import datetime as dt, json, os, sys, math
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -36,7 +36,7 @@ PANEL = ["ALUA", "BBAR", "BMA", "BYMA", "CEPU", "COME", "CRES", "CVH", "EDN", "G
 ADRS = {"GGAL": "Grupo Financiero Galicia", "YPF": "YPF", "PAM": "Pampa Energía", "BMA": "Banco Macro", "BBAR": "BBVA Argentina",
         "SUPV": "Grupo Supervielle", "CEPU": "Central Puerto", "EDN": "Edenor", "TEO": "Telecom Argentina", "TGS": "Transportadora de Gas del Sur",
         "LOMA": "Loma Negra", "CRESY": "Cresud", "IRS": "IRSA"}
-HORA_ADR = dt.time(18, 30)  # Nueva York cierra a las 18 de Buenos Aires
+from motor.calendario_ny import poscierre  # horario local de Nueva York; contempla DST
 DIAS_ACCIONES = 760  # unos tres años de ruedas para el gráfico histórico
 
 
@@ -116,22 +116,25 @@ def d30360(a, b):
 def metricas(b, precio, liq):
     """TIR efectiva anual (base 365), duration de Macaulay y modificada, valor técnico, paridad y residual a la liquidación."""
     F = [f for f in flujos(b) if f[0] > liq]
-    if not F or not precio or precio <= 0:
+    if not F or not isinstance(precio,(int,float)) or not math.isfinite(precio) or precio <= 0:
         return None
     sig = F[0][0]; ant = dt.date(sig.year - (sig.month == 1), 7 if sig.month == 1 else 1, b["dia_pago"])
     res = F[0][3]; corrido = res * _tasa(b, sig) / 100 * d30360(ant, liq) / 360; vt = res + corrido
     cf = [((d - liq).days / 365, c + a) for d, c, a, _ in F]
-    if precio >= sum(v for _, v in cf):
-        return None  # pagar más que la suma de los flujos implica una TIR negativa: el precio no es válido
-    pv = lambda y: sum(v / (1 + y) ** t for t, v in cf)  # noqa: E731
-    lo, hi = -0.9, 5.0
-    if not (pv(hi) < precio < pv(lo)):
-        return None
+    # Resolver en log(1+TIR): permite rendimientos nulos y negativos sin cruzar -100%.
+    pv_log = lambda z: sum(v * math.exp(max(-745, min(709, -z*t))) for t,v in cf)
+    lo, hi = -1.0, 1.0
+    while pv_log(lo)<precio and lo>-1024: lo*=2
+    while pv_log(hi)>precio and hi<1024: hi*=2
+    if not pv_log(hi)<=precio<=pv_log(lo): return None
     for _ in range(200):
-        m = (lo + hi) / 2
-        lo, hi = (m, hi) if pv(m) > precio else (lo, m)
-    y = (lo + hi) / 2
-    mac = sum(t * v / (1 + y) ** t for t, v in cf) / precio
+        m=(lo+hi)/2
+        lo,hi=(m,hi) if pv_log(m)>precio else (lo,m)
+    try: y=math.expm1((lo+hi)/2)
+    except OverflowError: return None
+    if not math.isfinite(y) or y<=-1: return None
+    mac = sum(t * v * math.exp(max(-745,min(709,-(lo+hi)/2*t))) for t, v in cf) / precio
+    if not math.isfinite(mac) or abs(pv_log(math.log1p(y))/precio-1)>1e-7: return None
     return {"tir": y * 100, "mac": mac, "md": mac / (1 + y), "vt": vt, "paridad": precio / vt * 100, "residual": res, "corrido": corrido,
             "proximo_pago": sig.isoformat(), "vencimiento": F[-1][0].isoformat()}
 
@@ -150,7 +153,7 @@ def historial_cierres(registros):
 def soberanos(cierres, tabla, cal, hoy, dias_hist=260):
     """cierres: {ticker: {fecha: precio}}. Devuelve (rueda, filas, historia, avisos). Solo entran los bonos con precio en la
     rueda más reciente común (no se mezclan fechas); la historia guarda la TIR diaria de cada bono para el gráfico."""
-    avisos = []; ult = {t: max(h) for t, h in cierres.items() if h}
+    avisos = []; cierres={t:{f:p for f,p in h.items() if isinstance(f,dt.date) and f<=hoy and isinstance(p,(int,float)) and not isinstance(p,bool) and math.isfinite(p) and p>0} for t,h in cierres.items()}; ult = {t: max(h) for t, h in cierres.items() if h}
     if not ult:
         return None, [], {}, ["ningún bono con precio y fecha"]
     rueda = max(f for f in ult.values() if f <= hoy)
@@ -190,22 +193,34 @@ def soberanos(cierres, tabla, cal, hoy, dias_hist=260):
 FACTORES = [2, 3, 4, 5, 10, 20, 25, 50, 100]
 
 
-def ajustar_divisiones(h, tol=0.05):
+def ajustar_divisiones(h, tol=0.05, confirmados=None):
     """Ajusta los cierres anteriores a un cambio en la cantidad de acciones (división o agrupamiento). Solo se ajusta si el salto
-    de un día coincide con un factor entero dentro del 5%; un salto grande que no coincide queda sin ajustar y se informa.
+    de un día está respaldado por confirmados[fecha] (factor documentado). Los saltos sin confirmar quedan sin ajustar y se informan.
     Devuelve (cierres ajustados, eventos [fecha, factor o None, variación del día en %])."""
-    fechas = sorted(h); adj = dict(h); eventos = []
+    fechas = sorted(h); adj = dict(h); eventos = []; confirmados = confirmados or {}
     for a, b in zip(fechas, fechas[1:]):
         r = h[b] / h[a]
-        if 0.6 <= r <= 1.6:
+        if 0.6 <= r <= 1.6 and b.isoformat() not in confirmados:
             continue
-        f = next((k for k in FACTORES if abs(r * k - 1) <= tol), None) or next((1 / k for k in FACTORES if abs(r / k - 1) <= tol), None)
+        # Un salto compatible no acredita el hecho societario. Solo se ajustan confirmaciones explícitas.
+        confirmado=confirmados.get(b.isoformat())
+        f=float(confirmado) if isinstance(confirmado,(int,float)) and not isinstance(confirmado,bool) and math.isfinite(confirmado) and confirmado>0 and confirmado!=1 else None
         eventos.append([b.isoformat(), None if f is None else (round(f) if f >= 1 else round(1 / f) * -1), round((r - 1) * 100, 1)])
         if f is not None:
             for d in fechas:
                 if d <= a:
                     adj[d] = adj[d] / f  # división k:1 → f = k; agrupamiento 1:k → f = 1/k
     return adj, eventos
+
+
+def cargar_eventos(ruta=None):
+    """Eventos societarios confirmados: {ticker: {fecha: factor}} desde motor/eventos_societarios.json."""
+    ruta = ruta or os.path.join(os.path.dirname(os.path.abspath(__file__)), "motor", "eventos_societarios.json")
+    try:
+        d = json.load(open(ruta, encoding="utf-8")).get("eventos", {})
+    except (OSError, ValueError):
+        return {}
+    return {t: {f: v.get("factor") for f, v in fs.items() if isinstance(v, dict)} for t, fs in d.items() if isinstance(fs, dict)}
 
 
 def acciones(cierres, ccl, hoy):
@@ -215,14 +230,20 @@ def acciones(cierres, ccl, hoy):
         return None, [], {}, [f"solo {len(ult)} acciones con precio"]
     rueda = max(f for f in ult.values() if f <= hoy)
     filas, hist, eventos = [], {}, []
+    conf = cargar_eventos()
     for t in PANEL:
-        h, ev = ajustar_divisiones(cierres.get(t) or {})
+        h, ev = ajustar_divisiones(cierres.get(t) or {}, confirmados=conf.get(t))
         for e in ev:
             eventos.append([t] + e)
         fechas = sorted(f for f in h if f <= hoy)
         if not fechas:
             continue
-        hist[t] = compactar([(f, h[f]) for f in fechas[-DIAS_ACCIONES:]], 4)
+        # v31: un salto sin confirmar no se ajusta con un factor supuesto; la historia del gráfico arranca en el salto
+        ventana = fechas[-DIAS_ACCIONES:]
+        corte = max((dt.date.fromisoformat(e[0]) for e in ev if e[1] is None and dt.date.fromisoformat(e[0]) > ventana[0]), default=None)
+        if corte:
+            avisos.append(f"{t}: salto de precio sin evento societario confirmado el {corte.strftime('%d/%m/%Y')}; la historia se muestra desde esa rueda")
+        hist[t] = compactar([(f, h[f]) for f in ventana if not corte or f >= corte], 4)
         if fechas[-1] != rueda:
             avisos.append(f"{t}: sin precio en la rueda del {rueda.strftime('%d/%m/%Y')}")
             continue
@@ -230,8 +251,11 @@ def acciones(cierres, ccl, hoy):
         hace = [f for f in fechas if f <= rueda - dt.timedelta(days=365)]
         p_anio = h[hace[-1]] if hace else None
         c = ccl.get(rueda)
-        filas.append([t, round(p, 4), None if not prev else round((p / prev - 1) * 100, 2), None if not p_anio else round((p / p_anio - 1) * 100, 1),
-                      None if not c else round(p / c, 4)])
+        sin_confirmar = [e[0] for e in ev if e[1] is None]
+        dia_dudoso=rueda.isoformat() in sin_confirmar
+        anio_dudoso=bool(hace) and any(hace[-1].isoformat()<f<=rueda.isoformat() for f in sin_confirmar)
+        filas.append([t, round(p, 4), None if not prev or dia_dudoso else round((p / prev - 1) * 100, 2), None if not p_anio or anio_dudoso else round((p / p_anio - 1) * 100, 1),
+                      None if not isinstance(c,(int,float)) or isinstance(c,bool) or not math.isfinite(c) or c<=0 else round(p / c, 4)])
     if len(filas) < 10:
         return None, [], hist, avisos + [f"solo {len(filas)} acciones con precio en la última rueda"]
     acciones.eventos = [e for e in eventos if e[1] >= (rueda - dt.timedelta(days=3 * 366)).isoformat()]
@@ -239,14 +263,15 @@ def acciones(cierres, ccl, hoy):
 
 
 def adrs_en_vivo(registros, ahora, cal):
-    if not cal.habil(ahora.date()) or ahora.time() < HORA_ADR:
+    rueda=poscierre(ahora)
+    if rueda is None:
         return None, []
     filas = []
     for r in registros if isinstance(registros, list) else []:
-        if isinstance(r, dict) and r.get("symbol") in ADRS and isinstance(r.get("c"), (int, float)) and r["c"] > 0 and (r.get("v") or 0) > 0:
+        if isinstance(r, dict) and r.get("symbol") in ADRS and isinstance(r.get("c"), (int, float)) and not isinstance(r["c"],bool) and math.isfinite(r["c"]) and r["c"] > 0 and isinstance(r.get("v"),(int,float)) and not isinstance(r["v"],bool) and math.isfinite(r["v"]) and r["v"] > 0:
             filas.append([r["symbol"], ADRS[r["symbol"]], round(float(r["c"]), 4), r.get("pct_change")])
     filas.sort(key=lambda r: r[0])
-    return (ahora.date(), filas) if len(filas) >= 5 else (None, [])
+    return (rueda, filas) if len(filas) >= 5 else (None, [])
 
 
 # ---------------------------------------------------------------- escritura
@@ -354,10 +379,10 @@ def main(argv):
         if rueda:
             M["adrs"] = {"rueda": rueda.isoformat(), "descarga": desc_tz, "filas": filas,
                          "fuente": f"último precio de la rueda del {rueda.strftime('%d/%m/%Y')} en Nueva York (data912.com, descargado a las {ahora.strftime('%H:%M')}, después del cierre; solo con volumen operado)"}
-            est["adrs"] = AM._estado(0, f"{len(filas)} ADR con volumen", rueda.isoformat(), desc, "asignada por la descarga poscierre", rueda.isoformat())
+            est["adrs"] = AM._estado(0, f"{len(filas)} ADR con volumen", rueda.isoformat(), desc, "inferida por descarga poscierre NY; fuente sin fecha", rueda.isoformat())
         else:
             ult = (M.get("adrs") or {}).get("rueda")
-            est["adrs"] = AM._estado(0, f"descarga fuera del horario poscierre o sin volumen: sigue la rueda del {ult}", None, desc, None, ult)
+            est["adrs"] = AM._estado(0, f"descarga fuera del horario poscierre NY o sin volumen: sigue la rueda del {ult}", None, desc, None, ult)
     except Exception as e:  # noqa: BLE001
         ult = (M.get("adrs") or {}).get("rueda")
         est["adrs"] = AM._estado(1 if ult else 2, str(e)[:200], None, desc, None, ult)

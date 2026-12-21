@@ -25,6 +25,7 @@ A.abrirAsistente = asAbrir;
 
 /* ---------- buscador global ---------- */
 const VISTAS = [];
+A.registrarVistaGlobal = v => { if(v && typeof v.t === "string" && typeof v.ir === "function" && !VISTAS.some(x=>x.t===v.t)) VISTAS.push(v); };
 for (const [sec, sub] of [["observatorio", "obsSub"], ["finanzas", "finSub"], ["microdatos", "mdSub"]]) {
   const secN = document.querySelector(`#nav a[href="#${sec}"]`).textContent;
   $(sub).querySelectorAll("button[data-v]").forEach(b => VISTAS.push({ t: b.textContent, d: secN, ir: () => { location.hash = "#" + sec; b.click(); } }));
@@ -37,7 +38,8 @@ let SERIES = E.catalogoSeries(SR, window.ECO_DATA, window.ECO_CAT).filter(r => r
 if (A.catalogo) A.catalogo.suscribir(() => { SERIES = E.catalogoSeries(SR, window.ECO_DATA, window.ECO_CAT).filter(r => r.key); if ($("gq") && $("gq").value.trim()) pintarRes(); });
 const abrirSerie = k => {
   location.hash = "#observatorio"; document.querySelector('#obsSub [data-v="cat"]').click();
-  const r = SERIES.find(x => x.key === k); $("xpQ").value = r ? r.nombre : k; $("xpQ").dispatchEvent(new Event("input"));
+  for(const id of ["xpCat","xpF","xpO"]) $(id).value=""; $("xpFav").checked=false;
+  const r = SERIES.find(x => x.key === k); $("xpQ").value = k; $("xpQ").dispatchEvent(new Event("input"));
   setTimeout(() => { const c = document.querySelector(`#xpTab [data-fi="${CSS.escape(k)}"]`); if (c) c.click(); }, 50);
 };
 A.abrirSerie = abrirSerie;
@@ -46,7 +48,7 @@ const pintarRes = () => {
   const q = norm($("gq").value).split(/\s+/).filter(Boolean);
   if (!q.length) { $("gqRes").hidden = true; return; }
   const ok = txt => q.every(w => norm(txt).includes(w));
-  const v = VISTAS.filter(x => ok(x.t + " " + x.d)).slice(0, 6), s = SERIES.filter(r => ok(r.nombre + " " + r.key + " " + (r.fuente || "") + " " + r.categoria)).slice(0, 10);
+  const v = E.buscar(VISTAS,$("gq").value,6), s = E.buscar(SERIES,$("gq").value,10);
   res = v.map(x => x.ir).concat(s.map(r => () => abrirSerie(r.key))); sel = res.length ? 0 : -1;
   $("gqRes").innerHTML = (v.length ? '<div class="gt">Vistas y modelos</div>' + v.map((x, i) => `<button role="option" data-i="${i}">${esc(x.t)}<small>${esc(x.d)}</small></button>`).join("") : "")
     + (s.length ? '<div class="gt">Series</div>' + s.map((r, i) => `<button role="option" data-i="${v.length + i}">${esc(r.nombre)}<small>${esc(r.unidad || "")} · ${esc(r.categoria)}</small></button>`).join("") : "")
@@ -65,18 +67,19 @@ document.addEventListener("click", e => { if (!e.target.closest(".gq")) $("gqRes
 
 /* ---------- Proyectos: espacio de trabajo (UX-47) ---------- */
 function espacio() {
-  const L = (() => { try { return JSON.parse(localStorage.getItem("ecoarg.proyectos.v1") || "[]"); } catch (e) { return []; } })();
+  const L = A.pjTrabajos?A.pjTrabajos():(()=>{try{return JSON.parse(localStorage.getItem("ecoarg.proyectos.v1")||"[]")}catch(e){return []}})();
   const MOD = { "#observatorio": "Coyuntura", "#finanzas": "Mercados y finanzas", "#econometria": "Econometría", "#microdatos": "Microdatos EPH", "#modelos": "Modelos y simulación", "#empresas": "Empresas" };
   $("wsPj").innerHTML = L.length ? L.map((p, i) => `<li><span><b>${esc(p.nombre)}</b> <span class="small mute">${esc(MOD[p.hash] || p.hash || "")} · ${esc(String(p.fecha).slice(0, 16).replace("T", " "))}</span></span><button class="btn alt" data-ws="${i}">Abrir</button></li>`).join("") : '<li class="mute small">Todavía no guardaste análisis.</li>';
   const emp = A.empresasGuardadas ? A.empresasGuardadas() : [];
-  $("wsEmp").innerHTML = emp.length ? emp.map(x => `<li><span><b>${esc(x.nombre)}</b> <span class="small mute">${esc(x.meses[0])} a ${esc(x.meses[x.meses.length - 1])}</span></span><a class="btn alt" href="#empresas">Ir a Empresas</a></li>`).join("") : '<li class="mute small">No hay presupuestos guardados.</li>';
+  $("wsEmp").innerHTML = emp.length ? emp.map(x => `<li><span><b>${esc(x.nombre)}</b> <span class="small mute">${esc(x.meses[0])} a ${esc(x.meses[x.meses.length - 1])}</span></span><button class="btn alt" type="button" data-wsemp="${esc(x.id)}">Abrir presupuesto</button></li>`).join("") : '<li class="mute small">No hay presupuestos guardados.</li>';
   const inf = (() => { try { return JSON.parse(localStorage.getItem("ecoarg.informe.v1") || "null"); } catch (e) { return null; } })();
   $("wsInf").textContent = inf && (inf.secciones || inf.indicadores) ? "Hay un informe personalizado guardado: «" + (inf.titulo || "sin título") + "»." : "No hay informes personalizados guardados.";
 }
 $("wsPj").addEventListener("click", e => {
   const b = e.target.closest("[data-ws]"); if (!b) return;
-  if (A.pjList) A.pjList(); const ab = document.querySelector(`#pjList [data-pj="${b.dataset.ws}"][data-a="abrir"]`); if (ab) ab.click();
+  const L=A.pjTrabajos?A.pjTrabajos():[];const p=L[+b.dataset.ws];if(p&&A.pjRestore){A.pjRestore(p).then(()=>{const aviso=document.createElement("p");aviso.className="msg";aviso.setAttribute("role","status");aviso.textContent=$("pjMsg").textContent;const sec=document.querySelector("main section:not([hidden])")||document.getElementById(location.hash.slice(1));if(sec){sec.querySelector(".aviso-restauracion")?.remove();aviso.classList.add("aviso-restauracion");sec.prepend(aviso);}}).catch(e=>alert("No se pudo abrir el análisis: "+e.message));}
 });
+$("wsEmp").addEventListener("click",e=>{const b=e.target.closest("[data-wsemp]");if(b&&A.abrirPresupuesto)A.abrirPresupuesto(b.dataset.wsemp);});
 $("wsPjAbrir").addEventListener("click", () => $("pjOpen").click());
 const pm = A.MODS.proyectos; A.MODS.proyectos = () => { if (pm) pm(); espacio(); };
 
@@ -149,7 +152,7 @@ function pintarEstado() {
     <tr><td>Mercado · curva CER</td><td>relevamiento manual</td><td>${sello("Carga manual", "supuesto")}</td><td>${esc(f(MK.fechaManual || MK.fechaBonos))}</td><td style="text-align:left">No se actualiza automáticamente.</td></tr>
     <tr><td>Econometría</td><td>motores de la plataforma</td><td>${motor}</td><td>${esc(META.release || "")}</td><td style="text-align:left">${mods}. Las estimaciones propias en Python requieren el servicio local.</td></tr>
     <tr><td>Microdatos EPH</td><td>INDEC</td><td>${sello("Publicado", "ok")}</td><td>${esc(EPHQ.length ? EPHQ[EPHQ.length - 1] : "2T2026")}</td><td style="text-align:left">${EPHQ.length ? "Bases individuales " + esc(EPHQ[0]) + " a " + esc(EPHQ[EPHQ.length - 1]) + " (" + EPHQ.length + " trimestres); " : ""}31 aglomerados urbanos, que no equivalen a la población nacional.</td></tr>
-    <tr><td>Publicación</td><td>GitHub Pages</td><td>${EST ? sello(EST.publicacion.codigo_despliegue === 0 ? "Paquete aprobado y verificado" : "Último despliegue con falla", EST.publicacion.codigo_despliegue === 0 ? "ok" : "aviso") : sello("Sin registro en esta copia", "supuesto")}</td><td>${EST ? esc(fechaHora(EST.publicacion.despliegue)) : "–"}</td><td style="text-align:left">${EST ? "Paquete " + esc(EST.publicacion.paquete || "") + "; verificación posterior: " + esc(typeof EST.publicacion.verificacion_posterior === "string" ? EST.publicacion.verificacion_posterior : "con divergencias") + "; la integridad del paquete no implica que cada mercado tenga una rueda reciente." : ""}</td></tr>
+    <tr><td>Publicación</td><td>GitHub Pages</td><td>${EST ? sello(EST.publicacion.codigo_despliegue === 0 ? "Último despliegue registrado: exitoso" : EST.publicacion.codigo_despliegue == null ? "Sin evidencia de despliegue" : "Último despliegue con falla", EST.publicacion.codigo_despliegue === 0 ? "ok" : "aviso") : sello("Sin registro en esta copia", "supuesto")}</td><td>${EST ? esc(fechaHora(EST.publicacion.despliegue)) : "–"}</td><td style="text-align:left">${EST ? "Candidato: " + esc(EST.publicacion.candidato || EST.publicacion.paquete || "sin identificar") + "; último paquete desplegado: " + esc(EST.publicacion.paquete_desplegado || "sin evidencia") + "; verificación posterior registrada: " + esc(typeof EST.publicacion.verificacion_posterior === "string" ? EST.publicacion.verificacion_posterior : "no disponible") + "; la integridad del paquete no implica que cada mercado tenga una rueda reciente." : ""}</td></tr>
     <tr><td>Incidentes</td><td>registro de corridas</td><td>${inc ? sello(inc.estado, inc.estado === "fallo" ? "aviso" : "supuesto") : sello(EST ? "Sin incidentes registrados" : "Sin registro", EST ? "ok" : "supuesto")}</td><td>${inc ? esc(fechaHora(inc.fecha)) : "–"}</td><td style="text-align:left">${inc ? esc(Object.entries(inc.causas || {}).map(([k, v]) => k + ": " + v).join("; ")) + ". Se conservó el último resultado válido." : ""}</td></tr>
   </tbody></table></div>
   <p class="small mute">${EST && EST.pruebas.total ? "Pruebas archivadas del " + esc(EST.pruebas.fecha) + ": " + EST.pruebas.total + " aprobadas y " + EST.pruebas.fallas + " fallidas. Son las del release, no una ejecución en este navegador." : ""}</p>`;

@@ -1,0 +1,11 @@
+ok capacidades públicas
+ok no-store y nosniff
+ok capacidades autenticadas
+ok token obligatorio
+ok token falso
+ok origen ajeno rechazado
+ok Host ajeno rechazado
+ok JSON inválido
+ok tipo de contenido inválido
+ok preflight de origen ajeno
+10 pasaron, 0 fallaron

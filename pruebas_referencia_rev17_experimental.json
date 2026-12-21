@@ -1,0 +1,53 @@
+{
+ "fecha": "2026-12-16T05:27",
+ "python": "3.13.5",
+ "suites": [
+  {
+   "suite": "cálculo JavaScript",
+   "pasaron": 301,
+   "fallaron": 0,
+   "codigo": 0
+  },
+  {
+   "suite": "empresas",
+   "pasaron": 47,
+   "fallaron": 0,
+   "codigo": 0
+  },
+  {
+   "suite": "asistente (incluye 60 casos)",
+   "pasaron": 17,
+   "fallaron": 0,
+   "codigo": 0
+  },
+  {
+   "suite": "cotizaciones JavaScript",
+   "pasaron": 23,
+   "fallaron": 0,
+   "codigo": 0
+  },
+  {
+   "suite": "cotizaciones Python",
+   "pasaron": 26,
+   "fallaron": 0,
+   "codigo": 0
+  },
+  {
+   "suite": "nuevos casos Rev17 experimental",
+   "pasaron": 21,
+   "fallaron": 0,
+   "codigo": 0
+  }
+ ],
+ "total_pasaron": 435,
+ "total_fallaron": 0,
+ "completo": false,
+ "huellas": {
+  "codigo": "879f5ad49fb764fc",
+  "configuracion": "2172a9209a2cc076",
+  "catalogo": "fb6dfb6c14dd0567",
+  "motor": "6872abb0c6bbf5f9",
+  "interfaz": "799a119c4607005b"
+ },
+ "nota": "Ejecución parcial local; la referencia v30 no es aprobación de esta compilación. Recorridos Chromium inline adicionales, ver registro."
+}

@@ -1,0 +1,16 @@
+{
+  "id": 2,
+  "suite": "paquete y manifiesto",
+  "comando": [
+    "/opt/pyvenv/bin/python",
+    "tests/test_paquete.py"
+  ],
+  "codigo": 0,
+  "estado": "completada",
+  "conteo": [
+    22,
+    0
+  ],
+  "segundos": 96.5,
+  "log": "02_test_paquete.log"
+}

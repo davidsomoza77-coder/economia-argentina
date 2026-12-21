@@ -4,11 +4,14 @@
 {
 const A = window.APP, { E, $, esc } = A;
 let ultimo = null, cancelado = false;
+const rutas=document.createElement("div");rutas.id="asRutas";rutas.className="rev18-actions";$("asOut").after(rutas);
+function mostrarRutas(r){rutas.replaceChildren();for(const e of r.evidencias||[]){if(e.error)continue;const dst=e.salida?.destino||({acumular_ipc:"observatorio",convertir_tna:"finanzas",simular_solow:"solow",estimar_mco:"econometria",generar_informe:"informes"})[e.herramienta];if(!dst)continue;const b=document.createElement("button");b.type="button";b.className="btn alt";b.textContent="Abrir "+({empresas:"Empresas",eph:"constructor EPH",solow:"Solow",ramsey:"Ramsey",observatorio:"Coyuntura",finanzas:"Mercados y finanzas",econometria:"Econometría",informes:"Informes"})[dst];b.onclick=()=>{if(A.asAbrir)A.asAbrir(dst,e);};rutas.append(b);}}
+
 const salida = (t, warn) => { const el = $("asOut"); el.hidden = !t; el.className = "msg" + (warn ? " warn" : " ok"); el.textContent = t || ""; };
 async function preguntar() {
   const q = $("asQ").value.trim();
   if (!q) { salida("Escribí una consulta.", true); return; }
-  cancelado = false; $("asIr").disabled = true; $("asCan").hidden = false; $("asInf").hidden = true; $("asEvBox").hidden = true;
+  cancelado = false; rutas.replaceChildren(); $("asIr").disabled = true; $("asCan").hidden = false; $("asInf").hidden = true; $("asEvBox").hidden = true;
   salida("Planificando y ejecutando con las herramientas de la plataforma…");
   try {
     const X = Object.assign(A.informeCtx(), { registro: E.registro, motorLocal: E.motorLocal, incluir_propios: false });
@@ -25,6 +28,7 @@ async function preguntar() {
       return window.confirm("El asistente va a " + desc + " con estos argumentos:\n\n" + JSON.stringify(p.argumentos, null, 1) + "\n\n¿Confirmás?");
     } });
     salida((r.aviso ? "Aviso: " + r.aviso + "\n\n" : "") + r.texto, r.estado === "error" || r.estado === "rechazo");
+    mostrarRutas(r);
     $("asEv").textContent = JSON.stringify({ planificador: r.modo, plan: r.plan, evidencias: r.evidencias }, null, 1);
     $("asEvBox").hidden = !(r.evidencias || []).length && !(r.plan || {}).pasos;
     ultimo = (r.informes || [])[r.informes ? r.informes.length - 1 : 0] || null;

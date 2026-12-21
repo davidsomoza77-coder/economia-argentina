@@ -12,7 +12,7 @@
   C.REGISTRO_VERSION = VERSION;
   const uuid = () => (typeof crypto !== "undefined" && crypto.randomUUID) ? crypto.randomUUID() : "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
   const ahora = () => new Date().toISOString().slice(0, 19);
-  const ESTADO = { arima: r => "pronóstico estadístico", vecm: r => r.modelo ? "estimación (VECM)" : "exploratorio", mco: r => "asociación estadística (MCO)", escenario: r => r.tipo === "causal" ? "impacto causal identificado" : r.tipo === "pronostico" ? "trayectoria estadística" : "escenario condicional (" + r.clase + ")" };
+  const ESTADO = { estimacion:r=>"instantánea "+r.naturaleza+" ("+r.metodo+"); vigencia no certificada", eph:r=>"asociación microeconométrica exploratoria ("+r.metodo+")", arima: r => "pronóstico estadístico", vecm: r => r.modelo ? "estimación (VECM)" : "exploratorio", mco: r => "asociación estadística (MCO)", escenario: r => r.tipo === "causal" ? "impacto causal identificado" : r.tipo === "pronostico" ? "trayectoria estadística" : "escenario condicional (" + r.clase + ")" };
 
   /* ---------- MCO: primer adaptador nuevo del registro, con el motor de regresión de la plataforma ---------- */
   C.estimarMco = async function (sp, SR, CAT) {
@@ -55,6 +55,8 @@
     } catch (e) { return { estado: "no verificable", texto: "No se pudo verificar: " + e.message }; }
   };
   C.vigenciaResultado = function (tipo, r, SR, CAT, extra) {
+    if(tipo==="estimacion")return Promise.resolve({estado:"no verificable",texto:"Instantánea íntegra; falta recalcular la huella de insumos para acreditar vigencia."});
+    if(tipo==="eph")return Promise.resolve(r.datos===window.ECO_MANIF?.id?{estado:"vigente",texto:"Coincide la identidad canónica del paquete de datos. No certifica diseño muestral."}:{estado:"obsoleto",texto:"Identidad de datos EPH distinta o no disponible."});
     if (tipo === "escenario") return Promise.resolve({ estado: "vigente", texto: "Escenario de empresa: no depende de los datos publicados (presupuesto " + String((r.presupuesto || {}).huella || "").slice(0, 12) + ")." });
     return tipo === "arima" ? C.vigenciaArima(r, SR, CAT, r.version_motor || ((extra || {}).LAB || {}).version_motor || "") : tipo === "vecm" ? C.vigenciaVecm(r, SR, CAT, (extra || {}).COINT || window.ECO_COINT || {}) : C.vigenciaMco(r, SR, CAT);
   };
@@ -63,13 +65,14 @@
   function memoria() {
     const tablas = { registros: new Map(), proyectos: new Map() };
     return { tipo: "memoria", async poner(t, v) { tablas[t].set(v.id, JSON.parse(JSON.stringify(v))); }, async leer(t, id) { const v = tablas[t].get(id); return v ? JSON.parse(JSON.stringify(v)) : null; },
-             async todos(t) { return Array.from(tablas[t].values()).map(v => JSON.parse(JSON.stringify(v))); }, async borrar(t, id) { tablas[t].delete(id); }, tablas };
+             async todos(t) { return Array.from(tablas[t].values()).map(v => JSON.parse(JSON.stringify(v))); }, async borrar(t, id) { tablas[t].delete(id); }, async lote(regs,p){const nuevos=regs.map(v=>JSON.parse(JSON.stringify(v))), proyecto=JSON.parse(JSON.stringify(p));if(nuevos.some(v=>tablas.registros.has(v.id))||tablas.proyectos.has(p.id))throw Error("conflicto concurrente");nuevos.forEach(v=>tablas.registros.set(v.id,v));tablas.proyectos.set(p.id,proyecto);}, tablas };
   }
   function indexedDB_() {
     let db = null;
     const abrir = () => db || (db = new Promise((ok, mal) => { const q = indexedDB.open("ecoarg", 1); q.onupgradeneeded = () => { const d = q.result; ["registros", "proyectos"].forEach(n => { if (!d.objectStoreNames.contains(n)) d.createObjectStore(n, { keyPath: "id" }); }); }; q.onsuccess = () => ok(q.result); q.onerror = () => mal(q.error); }));
-    const op = (t, modo, f) => abrir().then(d => new Promise((ok, mal) => { const tx = d.transaction(t, modo), s = tx.objectStore(t), q = f(s); tx.oncomplete = () => ok(q && q.result); tx.onerror = () => mal(tx.error); }));
-    return { tipo: "indexeddb", poner: (t, v) => op(t, "readwrite", s => s.put(v)), leer: (t, id) => op(t, "readonly", s => s.get(id)).then(v => v || null), todos: t => op(t, "readonly", s => s.getAll()), borrar: (t, id) => op(t, "readwrite", s => s.delete(id)) };
+    const op = (t, modo, f) => abrir().then(d => new Promise((ok, mal) => { const tx = d.transaction(t, modo), s = tx.objectStore(t), q = f(s); tx.oncomplete = () => ok(q && q.result); tx.onerror = () => mal(tx.error); tx.onabort = () => mal(tx.error || Error("transacción abortada")); }));
+    const lote=(regs,p)=>abrir().then(d=>new Promise((ok,mal)=>{const tx=d.transaction(["registros","proyectos"],"readwrite");tx.oncomplete=()=>ok();tx.onabort=()=>mal(tx.error||Error("importación abortada"));try{for(const r of regs)tx.objectStore("registros").add(r);tx.objectStore("proyectos").add(p);}catch(e){tx.abort();mal(e);}}));
+    return { tipo: "indexeddb", lote, poner: (t, v) => op(t, "readwrite", s => s.put(v)), leer: (t, id) => op(t, "readonly", s => s.get(id)).then(v => v || null), todos: t => op(t, "readonly", s => s.getAll()), borrar: (t, id) => op(t, "readwrite", s => s.delete(id)) };
   }
 
   const huellaRegistro = rec => C.sha32(C.canon({ registro: rec.registro, id: rec.id, tipo: rec.tipo, creado: rec.creado, contenido: rec.contenido }));
@@ -88,7 +91,7 @@
       const sp = rec.contenido.especificacion || {}, res = rec.contenido.resultado || {}, ks = [].concat(sp.serie || [], res.serie || [], sp.y || [], sp.x || [], (sp.variables || []).map(v => v.serie));
       const fx = sp.formula ? (String(sp.formula).match(/[A-Za-z_][A-Za-z0-9_]*/g) || []) : [];
       if (rec.tipo === "escenario" || res.privado === true) return true;  // el presupuesto de una empresa es privado
-      return ks.concat(fx).some(k => { const S = SR && SR.S[k]; return (S && (S.propia || S.csv)) || /^csv[:_]/.test(k); });
+      return res.privado === true || ks.concat(fx).some(k => { const S = SR && SR.S[k]; return (S && (S.propia || S.csv)) || /^csv[:_]/.test(k); });
     };
     const R = {
       backend: B.tipo,
@@ -98,7 +101,7 @@
         const mot = await C.verificarContrato(resultado, tipo, true);
         if (mot.length) throw new Error("no se guarda: el resultado no cumple su contrato (" + mot.slice(0, 2).join("; ") + ")");
         const rec = { registro: VERSION, id: uuid(), tipo, creado: ahora(),
-          contenido: { especificacion: resultado.especificacion || resultado.escenario || null, resultado, huella_insumos: resultado.huella_insumos || (resultado.presupuesto && resultado.presupuesto.huella) || null, huella_resultado: resultado.huella_resultado,
+          contenido: { ...(C.resultadoComun ? { comun:C.resultadoComun(tipo,resultado) } : {}), especificacion: resultado.especificacion || resultado.spec || resultado.escenario || null, resultado, huella_insumos: resultado.huella_insumos || (resultado.presupuesto && resultado.presupuesto.huella) || null, huella_resultado: resultado.huella_resultado,
                        version_motor: resultado.version_motor || (resultado.versiones && "statsmodels " + resultado.versiones.statsmodels) || null,
                        datos: { id_datos: extra.id_datos || ((typeof window !== "undefined" && window.ECO_MANIF) || {}).id || null, release: extra.release || ((typeof window !== "undefined" && window.ECO_META) || {}).release || null },
                        origen: extra.origen || "importado", autenticacion: "no autenticado: la huella prueba que el contenido no cambió, no quién lo calculó",
@@ -143,21 +146,21 @@
       /* Importa un paquete: cada registro tiene que ser íntegro y cumplir su contrato; un id existente con otro contenido no se
          sobrescribe. */
       async importarProyecto(paq) {
-        if (!paq || paq.paquete !== PAQUETE || !paq.proyecto || paq.proyecto.proyecto !== PROYECTO) throw new Error("no es un paquete de proyecto de ECONOMÍA Argentina");
-        const informe = { importados: [], repetidos: [], rechazados: [], conflictos: [] };
-        for (const rec of paq.registros || []) {
-          const ok = rec && rec.registro === VERSION && (await huellaRegistro(rec)) === rec.huella_registro && !(await C.verificarContrato(rec.contenido.resultado, rec.tipo, true)).length;
-          if (!ok) { informe.rechazados.push(rec && rec.id); continue; }
-          const ya = await B.leer("registros", rec.id);
-          if (ya && ya.huella_registro === rec.huella_registro) { informe.repetidos.push(rec.id); continue; }
-          if (ya) { informe.conflictos.push(rec.id); continue; }
-          await B.poner("registros", rec); informe.importados.push(rec.id);
+        const idOk=id=>typeof id==='string'&&id.length>0&&id.length<=200;
+        if (!paq || paq.paquete !== PAQUETE || !paq.proyecto || paq.proyecto.proyecto !== PROYECTO || !idOk(paq.proyecto.id) || typeof paq.proyecto.nombre!=='string' || !Array.isArray(paq.proyecto.registros) || !paq.proyecto.registros.every(idOk) || !Array.isArray(paq.registros) || (paq.proyecto.historial!=null&&!Array.isArray(paq.proyecto.historial)) || (paq.proyecto.informes!=null&&!Array.isArray(paq.proyecto.informes))) throw new Error("no es un paquete de proyecto válido");
+        const informe = { importados: [], repetidos: [], rechazados: [], conflictos: [] }, pendientes=[], vistos=new Set(), permitidos=new Set(), refs=new Set(paq.proyecto.registros);
+        for (const rec of paq.registros) {
+          let ok=false;try{ok=rec&&idOk(rec.id)&&refs.has(rec.id)&&!vistos.has(rec.id)&&rec.registro===VERSION&&rec.contenido&&(await huellaRegistro(rec))===rec.huella_registro&&!(await C.verificarContrato(rec.contenido.resultado,rec.tipo,true)).length;}catch(e){}
+          if(!ok){informe.rechazados.push(rec?.id??null);continue;}vistos.add(rec.id);
+          const ya=await B.leer("registros",rec.id);
+          if(ya&&ya.huella_registro===rec.huella_registro){informe.repetidos.push(rec.id);permitidos.add(rec.id);continue;}
+          if(ya){informe.conflictos.push(rec.id);continue;}pendientes.push(rec);permitidos.add(rec.id);
         }
-        const p = Object.assign({}, paq.proyecto, { registros: paq.proyecto.registros.filter(id => !informe.rechazados.includes(id)), historial: (paq.proyecto.historial || []).concat([{ fecha: ahora(), accion: "importado" }]) });
-        const ya = await B.leer("proyectos", p.id);
-        if (ya) p.id = uuid();
-        await B.poner("proyectos", p);
-        return Object.assign(informe, { proyecto: p.id });
+        const p=Object.assign({},paq.proyecto,{registros:[...refs].filter(id=>permitidos.has(id)),historial:(paq.proyecto.historial||[]).concat([{fecha:ahora(),accion:"importado"}])});
+        if(await B.leer("proyectos",p.id))p.id=uuid();
+        if(typeof B.lote!=="function")throw Error("el almacenamiento no admite importaciones atómicas");
+        await B.lote(pendientes,p);informe.importados=pendientes.map(r=>r.id);
+        return Object.assign(informe,{proyecto:p.id});
       }
     };
     return R;

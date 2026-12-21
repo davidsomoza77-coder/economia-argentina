@@ -1,0 +1,18 @@
+{
+  "id": 8,
+  "suite": "servicio local y VECM configurable",
+  "comando": [
+    "/opt/pyvenv/bin/python",
+    "-W",
+    "ignore",
+    "tests/test_servicio.py"
+  ],
+  "codigo": 0,
+  "estado": "completada",
+  "conteo": [
+    45,
+    0
+  ],
+  "segundos": 147.9,
+  "log": "08_test_servicio.log"
+}

@@ -27,7 +27,7 @@
     return (v < 0 && Number(s) !== 0 ? "-" : "") + m + (f ? "," + f : "");
   }
   const esPct = u => /%|pp|puntos/.test(u || "");
-  const decimales = (u, v) => esPct(u) ? (Math.abs(v) < 10 ? 2 : 1) : /índice|indice|=100|=1\b|logaritmo/.test(u || "") ? (/logaritmo/.test(u || "") ? 3 : 1) : Math.abs(v) >= 1000 ? 0 : Math.abs(v) >= 10 ? 1 : 2;
+  const decimales = (u, v) => /coeficiente/i.test(u||"") ? 4 : esPct(u) ? (Math.abs(v) < 10 ? 2 : 1) : /índice|indice|=100|=1\b|logaritmo/.test(u || "") ? (/logaritmo/.test(u || "") ? 3 : 1) : Math.abs(v) >= 1000 ? 0 : Math.abs(v) >= 10 ? 1 : 2;
   C.fmtInforme = (v, u) => nfmt(v, decimales(u, v));
 
   /* ---------- especificaciones (ReportSpec v2) ----------
@@ -114,9 +114,9 @@
     return null;  // serie de fuente
   }
   function hojaFuente(k, ctx) {
-    const D = ctx.DATA || {}, cat = ((ctx.CAT || {}).series || {})[k] || {}, S = ctx.SR.S[k] || {}, d = D[k] || {}, src = (S.src && !S.deriv) ? S.src : d;
+    const D = ctx.DATA || {}, cat = ((ctx.CAT || {}).series || {})[k] || {}, S = ctx.SR.S[k] || {}, d = D[k] || {}, src = (S.src && (!S.deriv || S.ephAgregado)) ? S.src : d;
     const fuente = cat.fuente_texto || src.fuente || cat.fuente || d.fuente || "";
-    return { clave: k, nombre: src.nombre || S.n || cat.nombre || k, fuente, id: src.id || d.id || null, licencia: cat.licencia || "", propia: !!(S.propia || S.csv || /^csv[:_]/.test(k)) };
+    return { clave: k, nombre: src.nombre || S.n || cat.nombre || k, fuente, id: S.ephAgregado ? (src.id + "; SHA-256 eph_series.js " + (ctx.MANIF?.archivos?.["eph_series.js"] || "no disponible") + "; " + S.nota) : src.id || d.id || null, licencia: cat.licencia || "", propia: !!(S.propia || S.csv || /^csv[:_]/.test(k)) };
   }
   /* Árbol de un indicador (serie o fórmula): nodos con dependencias directas, hojas de fuente y detección de ciclos. */
   C.linajeIndicador = function (ind, ctx) {
@@ -137,7 +137,7 @@
       } else {
         const h = hojaFuente(k, ctx);
         if (!h.fuente && !(S || (ctx.DATA || {})[k])) h.falta = true;
-        nodos[k] = { clave: k, nombre: h.nombre, tipo: "serie de fuente", dependencias: [] }; hojas.set(k, h);
+        nodos[k] = { clave: k, nombre: h.nombre, tipo: S?.ephAgregado ? "cálculo de la plataforma" : "serie de fuente", dependencias: [], ...(S?.ephAgregado?{nota:S.nota}:{}) }; hojas.set(k, h);
       }
       ruta.pop();
     };
@@ -354,6 +354,12 @@
       const r = rec.contenido.resultado;
       if (!v.integro) return Object.assign({ tipo: rec.tipo, id: m.id, nombre: rec.meta.etiqueta, incluido: false, motivo: "el registro fue modificado (su huella no coincide)" }, base);
       if (v.contrato.length) return Object.assign({ tipo: rec.tipo, id: m.id, nombre: rec.meta.etiqueta, incluido: false, motivo: "no cumple su contrato: " + v.contrato[0] }, base);
+      if(rec.tipo==='estimacion'){
+        const no=r.privado?'Resultado privado: excluido del informe de coyuntura.':r.naturaleza!=='observado'?'No corresponde a evidencia observada.':!r.muestra.hasta?'Período de muestra no acreditado.':r.muestra.hasta>ventanaHasta?'Muestra posterior al período del informe.':r.datos!==ctx.MANIF?.id?'Identidad de datos distinta a la del informe.':null;
+        if(no)return {...base,tipo:'estimacion',id:m.id,nombre:rec.meta.etiqueta,incluido:false,motivo:no};
+        return {...base,tipo:'estimacion',id:m.id,nombre:rec.meta.etiqueta,incluido:true,vigencia:'no verificable',muestra:(r.muestra.desde||'inicio no acreditado')+' a '+r.muestra.hasta+' ('+r.muestra.n+' observaciones; N por bloque puede variar)',muestra_hasta:r.muestra.hasta,coeficientes:r.bloques.flatMap(b=>b.coeficientes.map(c=>({...c,nombre:b.nombre+' · '+c.nombre}))),r2:null,metrica:'Métricas específicas por bloque',errores:'Ver contrato común; no certifica inferencia',nota:'Instantánea íntegra, vigencia no recalculada. Método '+r.metodo+'. '+r.avisos.join(' '),huella_resultado:r.huella_resultado,huella_insumos:r.huella_insumos,version_motor:r.version_motor};
+      }
+      if(rec.tipo==='eph'){const q=r.spec.q.at(-1),h=q.slice(0,4)+'-'+String(+q.slice(-1)*3).padStart(2,'0');const no=h>ventanaHasta?'La muestra termina después del período del informe':v.vigencia.estado!=='vigente'?v.vigencia.texto:null;if(no)return {...base,tipo:'eph',id:m.id,nombre:rec.meta.etiqueta,incluido:false,motivo:no};return {...base,tipo:'eph',id:m.id,nombre:rec.meta.etiqueta,incluido:true,vigencia:'vigente',muestra:r.spec.q.join(', ')+' ('+r.n+' observaciones)',muestra_hasta:h,coeficientes:r.coeficientes,r2:r.r2,metrica:r.metrica,errores:r.inferencia?'Exploratorios; diseño complejo no reconstruido':'Inferencia omitida',nota:'Método '+r.metodo+'; ponderador '+r.peso+'; '+r.warnings.join(' '),huella_resultado:r.huella_resultado,huella_insumos:r.datos,version_motor:r.version_motor};}
       if (rec.tipo !== "mco") {
         const c2 = rec.tipo === "arima" ? Object.assign({}, ctx, { LAB: { series: { [m.id]: r }, version_motor: r.version_motor || (ctx.LAB || {}).version_motor } })
                                          : Object.assign({}, ctx, { COINT: Object.assign({}, ctx.COINT || {}, { modelos: { [m.id]: r } }) });
@@ -752,11 +758,11 @@
       if (queda() < 220) nueva(); else y -= 10;
       titulo("Resultados econométricos", mod.secciones.length + 1);
       for (const m of mod.econometria) {
-        lugar(60); texto(MX, y, (m.nombre || m.id) + (m.tipo === "arima" ? " · " + (m.orden || "ARIMA") : m.tipo === "mco" ? " · MCO" : " · cointegración"), 10.5, true, AZUL); y -= 14;
+        lugar(60); texto(MX, y, (m.nombre || m.id) + (m.tipo === "arima" ? " · " + (m.orden || "ARIMA") : m.tipo === "mco" ? " · MCO" : m.tipo==="eph"?" · EPH":m.tipo==="estimacion"?" · instantánea":" · cointegración"), 10.5, true, AZUL); y -= 14;
         if (!m.incluido) { parrafo("No se incluye: " + m.motivo + ".", 8.8, false, NARANJA); y -= 6; continue; }
         if (m.origen === "registro") parrafo("Del registro de análisis («" + m.etiqueta + "», " + m.analysis_id + "): " + m.estado_cientifico + "; " + m.autenticacion + ".", 7.5, "i", GRIS);
-        if (m.tipo === "mco") {
-          parrafo("Muestra " + m.muestra + "; errores " + m.errores + (m.r2 != null ? "; R² " + nfmt(m.r2, 3) : "") + ".", 8.8);
+        if (m.tipo === "mco" || m.tipo === "eph" || m.tipo === "estimacion") {
+          parrafo("Muestra " + m.muestra + "; errores " + m.errores + (m.r2 != null ? "; " + (m.metrica||"R²") + " " + nfmt(m.r2, 3) : "") + ".", 8.8);
           const PC = [["Coeficiente", 250], ["Estimación", 82], ["Error estándar", 82], ["p", AN - 414]];
           lugar(28); caja(MX, y - 4, AN, 14, [0.91, 0.93, 0.97]); let x = MX; for (const [n, w] of PC) { texto(x + 3, y, n, 7.8, true); x += w; } y -= 13;
           for (const c of m.coeficientes) { lugar(12); x = MX; [recortar(c.nombre, 7.8, 244), nfmt(c.b, 4), c.ee == null ? "–" : nfmt(c.ee, 4), c.p == null ? "–" : nfmt(c.p, 3)].forEach((s2, i) => { texto(i ? x + PC[i][1] - 5 - ancho(s2, 7.8) : x + 3, y, s2, 7.8); x += PC[i][1]; }); y -= 10.5; }
@@ -1010,8 +1016,8 @@
         fE.push([[0, (m.nombre || m.id) + (m.orden ? " · " + m.orden : m.tipo === "vecm" ? " · cointegración" : ""), 8]]);
         if (!m.incluido) { fE.push([[0, "No se incluye: " + m.motivo, 6]]); fE.push(null); continue; }
         if (m.origen === "registro") fE.push([[0, "Registro de análisis", 1], [1, m.etiqueta + " · " + m.analysis_id + " · " + m.estado_cientifico + " · " + m.autenticacion, 0]]);
-        if (m.tipo === "mco") {
-          fE.push([[0, "Muestra", 1], [1, m.muestra, 0]], [[0, "Errores estándar", 1], [1, m.errores, 0]], [[0, "R²", 1], m.r2 != null ? [1, m.r2, 13] : [1, "–", 0]], ["Coeficiente", "Estimación", "Error estándar", "t", "p"].map((t, i) => [i, t, 9]));
+        if (m.tipo === "mco" || m.tipo === "eph" || m.tipo === "estimacion") {
+          fE.push([[0, "Muestra", 1], [1, m.muestra, 0]], [[0, "Errores estándar", 1], [1, m.errores, 0]], [[0, m.metrica||"R²", 1], m.r2 != null ? [1, m.r2, 13] : [1, "–", 0]], ["Coeficiente", "Estimación", "Error estándar", "t", "p"].map((t, i) => [i, t, 9]));
           for (const c of m.coeficientes) fE.push([[0, c.nombre, 0], [1, c.b, 13], c.ee != null ? [2, c.ee, 13] : [2, "–", 0], c.t != null ? [3, c.t, 13] : [3, "–", 0], c.p != null ? [4, c.p, 13] : [4, "–", 0]]);
           if (m.traspaso) fE.push([[0, "Traspaso acumulado (1, 3, 6 y 12 meses)", 1], [1, m.traspaso.acumulado_1, 13], [2, m.traspaso.acumulado_3, 13], [3, m.traspaso.acumulado_6, 13], [4, m.traspaso.acumulado_12, 13]]);
           fE.push([[0, "Huellas: resultado " + m.huella_resultado + "; insumos " + m.huella_insumos, 12]], [[0, m.nota, 6]], null); continue;

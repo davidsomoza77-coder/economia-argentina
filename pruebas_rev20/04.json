@@ -1,0 +1,18 @@
+{
+  "id": 4,
+  "suite": "motor de series temporales",
+  "comando": [
+    "/opt/pyvenv/bin/python",
+    "-W",
+    "ignore",
+    "tests/test_motor.py"
+  ],
+  "codigo": 0,
+  "estado": "completada",
+  "conteo": [
+    68,
+    0
+  ],
+  "segundos": 54.4,
+  "log": "04_test_motor.log"
+}

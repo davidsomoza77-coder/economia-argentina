@@ -1,0 +1,16 @@
+{
+  "id": 13,
+  "suite": "datos de mercado al cierre",
+  "comando": [
+    "/opt/pyvenv/bin/python",
+    "tests/test_mercado.py"
+  ],
+  "codigo": 0,
+  "estado": "completada",
+  "conteo": [
+    29,
+    0
+  ],
+  "segundos": 2.7,
+  "log": "13_test_mercado.log"
+}

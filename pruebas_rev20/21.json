@@ -1,0 +1,16 @@
+{
+  "id": 21,
+  "suite": "Rev19 contraste independiente EPH",
+  "comando": [
+    "/opt/pyvenv/bin/python",
+    "tests/contraste_rev19.py"
+  ],
+  "codigo": 0,
+  "estado": "completada",
+  "conteo": [
+    8,
+    0
+  ],
+  "segundos": 16.8,
+  "log": "21_contraste_rev19.log"
+}

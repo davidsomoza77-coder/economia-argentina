@@ -38,7 +38,9 @@ def _lineas(nombre):
 def estado_publico():
     """Resumen versionado del estado de cada componente: release macro, mercado por parte, modelos, EPH, publicación e incidentes."""
     inv, est, ate, man = _json("inventario.json") or {}, _json("estado_actualizacion.json") or {}, _json("atestacion.json") or {}, _json("manifiesto.json") or {}
-    dep = (_lineas("registro_despliegues.jsonl") or [{}])[-1]
+    despliegues = _lineas("registro_despliegues.jsonl")
+    dep = (despliegues or [{}])[-1]
+    ultimo_ok = ([d for d in despliegues if d.get("codigo")==0] or [{}])[-1]
     bit = [x for x in _lineas("bitacora_corridas.jsonl") if x.get("tipo") == "estado_integral"]
     inc = [x for x in bit if x.get("codigo")][-1:] or [None]
     eph = sorted(p.stem.replace("eph_", "") for p in (RAIZ / "microdatos").glob("eph_*.js"))
@@ -48,7 +50,7 @@ def estado_publico():
             "macro": {"series": inv.get("series"), "auditoria": inv.get("auditoria"), "ultima_corrida": est.get("inicio_utc"), "estado": ((est.get("componentes") or {}).get("datos") or {})},
             "modelos": {k: {"motor": v.get("motor") or v.get("version"), "clasificacion": v.get("clasificacion"), "datos": v.get("datos")} for k, v in mods.items() if isinstance(v, dict)},
             "eph": {"bases": eph, "nota": "31 aglomerados urbanos; no equivale a la población nacional"},
-            "publicacion": {"paquete": (man.get("paquete") or {}).get("id"), "despliegue": dep.get("inicio_utc"), "commit": dep.get("commit"), "codigo_despliegue": dep.get("codigo"),
+            "publicacion": {"paquete": (man.get("paquete") or {}).get("id"), "candidato": (man.get("paquete") or {}).get("id"), "paquete_desplegado": ultimo_ok.get("paquete_id"), "ultimo_exito": ultimo_ok.get("inicio_utc"), "despliegue": dep.get("inicio_utc"), "commit": dep.get("commit"), "codigo_despliegue": dep.get("codigo"),
                             "verificacion_posterior": est.get("verificacion_posterior"), "atestacion": ate.get("estado"), "atestacion_flujos": ate.get("flujos")},
             "estado_integral": {"estado": est.get("estado"), "componentes": {k: {"estado": v.get("estado"), "causa": v.get("causa")} for k, v in (est.get("componentes") or {}).items()}},
             "incidente": None if inc[0] is None else {"fecha": inc[0].get("inicio_utc"), "estado": inc[0].get("estado"), "causas": {k: v.get("causa") for k, v in (inc[0].get("componentes") or {}).items() if v.get("codigo")}},

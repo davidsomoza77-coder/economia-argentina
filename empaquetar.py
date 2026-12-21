@@ -30,8 +30,11 @@ REQUERIDOS = ["index.html", "data.js", "catalogo.js", "manifiesto_datos.js", "ca
               "motor/compat.py", "motor/estimar.py", "motor/cointegracion.py", "motor/cointegracion.json", "cointegracion_resultados.js", "requirements.lock",
               "tests/test_cointegracion.py", "tests/test_operacion.py", "tests/correr_todo.py", "inventario.py", "estado_actualizacion.py", "motor/montecarlo_johansen.py", "motor/montecarlo_johansen.json",
               "motor/contrato.py", "motor/esquemas.json", "contrato.js", "esquemas.js", "tests/test_contrato.py", "tests/paridad_contrato.js", "informes.js", "tests/test_informes.py", "tests/generar_informe.js", "servicio.js", "motor/servicio.py", "motor/trabajo.py", "motor/estimar_vecm.py", "tests/test_servicio.py", "registro.js", "asistente.js", "app12.js", "motor/asistente.py", "tests/test_asistente.js", "tests/eval_asistente.json", "tests/test_asistente_proveedor.py", "inventario_guia.md", "vintages.py", "empresas.js", "app13.js", "tests/test_empresas.js", "tests/test_vintages.py", "tests/benchmark_series.js", "actualizar_mercado.py", "motor/instrumentos_mercado.json", "tests/test_mercado.py", "app14.js", "motor/calendario_mercado.json", "navegacion.json", "mapa_navegacion.md"] + \
-    [f"core{s}.js" for s in ("", "2", "3", "4", "5", "6", "7")] + [f"app{s}.js" for s in ("", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17")] + ["actualizar_cotizaciones.py", "motor/flujos_soberanos.json", "cotizaciones.js", "tests/test_cotizaciones.py", "tests/test_cotizaciones.js"]
+    [f"core{s}.js" for s in ("", "2", "3", "4", "5", "6", "7")] + [f"app{s}.js" for s in ("", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17")] + ["actualizar_cotizaciones.py", "motor/flujos_soberanos.json", "motor/eventos_societarios.json", "cotizaciones.js", "tests/test_cotizaciones.py", "tests/test_cotizaciones.js", "busqueda.js", "app18.js", "tests/test_rev17.js", "micro_laboratorio.js", "app19.js", "tests/test_rev18.js", "tests/test_rev19.js", "tests/contraste_rev19.py", "tests/test_rev19_ui.py", "LEEME_Rev19_experimental.md"]
 
+REQUERIDOS += ["resultados_comunes.js", "app20.js", "tests/test_rev23.js", "tests/test_rev23_seguridad.py", "tests/test_rev23_ui.py", "LEEME_Rev23_experimental.md"]
+
+REQUERIDOS += ["tests/test_rev24.js", "tests/test_rev24_eph.py", "tests/test_rev24_ui.py", "LEEME_Rev24_experimental.md"]
 
 def sha_bytes(b):
     return hashlib.sha256(b).hexdigest()

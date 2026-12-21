@@ -1,0 +1,16 @@
+{
+  "id": 18,
+  "suite": "Rev18 experimental: constructor EPH y asistente",
+  "comando": [
+    "node",
+    "tests/test_rev18.js"
+  ],
+  "codigo": 0,
+  "estado": "completada",
+  "conteo": [
+    20,
+    0
+  ],
+  "segundos": 0.8,
+  "log": "18_test_rev18.log"
+}

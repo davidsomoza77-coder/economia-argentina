@@ -1,0 +1,9 @@
+logit N 20668 máxima diferencia coeficientes 2.4028610212667445e-09
+logit efecto discreto mujer pp 1.997486862902364
+probit N 28197 máxima diferencia coeficientes 6.555140430464235e-09
+probit efecto discreto mujer pp -19.099623325021486
+cuantil 0.25 pérdida IRLS 0.25702765397202765 óptima LP 0.2570274640321065 brecha relativa 7.389868699049922e-07
+cuantil 0.5 pérdida IRLS 0.28922222647384366 óptima LP 0.2892219714024448 brecha relativa 8.819226201903023e-07
+cuantil 0.75 pérdida IRLS 0.2147130137315789 óptima LP 0.21471290568242954 brecha relativa 5.032261521798323e-07
+efectos fijos e interacción N 45169 máxima diferencia coeficientes 9.392486788328824e-14
+8 pasaron, 0 fallaron

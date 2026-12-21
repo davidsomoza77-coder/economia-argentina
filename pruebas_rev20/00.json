@@ -1,0 +1,16 @@
+{
+  "id": 0,
+  "suite": "cálculo (JavaScript)",
+  "comando": [
+    "node",
+    "tests/run_tests.js"
+  ],
+  "codigo": 0,
+  "estado": "completada",
+  "conteo": [
+    301,
+    0
+  ],
+  "segundos": 20.0,
+  "log": "00_run_tests.log"
+}

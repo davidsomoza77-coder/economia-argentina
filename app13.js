@@ -85,6 +85,7 @@ $("emMis").addEventListener("click", e => {
   const rv = e.target.closest("[data-rev]"); if (rv) { const x = lista.find(z => z.id === rv.dataset.rev); if (x && x.revs && x.revs[0]) { const c = JSON.parse(JSON.stringify(x.revs[0].st)); c.presupuesto.nombre += " (versión del " + String(x.revs[0].fecha).slice(0, 16).replace("T", " ") + ")"; abrir(c, null); msg("Se abrió la versión anterior como copia: al editarla se guarda como un presupuesto nuevo."); } }
   if (b && window.confirm("¿Borrar este presupuesto de este navegador? No se puede deshacer.")) { const nueva = lista.filter(z => z.id !== b.dataset.bo), r = lsSet(LS, nueva); if (r.ok) lista = nueva; else msg("No se pudo borrar: " + r.error + ".", true); inicio(); }
 });
+A.abrirPresupuesto = id => {const x=lista.find(z=>z.id===id);if(!x)return false;location.hash="#empresas";setTimeout(()=>abrir(JSON.parse(JSON.stringify(x.st)),x.id),0);return true;};
 function abrir(nuevo, id) {
   st = nuevo; abiertoId = id || null; if (!st.escenarios) st.escenarios = E.escenariosDePartida(st.presupuesto); if (!st.refs) st.refs = [];
   resultados = []; sens = null; huellaCalc = null; calc = null; jobSeq++; calculando = false; guardar();
@@ -131,7 +132,7 @@ $("emEd").addEventListener("change", e => {
     else if (k === "exposicion_fx" || k === "indexacion") c[k] = numero();
     else c.valores[+k] = numero();
   }
-  } catch (err) { if (err && err.error) return; throw err; }
+  } catch (err) { if (err && err.error) {estado();return;} throw err; }
   msg(""); cambio();
 });
 $("emEd").addEventListener("click", e => { const b = e.target.closest("[data-del]"); if (!b) return; if (st.presupuesto.cuentas.length < 2) { msg("El presupuesto necesita al menos una cuenta.", true); return; } st.presupuesto.cuentas.splice(+b.dataset.del, 1); pintarEditor(); cambio(); });
@@ -217,11 +218,12 @@ $("emRefs").addEventListener("click", e => { const b = e.target.closest("[data-q
 
 /* ---------- resultado vigente (UX-37): huella de los insumos y exportación bloqueada si cambiaron ---------- */
 const huellaActual = () => huellaDe([st.presupuesto, st.escenarios]);
-const vigente = () => resultados.length > 0 && !calculando && huellaCalc === huellaActual();
+const edicionInvalida=()=>!!$("emEd").querySelector("[aria-invalid]");
+const vigente = () => !edicionInvalida() && resultados.length > 0 && !calculando && huellaCalc === huellaActual();
 function estado() {
   const ok = vigente();
   for (const id of ["emXls", "emPdf", "emReg"]) $(id).disabled = !ok;
-  $("emCalc").disabled = false; $("emCalc").textContent = calculando ? "Calculando… (volver a calcular)" : "Calcular escenarios";
+  $("emCalc").disabled = edicionInvalida(); $("emCalc").textContent = calculando ? "Calculando… (volver a calcular)" : "Calcular escenarios";
   $("emEstado").className = "msg " + (ok ? "ok" : "aviso");
   $("emEstado").textContent = calculando ? "Calculando con los insumos del momento en que tocaste «Calcular». Si cambiás algo mientras tanto, ese resultado no se publica como vigente."
     : ok ? `Resultado vigente: calculado el ${new Date(calc.fecha).toLocaleString("es-AR")} con el presupuesto y los escenarios actuales (release de datos ${calc.release}, huella ${calc.huella}).`
@@ -239,6 +241,7 @@ function refrescarRefs() {
 const manuales0 = () => st.escenarios.filter(e => e.clase !== "referencia de expectativas o mercado");
 function cambio() { refrescarRefs(); guardar(); estado(); if (!$("emP-val").hidden) pintarValidacion(); if (!$("emP-exp").hidden) pintarExposicion(); }
 async function calcular() {
+  if(edicionInvalida()){msg("Corregí las celdas inválidas del presupuesto antes de calcular.",true);estado();return;}
   leerEscenarios();
   const e = E.validarPresupuesto(st.presupuesto); if (e.length) { paso("val"); msg("El presupuesto no pasa la validación: revisá el paso 2.", true); return; }
   // copia inmutable y huella ANTES del primer await
@@ -265,7 +268,7 @@ function pintarResultados() {
   const P = calc ? calc.snap.presupuesto : st.presupuesto, R = resultados; if (!R.length) { $("emRes").tBodies[0].innerHTML = ""; return; }
   $("emRes").tBodies[0].innerHTML = R.map(r => { const c = r.filas.caja_final, mn = Math.min(...c), k = c.indexOf(mn);
     return `<tr><td style="text-align:left">${esc(r.nombre)}</td><td>${num(r.totales.ebitda)}</td><td>${r.totales.margen == null ? "No disponible" : nf(r.totales.margen * 100, 1) + "%"}</td><td>${num(mn)}</td><td>${esc(P.meses[k])}</td><td>${mn < 0 ? num(-mn) : "No hace falta"}</td><td>${num(r.totales.caja_final)}</td></tr>`; }).join("");
-  $("emCmp").tBodies[0].innerHTML = R.map(r => `<tr><td>${esc(r.nombre)}</td><td>${num(r.totales.ebitda)}</td><td>${r.totales.margen == null ? "–" : num(r.totales.margen * 100) + "%"}</td><td>${num(r.totales.caja_final)}</td><td>${num(r.dolares.caja_final[r.meses.length - 1] * 1e6, 0)}</td><td>${num(r.totales.cxc_final)}</td><td>${num(r.totales.cxp_final)}</td><td>${num(r.reales.ebitda.reduce((a, b) => a + b, 0))}</td></tr>`).join("");
+  $("emCmp").tBodies[0].innerHTML = R.map(r => `<tr><td>${esc(r.nombre)}</td><td>${num(r.totales.ebitda)}</td><td>${r.totales.margen == null ? "–" : num(r.totales.margen * 100) + "%"}</td><td>${num(r.totales.caja_final)}</td><td>${num(r.dolares.caja_final[r.meses.length - 1] * (E.escalaARS(r.presupuesto.unidad) || NaN), 0)}</td><td>${num(r.totales.cxc_final)}</td><td>${num(r.totales.cxp_final)}</td><td>${num(r.reales.ebitda.reduce((a, b) => a + b, 0))}</td></tr>`).join("");
   chart("emC1", { type: "line", data: { labels: P.meses, datasets: R.map((r, i) => ds(r.nombre, r.filas.caja_final, i)) } });
   chart("emC2", { type: "line", data: { labels: P.meses, datasets: R.map((r, i) => ds(r.nombre, r.filas.ebitda, i)) } });
   if (sens) { $("emSen").tHead.innerHTML = "<tr><th>Traspaso</th>" + sens.rezago.map(r => `<th>Rezago ${r}</th>`).join("") + "</tr>"; $("emSen").tBodies[0].innerHTML = sens.filas.map((f, i) => `<tr><td>${nf(sens.traspaso[i], 2)}</td>${f.map(x => `<td>${num(x.ebitda)}</td>`).join("")}</tr>`).join(""); }

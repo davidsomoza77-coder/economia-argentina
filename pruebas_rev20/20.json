@@ -1,0 +1,16 @@
+{
+  "id": 20,
+  "suite": "Rev19 constructor no lineal EPH",
+  "comando": [
+    "node",
+    "tests/test_rev19.js"
+  ],
+  "codigo": 0,
+  "estado": "completada",
+  "conteo": [
+    22,
+    0
+  ],
+  "segundos": 14.5,
+  "log": "20_test_rev19.log"
+}

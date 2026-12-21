@@ -1,0 +1,6 @@
+  ok    Harberger: 26 equilibrios coinciden con el sistema completo resuelto por scipy (diferencia relativa máxima 7.7e-13)
+  ok    Harberger con tecnologías iguales (caso simétrico): r = 1, precios 2, QX = QY = 50
+  ok    Ramsey: las alícuotas coinciden con la optimización numérica de scipy
+  ok    Stackelberg: el beneficio del líder nunca queda por debajo del óptimo numérico de scipy (máximo faltante 6.8e-13)
+
+4 pasaron, 0 fallaron.

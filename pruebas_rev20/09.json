@@ -1,0 +1,16 @@
+{
+  "id": 9,
+  "suite": "asistente y evaluación de 60 casos",
+  "comando": [
+    "node",
+    "tests/test_asistente.js"
+  ],
+  "codigo": 0,
+  "estado": "completada",
+  "conteo": [
+    17,
+    0
+  ],
+  "segundos": 3.6,
+  "log": "09_test_asistente.log"
+}

@@ -28,6 +28,7 @@
   const TIPOS_CUENTA = ["ingreso", "costo", "gasto"];
   const CLASES = ["identidad contable", "supuesto de usuario", "referencia de expectativas o mercado", "trayectoria estadística", "escenario estructural", "estimación causal identificada"];
 
+  C.escalaARS = u => {const s=String(u||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim();return /^(pesos|ars|\$)$/.test(s)?1:/^miles(?: de)? (pesos|ars|\$)$/.test(s)?1000:/^millones(?: de)? (pesos|ars|\$)$/.test(s)?1000000:null;};
   /* ---------- validación del presupuesto (saldos, unidades, rangos) ---------- */
   C.validarPresupuesto = function (p) {
     const e = [], ruta = (r, m) => e.push(r + ": " + m);

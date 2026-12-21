@@ -1,0 +1,18 @@
+{
+  "id": 6,
+  "suite": "contratos de resultados",
+  "comando": [
+    "/opt/pyvenv/bin/python",
+    "-W",
+    "ignore",
+    "tests/test_contrato.py"
+  ],
+  "codigo": 0,
+  "estado": "completada",
+  "conteo": [
+    65,
+    0
+  ],
+  "segundos": 35.6,
+  "log": "06_test_contrato.log"
+}

@@ -1,0 +1,56 @@
+[
+  {
+    "suite": "cálculo (JavaScript)",
+    "script": "run_tests.js",
+    "codigo": 0,
+    "pasaron": 301,
+    "fallaron": 0,
+    "segundos": 19.14,
+    "estado": "aprobada"
+  },
+  {
+    "suite": "actualizador",
+    "script": "test_actualizar.py",
+    "codigo": 0,
+    "pasaron": 69,
+    "fallaron": 0,
+    "segundos": 25.53,
+    "estado": "aprobada"
+  },
+  {
+    "suite": "motor de series temporales",
+    "script": "test_motor.py",
+    "codigo": 0,
+    "pasaron": 68,
+    "fallaron": 0,
+    "segundos": 52.01,
+    "estado": "aprobada"
+  },
+  {
+    "suite": "cointegración y VECM",
+    "script": "test_cointegracion.py",
+    "codigo": 0,
+    "pasaron": 31,
+    "fallaron": 0,
+    "segundos": 16.68,
+    "estado": "aprobada"
+  },
+  {
+    "suite": "contratos de resultados",
+    "script": "test_contrato.py",
+    "codigo": 0,
+    "pasaron": 65,
+    "fallaron": 0,
+    "segundos": 31.96,
+    "estado": "aprobada"
+  },
+  {
+    "suite": "servicio local y VECM configurable",
+    "script": "test_servicio.py",
+    "codigo": 0,
+    "pasaron": 45,
+    "fallaron": 0,
+    "segundos": 123.19,
+    "estado": "aprobada"
+  }
+]

@@ -78,13 +78,16 @@
     return out;
   };
   C.aTrimestral = function (k, SR, CAT) {
-    const s = SR.S[k], R = C.reglaAgreg(k, SR, CAT);
+    const s = SR?.S?.[k], R = s ? C.reglaAgreg(k, SR, CAT) : null;
+    if(!s || !R) return {v:(SR?.idx||[]).map(()=>null),regla:"sinregla",etiqueta:"Serie no disponible",error:"serie_desconocida"};
     if (R.regla === "ya") return { v: s.v.slice(), ...R };
     if (R.regla === "sinregla") return { v: s.v.map(() => null), ...R };
     if (R.regla === "cociente") { const a = agrupar(s.coc.a.v, SR.idx, s.coc.a.agg), b = agrupar(s.coc.b.v, SR.idx, s.coc.b.agg); return { v: a.map((x, i) => (fin(x) && fin(b[i]) && b[i] !== 0 ? x / b[i] : null)), ...R }; }
     if (R.regla === "rec" && s.recBase) return { v: C.transformar(agrupar(s.recBase.v, SR.idx, s.recBase.agg), "vi", "T"), ...R };
     if (R.regla === "rec") { const b = C.aTrimestral(R.base, SR, CAT); return { v: C.transformar(b.v, "vi", "T"), ...R }; }
-    return { v: agrupar(s.v, SR.idx, R.regla === "promi" ? "prom" : R.regla), ...R };
+    const positiva = /^(infm|infnuc|infreg|infest|dep|emaem|cclm|mepm)$/.test(k) || /% mensual/.test(s.u||"") && /inflaci[oó]n|precio|variaci[oó]n/i.test(s.n||"");
+    const invalida=R.regla==="comp"&&positiva&&s.v.some(x=>fin(x)&&x<=-100);
+    return { v: agrupar(invalida?s.v.map(x=>fin(x)&&x<=-100?null:x):s.v, SR.idx, R.regla === "promi" ? "prom" : R.regla), ...R, ...(invalida?{error:"variacion_fuera_de_dominio"}:{}) };
   };
 
   /* ---------- Álgebra de unidades (revisión 07, punto 75) ---------- */
@@ -93,7 +96,7 @@
   const ESC = [[1e12, "billones"], [1e9, "miles de millones"], [1e6, "millones"], [1e3, "miles"]];
   const CUR = { ARS: "$", USD: "US$" };
   C.unidad = function (txt) {
-    let s = String(txt || "").trim(); const d = {}; let e = 1;
+    let s = String(txt || "").trim().replace(/^ARS(?: corrientes)?$/i,"pesos").replace(/^USD$/i,"US$"); const d = {}; let e = 1;
     if (!s) return { d, e };
     const tag = x => ({ d: { [x]: 1 }, e: 1 });
     if (/^%/.test(s) || s === "pp" || s === "puntos básicos" || s === "logaritmo" || /^índice/.test(s) || /^\d{4}=100$/.test(s)) return tag(s === "puntos básicos" ? "pb" : s);

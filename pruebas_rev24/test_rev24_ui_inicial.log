@@ -1,0 +1,34 @@
+ok #microdatos/dec 320px → 320px
+ok #microdatos/dec 360px → 360px
+ok #microdatos/dec 390px → 390px
+ok #microdatos/dec 430px → 430px
+ok #microdatos/dec 768px → 768px
+FAIL #microdatos/dec 1024px → 1033px
+ok #microdatos/dec 1440px → 1440px
+ok #modelos/fe 320px → 320px
+ok #modelos/fe 360px → 360px
+ok #modelos/fe 390px → 390px
+ok #modelos/fe 430px → 430px
+FAIL #modelos/fe 768px → 776px
+ok #modelos/fe 1024px → 1024px
+ok #modelos/fe 1440px → 1440px
+ok #modelos/oat 320px → 320px
+ok #modelos/oat 360px → 360px
+ok #modelos/oat 390px → 390px
+ok #modelos/oat 430px → 430px
+FAIL #modelos/oat 768px → 822px
+FAIL #modelos/oat 1024px → 1033px
+FAIL #modelos/oat 1440px → 1456px
+ok período visible en constructor
+ok CSV válido genera tabla
+ok CSV válido ofrece script
+ok CSV inválido borra tabla
+ok CSV inválido retira script
+ok CSV inválido invalida captura
+ok sin excepciones JS: []
+23 pasaron, 5 fallaron
+Traceback (most recent call last):
+  File "/mnt/data/work24/ecoarg/tests/test_rev24_ui.py", line 19, in <module>
+    (root/'pruebas_rev24'/'medidas_ui.json').write_text(json.dumps(measure,indent=2));print(f'{sum(tests)} pasaron, {len(tests)-sum(tests)} fallaron',flush=True);b.close();assert all(tests)
+                                                                                                                                                                                   ~~~^^^^^^^
+AssertionError

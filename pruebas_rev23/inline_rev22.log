@@ -1,0 +1,15 @@
+ok 8 accesos de indicadores
+ok avisos de publicaciones
+ok indicador abre ficha
+ok enlace directo ARIMA
+ok enlace directo EPH
+ok acción de estimar visible
+{"w": 390, "viewport": 390, "botones": [{"id": "menuBtn", "t": "\u2630", "right": 48}, {"id": "pjOpen", "t": "Guardar an\u00e1lisis", "right": 304.640625}, {"id": "asBtn", "t": "Asistente", "right": 382}]}
+ok ancho móvil Dólar hoy
+ok acciones visibles en ancho móvil
+ok ancho móvil 320 {'w': 320, 'v': 320}
+ok ancho móvil 360 {'w': 360, 'v': 360}
+ok ancho móvil 430 {'w': 430, 'v': 430}
+ok resumen EPH generado
+ok sin excepciones JS: []
+13 pasaron, 0 fallaron

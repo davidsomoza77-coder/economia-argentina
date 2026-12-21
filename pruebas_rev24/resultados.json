@@ -1,0 +1,278 @@
+[
+  {
+    "suite": "cálculo (JavaScript)",
+    "script": "run_tests.js",
+    "codigo": 0,
+    "pasaron": 301,
+    "fallaron": 0,
+    "segundos": 19.14,
+    "estado": "aprobada"
+  },
+  {
+    "suite": "actualizador",
+    "script": "test_actualizar.py",
+    "codigo": 0,
+    "pasaron": 69,
+    "fallaron": 0,
+    "segundos": 25.53,
+    "estado": "aprobada"
+  },
+  {
+    "suite": "contrastes con SciPy",
+    "script": "contraste_scipy.py",
+    "codigo": 0,
+    "pasaron": 4,
+    "fallaron": 0,
+    "segundos": 11.4,
+    "estado": "aprobada"
+  },
+  {
+    "suite": "motor de series temporales",
+    "script": "test_motor.py",
+    "codigo": 0,
+    "pasaron": 68,
+    "fallaron": 0,
+    "segundos": 52.01,
+    "estado": "aprobada"
+  },
+  {
+    "suite": "cointegración y VECM",
+    "script": "test_cointegracion.py",
+    "codigo": 0,
+    "pasaron": 31,
+    "fallaron": 0,
+    "segundos": 16.68,
+    "estado": "aprobada"
+  },
+  {
+    "suite": "contratos de resultados",
+    "script": "test_contrato.py",
+    "codigo": 0,
+    "pasaron": 65,
+    "fallaron": 0,
+    "segundos": 31.96,
+    "estado": "aprobada"
+  },
+  {
+    "suite": "informes PDF y Excel",
+    "script": "test_informes.py",
+    "codigo": 0,
+    "pasaron": 21,
+    "fallaron": 0,
+    "segundos": 24.63,
+    "estado": "aprobada"
+  },
+  {
+    "suite": "servicio local y VECM configurable",
+    "script": "test_servicio.py",
+    "codigo": 0,
+    "pasaron": 45,
+    "fallaron": 0,
+    "segundos": 123.19,
+    "estado": "aprobada"
+  },
+  {
+    "suite": "asistente y evaluación de 60 casos",
+    "script": "test_asistente.js",
+    "codigo": 0,
+    "pasaron": 17,
+    "fallaron": 0,
+    "segundos": 8.19,
+    "estado": "aprobada"
+  },
+  {
+    "suite": "proveedor del asistente",
+    "script": "test_asistente_proveedor.py",
+    "codigo": 0,
+    "pasaron": 15,
+    "fallaron": 0,
+    "segundos": 4.61,
+    "estado": "aprobada"
+  },
+  {
+    "suite": "empresas, escenarios y contratos de dominio",
+    "script": "test_empresas.js",
+    "codigo": 0,
+    "pasaron": 47,
+    "fallaron": 0,
+    "segundos": 13.82,
+    "estado": "aprobada"
+  },
+  {
+    "suite": "vintages",
+    "script": "test_vintages.py",
+    "codigo": 0,
+    "pasaron": 11,
+    "fallaron": 0,
+    "segundos": 2.83,
+    "estado": "aprobada"
+  },
+  {
+    "suite": "datos de mercado al cierre",
+    "script": "test_mercado.py",
+    "codigo": 0,
+    "pasaron": 29,
+    "fallaron": 0,
+    "segundos": 7.27,
+    "estado": "aprobada"
+  },
+  {
+    "suite": "cotizaciones: dólar, soberanos y acciones (JavaScript)",
+    "script": "test_cotizaciones.js",
+    "codigo": 0,
+    "pasaron": 23,
+    "fallaron": 0,
+    "segundos": 0.3,
+    "estado": "aprobada"
+  },
+  {
+    "suite": "cotizaciones: dólar, soberanos y acciones (actualizador)",
+    "script": "test_cotizaciones.py",
+    "codigo": 0,
+    "pasaron": 26,
+    "fallaron": 0,
+    "segundos": 5.15,
+    "estado": "aprobada"
+  },
+  {
+    "suite": "Rev17 experimental: búsqueda, EPH, controles",
+    "script": "test_rev17.js",
+    "codigo": 0,
+    "pasaron": 21,
+    "fallaron": 0,
+    "segundos": 1.2,
+    "estado": "aprobada"
+  },
+  {
+    "suite": "Rev18 experimental: constructor EPH y asistente",
+    "script": "test_rev18.js",
+    "codigo": 0,
+    "pasaron": 20,
+    "fallaron": 0,
+    "segundos": 2.5,
+    "estado": "aprobada"
+  },
+  {
+    "suite": "Rev18 contraste NumPy EPH",
+    "script": "contraste_rev18.py",
+    "codigo": 0,
+    "pasaron": 1,
+    "fallaron": 0,
+    "segundos": 5.99,
+    "estado": "aprobada"
+  },
+  {
+    "suite": "Rev19 constructor no lineal EPH",
+    "script": "test_rev19.js",
+    "codigo": 0,
+    "pasaron": 22,
+    "fallaron": 0,
+    "segundos": 28.75,
+    "estado": "aprobada"
+  },
+  {
+    "suite": "Rev19 contraste independiente EPH",
+    "script": "contraste_rev19.py",
+    "codigo": 0,
+    "pasaron": 8,
+    "fallaron": 0,
+    "segundos": 30.89,
+    "estado": "aprobada"
+  },
+  {
+    "suite": "Rev21 aceptación científica y registro",
+    "script": "test_rev21.js",
+    "codigo": 0,
+    "pasaron": 20,
+    "fallaron": 0,
+    "segundos": 3.63,
+    "estado": "aprobada"
+  },
+  {
+    "suite": "Rev22 mercados y publicación",
+    "script": "test_rev22.py",
+    "codigo": 0,
+    "pasaron": 10,
+    "fallaron": 0,
+    "segundos": 2.94,
+    "estado": "aprobada"
+  },
+  {
+    "suite": "Rev22 registro transaccional",
+    "script": "test_rev22_registro.js",
+    "codigo": 0,
+    "pasaron": 5,
+    "fallaron": 0,
+    "segundos": 0.15,
+    "estado": "aprobada"
+  },
+  {
+    "suite": "Rev23 contrato común",
+    "script": "test_rev23.js",
+    "codigo": 0,
+    "pasaron": 10,
+    "fallaron": 0,
+    "segundos": 0.57,
+    "estado": "aprobada"
+  },
+  {
+    "suite": "Rev23 seguridad HTTP loopback",
+    "script": "test_rev23_seguridad.py",
+    "codigo": 0,
+    "pasaron": 10,
+    "fallaron": 0,
+    "segundos": 6.32,
+    "estado": "aprobada"
+  },
+  {
+    "suite": "Rev24 validación adversaria",
+    "script": "test_rev24.js",
+    "codigo": 0,
+    "pasaron": 13,
+    "fallaron": 0,
+    "segundos": 0.63,
+    "estado": "aprobada"
+  },
+  {
+    "suite": "Rev24 conciliación EPH",
+    "script": "test_rev24_eph.py",
+    "codigo": 0,
+    "pasaron": 9,
+    "fallaron": 0,
+    "segundos": 6.47,
+    "estado": "aprobada"
+  },
+  {
+    "suite": "Rev24 interfaz dirigida",
+    "script": "test_rev24_ui.py",
+    "codigo": 0,
+    "pasaron": 28,
+    "fallaron": 0,
+    "estado": "aprobada"
+  },
+  {
+    "suite": "Rev19 interfaz",
+    "script": "test_rev19_ui.py",
+    "codigo": 0,
+    "pasaron": 20,
+    "fallaron": 0,
+    "segundos": 18.09,
+    "estado": "aprobada"
+  },
+  {
+    "suite": "Rev23 interfaz inline",
+    "script": "test_rev23_ui.py",
+    "codigo": 0,
+    "pasaron": 20,
+    "fallaron": 0,
+    "estado": "aprobada"
+  },
+  {
+    "suite": "aprobación técnica y publicación",
+    "script": "test_operacion.py",
+    "codigo": 0,
+    "pasaron": 52,
+    "fallaron": 0,
+    "estado": "aprobada"
+  }
+]

@@ -1,0 +1,18 @@
+{
+  "id": 5,
+  "suite": "cointegración y VECM",
+  "comando": [
+    "/opt/pyvenv/bin/python",
+    "-W",
+    "ignore",
+    "tests/test_cointegracion.py"
+  ],
+  "codigo": 0,
+  "estado": "completada",
+  "conteo": [
+    31,
+    0
+  ],
+  "segundos": 17.7,
+  "log": "05_test_cointegracion.log"
+}

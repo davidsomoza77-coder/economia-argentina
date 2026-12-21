@@ -17,7 +17,7 @@ const nombreArchivo = (sp, ext) => (sp.tipo === "coyuntura" ? "informe_coyuntura
 async function generar(sp, formato, msgId) {
   try {
     msg(msgId, "Armando el informe con los datos publicados…");
-    const regs = E.registro ? await E.registro.listar().catch(() => []) : [];
+    const regs = E.registro ? await E.registro.listar() : [];
     const m = await E.armarInforme(sp, Object.assign(ctx(), { REGISTROS: new Map(regs.map(r => [r.id, r])) })); ultimo = m;
     if (formato === "pdf") bajar(nombreArchivo(sp, "pdf"), E.pdfInforme(m), "application/pdf");
     else if (formato === "xlsx") bajar(nombreArchivo(sp, "xlsx"), E.xlsxInforme(m), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
@@ -38,7 +38,7 @@ function vista(m) {
     m.secciones.map(s => `<div class="card"><h3>${esc(s.titulo)}</h3>${s.texto.map(t => `<p class="small" style="margin:2px 0">${esc(t)}</p>`).join("")}
       <div class="scroll"><table class="stack inf-tab"><thead><tr><th style="text-align:left">Indicador</th><th>Período</th><th>Valor</th><th>Anterior</th><th>Hace un año</th><th>Estado</th></tr></thead><tbody>${s.filas.map(fila).join("")}</tbody></table></div>
       ${s.graficos.map(g => `<p class="small" style="margin:10px 0 2px"><b>${esc(g.titulo)}</b>${g.aviso ? ' <span class="mute">(' + esc(g.aviso) + ")</span>" : ""}</p>` + g.paneles.map(p => { const id = "infC" + graf.length; graf.push([g, p]); return `<p class="note" style="margin:2px 0">${esc(p.unidad)}${p.unidad2 ? " (eje izquierdo) · " + esc(p.unidad2) + " (eje derecho)" : ""}</p><div class="cv sm"><canvas id="${id}"></canvas></div>`; }).join("") + `<p class="note">Fuente: ${esc(g.fuente)}</p>`).join("")}</div>`).join("") +
-    (m.econometria.length ? `<div class="card"><h3>Resultados econométricos</h3>${m.econometria.map(x => `<p class="small"><b>${esc(x.nombre || x.id)}</b>: ${x.incluido ? esc(x.tipo === "arima" ? x.orden + ", muestra " + x.muestra + ". Próximo período: " + E.fmtInforme(x.pronostico[0].media, x.unidad) + " (" + x.pronostico_tipo + "; 95%: " + E.fmtInforme(x.pronostico[0].inf95, x.unidad) + " a " + E.fmtInforme(x.pronostico[0].sup95, x.unidad) + "). " + x.evaluacion.metricas.filter(z => !z.no_calculable).map(z => "RMSE en escala " + z.escala + ": " + E.fmtInforme(z.rmse_modelo, "") + " contra " + E.fmtInforme(z.rmse_ingenuo, "") + " del ingenuo").join("; ") + ". " + x.nota : x.orientacion + ". " + x.nota) : "no se incluye: " + esc(x.motivo)}</p>`).join("")}</div>` : "");
+    (m.econometria.length ? `<div class="card"><h3>Resultados econométricos</h3>${m.econometria.map(x => `<p class="small"><b>${esc(x.nombre || x.id)}</b>: ${x.incluido ? esc(x.tipo === "arima" ? x.orden + ", muestra " + x.muestra + ". Próximo período: " + E.fmtInforme(x.pronostico[0].media, x.unidad) + " (" + x.pronostico_tipo + "; 95%: " + E.fmtInforme(x.pronostico[0].inf95, x.unidad) + " a " + E.fmtInforme(x.pronostico[0].sup95, x.unidad) + "). " + x.evaluacion.metricas.filter(z => !z.no_calculable).map(z => "RMSE en escala " + z.escala + ": " + E.fmtInforme(z.rmse_modelo, "") + " contra " + E.fmtInforme(z.rmse_ingenuo, "") + " del ingenuo").join("; ") + ". " + x.nota : (x.tipo==="estimacion"?"Muestra "+x.muestra+". "+x.nota+" Parámetros: "+x.coeficientes.map(c=>c.nombre+" = "+E.fmtInforme(c.b,"coeficiente")).join("; "):x.tipo==="eph"||x.tipo==="mco"?"Muestra "+x.muestra+"; "+(x.metrica||"R²")+" "+E.fmtInforme(x.r2,"")+". "+x.nota:x.orientacion + ". " + x.nota)) : "no se incluye: " + esc(x.motivo)}</p>`).join("")}</div>` : "");
   graf.forEach(([g, p], n) => {
     const porId = id => g.series.find(x => x.columna === id), ss = p.series.map(porId).filter(Boolean), ss2 = (p.series2 || []).map(porId).filter(Boolean);
     const per = Array.from(new Set(ss.concat(ss2).flatMap(x => x.puntos.map(q => q[0])))).sort();
@@ -73,7 +73,9 @@ function cargarEspec(sp0) {
   $("ipFq").value = sp.frecuencia || ""; $("ipPropios").checked = !!sp.incluir_datos_propios;
   const g0 = sp.secciones.flatMap(s => s.graficos || [])[0]; $("ipEjes").value = (g0 && g0.ejes) || "paneles";
   document.querySelectorAll("#ipModelos input").forEach(i => { i.checked = (sp.modelos || []).some(m => m.id === i.value && m.tipo === i.dataset.tipo); });
-  pintarLista(); guardar();
+  document.querySelectorAll("#rgTab input[data-reg]").forEach(i=>i.checked=(sp.modelos||[]).some(m=>m.tipo==="registro"&&m.id===i.dataset.reg));
+  pintarLista(); lsSet({indicadores:propia.indicadores,espec:sp});
+  if(E.registro)pintarRegistro();
   return mg.avisos;
 }
 function infInit() {
@@ -120,13 +122,16 @@ A.prepararInforme = function (an0) {
   msg("ipMsg", "Se cargaron " + an.series.length + " series del comparador, cada una con su transformación (" + an.series.map(s => E.TRANSF_INFORME[s.tr] || s.tr).join("; ") + (base != null ? "; base " + iso(base) : "") + "), frecuencia y período. Revisá título y modelos, y descargá el informe.");
 };
 /* ---------- revisión 13, punto 131: registro de resultados y proyectos ---------- */
-const TIPOS_REG = { arima: "ARIMA", vecm: "VECM", mco: "MCO" };
+const TIPOS_REG = { estimacion:"Estimación · contrato común", eph:"EPH · microeconometría", arima: "ARIMA", vecm: "VECM", mco: "MCO" };
 async function pintarRegistro() {
-  if (!E.registro) { $("rgCard").hidden = true; return; }
-  const regs = await E.registro.listar().catch(() => []), sel = new Set(Array.from(document.querySelectorAll("#rgTab input[data-reg]:checked")).map(i => i.dataset.reg));
+  let direct=$("ipRegistro23"); if(!direct){direct=document.createElement("div");direct.id="ipRegistro23";$("ipModelos").after(direct);}
+  if (!E.registro) { $("rgCard").hidden = true; direct.textContent="Registro no disponible: requiere almacenamiento y origen seguro."; return; }
+  let regs; try { regs=await E.registro.listar(); } catch(e) { direct.textContent="No se pudo leer el registro: "+e.message; msg("rgMsg","No se pudo leer el registro: "+e.message,true); return; } const sel = new Set(Array.from(document.querySelectorAll("#rgTab input[data-reg]:checked")).map(i => i.dataset.reg));
   const g = lsGet(); const enEspec = new Set(((g && g.espec && g.espec.modelos) || []).filter(m => m.tipo === "registro").map(m => m.id));
   $("rgTab").tBodies[0].innerHTML = regs.length ? regs.map(r => `<tr><td><input type="checkbox" data-reg="${esc(r.id)}"${sel.has(r.id) || enEspec.has(r.id) ? " checked" : ""} aria-label="Incluir en el informe"></td><td style="text-align:left"><input type="text" data-etq="${esc(r.id)}" value="${esc(r.meta.etiqueta)}" style="width:100%"></td><td>${esc(TIPOS_REG[r.tipo] || r.tipo)}</td><td>${esc(r.creado.replace("T", " ").slice(0, 16))}</td><td data-vig="${esc(r.id)}" class="mute">verificando…</td><td><button class="btn alt" data-borrar="${esc(r.id)}" style="padding:0 6px">Borrar</button></td></tr>`).join("")
     : '<tr><td colspan="6" class="mute">Todavía no hay resultados guardados. Se guardan solos al estimar con el motor local o al cargar un resultado en ARIMA o VECM.</td></tr>';
+  direct.innerHTML='<h4>Resultados registrados</h4>'+ (regs.length?regs.map(r=>`<label class="chkl"><input type="checkbox" data-reg-direct="${esc(r.id)}"${sel.has(r.id)||enEspec.has(r.id)?" checked":""}>${esc(r.meta.etiqueta)} · ${esc(TIPOS_REG[r.tipo]||r.tipo)}</label>`).join(""):'<p class="mute">Sin resultados registrados.</p>');
+  direct.onchange=e=>{const t=e.target;if(!t.dataset.regDirect)return;const i=[...$("rgTab").querySelectorAll("input[data-reg]")].find(i=>i.dataset.reg===t.dataset.regDirect);if(i){i.checked=t.checked;i.dispatchEvent(new Event("change",{bubbles:true}));}};
   for (const r of regs) E.verificarRegistro(r, A.SR, window.ECO_CAT, { LAB: window.ECO_LAB, COINT: window.ECO_COINT }).then(v => {
     const td = document.querySelector(`#rgTab [data-vig="${CSS.escape(r.id)}"]`); if (!td) return;
     td.textContent = !v.integro ? "alterado" : v.contrato.length ? "no cumple el contrato" : v.vigencia.estado === "vigente" ? "vigente" : v.vigencia.estado === "obsoleto" ? "desactualizado (se conserva)" : "no verificable";
@@ -140,7 +145,7 @@ A.guardarEnRegistro = async function (tipo, r, origen) {
 $("rgTab").addEventListener("change", async e => {
   const t = e.target;
   if (t.dataset.etq) { await E.registro.editar(t.dataset.etq, { etiqueta: t.value.trim() || "Sin etiqueta" }); msg("rgMsg", "Etiqueta actualizada (el contenido del resultado no cambia)."); }
-  if (t.dataset.reg) guardar();
+  if (t.dataset.reg) {const i=[...document.querySelectorAll("#ipRegistro23 input")].find(i=>i.dataset.regDirect===t.dataset.reg);if(i)i.checked=t.checked;guardar();}
 });
 $("rgTab").addEventListener("click", async e => {
   const b = e.target.closest("[data-borrar]"); if (!b) return;

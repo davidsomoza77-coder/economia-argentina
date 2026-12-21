@@ -231,6 +231,9 @@
     return err;
   }
   C.validarContrato = function (res, tipo) {
+    if(tipo==='estimacion')return C.validarComun(res);
+    if(tipo==='eph'){const errors=[];if(!res||res.contrato!=='ecoarg-resultado-eph-v1'||!/^eph-(mco|logit|probit|cuantil)-v1$/.test(res.tipo||'')||!res.spec||!Array.isArray(res.spec.q)||!res.spec.q.length||!res.spec.q.every(q=>/^20\d{2}T[1-4]$/.test(q))||!Number.isInteger(res.n)||res.n<30||!Array.isArray(res.coeficientes)||!res.coeficientes.length||!res.coeficientes.every(c=>typeof c.nombre==='string'&&Number.isFinite(c.b)&&(c.ee===null||Number.isFinite(c.ee)&&c.ee>=0)&&(c.p===null||Number.isFinite(c.p)&&c.p>=0&&c.p<=1))||!Array.isArray(res.warnings)||!res.warnings.every(w=>typeof w==='string')||typeof res.datos!=='string'||!Array.isArray(res.trimestres)||res.trimestres.reduce((n,c)=>n+c.efectivo,0)!==res.n||res.spec.q.length>1&&res.inferencia)errors.push('Contrato EPH: estructura o muestra inválida');return errors;}
+
     if (!esObj(res)) return ["resultado: no es un objeto"];
     const esperado = ESQ().contratos[tipo];
     if (res.contrato !== esperado) {
@@ -243,6 +246,9 @@
     return Array.from(new Set(err));
   };
   C.verificarContrato = async function (res, tipo, exigirHuella) {
+    if(tipo==='estimacion')return C.verificarComun(res);
+    if(tipo==='eph'){const e=C.validarContrato(res,tipo);if(e.length)return e;const {huella_resultado,...rest}=res;if(typeof huella_resultado!=='string'||huella_resultado!==await C.sha32(C.canon(rest)))return ['Huella EPH no coincide'];return [];}
+
     const err = C.validarContrato(res, tipo);
     if (err.length) return err;
     if (!tiene(res, "huella_resultado")) return exigirHuella ? ["huella_resultado: falta; un resultado publicado o importado tiene que traer su huella"] : [];

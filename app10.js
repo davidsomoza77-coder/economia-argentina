@@ -24,6 +24,7 @@ const verificar = (k, m) => E.vigenciaVecm(m, SRC(), window.ECO_CAT, CO);  // co
 const ocultar = si => Array.from($("ciTiles").parentElement.children).forEach(c => { if (c.id !== "ciConc") c.style.display = si ? "none" : ""; });
 const VAL = {};  // revisión 11, punto 115: cada resultado se valida contra su contrato antes de mostrarse
 async function ciRun() {
+  E.invalidarNativo?.("ecoCoi");
   if (!ciInit()) return;
   const k = $("ciS").value, m = modelo(k);
   if (!m || !m.rango) { $("ciConc").textContent = "Este ejemplo no tiene un resultado válido publicado."; return; }
@@ -33,6 +34,7 @@ async function ciRun() {
     ocultar(true); $("ciMeta").textContent = ""; $("ciVig").textContent = "";
     $("ciConc").innerHTML = '<span class="msg warn">Este resultado no se muestra porque no cumple su contrato: ' + VAL[k].slice(0, 5).map(esc).join("; ") + ".</span>"; return;
   }
+  E.capturarNativo?.("ecoCoi","vecm",m);
   ocultar(false);
   const V = m.variables.map(v => v.serie), vv = $("ciV").value, vi = $("ciI").value;
   $("ciV").innerHTML = m.variables.map(v => `<option value="${esc(v.serie)}">${esc(v.nombre)}</option>`).join(""); if (V.includes(vv)) $("ciV").value = vv;

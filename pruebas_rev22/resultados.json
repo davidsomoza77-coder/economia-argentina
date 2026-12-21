@@ -1,0 +1,103 @@
+{
+  "fecha": "2026-12-16 07:30",
+  "python": "3.13.5",
+  "statsmodels": "0.14.6",
+  "suites": [
+    {
+      "suite": "contraste_scipy",
+      "codigo": 0,
+      "pasaron": 4,
+      "fallaron": 0,
+      "segundos": 55.94
+    },
+    {
+      "suite": "test_motor",
+      "codigo": 124,
+      "pasaron": 0,
+      "fallaron": 1,
+      "segundos": 120.14,
+      "estado": "timeout; no certificada"
+    },
+    {
+      "suite": "test_cointegracion",
+      "codigo": 124,
+      "pasaron": 0,
+      "fallaron": 1,
+      "segundos": 120.14,
+      "estado": "timeout; no certificada"
+    },
+    {
+      "suite": "run_tests",
+      "codigo": 124,
+      "pasaron": 0,
+      "fallaron": 1,
+      "segundos": 120.17,
+      "estado": "timeout; no certificada"
+    },
+    {
+      "suite": "test_actualizar",
+      "codigo": 124,
+      "pasaron": 0,
+      "fallaron": 1,
+      "segundos": 120.18,
+      "estado": "timeout; no certificada"
+    },
+    {
+      "suite": "test_contrato",
+      "codigo": 124,
+      "pasaron": 0,
+      "fallaron": 1,
+      "segundos": 120.17,
+      "estado": "timeout; no certificada"
+    },
+    {
+      "suite": "test_vintages",
+      "codigo": 0,
+      "pasaron": 11,
+      "fallaron": 0,
+      "segundos": 14.87
+    },
+    {
+      "suite": "test_asistente_proveedor",
+      "codigo": 0,
+      "pasaron": 15,
+      "fallaron": 0,
+      "segundos": 22.08
+    },
+    {
+      "suite": "test_rev22",
+      "codigo": 0,
+      "pasaron": 10,
+      "fallaron": 0
+    },
+    {
+      "suite": "test_rev22_registro",
+      "codigo": 0,
+      "pasaron": 5,
+      "fallaron": 0
+    },
+    {
+      "suite": "test_rev22_inline",
+      "codigo": 0,
+      "pasaron": 13,
+      "fallaron": 0
+    },
+    {
+      "suite": "test_rev22_ui",
+      "codigo": 1,
+      "pasaron": 0,
+      "fallaron": 1,
+      "estado": "bloqueo del entorno HTTP"
+    }
+  ],
+  "total_pasaron": 58,
+  "total_fallaron": 6,
+  "completo": false,
+  "huellas": {
+    "codigo": "c9d494cd27bca06c",
+    "configuracion": "871ccf93f8ef165f",
+    "catalogo": "fb6dfb6c14dd0567",
+    "motor": "f875cd770de3742d",
+    "interfaz": "2d2f3e08bfcaa94f"
+  }
+}

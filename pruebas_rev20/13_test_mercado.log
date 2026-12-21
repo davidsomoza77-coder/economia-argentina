@@ -1,0 +1,46 @@
+Mercado: tasa_fija actualizado (8 instrumentos con volumen operado); futuros actualizado (4 contratos); spot actualizado (mayorista A3500 de la misma rueda)
+  ok    169 · tasa fija: la rueda es el día hábil de la descarga poscierre (14/12 a las 18:40) y queda rotulada como fecha asignada
+  ok    TIR calculada con el pago final verificado (todas al 30% en la muestra)
+  ok    futuros y spot de la misma rueda, con la fecha del spot guardada
+Mercado: tasa_fija sin rueda nueva (descarga a las 09:17, antes del cierre: no se toma un precio del día; sigue la rueda del 2026-12-15); futuros actualizado (4 contratos); spot actualizado (mayorista A3500 de la misma rueda)
+  ok    169 · antes del cierre no se toma un precio del día: la curva conserva su rueda y el estado lo dice
+Mercado: tasa_fija sin rueda nueva (el 07/12/2026 no es día hábil: no hubo rueda; sigue la del 2026-12-15); futuros actualizado (4 contratos); spot actualizado (mayorista A3500 de la misma rueda)
+  ok    169 · en un día inhábil (07/12/2026) no hay rueda y no se asigna fecha
+Mercado: tasa_fija actualizado (7 instrumentos con volumen operado); futuros actualizado (4 contratos); spot actualizado (mayorista A3500 de la misma rueda) | tasa fija: sin operaciones en la rueda del 14/12/2026 (no se publica un precio sin evidencia del día): S29E7
+  ok    un precio sin operaciones en la rueda no se usa
+Mercado: tasa_fija actualizado (7 instrumentos con volumen operado); futuros actualizado (4 contratos); spot actualizado (mayorista A3500 de la misma rueda) | tasa fija: la fuente no informa T30J7
+  ok    un instrumento que la fuente no informa se excluye y se informa
+Mercado: tasa_fija actualizado (7 instrumentos con volumen operado); futuros actualizado (4 contratos); spot actualizado (mayorista A3500 de la misma rueda) | sin términos verificados (no se publican): T15E7
+  ok    un instrumento sin términos verificados no se publica
+  ok    T11 · sin bonos a 12 meses la tasa a 12 meses y la pendiente 12−3 no existen (no se reemplazan por 7,6 meses)
+  ok    con cobertura, tasas a 3, 6 y 12 meses interpoladas a plazo constante
+Mercado: tasa_fija actualizado (8 instrumentos con volumen operado); futuros actualizado (4 contratos); spot se conserva el último válido (el BCRA no publicó el mayorista del 2026-12-14: no se mezcla con un spot de otra fecha) | spot mayorista: queda el anterior, con su fecha (el BCRA no publicó el mayorista del 2026-12-14: no se mezcla con un spot de otra fecha)
+  ok    T12 · si el BCRA no publicó el spot de la rueda de los futuros, no se mezcla con otro día
+Mercado: tasa_fija se conserva el último válido (data912 no respondió); futuros se conserva el último válido (solo 0 contratos con precio de ajuste); spot se conserva el último válido (sin futuros nuevos no se actualiza el spot de referencia) | tasa fija: queda la foto anterior (data912 no respondió) | futuros: queda la foto anterior (solo 0 contratos con precio de ajuste)
+  ok    169 · si las fuentes fallan queda la foto anterior identificada y el código es 1 (degradado, con último válido)
+Mercado: tasa_fija sin dato válido (data912 no respondió); futuros sin dato válido (respuesta 404); spot se conserva el último válido (sin futuros nuevos no se actualiza el spot de referencia) | tasa fija: queda la foto anterior (data912 no respondió) | futuros: queda la foto anterior (respuesta 404)
+  ok    169 · sin ningún dato previo y con las fuentes caídas el código es 2 (fallo)
+Mercado: tasa_fija actualizado (8 instrumentos con volumen operado); futuros se conserva el último válido (solo 0 contratos con precio de ajuste); spot se conserva el último válido (sin futuros nuevos no se actualiza el spot de referencia) | futuros: queda la foto anterior (solo 0 contratos con precio de ajuste)
+  ok    169 · falla independiente: futuros caídos y tasa fija actualizada dan estado degradado solo en futuros
+Mercado: tasa_fija se conserva el último válido (solo 0 instrumentos con precio y volumen de la rueda (mínimo 4)); futuros actualizado (4 contratos); spot actualizado (mayorista A3500 de la misma rueda) | S29E7: TIR 60724787.8% fuera de rango (precio 21.625073407940786); se descarta | S16F7: TIR 1457141.3% fuera de rango (precio 20.197915381349702); se descarta | S26F7: TIR 406150.0% fuera de rango (precio 20.565647303074613); se descarta | S16L7: TIR 1949.8% fuera de rango (precio 20.668443525532467); se descarta | T15E7: TIR 22067415176.6% fuera de rango (precio 31.509982028434457); se descarta | T30A7: TIR 9669.1% fuera de rango (precio 28.537343068846198); se descarta | T31Y7: TIR 4281.6% fuera de rango (precio 26.88323982632038); se descarta | T30J7: TIR 2464.4% fuera de rango (precio 27.08742640742112); se descarta | tasa fija: queda la foto anterior (solo 0 instrumentos con precio y volumen de la rueda (mínimo 4))
+  ok    precios absurdos (TIR fuera de rango) se descartan y queda la foto anterior
+Mercado: tasa_fija actualizado (8 instrumentos con volumen operado); futuros se conserva el último válido (precios de ajuste incoherentes entre vencimientos); spot se conserva el último válido (sin futuros nuevos no se actualiza el spot de referencia) | futuros: queda la foto anterior (precios de ajuste incoherentes entre vencimientos)
+  ok    futuros incoherentes entre vencimientos se rechazan
+  ok    los ocho instrumentos de la tabla tienen pago final verificado con fuentes
+Mercado: tasa_fija actualizado (8 instrumentos con volumen operado); futuros actualizado (4 contratos); spot actualizado (mayorista A3500 de la misma rueda)
+  ok    159 · rueda del viernes 20/11 antes del feriado del lunes 23: liquida el martes 24, no el lunes
+  ok    159 · un vencimiento en Jueves Santo 2027 se paga el hábil siguiente (lunes 29/03) y la TIR queda rotulada con calendario provisional
+  ok    159 · sin calendario para 2028 el instrumento no se publica y se informa
+  ok    159 · con fechas de un año oficial la TIR queda certificada
+  ok    159 · fin de mes no operativo: el futuro de abril vence el último día hábil (29/04)
+  ok    159 · el calendario declara su fuente y la convención T+1 con su norma
+Mercado: tasa_fija actualizado (8 instrumentos con volumen operado); futuros actualizado (4 contratos); spot actualizado (mayorista A3500 de la misma rueda)
+  ok    160 · bonos del viernes y futuros del lunes conservan cada uno su fecha
+  ok    160 · la historia de la curva ya no guarda cotizaciones de futuros
+Mercado: tasa_fija actualizado (8 instrumentos con volumen operado); futuros se conserva el último válido (solo 0 contratos con precio de ajuste); spot se conserva el último válido (sin futuros nuevos no se actualiza el spot de referencia) | futuros: queda la foto anterior (solo 0 contratos con precio de ajuste)
+  ok    160 · actualizar los bonos no sobreescribe la rueda de futuros
+  ok    149 · el despliegue guarda mercado.js e inventario_guia.md
+  ok    149 · los registros operativos guardan los vintages
+  ok    149 · la foto de mercado corre antes de los modelos y del sellado
+
+29 pasaron, 0 fallaron.

@@ -437,6 +437,8 @@ def manejador(S):
                 n = int(self.headers.get("Content-Length") or 0)
             except ValueError:
                 self._responder(400, {"error": "Content-Length inválido"}); return
+            if n < 0:
+                self._responder(400, {"error": "Content-Length inválido"}); return
             if n > MAX_CUERPO:
                 self._responder(413, {"error": "el pedido supera el tamaño máximo"}); return
             cuerpo = self.rfile.read(n) if n else b""

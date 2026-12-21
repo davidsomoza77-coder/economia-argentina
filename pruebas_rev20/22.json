@@ -1,0 +1,15 @@
+{
+  "id": 22,
+  "suite": "interfaz original",
+  "comando": [
+    "/opt/pyvenv/bin/python",
+    "-W",
+    "ignore",
+    "tests/e2e.py"
+  ],
+  "codigo": 1,
+  "estado": "falló o se interrumpió",
+  "conteo": null,
+  "segundos": 1.7,
+  "log": "22_e2e.log"
+}

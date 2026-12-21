@@ -1,0 +1,30 @@
+  ok    v30 · flujos: 11 bonos y las amortizaciones de cada uno suman 100
+  ok    v30 · GD30: cupón 0,75% anual en el semestre que termina el 9/1/2027 y 1,75% desde julio de 2027
+  ok    v30 · GD30: residual de 64 a diciembre de 2026 (4 + 4 cuotas de 8 ya pagadas)
+  ok    v30 · GD46: amortiza 44 cuotas desde enero de 2025 (residual 90,91 a fines de 2026)
+  ok    v30 · TIR de los 11 Bonares y Globales igual a la foto de BYMA del 10/12/2026 (±0,1 punto)
+  ok    v30 · duration modificada igual a la foto (±0,02 años)
+  ok    v30 · la TIR descuenta los flujos al precio (error menor a 0,0001)
+  ok    v30 · paridad = precio / (residual + interés corrido 30/360)
+  ok    206 · precio cero se rechaza, precio superior a flujos admite TIR negativa
+  ok    v30 · soberanos: solo entran los bonos de la rueda más reciente; el resto se informa
+  ok    v30 · soberanos: la historia guarda la TIR diaria en formato compacto
+  ok    v30 · división 10 a 1: los cierres anteriores se dividen por 10 y se informa
+  ok    v30 · agrupamiento 1 a 10: los cierres anteriores se multiplican por 10
+  ok    v30 · un salto que no coincide con un factor entero no se ajusta: se informa
+  ok    v30 · dólar: una serie al día pasa; una con el último dato de hace más de 10 días no
+  ok    v30 · dólar: un salto de más de 60% en un día se rechaza (no se publica la serie)
+  ok    v30 · dólar: no entran fechas futuras ni anteriores a 2017 ni precios no positivos
+  ok    v30 · ADR: antes de las 18:30 no se toma un precio del día
+  ok    v30 · ADR: un sábado no se toma un precio del día
+  ok    v30 · ADR: después del cierre, con volumen, la fecha es la del día
+Cotizaciones: dolar_historico actualizado (1900 cotizaciones diarias); dolar_hoy actualizado (5 cotizaciones); soberanos actualizado (11 bonos); acciones actualizado (21 acciones del panel líder); adrs actualizado (13 ADR con volumen)
+  ok    v30 · corrida simulada: código 0 y las cinco partes actualizadas
+  ok    v30 · corrida simulada: 11 soberanos de la rueda del 15/12 y el salto de YPFD sin confirmar
+  ok    v30 · corrida simulada: la variación anual de YPFD queda sin dato por evento sin confirmar
+  ok    v30 · corrida simulada: las horas guardadas llevan la zona de Buenos Aires
+  ok    v30 · corrida simulada: la tasa fija y los futuros no se tocan
+Cotizaciones: dolar_historico se conserva el último válido (blue: salto de 1203.0 a 9999.0 entre 2026-12-14 y 2026-12-15); dolar_hoy actualizado (5 cotizaciones); soberanos se conserva el último válido (solo 0 bonos con precio de la misma rueda (mínimo 6)); acciones actualizado (21 acciones del panel líder); adrs actualizado (13 ADR con volumen) | dólar histórico: queda la serie anterior (blue: salto de 1203.0 a 9999.0 entre 2026-12-14 y 2026-12-15) | GD29D: sin precios (respuesta 404) | GD30D: sin precios (respuesta 404) | GD35D: sin precios (respuesta 404) | GD38D: sin precios (respuesta 404) | GD41D: sin precios (respuesta 404) | GD46D: sin precios (respuesta 404) | AL29D: sin precios (respuesta 404)
+  ok    v30 · con un salto en el blue y sin bonos: código 1 y se conservan la serie del dólar y los soberanos anteriores
+
+26 pasaron, 0 fallaron

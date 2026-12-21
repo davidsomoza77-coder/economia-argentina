@@ -1,0 +1,1124 @@
+[
+  {
+    "vista": "observatorio/coy",
+    "ok": true,
+    "contenido": {
+      "section": "observatorio",
+      "c": 4,
+      "t": 58,
+      "loads": [],
+      "crypto": false
+    },
+    "errores": [],
+    "excepcion": null,
+    "segundos": 0.61
+  },
+  {
+    "vista": "observatorio/cat",
+    "ok": true,
+    "contenido": {
+      "section": "observatorio",
+      "c": 1,
+      "t": 54,
+      "loads": [],
+      "crypto": false
+    },
+    "errores": [],
+    "excepcion": null,
+    "segundos": 0.46
+  },
+  {
+    "vista": "observatorio/act",
+    "ok": true,
+    "contenido": {
+      "section": "observatorio",
+      "c": 4,
+      "t": 23,
+      "loads": [],
+      "crypto": false
+    },
+    "errores": [],
+    "excepcion": null,
+    "segundos": 0.53
+  },
+  {
+    "vista": "observatorio/exp",
+    "ok": true,
+    "contenido": {
+      "section": "observatorio",
+      "c": 2,
+      "t": 11,
+      "loads": [],
+      "crypto": false
+    },
+    "errores": [],
+    "excepcion": null,
+    "segundos": 0.4
+  },
+  {
+    "vista": "observatorio/fm",
+    "ok": true,
+    "contenido": {
+      "section": "observatorio",
+      "c": 3,
+      "t": 8,
+      "loads": [],
+      "crypto": false
+    },
+    "errores": [],
+    "excepcion": null,
+    "segundos": 0.39
+  },
+  {
+    "vista": "observatorio/mon",
+    "ok": true,
+    "contenido": {
+      "section": "observatorio",
+      "c": 3,
+      "t": 9,
+      "loads": [],
+      "crypto": false
+    },
+    "errores": [],
+    "excepcion": null,
+    "segundos": 0.42
+  },
+  {
+    "vista": "observatorio/prov",
+    "ok": true,
+    "contenido": {
+      "section": "observatorio",
+      "c": 2,
+      "t": 7,
+      "loads": [],
+      "crypto": false
+    },
+    "errores": [],
+    "excepcion": null,
+    "segundos": 0.39
+  },
+  {
+    "vista": "informes/-",
+    "ok": true,
+    "contenido": {
+      "section": "informes",
+      "c": 0,
+      "t": 2,
+      "loads": [],
+      "crypto": false
+    },
+    "errores": [],
+    "excepcion": null,
+    "segundos": 0.34
+  },
+  {
+    "vista": "proyectos/-",
+    "ok": true,
+    "contenido": {
+      "section": "proyectos",
+      "c": 0,
+      "t": 7,
+      "loads": [],
+      "crypto": false
+    },
+    "errores": [],
+    "excepcion": null,
+    "segundos": 0.33
+  },
+  {
+    "vista": "ayuda/-",
+    "ok": true,
+    "contenido": {
+      "section": "ayuda",
+      "c": 0,
+      "t": 47,
+      "loads": [],
+      "crypto": false
+    },
+    "errores": [],
+    "excepcion": null,
+    "segundos": 0.35
+  },
+  {
+    "vista": "econometria/ts",
+    "ok": true,
+    "contenido": {
+      "section": "econometria",
+      "c": 0,
+      "t": 13,
+      "loads": [],
+      "crypto": false
+    },
+    "errores": [],
+    "excepcion": null,
+    "segundos": 0.39
+  },
+  {
+    "vista": "econometria/var",
+    "ok": true,
+    "contenido": {
+      "section": "econometria",
+      "c": 3,
+      "t": 14,
+      "loads": [],
+      "crypto": false
+    },
+    "errores": [],
+    "excepcion": null,
+    "segundos": 0.67
+  },
+  {
+    "vista": "econometria/fc",
+    "ok": true,
+    "contenido": {
+      "section": "econometria",
+      "c": 1,
+      "t": 6,
+      "loads": [],
+      "crypto": false
+    },
+    "errores": [],
+    "excepcion": null,
+    "segundos": 0.58
+  },
+  {
+    "vista": "econometria/ari",
+    "ok": true,
+    "contenido": {
+      "section": "econometria",
+      "c": 0,
+      "t": 2,
+      "loads": [],
+      "crypto": false
+    },
+    "errores": [],
+    "excepcion": null,
+    "segundos": 0.39
+  },
+  {
+    "vista": "econometria/coi",
+    "ok": true,
+    "contenido": {
+      "section": "econometria",
+      "c": 0,
+      "t": 2,
+      "loads": [],
+      "crypto": false
+    },
+    "errores": [],
+    "excepcion": null,
+    "segundos": 0.33
+  },
+  {
+    "vista": "econometria/did",
+    "ok": true,
+    "contenido": {
+      "section": "econometria",
+      "c": 3,
+      "t": 8,
+      "loads": [],
+      "crypto": false
+    },
+    "errores": [],
+    "excepcion": null,
+    "segundos": 4.52
+  },
+  {
+    "vista": "econometria/bin",
+    "ok": true,
+    "contenido": {
+      "section": "econometria",
+      "c": 1,
+      "t": 16,
+      "loads": [],
+      "crypto": false
+    },
+    "errores": [],
+    "excepcion": null,
+    "segundos": 0.6
+  },
+  {
+    "vista": "econometria/mc",
+    "ok": true,
+    "contenido": {
+      "section": "econometria",
+      "c": 1,
+      "t": 7,
+      "loads": [],
+      "crypto": false
+    },
+    "errores": [],
+    "excepcion": null,
+    "segundos": 0.52
+  },
+  {
+    "vista": "econometria/pan",
+    "ok": true,
+    "contenido": {
+      "section": "econometria",
+      "c": 0,
+      "t": 8,
+      "loads": [],
+      "crypto": false
+    },
+    "errores": [],
+    "excepcion": null,
+    "segundos": 0.46
+  },
+  {
+    "vista": "econometria/stg",
+    "ok": true,
+    "contenido": {
+      "section": "econometria",
+      "c": 1,
+      "t": 6,
+      "loads": [],
+      "crypto": false
+    },
+    "errores": [],
+    "excepcion": null,
+    "segundos": 0.51
+  },
+  {
+    "vista": "econometria/rd",
+    "ok": true,
+    "contenido": {
+      "section": "econometria",
+      "c": 2,
+      "t": 15,
+      "loads": [],
+      "crypto": false
+    },
+    "errores": [],
+    "excepcion": null,
+    "segundos": 0.54
+  },
+  {
+    "vista": "econometria/exp",
+    "ok": true,
+    "contenido": {
+      "section": "econometria",
+      "c": 1,
+      "t": 13,
+      "loads": [],
+      "crypto": false
+    },
+    "errores": [],
+    "excepcion": null,
+    "segundos": 0.6
+  },
+  {
+    "vista": "econometria/iv",
+    "ok": true,
+    "contenido": {
+      "section": "econometria",
+      "c": 1,
+      "t": 7,
+      "loads": [],
+      "crypto": false
+    },
+    "errores": [],
+    "excepcion": null,
+    "segundos": 0.44
+  },
+  {
+    "vista": "econometria/csv",
+    "ok": true,
+    "contenido": {
+      "section": "econometria",
+      "c": 0,
+      "t": 2,
+      "loads": [],
+      "crypto": false
+    },
+    "errores": [],
+    "excepcion": null,
+    "segundos": 0.34
+  },
+  {
+    "vista": "econometria/now",
+    "ok": true,
+    "contenido": {
+      "section": "econometria",
+      "c": 2,
+      "t": 11,
+      "loads": [],
+      "crypto": false
+    },
+    "errores": [],
+    "excepcion": null,
+    "segundos": 0.38
+  },
+  {
+    "vista": "econometria/ej",
+    "ok": true,
+    "contenido": {
+      "section": "econometria",
+      "c": 0,
+      "t": 15,
+      "loads": [],
+      "crypto": false
+    },
+    "errores": [],
+    "excepcion": null,
+    "segundos": 0.34
+  },
+  {
+    "vista": "microdatos/ev",
+    "ok": true,
+    "contenido": {
+      "section": "microdatos",
+      "c": 1,
+      "t": 6,
+      "loads": [],
+      "crypto": false
+    },
+    "errores": [],
+    "excepcion": null,
+    "segundos": 0.39
+  },
+  {
+    "vista": "microdatos/tr",
+    "ok": true,
+    "contenido": {
+      "section": "microdatos",
+      "c": 3,
+      "t": 31,
+      "loads": [],
+      "crypto": false
+    },
+    "errores": [],
+    "excepcion": null,
+    "segundos": 7.92
+  },
+  {
+    "vista": "microdatos/ml",
+    "ok": true,
+    "contenido": {
+      "section": "microdatos",
+      "c": 1,
+      "t": 14,
+      "loads": [],
+      "crypto": false
+    },
+    "errores": [],
+    "excepcion": null,
+    "segundos": 1.01
+  },
+  {
+    "vista": "microdatos/hk",
+    "ok": true,
+    "contenido": {
+      "section": "microdatos",
+      "c": 0,
+      "t": 21,
+      "loads": [],
+      "crypto": false
+    },
+    "errores": [],
+    "excepcion": null,
+    "segundos": 0.69
+  },
+  {
+    "vista": "microdatos/dur",
+    "ok": true,
+    "contenido": {
+      "section": "microdatos",
+      "c": 2,
+      "t": 23,
+      "loads": [],
+      "crypto": false
+    },
+    "errores": [],
+    "excepcion": null,
+    "segundos": 0.53
+  },
+  {
+    "vista": "microdatos/trn",
+    "ok": true,
+    "contenido": {
+      "section": "microdatos",
+      "c": 1,
+      "t": 13,
+      "loads": [],
+      "crypto": false
+    },
+    "errores": [],
+    "excepcion": null,
+    "segundos": 0.36
+  },
+  {
+    "vista": "microdatos/dec",
+    "ok": true,
+    "contenido": {
+      "section": "microdatos",
+      "c": 2,
+      "t": 10,
+      "loads": [],
+      "crypto": false
+    },
+    "errores": [],
+    "excepcion": null,
+    "segundos": 7.96
+  },
+  {
+    "vista": "microdatos/pob",
+    "ok": true,
+    "contenido": {
+      "section": "microdatos",
+      "c": 3,
+      "t": 42,
+      "loads": [],
+      "crypto": false
+    },
+    "errores": [],
+    "excepcion": null,
+    "segundos": 0.43
+  },
+  {
+    "vista": "microdatos/msim",
+    "ok": true,
+    "contenido": {
+      "section": "microdatos",
+      "c": 2,
+      "t": 14,
+      "loads": [],
+      "crypto": false
+    },
+    "errores": [],
+    "excepcion": null,
+    "segundos": 0.39
+  },
+  {
+    "vista": "microdatos/micro",
+    "ok": true,
+    "contenido": {
+      "section": "microdatos",
+      "c": 0,
+      "t": 3,
+      "loads": [
+        "Configurá un modelo y presioná Estimar."
+      ],
+      "crypto": false
+    },
+    "errores": [],
+    "excepcion": null,
+    "segundos": 0.44
+  },
+  {
+    "vista": "modelos/sim",
+    "ok": true,
+    "contenido": {
+      "section": "modelos",
+      "c": 4,
+      "t": 16,
+      "loads": [],
+      "crypto": false
+    },
+    "errores": [],
+    "excepcion": null,
+    "segundos": 0.34
+  },
+  {
+    "vista": "modelos/deu",
+    "ok": true,
+    "contenido": {
+      "section": "modelos",
+      "c": 1,
+      "t": 7,
+      "loads": [],
+      "crypto": false
+    },
+    "errores": [],
+    "excepcion": null,
+    "segundos": 0.42
+  },
+  {
+    "vista": "modelos/pf",
+    "ok": true,
+    "contenido": {
+      "section": "modelos",
+      "c": 1,
+      "t": 6,
+      "loads": [],
+      "crypto": false
+    },
+    "errores": [],
+    "excepcion": null,
+    "segundos": 0.35
+  },
+  {
+    "vista": "modelos/dd",
+    "ok": true,
+    "contenido": {
+      "section": "modelos",
+      "c": 1,
+      "t": 7,
+      "loads": [],
+      "crypto": false
+    },
+    "errores": [],
+    "excepcion": null,
+    "segundos": 0.34
+  },
+  {
+    "vista": "modelos/st",
+    "ok": true,
+    "contenido": {
+      "section": "modelos",
+      "c": 0,
+      "t": 6,
+      "loads": [],
+      "crypto": false
+    },
+    "errores": [],
+    "excepcion": null,
+    "segundos": 0.34
+  },
+  {
+    "vista": "modelos/mer",
+    "ok": true,
+    "contenido": {
+      "section": "modelos",
+      "c": 1,
+      "t": 7,
+      "loads": [],
+      "crypto": false
+    },
+    "errores": [],
+    "excepcion": null,
+    "segundos": 0.35
+  },
+  {
+    "vista": "modelos/cou",
+    "ok": true,
+    "contenido": {
+      "section": "modelos",
+      "c": 1,
+      "t": 7,
+      "loads": [],
+      "crypto": false
+    },
+    "errores": [],
+    "excepcion": null,
+    "segundos": 0.35
+  },
+  {
+    "vista": "modelos/olig",
+    "ok": true,
+    "contenido": {
+      "section": "modelos",
+      "c": 1,
+      "t": 6,
+      "loads": [],
+      "crypto": false
+    },
+    "errores": [],
+    "excepcion": null,
+    "segundos": 0.35
+  },
+  {
+    "vista": "modelos/islm",
+    "ok": true,
+    "contenido": {
+      "section": "modelos",
+      "c": 1,
+      "t": 6,
+      "loads": [],
+      "crypto": false
+    },
+    "errores": [],
+    "excepcion": null,
+    "segundos": 0.34
+  },
+  {
+    "vista": "modelos/oada",
+    "ok": true,
+    "contenido": {
+      "section": "modelos",
+      "c": 2,
+      "t": 7,
+      "loads": [],
+      "crypto": false
+    },
+    "errores": [],
+    "excepcion": null,
+    "segundos": 0.37
+  },
+  {
+    "vista": "modelos/tri",
+    "ok": true,
+    "contenido": {
+      "section": "modelos",
+      "c": 2,
+      "t": 13,
+      "loads": [],
+      "crypto": false
+    },
+    "errores": [],
+    "excepcion": null,
+    "segundos": 0.39
+  },
+  {
+    "vista": "modelos/dsge",
+    "ok": true,
+    "contenido": {
+      "section": "modelos",
+      "c": 4,
+      "t": 9,
+      "loads": [],
+      "crypto": false
+    },
+    "errores": [],
+    "excepcion": null,
+    "segundos": 0.38
+  },
+  {
+    "vista": "modelos/cag",
+    "ok": true,
+    "contenido": {
+      "section": "modelos",
+      "c": 1,
+      "t": 6,
+      "loads": [],
+      "crypto": false
+    },
+    "errores": [],
+    "excepcion": null,
+    "segundos": 0.36
+  },
+  {
+    "vista": "modelos/mf",
+    "ok": true,
+    "contenido": {
+      "section": "modelos",
+      "c": 1,
+      "t": 6,
+      "loads": [],
+      "crypto": false
+    },
+    "errores": [],
+    "excepcion": null,
+    "segundos": 0.35
+  },
+  {
+    "vista": "modelos/ml",
+    "ok": true,
+    "contenido": {
+      "section": "modelos",
+      "c": 2,
+      "t": 7,
+      "loads": [],
+      "crypto": false
+    },
+    "errores": [],
+    "excepcion": null,
+    "segundos": 0.36
+  },
+  {
+    "vista": "modelos/dorn",
+    "ok": true,
+    "contenido": {
+      "section": "modelos",
+      "c": 2,
+      "t": 7,
+      "loads": [],
+      "crypto": false
+    },
+    "errores": [],
+    "excepcion": null,
+    "segundos": 0.36
+  },
+  {
+    "vista": "modelos/kru",
+    "ok": true,
+    "contenido": {
+      "section": "modelos",
+      "c": 2,
+      "t": 7,
+      "loads": [],
+      "crypto": false
+    },
+    "errores": [],
+    "excepcion": null,
+    "segundos": 0.45
+  },
+  {
+    "vista": "modelos/ca",
+    "ok": true,
+    "contenido": {
+      "section": "modelos",
+      "c": 2,
+      "t": 7,
+      "loads": [],
+      "crypto": false
+    },
+    "errores": [],
+    "excepcion": null,
+    "segundos": 0.34
+  },
+  {
+    "vista": "modelos/dep",
+    "ok": true,
+    "contenido": {
+      "section": "modelos",
+      "c": 3,
+      "t": 13,
+      "loads": [],
+      "crypto": false
+    },
+    "errores": [],
+    "excepcion": null,
+    "segundos": 0.35
+  },
+  {
+    "vista": "modelos/ric",
+    "ok": true,
+    "contenido": {
+      "section": "modelos",
+      "c": 2,
+      "t": 7,
+      "loads": [],
+      "crypto": false
+    },
+    "errores": [],
+    "excepcion": null,
+    "segundos": 0.34
+  },
+  {
+    "vista": "modelos/ho",
+    "ok": true,
+    "contenido": {
+      "section": "modelos",
+      "c": 2,
+      "t": 7,
+      "loads": [],
+      "crypto": false
+    },
+    "errores": [],
+    "excepcion": null,
+    "segundos": 0.35
+  },
+  {
+    "vista": "modelos/fe",
+    "ok": true,
+    "contenido": {
+      "section": "modelos",
+      "c": 2,
+      "t": 7,
+      "loads": [],
+      "crypto": false
+    },
+    "errores": [],
+    "excepcion": null,
+    "segundos": 0.38
+  },
+  {
+    "vista": "modelos/est",
+    "ok": true,
+    "contenido": {
+      "section": "modelos",
+      "c": 2,
+      "t": 7,
+      "loads": [],
+      "crypto": false
+    },
+    "errores": [],
+    "excepcion": null,
+    "segundos": 0.36
+  },
+  {
+    "vista": "modelos/ntc",
+    "ok": true,
+    "contenido": {
+      "section": "modelos",
+      "c": 1,
+      "t": 6,
+      "loads": [],
+      "crypto": false
+    },
+    "errores": [],
+    "excepcion": null,
+    "segundos": 0.34
+  },
+  {
+    "vista": "modelos/mel",
+    "ok": true,
+    "contenido": {
+      "section": "modelos",
+      "c": 2,
+      "t": 7,
+      "loads": [],
+      "crypto": false
+    },
+    "errores": [],
+    "excepcion": null,
+    "segundos": 0.35
+  },
+  {
+    "vista": "modelos/sol",
+    "ok": true,
+    "contenido": {
+      "section": "modelos",
+      "c": 2,
+      "t": 6,
+      "loads": [],
+      "crypto": false
+    },
+    "errores": [],
+    "excepcion": null,
+    "segundos": 0.36
+  },
+  {
+    "vista": "modelos/ram",
+    "ok": true,
+    "contenido": {
+      "section": "modelos",
+      "c": 3,
+      "t": 7,
+      "loads": [],
+      "crypto": false
+    },
+    "errores": [],
+    "excepcion": null,
+    "segundos": 0.36
+  },
+  {
+    "vista": "modelos/samu",
+    "ok": true,
+    "contenido": {
+      "section": "modelos",
+      "c": 1,
+      "t": 6,
+      "loads": [],
+      "crypto": false
+    },
+    "errores": [],
+    "excepcion": null,
+    "segundos": 0.37
+  },
+  {
+    "vista": "modelos/lind",
+    "ok": true,
+    "contenido": {
+      "section": "modelos",
+      "c": 1,
+      "t": 6,
+      "loads": [],
+      "crypto": false
+    },
+    "errores": [],
+    "excepcion": null,
+    "segundos": 0.36
+  },
+  {
+    "vista": "modelos/pig",
+    "ok": true,
+    "contenido": {
+      "section": "modelos",
+      "c": 1,
+      "t": 6,
+      "loads": [],
+      "crypto": false
+    },
+    "errores": [],
+    "excepcion": null,
+    "segundos": 0.37
+  },
+  {
+    "vista": "modelos/coa",
+    "ok": true,
+    "contenido": {
+      "section": "modelos",
+      "c": 1,
+      "t": 6,
+      "loads": [],
+      "crypto": false
+    },
+    "errores": [],
+    "excepcion": null,
+    "segundos": 0.34
+  },
+  {
+    "vista": "modelos/mon",
+    "ok": true,
+    "contenido": {
+      "section": "modelos",
+      "c": 1,
+      "t": 6,
+      "loads": [],
+      "crypto": false
+    },
+    "errores": [],
+    "excepcion": null,
+    "segundos": 0.36
+  },
+  {
+    "vista": "modelos/inc",
+    "ok": true,
+    "contenido": {
+      "section": "modelos",
+      "c": 1,
+      "t": 6,
+      "loads": [],
+      "crypto": false
+    },
+    "errores": [],
+    "excepcion": null,
+    "segundos": 0.34
+  },
+  {
+    "vista": "modelos/exc",
+    "ok": true,
+    "contenido": {
+      "section": "modelos",
+      "c": 2,
+      "t": 7,
+      "loads": [],
+      "crypto": false
+    },
+    "errores": [],
+    "excepcion": null,
+    "segundos": 0.37
+  },
+  {
+    "vista": "modelos/rms",
+    "ok": true,
+    "contenido": {
+      "section": "modelos",
+      "c": 2,
+      "t": 7,
+      "loads": [],
+      "crypto": false
+    },
+    "errores": [],
+    "excepcion": null,
+    "segundos": 0.38
+  },
+  {
+    "vista": "modelos/oat",
+    "ok": true,
+    "contenido": {
+      "section": "modelos",
+      "c": 2,
+      "t": 7,
+      "loads": [],
+      "crypto": false
+    },
+    "errores": [],
+    "excepcion": null,
+    "segundos": 0.36
+  },
+  {
+    "vista": "modelos/ibc",
+    "ok": true,
+    "contenido": {
+      "section": "modelos",
+      "c": 1,
+      "t": 6,
+      "loads": [],
+      "crypto": false
+    },
+    "errores": [],
+    "excepcion": null,
+    "segundos": 0.34
+  },
+  {
+    "vista": "finanzas/cot",
+    "ok": true,
+    "contenido": {
+      "section": "finanzas",
+      "c": 1,
+      "t": 7,
+      "loads": [],
+      "crypto": false
+    },
+    "errores": [],
+    "excepcion": null,
+    "segundos": 1.14
+  },
+  {
+    "vista": "finanzas/cur",
+    "ok": true,
+    "contenido": {
+      "section": "finanzas",
+      "c": 1,
+      "t": 8,
+      "loads": [],
+      "crypto": false
+    },
+    "errores": [],
+    "excepcion": null,
+    "segundos": 0.38
+  },
+  {
+    "vista": "finanzas/rf",
+    "ok": true,
+    "contenido": {
+      "section": "finanzas",
+      "c": 5,
+      "t": 21,
+      "loads": [],
+      "crypto": false
+    },
+    "errores": [],
+    "excepcion": null,
+    "segundos": 0.46
+  },
+  {
+    "vista": "finanzas/acc",
+    "ok": true,
+    "contenido": {
+      "section": "finanzas",
+      "c": 1,
+      "t": 42,
+      "loads": [],
+      "crypto": false
+    },
+    "errores": [],
+    "excepcion": null,
+    "segundos": 0.41
+  },
+  {
+    "vista": "finanzas/dol",
+    "ok": true,
+    "contenido": {
+      "section": "finanzas",
+      "c": 1,
+      "t": 17,
+      "loads": [],
+      "crypto": false
+    },
+    "errores": [],
+    "excepcion": null,
+    "segundos": 0.4
+  },
+  {
+    "vista": "finanzas/est",
+    "ok": true,
+    "contenido": {
+      "section": "finanzas",
+      "c": 3,
+      "t": 8,
+      "loads": [],
+      "crypto": false
+    },
+    "errores": [],
+    "excepcion": null,
+    "segundos": 0.4
+  },
+  {
+    "vista": "empresas/-",
+    "ok": true,
+    "contenido": {
+      "section": "empresas",
+      "c": 0,
+      "t": 13,
+      "loads": [],
+      "crypto": false
+    },
+    "errores": [],
+    "excepcion": null,
+    "segundos": 0.33
+  }
+]

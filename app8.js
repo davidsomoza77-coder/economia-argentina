@@ -116,7 +116,7 @@ let catalogoPrueba = null; // solo para medir la escala con catálogos sintétic
 function lista() {
   const q = norm($("xpQ").value).split(/\s+/).filter(Boolean), c = $("xpCat").value, f = $("xpF").value, o = $("xpO").value, sf = $("xpFav").checked;
   const firma = [q.join(" "), c, f, o, sf].join("|"); if (firma !== ultimoFiltro) { pagina = 0; ultimoFiltro = firma; }
-  const R = REG.filter(r => (!c || r.categoria === c) && (!f || r.f === f) && (!o || (o === "pub" ? !r.derivada && !r.sinDatos : o === "der" ? r.derivada && !r.fx : o === "fx" ? r.fx : r.sinDatos)) && (!sf || fav.has(r.key || r.catKey)) && q.every(w => r._q.includes(w)));
+  const R = E.buscar(REG.filter(r => (!c || r.categoria === c) && (!f || r.f === f) && (!o || (o === "pub" ? !r.derivada && !r.sinDatos : o === "der" ? r.derivada && !r.fx : o === "fx" ? r.fx : r.sinDatos)) && (!sf || fav.has(r.key || r.catKey))), $("xpQ").value);
   const np = Math.max(1, Math.ceil(R.length / PAG)); pagina = Math.min(pagina, np - 1);
   $("xpN").textContent = `${R.length} de ${REG.length} series. ${REG.filter(r => !r.derivada && !r.sinDatos).length} publicadas por sus fuentes, ${REG.filter(r => r.derivada && !r.fx).length} derivadas, ${REG.filter(r => r.fx).length} fórmulas propias y ${REG.filter(r => r.sinDatos).length} catalogadas que se completan con la primera actualización.`;
   $("xpTab").tBodies[0].innerHTML = R.slice(pagina * PAG, (pagina + 1) * PAG).map(r => { const k = r.key || r.catKey, on = sel.includes(r.key); return `<tr data-k="${esc(k)}" class="${ficha === k ? "on" : ""}"><td><button class="star${fav.has(k) ? " on" : ""}" data-fav="${esc(k)}" aria-label="Favorita">${fav.has(k) ? "★" : "☆"}</button></td><td style="text-align:left;cursor:pointer" data-fi="${esc(k)}" tabindex="0"><b>${esc(r.nombre)}</b><br><span class="small mute">${esc(r.unidad || "")}${r.sinDatos ? "" : " · " + E.lab(r.desde) + " a " + E.lab(r.hasta)}${r.parcial ? " · parcial " + esc(r.parcial.per) : ""}${metaCat(r).discontinuada ? ' · <b class="dn">discontinuada</b>' : metaCat(r).error ? ' · <b class="dn">falló la última consulta</b>' : ""}</span></td><td style="text-align:left" class="small">${esc(fuenteDe(r))}</td><td>${(FREQ[r.f] || "").slice(0, 3)}.</td><td>${r.key ? `<input type="checkbox" data-cmp="${esc(r.key)}"${on ? " checked" : ""}${!on && sel.length >= 8 ? " disabled" : ""} aria-label="Comparar ${esc(r.nombre)}">` : ""}</td></tr>`; }).join("");
@@ -284,7 +284,7 @@ function aEconometria() {
   // Revisión 15 (167): transferencia atómica. Se reinician todos los controles y la especificación por regresor (#tsXspec), las
   // series llegan ya transformadas desde el explorador (nivel en econometría: no se transforman otra vez), la muestra es la común
   // del comparador o, si no hay, la completa, y se borra el resultado anterior antes de estimar con el contrato nuevo.
-  $("tsPreset").value = "custom"; if ($("tsXspec")) $("tsXspec").value = "{}";
+  $("tsPreset").value = "custom"; if ($("tsXspec")) $("tsXspec").value = "{}"; if($("tsFq")) $("tsFq").value="auto";
   $("tsY").value = e.keys[0];
   $("tsX").querySelectorAll("input").forEach(i => { i.checked = e.keys.slice(1).includes(i.value); });
   $("tsYt").value = "niv"; $("tsXt").value = "niv"; $("tsL").value = 0; $("tsYlag").checked = false; if ($("tsSe")) $("tsSe").value = "hac";
@@ -371,9 +371,10 @@ const devFut = (() => { const f = (M.fut || []).slice(-1)[0]; if (!f || !M.spot)
 { const r = ult("rem12"), u = ult("fed"); if (r) $("ctI").value = nf(r.v, 1).replace(",", "."); if (devFut) $("ctD").value = devFut.v.toFixed(1); if (u) $("ctUS").value = u.v.toFixed(2);
   $("ctFu").textContent = "Valores iniciales: " + [r ? `inflación esperada del REM de ${E.lab(r.t)}` : "", devFut ? `devaluación implícita en el futuro ${devFut.c} del ${M.fechaFut.split("-").reverse().join("/")}, anualizada (incluye la prima por riesgo cambiario)` : "", u ? `tasa de la Reserva Federal de ${E.lab(u.t)}` : ""].filter(Boolean).join("; ") + ". Podés cambiarlos."; }
 function ctRun() {
-  const T = E.tasas, v = parseFloat($("ctV").value), tipo = $("ctT").value, n = Math.max(1, parseFloat($("ctN").value) || 30), P = Math.max(1, parseFloat($("ctP").value) || 30), B = +$("ctB").value;
+  const T = E.tasas, v = parseFloat($("ctV").value), tipo = $("ctT").value, n = parseFloat($("ctN").value), P = parseFloat($("ctP").value), B = +$("ctB").value;
   const inf = parseFloat($("ctI").value), dev = parseFloat($("ctD").value), us = parseFloat($("ctUS").value), tea = T.aTEA(v, tipo, n, P, B);
-  if (!Number.isFinite(v) || !Number.isFinite(tea) || tea <= -1) { $("ctTiles").innerHTML = ""; $("ctMsg").innerHTML = `<p class="msg warn">${tipo === "tnad" ? "Con esa tasa adelantada y ese plazo el descuento supera el 100% del valor: no hay tasa equivalente." : "Ingresá una tasa válida."}</p>`; return; }
+  const dominio=Number.isInteger(n)&&n>0&&Number.isInteger(P)&&P>0&&[360,365].includes(B)&&[["ctI",inf],["ctD",dev],["ctUS",us]].every(([id,x])=>$(id).value===""||(Number.isFinite(x)&&x>-100));
+  if (!dominio || !Number.isFinite(v) || !Number.isFinite(tea) || tea <= -1) { $("ctTiles").innerHTML = ""; $("ctTab").tBodies[0].innerHTML="";$("ctMk").tBodies[0].innerHTML="";if(A.CH.ctC1){A.CH.ctC1.destroy();delete A.CH.ctC1;} if(!dominio){$("ctMsg").textContent="Ingresá plazos enteros positivos y tasas esperadas mayores a −100%.";return;} $("ctMsg").innerHTML = `<p class="msg warn">${tipo === "tnad" ? "Con esa tasa adelantada y ese plazo el descuento supera el 100% del valor: no hay tasa equivalente." : "Ingresá una tasa válida."}</p>`; return; }
   $("ctMsg").innerHTML = "";
   const pc = x => nf(x * 100, Math.abs(x) < 0.01 ? 4 : 2) + "%", real = Number.isFinite(inf) ? (1 + tea) / (1 + inf / 100) - 1 : null, enUSD = Number.isFinite(dev) ? (1 + tea) / (1 + dev / 100) - 1 : null, brk = Number.isFinite(us) ? (1 + tea) / (1 + us / 100) - 1 : null;
   const ep = T.efPlazo(tea, P, B);

@@ -1,5 +1,6 @@
 {
 const E = window.ECO, D = window.ECO_DATA, SR = E.buildSeries(D);
+const EPH_AG = E.registrarEPH(SR, window.EPH_SERIES);
 const $ = id => document.getElementById(id);
 const nf = (v, d = 1) => v == null || !isFinite(v) ? "–" : Number(v).toLocaleString("es-AR", { minimumFractionDigits: d, maximumFractionDigits: d });
 const sg = (v, d = 1) => (v > 0 ? "+" : "") + nf(v, d);
@@ -131,40 +132,51 @@ const TSV = ["pibra", "rprimp", "rfinp", "recp", "infm", "infa", "reme", "remerr
 const TSL = ["ipc", "tc", "ccl", "mep", "blue", "tcr", "itcrm", "emae", "ipi", "sal", "salr", "salnrr", "sipa", "res", "expo", "impo"].filter(k => SR.S[k]);
 // Catálogo universal: las series publicadas que entran solas (sin estar en las listas de arriba) se suman a los selectores.
 Object.keys(SR.S).filter(k => SR.S[k].auto && !TSV.includes(k) && !TSL.includes(k)).forEach(k => (SR.S[k].tipo === "tasa" ? TSV : TSL).push(k));
+EPH_AG.forEach(k => (SR.S[k].tipo === "tasa" ? TSV : TSL).push(k));
 const TSALL = TSV.concat(TSL);
 const optG = (arr, lab) => `<optgroup label="${lab}">` + arr.map(k => `<option value="${k}">${esc(SR.S[k].n)}</option>`).join("") + "</optgroup>";
 $("tsY").innerHTML = optG(TSV, "Variaciones y tasas") + optG(TSL, "Niveles (conviene transformarlos)");
-$("tsX").innerHTML = TSALL.map(k => `<label><input type="checkbox" value="${k}">${esc(SR.S[k].n)}</label>`).join("");
+$("tsX").innerHTML = [...new Set(TSALL.concat(Object.keys(SR.S)))].map(k => `<label><input type="checkbox" value="${k}">${esc(SR.S[k].n)}</label>`).join("");
 const MON = SR.idx.filter((_, k) => k > 0);
 $("tsFrom").innerHTML = $("tsTo").innerHTML = MON.map(t => `<option value="${t}">${E.lab(t)}</option>`).join("");
 const PRE = { pt: { y: "infm", x: ["dep"], L: 3, yl: true, f: "2017-02", t: "2026-09" }, ph: { y: "infm", x: ["emaea"], L: 2, yl: true, f: "2018-01", t: "2026-08" }, tr: { y: "emaea", x: ["treal"], L: 3, yl: true, f: "2018-01", t: "2026-08" }, sr: { y: "salra", x: ["infa"], L: 2, yl: true, f: "2018-01", t: "2026-08" }, nr: { y: "salnra", x: ["salpra", "infa"], L: 0, yl: true, f: "2018-01", t: "2026-08" }, din: { y: "infa", x: ["basea"], L: 6, yl: true, f: "2018-01", t: "2026-05" }, rec: { y: "recra", x: ["emaea"], L: 0, yl: true, f: "2018-01", t: "2026-08" }, emp: { y: "sipaa", x: ["emaea"], L: 3, yl: true, f: "2018-01", t: "2024-11" }, tcx: { y: "expo", yt: "da", x: ["tcr"], xt: "da", L: 6, yl: true, f: "2018-01", t: "2026-09" }, brc: { y: "infm", x: ["brccl"], L: 3, yl: true, f: "2017-02", t: "2026-09" }, phe: { y: "infm", x: ["reme", "emaea", "dep"], L: 0, yl: true, f: "2017-02", t: "2026-08" }, adp: { y: "rem12", x: ["infa"], L: 1, yl: true, f: "2017-02", t: "2026-09" }, sor: { y: "remerr", x: ["dep"], L: 1, yl: false, f: "2017-02", t: "2026-09" }, trx: { y: "emaea", x: ["trealx"], L: 3, yl: true, f: "2017-04", t: "2026-08" } };
 function tsPreset() {
   const p = PRE[$("tsPreset").value]; if (!p) return;
-  if ($("tsXspec")) $("tsXspec").value = "{}";
+  if ($("tsXspec")) $("tsXspec").value = "{}"; if($("tsFq")) $("tsFq").value="auto";
   $("tsY").value = p.y; $("tsX").querySelectorAll("input").forEach(i => i.checked = p.x.includes(i.value));
   $("tsL").value = p.L; $("tsYlag").checked = p.yl; $("tsSe").value = "hac"; $("tsYt").value = p.yt || "niv"; $("tsXt").value = p.xt || "niv";
   $("tsFrom").value = E.mi(p.f); $("tsTo").value = E.mi(p.t);
 }
 function tsRun() {
+  E.invalidarComun?.("ecoTs");
+  window.APP && (window.APP.tsResultado=null);
+  if($("tsDiag"))$("tsDiag").replaceChildren();
   $("tsLo").textContent = $("tsL").value;
   const x = [...$("tsX").querySelectorAll("input:checked")].map(i => i.value).filter(v => v !== $("tsY").value);
   const msg = $("tsMsg");
+  $("tsTiles").innerHTML = ""; $("tsTab").tBodies[0].innerHTML = "";
+  for(const id of ["tsChart","tsSc"]) if(CH[id]){CH[id].destroy();delete CH[id];}
+  if($("tsTabRepro")) $("tsTabRepro").closest("p").remove();
+  state.cand=null;
   if (!x.length) { msg.innerHTML = '<p class="msg warn">Elegí al menos un regresor distinto de la variable dependiente.</p>'; return; }
   const yk = $("tsY").value, yt = $("tsYt").value, xt0 = $("tsXt").value, S2 = {};
   // v27 (155 y UX-39): una sola transformación por variable. Cada regresor puede tener su transformación y sus rezagos
   // (#tsXspec); los que no los declaran usan los valores por defecto. La serie se transforma una vez, desde su nivel.
   const spec = (() => { try { return JSON.parse(($("tsXspec") || {}).value || "{}") || {}; } catch (e) { return {}; } })();
   const trOf = k => (spec[k] && spec[k].tr) || xt0, LOf = k => spec[k] && Number.isInteger(spec[k].L) ? spec[k].L : +$("tsL").value, xt = x.length === 1 ? trOf(x[0]) : xt0;
-  S2["Y"] = { n: SR.S[yk].n + TFN(yt), u: UNIT(yk, yt), v: E.tfSerie(SR.S[yk], yt), f: SR.S[yk].f };
-  x.forEach(k => S2["X:" + k] = { n: SR.S[k].n + TFN(trOf(k)), u: UNIT(k, trOf(k)), v: E.tfSerie(SR.S[k], trOf(k)), f: SR.S[k].f });
+  const trimestre = $("tsFq").value === "T", reglas=[];
+  function preparar(k,tr){const s=SR.S[k];let v=s.v,f=s.f,n=s.n,u=UNIT(k,tr);if(trimestre){const q=E.aTrimestral(k,SR,window.ECO_CAT);if(q.regla==="sinregla")throw Error("La serie "+s.n+" no tiene regla de agregación trimestral.");v=q.v;f="T";reglas.push(s.n+": "+q.etiqueta);if(q.regla==="comp"){n=n.replace(/mensual/gi,"trimestral");if(n===s.n)n+=" (acumulado trimestral)";if(tr==="niv")u="% trimestral";}}return {n:n+TFN(tr),u,v:E.tfSerie({...s,v,f},tr),f};}
+  try {S2.Y=preparar(yk,yt);x.forEach(k=>S2["X:"+k]=preparar(k,trOf(k)));}catch(e){msg.textContent=e.message;return;}
+  $("tsFqInfo").textContent = trimestre ? "Trimestral. Se agregan antes de transformar. "+reglas.join("; ") : "Frecuencia nativa. Para combinar EPH con series mensuales, elegí trimestral.";
   const r = E.tsReg({ idx: SR.idx, S: S2 }, { y: "Y", x: x.map(k => "X:" + k), lags: +$("tsL").value, lagsBy: Object.fromEntries(x.map(k => ["X:" + k, LOf(k)])), ylag: $("tsYlag").checked, from: +$("tsFrom").value, to: +$("tsTo").value, se: $("tsSe").value });
   if (r.err) { msg.innerHTML = `<p class="msg warn">${esc(r.err)}</p>`; return; }
+  E.capturarComun?.('ecoTs',{metodo:'MCO/MCP series',nombre:S2.Y.n,especificacion:{y:yk,x:x.map(k=>({id:k,tr:trOf(k),L:LOf(k)})),transformacion:yt,frecuencia:r.step===3?'T':'M',rezago_y:$("tsYlag").checked,errores:r.tipo,unidad:S2.Y.u},muestra:{n:r.n,desde:E.mesComun(r.lab[0]),hasta:E.mesComun(r.lab.at(-1)),frecuencia:r.step===3?'T':'M'},bloques:[E.bloqueComun('Regresión',r,r.names)],insumos:[r.lab,r.yv,r.X,r.w||null],privado:[yk,...x].some(k=>SR.S[k].propia||SR.S[k].csv||SR.S[k].virtual||SR.S[k].fx),avisos:['Asociación estadística; no identifica causalidad.']});
   $("tsTab").tBodies[0].innerHTML = r.names.map((n, i) => `<tr><td>${esc(n)}</td><td>${nf(r.b[i], 3)}${stars(r.p[i])}</td><td>${nf(r.se[i], 3)}</td><td>${nf(r.t[i], 2)}</td><td>${nf(r.p[i], 3)}</td></tr>`).join("");
-  const T = [tile("Observaciones", nf(r.n, 0), E.lab(r.lab[0]) + " a " + E.lab(r.lab[r.lab.length - 1])), tile("R²", nf(r.r2, 3), "Errores " + esc(r.tipo))];
+  const T = [tile("Observaciones", nf(r.n, 0), (r.step===3?E.labQ:E.lab)(r.lab[0]) + " a " + (r.step===3?E.labQ:E.lab)(r.lab[r.lab.length - 1])), tile("R²", nf(r.r2, 3), "Errores " + esc(r.tipo))];
   const r0 = E.ols(r.yv, r.X, { se: "clasico" }), bp = r0 && E.bpTest ? E.bpTest(r0, r.X) : null, wh = r0 && E.whiteTest ? E.whiteTest(r0, r.X) : null;
   if (bp && wh) T.push(tile("Heterocedasticidad", "p = " + nf(bp.p, 3) + " / " + nf(wh.p, 3), "Breusch-Pagan / White" + (wh.cross ? " con productos cruzados" : " sin productos cruzados") + (Math.min(bp.p, wh.p) < 0.05 ? ": hay heterocedasticidad, usá errores robustos" : "")));
   // Raíz unitaria de cada variable del modelo (ADF con constante y KPSS) sobre el mismo período, sin comprimir huecos
-  const inP = v => v.map((z, k) => SR.idx[k] >= +$("tsFrom").value && SR.idx[k] <= +$("tsTo").value ? z : null);
+  const inP = v => v.map((z, k) => SR.idx[k] >= +$("tsFrom").value && SR.idx[k] <= +$("tsTo").value ? z : null).filter((z,k)=>r.step!==3 || SR.idx[k]%3===2);
   const vars = [["Y", S2.Y]].concat(x.map(k => ["X:" + k, S2["X:" + k]])), ur = vars.map(([kk, o]) => ({ n: o.n, a: E.adf(inP(o.v), 2), k: E.kpss(inP(o.v)) }));
   const nonSt = ur.filter(u => u.a && !u.a.rej5), yNon = ur[0].a && !ur[0].a.rej5;
   if (ur[0].a) T.push(tile("Raíz unitaria de la dependiente", "ADF t = " + nf(ur[0].a.t, 2) + (ur[0].k ? " · KPSS " + nf(ur[0].k.stat, 2) : ""), ur[0].a.rej5 ? "ADF rechaza la raíz unitaria al 5%" + (ur[0].k && ur[0].k.rej5 ? ", pero KPSS rechaza estacionariedad: resultado ambiguo" : "") : "ADF no rechaza: posible raíz unitaria"));
@@ -175,7 +187,7 @@ function tsRun() {
   }
   if (r.warn && r.warn.length) urTxt += " " + r.warn.map(esc).join(" ");
   let txt = "";
-  const isPT = yk === "infm" && yt === "niv" && xt === "niv" && x.length === 1 && x[0] === "dep" && $("tsYlag").checked && LOf("dep") >= 2;
+  const isPT = r.step !== 3 && yk === "infm" && yt === "niv" && xt === "niv" && x.length === 1 && x[0] === "dep" && $("tsYlag").checked && LOf("dep") >= 2;
   if (isPT) {
     const L = LOf("dep"), P = E.ptDyn(r.b.slice(1, L + 2), r.b[L + 2]);
     T.unshift(tile("Traspaso acumulado a 3 meses", nf(P.c3 * 100, 0) + "%", "Incluye la inflación que se arrastra mes a mes", true), tile("A 6 y 12 meses", nf(P.c6 * 100, 0) + "% / " + nf(P.c12 * 100, 0) + "%", "Respuesta acumulada"), tile("Largo plazo", P.lr != null ? nf(P.lr * 100, 0) + "%" : "no definido", P.stable ? "Solo existe porque |ρ| < 1" : "La inercia estimada no es menor que 1"));
@@ -185,19 +197,20 @@ function tsRun() {
     const sig = r.names.map((n, i) => ({ n, p: r.p[i] })).filter((z, i) => i > 0 && z.p < 0.05).map(z => z.n);
     txt = `<p class="msg">${sig.length ? "Significativos al 5%: " + esc(sig.join(", ")) + "." : "Ningún regresor es significativo al 5%."} Una correlación entre series no identifica causalidad; para eso está el módulo de diseños causales.${urTxt}</p>`;
   }
-  $("tsTiles").innerHTML = T.join(""); msg.innerHTML = txt;
+  $("tsTiles").innerHTML = T.filter(t=>!$("tsDiag")||!/(Heterocedasticidad|Raíz unitaria de la dependiente)/.test(t)).join(""); if($("tsDiag"))$("tsDiag").innerHTML=T.filter(t=>/(Heterocedasticidad|Raíz unitaria de la dependiente)/.test(t)).join(""); msg.innerHTML = txt;
+  if(window.APP&&!([yk,...x].some(k=>SR.S[k].propia||SR.S[k].csv||SR.S[k].virtual)))window.APP.tsResultado={tipo:"series-mco-v1",datos:window.ECO_MANIF?.id||null,estimador:$("tsSe").value,nombre:S2.Y.n,unidad:S2.Y.u,dependiente:yk,transformacion:yt,frecuencia:r.step===3?"T":"M",muestra:r.lab.slice(),n:r.n,r2:Number.isFinite(r.r2)?r.r2:null,errores:r.tipo,regresores:x.map(k=>({id:k,tr:trOf(k),L:LOf(k)})),ylag:$("tsYlag").checked,coeficientes:r.names.map((nombre,i)=>({nombre,b:r.b[i],ee:r.se[i],p:r.p[i]}))};
   if (A4().tsNota) msg.insertAdjacentHTML("afterbegin", A4().tsNota(r, yk, x));
   if (A4().reproBtn) A4().reproBtn("tsTab", "regresion_series.py", () => { const se = $("tsSe").value, L = (r.tipo.match(/(\d+) rezagos/) || [])[1]; return { titulo: "Regresión de series de tiempo: " + S2.Y.n, y: r.yv, X: r.X, names: r.names, se: se === "mcpf" ? "hc1" : se, w: r.w, lags: L ? +L : 0, time: r.per, b: r.b, seV: r.se, V: r.V, metodo: se === "mcpf" ? "mínimos cuadrados generalizados factibles: MCP con los pesos finales 1/ĥ (ĥ = exp de la regresión de log e² sobre X) y errores HC1" : se === "hac" ? "MCO con covarianza HAC de Newey-West por calendario" : se === "hc1" ? "MCO con errores HC1" : "MCO con errores clásicos" }; });
   if ($("tsUse")) $("tsUse").onclick = () => { state.theta = state.cand.v; state.thetaTxt = state.cand.txt; $("siTh").value = "est"; location.hash = "#simulador"; };
-  chart("tsChart", { type: "line", data: { labels: r.lab.map(E.lab), datasets: [ds("Observado", r.yv, 0), ds("Ajustado", r.fit, 1, { borderDash: [5, 4] })] }, options: { scales: { x: { title: { display: true, text: "Mes" }, ticks: { maxTicksLimit: 8 } }, y: { title: { display: true, text: S2.Y.n + " (" + S2.Y.u + ")" } } } } });
+  chart("tsChart", { type: "line", data: { labels: r.lab.map(r.step===3?E.labQ:E.lab), datasets: [ds("Observado", r.yv, 0), ds("Ajustado", r.fit, 1, { borderDash: [5, 4] })] }, options: { scales: { x: { title: { display: true, text: r.step === 3 ? "Trimestre" : "Mes" }, ticks: { maxTicksLimit: 8 } }, y: { title: { display: true, text: S2.Y.n + " (" + S2.Y.u + ")" } } } } });
   const x0 = S2["X:" + x[0]], pts = [];
   SR.idx.forEach((t, k) => { if (t < +$("tsFrom").value || t > +$("tsTo").value) return; if (S2.Y.v[k] != null && x0.v[k] != null) pts.push({ x: x0.v[k], y: S2.Y.v[k] }); });
   const sr = pts.length > 5 ? E.ols(pts.map(p => p.y), pts.map(p => [1, p.x]), { se: "clasico" }) : null, xs = pts.map(p => p.x), xmin = Math.min(...xs), xmax = Math.max(...xs);
-  $("tsScT").textContent = "Dispersión con " + x0.n.toLowerCase() + " (mismo mes)";
-  chart("tsSc", { type: "scatter", data: { datasets: [ds("Meses", pts, 0, { pointRadius: 3, backgroundColor: "rgba(45,121,192,.45)", borderWidth: 0 }), ...(sr ? [ds("Recta simple (pendiente " + nf(sr.b[1], 3) + ")", [{ x: xmin, y: sr.b[0] + sr.b[1] * xmin }, { x: xmax, y: sr.b[0] + sr.b[1] * xmax }], 1, { showLine: true, pointRadius: 0 })] : [])] }, options: { interaction: { mode: "nearest", intersect: true }, scales: { x: { title: { display: true, text: x0.n + " (" + x0.u + ")" } }, y: { title: { display: true, text: S2.Y.n + " (" + S2.Y.u + ")" } } } } });
+  $("tsScT").textContent = "Dispersión con " + x0.n.toLowerCase() + (r.step === 3 ? " (mismo trimestre)" : " (mismo mes)");
+  chart("tsSc", { type: "scatter", data: { datasets: [ds(r.step===3?"Trimestres":"Meses", pts, 0, { pointRadius: 3, backgroundColor: "rgba(45,121,192,.45)", borderWidth: 0 }), ...(sr ? [ds("Recta simple (pendiente " + nf(sr.b[1], 3) + ")", [{ x: xmin, y: sr.b[0] + sr.b[1] * xmin }, { x: xmax, y: sr.b[0] + sr.b[1] * xmax }], 1, { showLine: true, pointRadius: 0 })] : [])] }, options: { interaction: { mode: "nearest", intersect: true }, scales: { x: { title: { display: true, text: x0.n + " (" + x0.u + ")" } }, y: { title: { display: true, text: S2.Y.n + " (" + S2.Y.u + ")" } } } } });
 }
 $("tsPreset").addEventListener("change", () => { tsPreset(); tsRun(); });
-["tsY", "tsL", "tsYlag", "tsSe", "tsFrom", "tsTo", "tsYt", "tsXt"].forEach(id => $(id).addEventListener(id === "tsL" ? "input" : "change", () => { $("tsPreset").value = "custom"; tsRun(); }));
+["tsY", "tsL", "tsYlag", "tsSe", "tsFrom", "tsTo", "tsYt", "tsXt", "tsFq"].forEach(id => $(id).addEventListener(id === "tsL" ? "input" : "change", () => { $("tsPreset").value = "custom"; tsRun(); }));
 $("tsX").addEventListener("change", () => { $("tsPreset").value = "custom"; tsRun(); });
 
 
@@ -208,6 +221,7 @@ $("vV1").value = "dep"; $("vV2").value = "infm"; $("vV3").value = "emaem"; $("vV
 $("vFrom").innerHTML = $("vTo").innerHTML = MON.map(t => `<option value="${t}">${E.lab(t)}</option>`).join("");
 $("vFrom").value = E.mi("2017-02"); $("vTo").value = E.mi("2026-08");
 function varRun() {
+  E.invalidarComun?.("ecoVar");
   $("vLo").textContent = $("vL").value;
   const ks = [...new Set(["vV1", "vV2", "vV3", "vV4"].map(id => $(id).value).filter(Boolean))];
   const prev = $("vImp").value;
@@ -225,6 +239,7 @@ function varRun() {
   const v = E.varRun(rows, p, 12, 300);
   if (!v) { $("vTiles").innerHTML = '<p class="msg warn">No se pudo estimar: ' + esc(E.olsErr || "variables colineales") + '</p>'; return; }
   const j = ks.indexOf($("vImp").value) < 0 ? 0 : ks.indexOf($("vImp").value);
+  E.capturarComun?.('ecoVar',{metodo:'VAR',nombre:'VAR · '+ks.join(', '),especificacion:{series:ks,rezagos:p,impulso:ks[j],horizonte:12,replicas:300},muestra:{n:v.m.n,desde:E.mesComun(labs[p]),hasta:E.mesComun(labs.at(-1)),frecuencia:st===3?'T':'M'},bloques:ks.map((k,i)=>E.bloqueComun('Ecuación '+k,{b:v.m.B[i]},['Constante',...Array.from({length:p},(_,l)=>ks.map(k=>k+' L'+(l+1))).flat()],v.m.n)),insumos:[labs,rows],diagnosticos:{rho:v.rho,estable:v.stable,granger:v.gr},pronostico:null,privado:ks.some(k=>SR.S[k].propia||SR.S[k].csv||SR.S[k].virtual||SR.S[k].fx),avisos:['Orden de Cholesky; no acredita causalidad estructural.',...(!v.stable?['VAR no estable.']:[])]});
   $("vTiles").innerHTML = [tile("Observaciones", nf(v.m.n, 0), E.lab(labs[p]) + " a " + E.lab(labs[labs.length - 1])), tile("Variables y rezagos", ks.length + " × " + p + (st === 3 ? " trimestres" : " meses"), "Orden de Cholesky según la lista"), tile("Shock en", esc(SR.S[ks[j]].n), "Un desvío estándar = " + nf(v.irf[0][j][j], 2) + " " + esc(SR.S[ks[j]].u), true), tile("Estabilidad", "Radio espectral " + nf(v.rho, 3), v.stable ? "Estable: todas las raíces de la matriz compañera tienen módulo menor que 1" : (v.estado === "raíz unitaria" ? "Raíz unitaria: las respuestas no se disipan" : "Explosivo: las respuestas crecen sin límite") + ". Bandas con " + v.reps + " réplicas estables de 300" + (v.bad ? " (" + v.bad + " descartadas)" : ""))].join("") + (v.stable ? "" : '<p class="msg warn">El VAR estimado no es estable: las funciones de impulso-respuesta no se pueden interpretar como efectos que se disipan. Probá con variables estacionarias (variaciones en lugar de niveles).</p>');
   $("vCharts").innerHTML = ks.map((k, i) => `<div class="card"><h3>${esc(SR.S[k].n)}</h3><div class="cv sm"><canvas id="vC${i}"></canvas></div></div>`).join("");
   ks.forEach((k, i) => {
@@ -243,6 +258,7 @@ $("vL").addEventListener("input", () => $("vLo").textContent = $("vL").value);
 $("fS").innerHTML = TSV.map(k => `<option value="${k}">${esc(SR.S[k].n)}</option>`).join(""); $("fS").value = "infm";
 $("fFrom").innerHTML = MON.map(t => `<option value="${t}">${E.lab(t)}</option>`).join(""); $("fFrom").value = E.mi("2024-07");
 function fcRun() {
+  E.invalidarComun?.("ecoFc");
   $("fPo").textContent = $("fP").value; $("fHo").textContent = $("fH").value;
   const k = $("fS").value, f = +$("fFrom").value, p = +$("fP").value, h = +$("fH").value, S = SR.S[k];
   // Frecuencia nativa: una serie trimestral se pronostica en trimestres; se usa el último tramo sin huecos
@@ -254,6 +270,7 @@ function fcRun() {
   const r = E.arForecast(y, p, h);
   if (r.error) { $("fTiles").innerHTML = '<p class="msg warn">No se estima el AR(' + p + "): " + esc(r.error) + ".</p>"; if (CH.fChart) { CH.fChart.destroy(); delete CH.fChart; } return; }
   const lb = st === 3 ? E.labQ : E.lab, t0 = tt[tt.length - 1], futL = Array.from({ length: h }, (_, j) => lb(t0 + (j + 1) * st));
+  E.capturarComun?.('ecoFc',{metodo:'AR',nombre:'AR('+p+') · '+S.n,especificacion:{serie:k,rezagos:p,horizonte:h,unidad:S.u,semilla:5},muestra:{n:r.r.n,desde:E.mesComun(tt[p]),hasta:E.mesComun(t0),frecuencia:st===3?'T':'M'},bloques:[E.bloqueComun('AR',r.r,['Constante',...Array.from({length:p},(_,i)=>'L'+(i+1))])],insumos:[tt,y],diagnosticos:{rho:r.rho,estable:r.stable},pronostico:r.pt.map((b,i)=>({periodo:E.mesComun(t0+(i+1)*st),b,inf80:r.lo80[i],sup80:r.hi80[i],inf95:r.lo95[i],sup95:r.hi95[i]})),privado:!!(S.propia||S.csv||S.virtual||S.fx),avisos:['Pronóstico estadístico; no es proyección causal.']});
   const histN = Math.min(36, y.length), hist = y.slice(-histN), histL = tt.slice(-histN).map(lb);
   const pad = a => Array(histN - 1).fill(null).concat([hist[histN - 1]], a);
   const T = [tile((st === 3 ? "Próximo trimestre (" : "Próximo mes (") + futL[0] + ")", nf(r.pt[0], 2) + " " + (S.u === "%" ? "%" : ""), "Intervalo 80%: " + nf(r.lo80[0], 2) + " a " + nf(r.hi80[0], 2), true),
@@ -273,7 +290,7 @@ function fcRun() {
 
 /* ============ 02 ECONOMETRÍA: PROBIT Y LOGIT ============ */
 $("bQ").innerHTML = MQ.slice().reverse().map(k => `<option value="${k}">${qLab(k)}</option>`).join("");
-function binRun() { loadQ($("bQ").value, binCalc, "bLoad"); }
+function binRun() { E.invalidarComun?.("ecoBin"); loadQ($("bQ").value, binCalc, "bLoad"); }
 function binCalc(Q) {
   const dv = $("bY").value, xs = [...$("bX").querySelectorAll("input:checked")].map(i => i.value), wm = $("bW").value;
   const names = ["Constante"]; if (xs.includes("edu")) names.push("Años de educación"); if (xs.includes("univ")) names.push("Universitario completo"); if (xs.includes("edad")) names.push("Edad", "Edad² / 100"); if (xs.includes("mujer")) names.push("Mujer");
@@ -293,6 +310,7 @@ function binCalc(Q) {
   const L = E.binary(y, X, w, "logit"), P = E.binary(y, X, w, "probit"), M = E.ols(y, X, { se: "hc1", w });
   if (!L || !P || !M) { $("bTiles").innerHTML = '<p class="msg warn">No se pudo estimar: ' + esc(E.olsErr || "revisá la combinación de variables") + '</p>'; return; }
   const bw = [...new Set(L.warn.concat(P.warn))];
+  E.capturarComun?.('ecoBin',{metodo:'Respuesta binaria',nombre:'Logit, Probit y MPL · '+dv,especificacion:{trimestre:$("bQ").value,y:dv,x:xs,ponderador:wm},muestra:E.muestraTrimestreComun($("bQ").value,y.length),bloques:[E.bloqueComun('Logit',L,names,y.length),E.bloqueComun('Probit',P,names,y.length),E.bloqueComun('MPL',M,names,y.length)],insumos:[y,X,w],avisos:['EPH: inferencia exploratoria, no reconstruye el diseño muestral completo.']});
   const cell = (r, i) => `${nf(r.b[i], 3)}${stars(r.p[i])}<br><span class="mute small">(${nf(r.se[i], 3)})</span>`;
   $("bTab").tBodies[0].innerHTML = names.map((n, i) => `<tr><td>${esc(n)}</td><td>${cell(L, i)}</td><td>${cell(P, i)}</td><td>${i ? sg(L.ame[i] * 100, 2) + " pp" : ""}</td><td>${i ? sg(P.ame[i] * 100, 2) + " pp" : ""}</td><td>${i ? sg(M.b[i] * 100, 2) + " pp" : nf(M.b[0], 3)}${stars(M.p[i])}</td></tr>`).join("");
   $("bTiles").innerHTML = [tile("Observaciones", nf(y.length, 0), qLab($("bQ").value)), tile("Proporción con valor 1", nf(P.ybar * 100) + "%", wm === "w" ? "Ponderada con PONDERA" : "Sin ponderar", true), tile("Pseudo R² de McFadden", nf(L.r2, 3) + " / " + nf(P.r2, 3), "Logit / probit"), tile("Bien clasificados", nf(P.hit * 100) + "%", "Probit, umbral 0,5")].join("");
@@ -329,15 +347,17 @@ function realRows(out, treat, t0) {
   return { s0, qs, rows: ok.map(r => { const tr = treat.includes(RGN[r.rg]) ? 1 : 0, s = qs.indexOf(r.q); return { u: ags.indexOf(r.ag), s, tr, post: tr && s >= s0 ? 1 : 0, ev: tr ? s - s0 : null, y: val(r), rg: r.rg }; }) };
 }
 function didRun() {
+  E.invalidarComun?.("ecoDid");
   ["E", "P", "S", "R"].forEach(k => $("did" + k + "o").textContent = nf(+$("did" + k).value, k === "R" ? 0 : 2));
   const src = $("didSrc").value, treat = [...$("didReg").querySelectorAll("input:checked")].map(i => i.value);
   if (!treat.length || treat.length === REG.length) { $("didMsg").innerHTML = '<p class="msg warn">Hace falta al menos una región tratada y una de control.</p>'; return; }
-  let rows, o, nTr;
+  let rows, o, nTr, qsReal=null;
   if (src === "sim") { o = { out: $("didOut").value, treat, t0: +$("didT0").value, eff: +$("didE").value, pre: +$("didP").value, sd: +$("didS").value, ramp: +$("didR").value, seed: didSeed }; rows = E.synthPanel(o); nTr = new Set(rows.filter(r => r.tr).map(r => r.u)).size; }
-  else { const R = realRows($("didOut").value, treat, $("didT0").value); if (R.s0 < 4) { $("didMsg").innerHTML = '<p class="msg warn">Con este resultado no hay al menos 4 trimestres previos al tratamiento (los ingresos reales empiezan en el 1T2017).</p>'; return; } rows = R.rows; nTr = new Set(rows.filter(r => r.tr).map(r => r.u)).size; }
+  else { const R = realRows($("didOut").value, treat, $("didT0").value); if (R.s0 < 4) { $("didMsg").innerHTML = '<p class="msg warn">Con este resultado no hay al menos 4 trimestres previos al tratamiento (los ingresos reales empiezan en el 1T2017).</p>'; return; } rows = R.rows; qsReal=R.qs; nTr = new Set(rows.filter(r => r.tr).map(r => r.u)).size; }
   const es = E.twfe(rows), dd = E.twfe(rows, -4, 6, false);
   if (!es || !dd) { $("didMsg").innerHTML = '<p class="msg warn">No se pudo estimar con esta configuración.</p>'; return; }
   const lo = dd.b[0] - 1.96 * dd.se[0], hi = dd.b[0] + 1.96 * dd.se[0], pt = es.pretest;
+  E.capturarComun?.('ecoDid',{metodo:'DiD / TWFE',nombre:'Diferencias en diferencias',especificacion:{fuente:src,tratados:treat,y:$("didOut").value,t0:$("didT0").value,simulacion:o||null},muestra:{n:rows.length,desde:qsReal?E.muestraTrimestreComun(qsReal[0],1).desde:null,hasta:qsReal?E.qmesComun(qsReal.at(-1)):null,frecuencia:'T'},bloques:[E.bloqueComun('TWFE estático',dd,['Tratamiento']),E.bloqueComun('Estudio de eventos',es,es.evs.map(x=>'Evento '+x))],insumos:rows,diagnosticos:{pretest:pt,nTratados:nTr},naturaleza:src==='sim'?'simulado':'observado',avisos:['No se acredita tendencias paralelas ni identificación causal.']});
   const T = [tile("Efecto estimado (DiD)", sg(dd.b[0], 2), "E.E. " + nf(dd.se[0], 2) + " · IC 95% [" + nf(lo, 2) + "; " + nf(hi, 2) + "]", true)];
   let truth = null;
   if (src === "sim") { const post = rows.filter(r => r.tr && r.post); truth = post.reduce((a, r) => a + r.truth, 0) / post.length; T.push(tile("Efecto verdadero promedio", sg(truth, 2), "Promedio de los trimestres posteriores")); }
@@ -425,22 +445,23 @@ function evRun() {
 $("mdQ").innerHTML = MQ.slice().reverse().map(k => `<option value="${k}">${qLab(k)}</option>`).join("");
 function loadQ(k, cb, el = "mdLoad") {
   window.EPH_Q = window.EPH_Q || {};
+  const ticket=Symbol(k);loadQ.tickets ||= {};loadQ.tickets[el]=ticket;
   if (window.EPH_Q[k]) { $(el).hidden = true; return cb(window.EPH_Q[k]); }
   $(el).hidden = false; $(el).textContent = "Cargando la base del " + qLab(k) + " (1,2 MB)…";
   const sc = document.createElement("script"); sc.src = "microdatos/eph_" + k + ".js";
-  sc.onload = () => { $(el).hidden = true; cb(window.EPH_Q[k]); }; sc.onerror = () => { $(el).textContent = "No se pudo cargar la base del trimestre."; };
+  sc.onload = () => { sc.remove(); if(loadQ.tickets[el]!==ticket)return; $(el).hidden = true; cb(window.EPH_Q[k]); }; sc.onerror = () => { sc.remove(); if(loadQ.tickets[el]===ticket)$(el).textContent = "No se pudo cargar la base del trimestre."; };
   document.body.appendChild(sc);
 }
-function mdRun() { loadQ($("mdQ").value, mdCalc); }
+function mdRun() { E.invalidarComun?.("mdTr"); loadQ($("mdQ").value, mdCalc); }
 function mdCalc(Q) {
   const rg = $("mdReg").value ? +$("mdReg").value : 0, sx = $("mdSexo").value ? +$("mdSexo").value : 0, edv = $("mdEdad").value, wm = $("mdW").value, pop = $("mdPop").value;
   const [e0, e1] = edv ? edv.split("-").map(Number) : [14, 200], N = Q.ed.length;
-  let P = 0, A = 0, O = 0, D = 0, AS = 0, ASI = 0, nFil = 0, sinY = 0, sinW = 0; const inc = [], wts = [], mz = [];
+  let P = 0, A = 0, O = 0, D = 0, AS = 0, ASI = 0, nFil = 0, sinY = 0, sinW = 0, sinEstado=0, sinPeso=0; const inc = [], wts = [], mz = [];
   let sP = 0, wP = 0, sI = 0, wI = 0, sF = 0, wF = 0, sN = 0, wN = 0;
   const wsel = i => wm === "pondiio" ? Q.wi[i] : wm === "pondera" ? Q.w[i] : 1;
   for (let i = 0; i < N; i++) {
     if ((rg && Q.rg[i] !== rg) || (sx && Q.sx[i] !== sx) || Q.ed[i] < e0 || Q.ed[i] > e1) continue;
-    nFil++; const w = Q.w[i], es = Q.es[i]; P += w; if (es === 1 || es === 2) A += w; if (es === 1) O += w; if (es === 2) D += w;
+    nFil++; const w = Q.w[i], es = Q.es[i]; if(!E.ephEstadoValido(es)){sinEstado++;continue;} if(!E.ephPesoValido(w)){sinPeso++;continue;} P += w; if (es === 1 || es === 2) A += w; if (es === 1) O += w; if (es === 2) D += w;
     if (es !== 1) continue;
     const asal = Q.co[i] === 3; if (asal && (Q.fo[i] === 1 || Q.fo[i] === 2)) { AS += w; if (Q.fo[i] === 2) ASI += w; }
     const y = Q.y[i]; if (y <= 0) { sinY++; continue; }
@@ -455,12 +476,13 @@ function mdCalc(Q) {
   ctxEPH("tr", { trimestre: $("mdQ").value, unidad: "personas", universo: "población de " + (edv ? e0 + " a " + Math.min(e1, 99) : "14 y más") + " años de los 31 aglomerados urbanos", aglomerado: rg ? $("mdReg").selectedOptions[0].textContent : null,
     filtros: [rg ? "región " + $("mdReg").selectedOptions[0].textContent : null, sx ? (sx === 2 ? "mujeres" : "varones") : null, edv ? "edad " + e0 + " a " + Math.min(e1, 99) : "14 años y más", "distribución de ingresos: " + POPS[pop] + " con ingreso de la ocupación principal"].filter(Boolean),
     n_original: N, n_filtrado: nFil, n_efectivo: inc.length, ponderador: (wm === "pondiio" ? "PONDIIO" : wm === "pondera" ? "PONDERA" : "sin ponderar") + " para ingresos; PONDERA para tasas", poblacion: P,
-    exclusiones: [sinY ? sinY + " ocupados sin ingreso declarado" : null, sinW ? sinW + " con ponderador de ingresos nulo" : null].filter(Boolean) });
-  if (inc.length < 30) { $("mdTiles").innerHTML = '<p class="msg warn">Muy pocos casos con ese filtro (' + inc.length + " con ingreso).</p>"; return; }
+    exclusiones: [sinEstado ? sinEstado+" con estado laboral no válido (excluidos de las tasas)" : null, sinPeso ? sinPeso+" con PONDERA no positivo" : null, sinY ? sinY + " ocupados sin ingreso declarado" : null, sinW ? sinW + " con ponderador de ingresos nulo" : null].filter(Boolean) });
+  if (inc.length < 30) { for(const id of ["mdDec","mdLor","mdQr"])if(CH[id]){CH[id].destroy();delete CH[id];} $("mdMin").tBodies[0].replaceChildren(); $("mdOax").replaceChildren(); if($("mdMinRepro"))$("mdMinRepro").closest("p").remove(); $("mdTiles").innerHTML = '<p class="msg warn">Muy pocos casos con ese filtro (' + inc.length + " con ingreso).</p>"; return; }
   const med = E.wq(inc, wts, 0.5), mean = inc.reduce((s, x, i) => s + x * wts[i], 0) / wts.reduce((s, x) => s + x, 0), gi = E.gini(inc, wts), dec = E.deciles(inc, wts);
   $("mdTiles").innerHTML = [
-    tile("Tasa de actividad", nf(A / P * 100) + "%", "Población de " + (edv ? e0 + " a " + Math.min(e1, 99) : "14 y más") + " años"),
-    tile("Tasa de desocupación", nf(D / A * 100) + "%", "Sobre la población activa"),
+    tile("Tasa de actividad", P?nf(A / P * 100) + "%":"–", "Población con estado válido · " + (edv ? e0 + " a " + Math.min(e1, 99) : "14 y más") + " años"),
+    tile("Tasa de empleo", P?nf(O/P*100)+"%":"–", "Mismo universo y PONDERA"),
+    tile("Tasa de desocupación", A?nf(D / A * 100) + "%":"–", "Sobre la población activa"),
     tile("Informalidad asalariada", nf(ASI / AS * 100) + "%", "Sin descuento jubilatorio"),
     tile("Ingreso mediano", "$" + nf(med / 1000, 0) + " mil", "Media $" + nf(mean / 1000, 0) + " mil, pesos del " + qLab($("mdQ").value), true),
     tile("Brecha formal / informal", nf((sF / wF) / (sN / wN), 2) + " veces", "Ingreso medio de asalariados"),
@@ -758,10 +780,26 @@ $("siEsc").addEventListener("change", siRun);
 const PT = E.passThrough(SR); state.theta = PT.err ? 0.2 : PT.thetaQ; state.thetaTxt = "traspaso trimestral (depreciación repartida en el trimestre) estimado con inflación mensual y depreciación, feb-17 a sep-26; la persistencia posterior la genera la indexación del modelo";
 const MODS = { observatorio: () => { obsTiles(); obsDraw(); }, econometria: () => ECOR[ecoCur](), microdatos: () => MDR[mdCur](), modelos: () => MODR[modCur](), simulador: siRun };
 function route() {
-  let h = location.hash.slice(1); if (!MODS[h]) h = "observatorio";
+  let [h,sub] = location.hash.slice(1).split("/"); if (!MODS[h]) { h="observatorio"; sub=null; }
   document.querySelectorAll("main section").forEach(s => s.classList.toggle("on", s.id === h));
   document.querySelectorAll("#nav a").forEach(a => a.setAttribute("aria-current", a.getAttribute("href") === "#" + h ? "page" : "false"));
   try { MODS[h](); } catch (e) { console.error(e); }
+  if (sub) aplicarSubruta(h, sub);
+}
+// v31: la subpestaña del enlace se aplica recién cuando terminaron de cargar todos los scripts,
+// porque las herramientas de cada subpestaña se registran en archivos posteriores a éste.
+let subrutaPendiente = null;
+function aplicarSubruta(h, sub) {
+  if (document.readyState === "loading") {
+    if (!subrutaPendiente) document.addEventListener("DOMContentLoaded", () => { const [hh, ss] = location.hash.slice(1).split("/"); if (MODS[hh] && ss) aplicarSubruta(hh, ss); }, { once: true });
+    subrutaPendiente = [h, sub]; return;
+  }
+  try {
+    const map={observatorio:"obsSub",econometria:"ecoSub",microdatos:"mdSub",modelos:"modSub",finanzas:"finSub"};const aliases={arima:"ari",mco:"ts",constructor:"micro"};const v=aliases[sub]||sub; const root=document.getElementById(map[h]);const b=root&&[...root.querySelectorAll("button[data-v]")].find(x=>x.dataset.v===v);
+    const sec=$(h), nota=sec.querySelector(".ruta-invalida");
+    if(b){ if(nota) nota.remove(); if(b.getAttribute("aria-pressed")!=="true") b.click(); if(h==="econometria"&&$("ecoMenu"))$("ecoMenu").value=v;if(h==="modelos"&&$("modSel"))$("modSel").value=v;}
+    else {let note=nota;if(!note){note=document.createElement("p");note.className="msg warn ruta-invalida";sec.prepend(note);}note.textContent="La herramienta del enlace no está disponible; elegí una de esta sección.";}
+  } catch (e) { console.error(e); }
 }
 tsPreset(); siShock();
 window.addEventListener("hashchange", () => { route(); window.scrollTo({ top: 0 }); });

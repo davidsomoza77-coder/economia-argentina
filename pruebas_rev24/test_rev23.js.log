@@ -1,0 +1,11 @@
+ok captura MCO real y SHA256
+ok registro y proyección común
+ok mutación rechazada
+ok p inválido
+ok fecha imposible
+ok comparación conservadora
+ok trimestre abarca tres meses
+ok privacidad y sin filas crudas
+ok informe incluye instantánea con advertencia
+ok invalidación de captura
+10 pasaron, 0 fallaron

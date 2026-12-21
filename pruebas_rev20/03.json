@@ -1,0 +1,16 @@
+{
+  "id": 3,
+  "suite": "contrastes con SciPy",
+  "comando": [
+    "/opt/pyvenv/bin/python",
+    "tests/contraste_scipy.py"
+  ],
+  "codigo": 0,
+  "estado": "completada",
+  "conteo": [
+    4,
+    0
+  ],
+  "segundos": 4.4,
+  "log": "03_contraste_scipy.log"
+}

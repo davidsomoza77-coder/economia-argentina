@@ -1,0 +1,16 @@
+(4, 0) (2, 1)
+  ok    dos vintages del mismo período con distinto valor: la fecha anterior devuelve el original y la posterior la revisión
+  ok    una fecha anterior a la primera captura no se presenta como historia: responde sin evidencia
+  ok    sin fecha de publicación de la fuente, el rótulo es la captura como límite conservador
+  ok    un valor sin cambios no crea un vintage nuevo y un faltante no se registra
+  ok    series trimestrales usan el mes de inicio de cada trimestre
+  ok    volver a agregar un release no cambia nada
+  ok    un release anterior al último registrado se rechaza: los vintages solo crecen hacia adelante
+  ok    verificación de un archivo coherente
+  ok    una fecha de publicación inventada (sin evidencia de la fuente) se detecta
+  ok    construcción incremental desde releases/*/data.js (la segunda corrida no agrega nada)
+  ok    156 · sin el archivo de vintages la consulta explica de dónde se obtiene, sin falla opaca
+  ok    el archivo de vintages del proyecto es coherente y empieza en el primer release (sin vintages fabricados de 2017 a 2026)
+  ok    consultar el IPC de 2017 al 1/1/2025 no devuelve el dato actual: no hay evidencia de esa fecha
+
+13 pasaron, 0 fallaron.

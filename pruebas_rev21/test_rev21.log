@@ -1,0 +1,21 @@
+ok A20-09: fechas imposibles e ISO futuro
+ok A20-09: brecha fecha imposible
+ok A20-09: futuro no reemplaza cierre
+ok A20-10: CCL cero
+ok A20-10: precios no positivos
+ok A20-11: serie inexistente
+ok A20-11: tasa imposible
+ok A20-15: ARS y pesos
+ok A20-21: conceptos PIB, financiero, Gini
+ok A20-26: inflación 2022 usa año calendario
+ok A20-26: dólares financieros pregunta
+ok A20-26: Gini identifica serie
+ok A20-26: trimestre explícito
+ok A20-27: TEA a TNA
+ok A20-27: Ramsey
+ok A20-05 y 28: linaje EPH y precisión
+ok A20-14: deflactor IPC explícito, base última, sin inferencia
+ok A20-16: contrato y registro Logit
+ok A20-16: alteración rechazada
+ok A20-16/28: Logit en informe, PDF y XLSX
+20 pasaron, 0 fallaron

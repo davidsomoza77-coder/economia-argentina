@@ -1,0 +1,21 @@
+ok Investigación microeconométrica es un botón activo y visible
+ok Enter abre el constructor y marca el botón activo
+ok Heckman conserva su acceso independiente
+ok Buscador global abre el constructor
+ok Ejemplo de investigación selecciona logit y desocupación
+ok Opciones incompatibles deshabilitadas
+ok Logit ejecutado con base real
+ok Columnas odds ratio y marginales visibles
+ok Exportación JSON no lineal con marginales
+ok Importación de proyecto logit exportado
+ok Recuperación de proyecto logit
+ok Cambio de ejemplo limpia resultados previos
+ok Probit real, sin odds ratio
+ok Selector de cuantiles visible
+ok Cuantil P25 sin gráfico engañoso de media
+ok Cuantil sin inferencia
+ok CSV de cuantil
+ok MCO con controles de región, trimestre e interacción
+ok Bloquea macro con efectos fijos trimestrales y no exporta resultado previo
+ok Sin excepciones JavaScript en el recorrido: []
+20 pasaron, 0 fallaron

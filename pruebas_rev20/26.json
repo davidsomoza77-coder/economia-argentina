@@ -1,0 +1,13 @@
+{
+  "id": 26,
+  "suite": "rendimiento",
+  "comando": [
+    "/opt/pyvenv/bin/python",
+    "tests/medir_rendimiento.py"
+  ],
+  "codigo": 1,
+  "estado": "falló o se interrumpió",
+  "conteo": null,
+  "segundos": 1.6,
+  "log": "26_medir_rendimiento.log"
+}

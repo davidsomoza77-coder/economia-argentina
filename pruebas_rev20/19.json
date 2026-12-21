@@ -1,0 +1,16 @@
+{
+  "id": 19,
+  "suite": "Rev18 contraste NumPy EPH",
+  "comando": [
+    "/opt/pyvenv/bin/python",
+    "tests/contraste_rev18.py"
+  ],
+  "codigo": 0,
+  "estado": "completada",
+  "conteo": [
+    1,
+    0
+  ],
+  "segundos": 2.3,
+  "log": "19_contraste_rev18.log"
+}

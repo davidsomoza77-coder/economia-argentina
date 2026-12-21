@@ -1,0 +1,6 @@
+ok importación y referencia íntegra
+ok duplicados no sobrescriben
+ok integridad rechaza alteración
+ok fallo de lote no informa éxito
+ok validación estructural previa
+5 pasaron, 0 fallaron

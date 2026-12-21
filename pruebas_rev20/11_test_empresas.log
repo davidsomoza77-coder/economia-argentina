@@ -1,0 +1,49 @@
+  ok    142 · caso base: EBITDA 25, caja operativa +5 y cuentas por cobrar +20
+  ok    142 · depreciación de 10%: el costo dolarizado pasa a 22, el EBITDA a 23, la caja operativa a +3 y las cuentas por cobrar siguen en +20
+  ok    142 · exposición cero: el shock del tipo de cambio no cambia nada
+  ok    142 · traspaso parcial: con 50% de traspaso al precio de venta las ventas suben 5 y el EBITDA queda en 28
+  ok    142 · elasticidad declarada: con traspaso total y elasticidad −0,5 la cantidad cae 5%
+  ok    142 · rezago de ajuste: el costo dolarizado con 2 meses de rezago sube recién en marzo
+  ok    142 · rezago de cobro: con 80% contado y el resto al mes siguiente, desde febrero se cobra 100 por mes y las cuentas por cobrar quedan en 20
+  ok    142 · rezago de pago: pagar 50% del costo local al mes siguiente deja 20 en cuentas por pagar
+  ok    142 · el escenario base replica el presupuesto mes a mes en las 12 cuentas
+  ok    142 · identidades: caja final = caja inicial + cobros − pagos + financiamiento, mes a mes y con deuda e intereses
+  ok    142 · el IPC y el dólar no se aplican acumulativamente: una cuenta 60% dolarizada y 60% indexada se rechaza
+  ok    142 · indexación: una inflación 2 puntos mayor solo mueve la parte indexada
+  ok    142 · resultados descontada la inflación y en dólares
+  ok    142 · validación de saldos y unidades: meses no consecutivos, valores negativos, deuda que amortiza de más, tasa negativa y moneda distinta se rechazan
+  ok    141 · shock cero reproduce la base exactamente
+  ok    141 · shocks extremos y caminos fuera de dominio se rechazan
+  ok    141 · un escenario manual no lleva probabilidad y un impacto causal exige identificación
+  ok    141 · la sensibilidad al traspaso y al rezago depende de supuestos explícitos y no se rotula causal
+  ok    141 · un escenario condicional explica que no es un pronóstico ni un efecto causal
+  ok    142 · contrato del resultado: cumple esquema, coherencia y huella; un EBITDA alterado se detecta
+  ok    141 · pronósticos y escenarios se guardan por separado; un escenario de empresa es privado y no se exporta sin consentimiento
+  ok    142 · CSV de presupuesto con decimales con coma y punto y coma
+  ok    142 · Excel con fórmulas: lee el presupuesto, compara los tres escenarios y trae los valores calculados
+  ok    142 · PDF con supuestos, comparación y sensibilidad
+  ok    138 · cada contrato de dominio apunta a un esquema existente
+  ok    138 · un registro guardado y un proyecto exportado cumplen ResultRecord y Project
+  ok    138 · DataSnapshot del release publicado
+  ok    138 · el presupuesto de ejemplo y los escenarios de partida cumplen sus esquemas de dominio
+  ok    UX-35 · la plantilla Excel legible se vuelve a leer y reproduce el presupuesto de ejemplo
+  ok    UX-35 · un XLSX comprimido de Excel (deflate, textos compartidos, meses como fecha) se lee
+  ok    UX-35 · validación por fila: tipo desconocido, mes sin número y exposición fuera de rango se informan con su fila
+  ok    UX-35 · CSV con coma decimal y punto de miles o con punto decimal se leen igual
+  ok    UX-35 · sin tipo de cambio ni inflación en el archivo no se inventan: se piden
+  ok    UX-35 · encabezados de mes en castellano (ene-27, 02/2027) se reconocen
+  ok    161 · se listan solo las hojas visibles y se lee la elegida, con encabezados en la fila 5
+  ok    161 · sin la columna tipo la importación se bloquea con un mensaje específico y el número de fila real
+  ok    161 · fórmula sin valor guardado, error de Excel, moneda ambigua y encabezado repetido se informan por fila
+  ok    141 · REM: si el presupuesto pasa el horizonte de la encuesta, se pide el supuesto y no se extrapola
+  ok    141 · REM con el supuesto dado: escenario válido, linaje completo y tipo de cambio de dic-27 igual al esperado
+  ok    141 · futuros: cada mes toma su contrato; después del último contrato se exige la devaluación supuesta
+  ok    142 · cambiar un dato macro de la referencia cambia el resultado y su huella
+  ok    171 · tabla de casos: 1,25 / 1.25 / 1.234,56 / 1234.56 / 0.25 según formato; ambiguos rechazados
+  ok    171 · CSV con punto y coma y valores con punto decimal: se rechazan con fila, mes y valor original (no se multiplican)
+  ok    172 · spot 1.629 y futuro 1.642 del mismo mes: dic-26 = 1.642 (también con los puntos en orden invertido); REM dic-26 = 1.616
+  ok    173 · REM: la trayectoria reproduce todos los nodos (1.616, 1.645, 1.674, 1.701 y 2.028) e interpola solo entre ellos
+  ok    174 · inflación REM: los meses publicados de la ventana se conservan y el total acumula 23,5% (uno y varios meses explícitos)
+  ok    175 · presupuesto mar–abr 2027 con último nodo 1.680 en ene-27 y 2% mensual: 1.747,872 y 1.782,82944; sin supuesto, se pide
+
+47 pasaron, 0 fallaron.

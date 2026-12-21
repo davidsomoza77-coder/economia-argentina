@@ -1,0 +1,96 @@
+statsmodels 0.14.6
+89 · compatibilidad del motor científico
+  ok    la versión instalada de statsmodels está entre las admitidas
+  ok    ACF: coincide con una implementación de referencia en numpy (10⁻¹²) y con alpha devuelve los intervalos
+  ok    PACF (Yule-Walker): coincide con la solución de Toeplitz de referencia
+  ok    un cambio de API de acf falla con un error explícito
+  ok    una incompatibilidad no se absorbe como ausencia de estacionalidad: la selección se detiene
+  ok    AR(1) sintético: converge y estima φ ≈ 0,7
+  ok    intervalos de pronóstico: coinciden con la fórmula cerrada del AR(1)
+  ok    AR(1) sintético: las pruebas no piden diferenciar y el mejor por AIC tiene parte autorregresiva
+  ok    paseo aleatorio sintético: ADF y KPSS piden una diferencia
+  ok    estacionalidad fuerte sintética: la selección pide D = 1
+92 · faltantes y evaluación sin información futura
+  ok    el fixture ene=100, feb=NA, mar=120 no se rellena: febrero sigue faltando y no hay interpolación
+  ok    alterar las observaciones posteriores a un origen no cambia el pronóstico de ese origen
+  ok    con faltantes, el ingenuo usa el último valor observado del entrenamiento y el registro guarda origen, objetivo y estado
+  ok    una serie con huecos y sin política declarada se rechaza
+  ok    una serie con faltantes interiores se estima sin imputar (filtro de Kalman) y lo informa
+  ok    la máscara de faltantes entra en la huella: NA en las mismas fechas
+93 · Ljung-Box con grados de libertad ajustados
+  ok    los valores p coinciden con la referencia Q de Ljung-Box y una χ² con rezagos − (p + q) grados
+  ok    con rezagos ≤ parámetros dinámicos no se muestra un número: queda como no calculable
+  ok    un modelo sin parámetros dinámicos usa todos los rezagos como grados de libertad
+  ok    con pocos residuos el diagnóstico no se calcula
+106 · diagnósticos con huecos de calendario
+  ok    con huecos interiores se usa el tramo continuo más largo de innovaciones (los residuos a ambos lados de un hueco no se tratan como consecutivos)
+  ok    sin huecos usa todas las innovaciones estandarizadas y coincide con las de statsmodels
+  ok    sin huecos, Ljung-Box sobre las innovaciones coincide con la referencia
+94 · Diebold-Mariano con calendario y muestra común
+  ok    muestra regular, h = 1: coincide con el HAC de Bartlett de statsmodels (más la corrección HLN)
+  ok    muestra regular, h = 3: coincide con el HAC de Bartlett de statsmodels (más la corrección HLN)
+  ok    un origen fallido entre dos fechas: el rezago 1 no une las observaciones separadas y no se aplica HLN
+  ok    pérdidas idénticas: no calculable (no es un empate)
+  ok    varianza de largo plazo no positiva: no calculable con su causa
+  ok    muestra corta: no calculable
+  ok    errores sistemáticamente menores dan p < 0,01 y estadístico negativo
+  ok    cada referencia se compara en su muestra común: el estacional pierde los orígenes sin dato y lo informa
+  ok    con estacionalidad fuerte, el ingenuo estacional y el SARIMA le ganan al ingenuo
+  ok    una serie constante no deja un modelo marcado como convergente
+  ok    un MA con raíz sobre el círculo unitario no se publica como convergente
+102 · validación estricta de resultados
+  ok    el resultado publicado de la BADLAR pasa la validación estricta
+  ok    se rechaza cada mutación de límites, fechas, longitudes, campos, NaN, infinitos y diagnósticos
+  ok    un coeficiente alterado no coincide con la huella del resultado
+96 · identidad de los insumos de cada modelo
+  ok    la huella que arma Python coincide con la que calcula la plataforma en JavaScript
+  ok    agregar una serie ajena no cambia la huella del modelo
+  ok    cambiar un valor, las fechas, la transformación o la frecuencia sí cambia la huella
+91 · publicación segura del laboratorio
+  badlar: éxito en 4.4 s
+  desoc: éxito en 2.9 s
+/tmp/ecoarg_motor_6gxlxx3o/laboratorio_series.js: 8 especificaciones en 7.4 s · éxito
+  ok    corrida limpia: éxito, código 0, los modelos recalculados quedan vigentes y se archivan como último válido
+  ok    la huella del archivo publicado se verifica contra la del staging
+  badlar: degradado en 0.0 s · error: falla inyectada para la prueba
+/tmp/ecoarg_motor_6gxlxx3o/laboratorio_series.js: 8 especificaciones en 0.1 s · degradado
+  ok    una excepción no reemplaza al modelo válido: queda el último válido con su fecha y la corrida es degradada (código 1)
+  ok    --solo no borra los demás modelos
+  badlar: degradado en 4.1 s · modelo.convergio: el modelo publicado tiene que haber convergido
+/tmp/ecoarg_motor_6gxlxx3o/laboratorio_series.js: 8 especificaciones en 4.2 s · degradado
+  ok    una no convergencia tampoco reemplaza al modelo válido
+  badlar: degradado en 4.0 s · pronostico[0]: intervalos no anidados (se exige L95 ≤ L80 ≤ pronóstico ≤ U80 ≤ U95)
+/tmp/ecoarg_motor_6gxlxx3o/laboratorio_series.js: 8 especificaciones en 4.1 s · degradado
+  ok    un intervalo no anidado no se publica: queda el último válido con el motivo
+  desoc: éxito en 2.5 s
+fallo: el archivo en staging no pasó la verificación (ilegible o truncado): no se reemplazó la salida
+  ok    un archivo truncado en staging no se publica: la salida estable queda igual y la corrida falla (código 2)
+  badlar: éxito en 4.0 s
+/tmp/ecoarg_motor_6gxlxx3o/laboratorio_series.js: 8 especificaciones en 4.0 s · fallo
+  ok    con el archivo estable dañado, el último modelo válido de las demás especificaciones se recupera del archivo de válidos
+  ok    las especificaciones sin ningún modelo válido se informan y la corrida falla
+  badlar: éxito en 3.5 s
+/tmp/ecoarg_motor_6gxlxx3o/experimental.js: 1 especificaciones en 3.5 s · éxito
+  ok    una salida experimental no toca el archivo estable
+97 · modelos propios: cualquier serie, fórmula o frecuencia
+  ok    una serie nueva (IPI cemento, fuera de los ocho ejemplos) se estima con selección automática
+  ok    el script exportado de esa serie verifica la huella y replica coeficientes, AIC, BIC y pronósticos (tolerancia 10⁻⁶)
+  ok    una fórmula (brecha ccl / tc) se estima con un orden manual y se replica
+  ok    una serie mensual pasada a trimestral con su regla se estima en trimestres y se replica
+  ok    la misma especificación sobre los mismos datos sale de la caché
+  ok    una serie con huecos (IPC de EE. UU. sin octubre de 2025) se rechaza sin política y se estima con la política declarada
+  ok    101 · el script exportado con un faltante interior (IPC de EE. UU.) corre como programa y confirma que coincide (tolerancia 10⁻⁶)
+  ok    101 · el script exportado sin faltantes (IPI cemento) corre como programa y confirma que coincide (tolerancia 10⁻⁶)
+  ok    101 · el script exportado trimestral (EMAE) corre como programa y confirma que coincide (tolerancia 10⁻⁶)
+  ok    101 · si el resultado no coincide, el script informa la divergencia de forma explícita
+  ok    se rechazan muestra insuficiente, orden inválido, serie y fórmula a la vez, campos desconocidos, serie inexistente y datos distintos de los esperados
+  ok    el límite de tiempo corta la estimación sin resultado
+Resultados publicados
+  ok    laboratorio_series.js es del motor 2.0.0 y trae versiones, identidad de los datos y clasificación
+  ok    el código publicado verifica la huella de los insumos y reproduce el AIC y el primer pronóstico de la BADLAR
+  ok    el código exportado declara las mismas versiones que el resultado
+  ok    todas las especificaciones publicadas están vigentes, convergieron y se rotulan pseudo fuera de muestra
+  ok    los errores estándar de los modelos publicados son finitos y moderados
+  ok    la huella de cada modelo publicado coincide con la de los datos vigentes
+
+68 pasaron, 0 fallaron.

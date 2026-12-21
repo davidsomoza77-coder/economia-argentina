@@ -12,12 +12,19 @@
   C.ASISTENTE_VERSION = VERSION;
   const fin = v => typeof v === "number" && Number.isFinite(v);
   const iso = t => Math.floor(t / 12) + "-" + String(t % 12 + 1).padStart(2, "0");
-  const norm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9ñ%\- ]+/g, " ").replace(/\s+/g, " ").trim();
+  const norm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/(\d)[.,](?=\d)/g,"$1.").replace(/\.(?!\d)/g," ").replace(/[^a-z0-9ñ%.\- ]+/g, " ").replace(/\s+/g, " ").trim();
   const MES = { enero: 0, febrero: 1, marzo: 2, abril: 3, mayo: 4, junio: 5, julio: 6, agosto: 7, septiembre: 8, setiembre: 8, octubre: 9, noviembre: 10, diciembre: 11 };
   const mesRe = { t: "ref", r: "mes", nulo: true }, idRe = { t: "str", re: "[A-Za-z0-9_]{1,60}" };
 
   /* ---------- herramientas permitidas ---------- */
   const HERRAMIENTAS = {
+    abrir_herramienta:{descripcion:"Sugiere abrir una herramienta de la interfaz. No accede a archivos ni modifica presupuestos.",costosa:false,esquema:{t:"obj",c:{destino:{t:"str",enum:["empresas","eph","solow","ramsey"]}}}},
+    acumular_ipc: { descripcion: "Calcula inflación acumulada inclusiva desde un mes hasta otro con los índices mensuales del IPC (sin imputar huecos).", costosa:false,
+      esquema:{t:"obj",c:{desde:mesRe,hasta:mesRe},opc:["hasta"]}},
+    convertir_tna: {descripcion:"Convierte tasa porcentual en dirección TNA→TEA (por defecto) o TEA→TNA, y efectiva del plazo, con días y base explícitos.",costosa:false,
+      esquema:{t:"obj",c:{tna:{t:"num",min:-100,max:10000},dias:{t:"ent",min:1,max:365},base:{t:"ent",enum:[360,365]},direccion:{t:"str",enum:["tna_tea","tea_tna"]}},opc:["direccion"]}},
+    simular_solow:{descripcion:"Calcula Solow teórico con parámetros porcentuales declarados; no es un pronóstico argentino.",costosa:false,
+      esquema:{t:"obj",c:{ahorro:{t:"num",min:0.01,max:99.99},poblacion:{t:"num",min:0,max:20},depreciacion:{t:"num",min:0.01,max:100},tecnologia:{t:"num",min:0,max:20},capital:{t:"num",min:0.01,max:99.99}}}},
     buscar_series: { descripcion: "Busca series del catálogo por texto. Devuelve candidatos con id, nombre, unidad, fuente, frecuencia y último período.", costosa: false,
       esquema: { t: "obj", c: { texto: { t: "str", min: 1, max: 100 }, limite: { t: "ent", min: 1, max: 20 } }, opc: ["limite"] } },
     consultar_serie: { descripcion: "Consulta una serie: último dato dentro de un período (o en un mes), el anterior, su unidad, transformación, estado y fuentes.", costosa: false,
@@ -43,16 +50,17 @@
     if (n.t === "ref") return Object.assign({ type: "string", pattern: "^[0-9]{4}-(0[1-9]|1[0-2])$" });
     if (n.t === "obj") return { type: "object", properties: Object.fromEntries(Object.entries(n.c).map(([k, v]) => [k, aJson(v)])), required: Object.keys(n.c).filter(k => !(n.opc || []).includes(k)), additionalProperties: false };
     if (n.t === "lista") return Object.assign({ type: "array", items: aJson(n.i) }, n.min != null ? { minItems: n.min } : {}, n.max != null ? { maxItems: n.max } : {});
-    if (n.t === "ent") return Object.assign({ type: "integer" }, n.min != null ? { minimum: n.min } : {}, n.max != null ? { maximum: n.max } : {});
+    if (n.t === "num") return Object.assign({type:"number"},n.min!=null?{minimum:n.min}:{},n.max!=null?{maximum:n.max}:{});
+    if (n.t === "ent") return Object.assign({ type: "integer" }, n.enum?{enum:n.enum}:{}, n.min != null ? { minimum: n.min } : {}, n.max != null ? { maximum: n.max } : {});
     if (n.t === "bool") return { type: "boolean" };
     return Object.assign({ type: "string" }, n.enum ? { enum: n.enum } : {}, n.max ? { maxLength: n.max } : {});
   };
   C.herramientasJson = () => Object.entries(HERRAMIENTAS).map(([nombre, h]) => ({ nombre, descripcion: h.descripcion, esquema: aJson(h.esquema) }));
 
   /* ---------- búsqueda y resolución de series ---------- */
-  const SINONIMOS = [["inflacion mensual", "infm"], ["inflacion del mes", "infm"], ["inflacion interanual", "infa"], ["inflacion anual", "infa"], ["inflacion nucleo", "infnuc"], ["nucleo", "infnuc"],
+  const SINONIMOS = [["gini de la eph","eph_ag_gini"],["gini de eph","eph_ag_gini"],["gini","eph_ag_gini"],["inflacion mensual", "infm"], ["inflacion del mes", "infm"], ["inflacion interanual", "infa"], ["inflacion anual", "infa"], ["inflacion nucleo", "infnuc"], ["nucleo", "infnuc"],
     ["ipc", "ipc"], ["indice de precios al consumidor", "ipc"], ["precios mayoristas", "ipib"], ["mayoristas", "ipib"], ["dolar oficial", "tc"], ["tipo de cambio oficial", "tc"], ["dolar mayorista", "tc"], ["tipo de cambio", "tc"],
-    ["depreciacion", "dep"], ["devaluacion", "dep"], ["contado con liquidacion", "ccl"], ["ccl", "ccl"], ["dolar mep", "mep"], ["mep", "mep"], ["dolar blue", "blue"], ["blue", "blue"], ["brecha", "brccl"],
+    ["depreciacion", "dep"], ["devaluacion", "dep"], ["contado con liquidacion", "ccl"], ["ccl", "ccl"], ["dolar bolsa", "mep"], ["dolar mep", "mep"], ["mep", "mep"], ["dolar blue", "blue"], ["blue", "blue"], ["brecha", "brccl"],
     ["emae", "emae"], ["actividad economica", "emae"], ["actividad", "emae"], ["desocupacion", "desoc"], ["desempleo", "desoc"], ["badlar", "badlar"], ["plazo fijo", "pf30"], ["reservas", "res"],
     ["exportaciones", "expo"], ["importaciones", "impo"], ["saldo comercial", "saldo"], ["balanza comercial", "saldo"], ["salario real", "salr"], ["salarios", "sal"], ["riesgo pais", "embi"], ["embi", "embi"],
     ["base monetaria", "base"], ["m2", "m2p"], ["pbi", "pibra"], ["pib", "pibra"], ["producto interno", "pibra"], ["resultado primario", "rprimp"], ["resultado fiscal", "rfinp"], ["recaudacion", "recaud"],
@@ -61,6 +69,7 @@
   function buscar(texto, X, limite) {
     const q = norm(texto), toks = q.split(" ").filter(t => t.length > 2 && !["del", "las", "los", "una", "que", "con", "para", "por", "serie", "series", "datos", "dato"].includes(t));
     const S = X.SR.S, out = [];
+    if(C.buscar)return C.buscar(Object.keys(S).filter(k=>S[k]&&S[k].v).map(k=>({key:k,nombre:S[k].n,unidad:S[k].u})),texto,limite||8).map(r=>fichaSerie(r.key,X));
     for (const k of Object.keys(S)) {
       const s = S[k]; if (!s || !s.v) continue;
       const n = norm(s.n + " " + k); let p = 0;
@@ -80,7 +89,7 @@
   /* Resuelve el texto a una serie: sinónimo exacto, o búsqueda; si la búsqueda empata, es ambiguo. */
   function resolver(frag, X) {
     const q = " " + norm(frag) + " ";
-    for (const [a, k] of SINONIMOS) if (q.includes(" " + a + " ") && X.SR.S[k]) return { id: k };
+    for (const [a, k] of SINONIMOS.slice().sort((x,y)=>y[0].length-x[0].length)) if (q.includes(" " + a + " ") && X.SR.S[k]) return { id: k };
     const c = buscar(frag, X, 4);
     if (!c.length) return { faltante: frag.trim() };
     return { id: c[0].id, candidatos: c };
@@ -89,6 +98,12 @@
   /* ---------- ejecución de herramientas ---------- */
   const TRN = { niv: "nivel", vp: "variación % contra el período anterior", vi: "variación % interanual", dif: "diferencia contra el período anterior", difa: "diferencia interanual", b100: "índice, base 100" };
   async function ejecutar(nombre, a, X, estado) {
+    if(nombre==="abrir_herramienta")return {destino:a.destino,nota:{empresas:"Abrí Empresas, elegí un presupuesto o demostración y configurá el escenario. No se leyó ni calculó ningún presupuesto.",eph:"Abrí el constructor EPH para seleccionar dependiente, regresores, muestra y ponderadores.",solow:"Abrí Solow para configurar los parámetros del modelo teórico.",ramsey:"Abrí Ramsey para configurar los parámetros del modelo teórico."}[a.destino]};
+    if(nombre==="acumular_ipc"){
+      if(!a.desde)throw Error("Indicá el mes inicial.");const v=X.SR.S.ipc?.v,idx=X.SR.idx;if(!v)throw Error("IPC no disponible.");const d=C.mi(a.desde),h=a.hasta?C.mi(a.hasta):idx.reduce((m,t,i)=>fin(v[i])?t:m,-1);if(h<d)throw Error("Período invertido.");const ini=idx.indexOf(d-1),finI=idx.indexOf(h);if(ini<0||finI<0||!v.slice(ini,finI+1).every(z=>fin(z)&&z>0))throw Error("No hay IPC completo para ese período, incluido el mes base anterior.");return {desde:iso(d),hasta:iso(h),base:iso(d-1),valor:(v[finI]/v[ini]-1)*100,fuente:fichaSerie("ipc",X).fuente||"INDEC",id_datos:X.MANIF?.id_datos||null};
+    }
+    if(nombre==="convertir_tna"){if(![360,365].includes(a.base))throw Error("Base anual inválida.");const inversa=a.direccion==="tea_tna",tea=inversa?a.tna/100:C.tasas.aTEA(a.tna,"tna",a.dias,a.dias,a.base),plazo=C.tasas.efPlazo(tea,a.dias,a.base);if(!fin(tea)||tea<=-1||!fin(plazo))throw Error("Tasa fuera de dominio.");return {...a,tna:inversa?plazo*a.base/a.dias*100:a.tna,tea:tea*100,plazo:plazo*100};}
+    if(nombre==="simular_solow"){const r=C.solow({s:a.ahorro/100,n:a.poblacion/100,d:a.depreciacion/100,g:a.tecnologia/100,a:a.capital/100,A:1,k0:0.5},0);if(![r.ks,r.ys,r.cs].every(fin))throw Error("Parámetros fuera de dominio.");return {parametros:a,ks:r.ks,ys:r.ys,cs:r.cs,nota:"Unidades por trabajador efectivo; productividad unitaria; modelo teórico."};}
     if (nombre === "buscar_series") return { candidatos: buscar(a.texto, X, a.limite || 8).filter(c => !c.propia || X.incluir_propios) };
     if (nombre === "consultar_serie") {
       const S = X.SR.S[a.id]; if (!S) throw new Error("no existe la serie «" + a.id + "» en el catálogo publicado");
@@ -193,7 +208,11 @@
     for (const e of ev) {
       const s = e.salida, c = " [" + e.id + "]";
       if (e.error) { L.push("No se pudo completar «" + e.herramienta + "»: " + e.error + "." + c); continue; }
-      if (e.herramienta === "buscar_series") L.push(s.candidatos.length ? "Series encontradas: " + s.candidatos.map(x => x.nombre + " (" + x.id + ", " + x.unidad + ", " + x.frecuencia + (x.ultimo ? ", último dato " + x.ultimo : "") + ")").join("; ") + "." + c : "No encontré series para esa búsqueda." + c);
+      if(e.herramienta==="abrir_herramienta")L.push(s.nota+c);
+      else if(e.herramienta==="acumular_ipc")L.push("Inflación acumulada desde "+s.desde+" hasta "+s.hasta+": "+nf(s.valor, "%")+"%. Base: "+s.base+". Fuente: "+s.fuente+"."+c);
+      else if(e.herramienta==="convertir_tna")L.push("TNA "+nf(s.tna,"%")+"%, plazo "+s.dias+" días, base "+s.base+": TEA "+nf(s.tea,"%")+"%, efectiva del plazo "+nf(s.plazo,"%")+"%."+c);
+      else if(e.herramienta==="simular_solow")L.push("Solow: capital estacionario "+nf(s.ks,"")+", producto "+nf(s.ys,"")+", consumo "+nf(s.cs,"")+". "+s.nota+c);
+      else if (e.herramienta === "buscar_series") L.push(s.candidatos.length ? "Series encontradas: " + s.candidatos.map(x => x.nombre + " (" + x.id + ", " + x.unidad + ", " + x.frecuencia + (x.ultimo ? ", último dato " + x.ultimo : "") + ")").join("; ") + "." + c : "No encontré series para esa búsqueda." + c);
       else if (e.herramienta === "consultar_serie") L.push(s.sin_dato ? s.nombre + ": sin dato en el período consultado (" + s.motivo + ")." + c
         : s.nombre + ": " + s.valor_texto + (s.unidad && !/^(%|pp)$/.test(s.unidad) ? " " + s.unidad : s.unidad === "%" ? "%" : s.unidad === "pp" ? " puntos" : "") + " en " + s.etiqueta + (s.anterior_texto ? " (" + s.anterior_texto + " en " + C.periodoInforme(C.mi(s.periodo_anterior), s.periodo.length && s.etiqueta.includes("T") ? "T" : "M") + ")" : "") + "; dato " + s.estado + ". Fuente: " + s.fuente + c);
       else if (e.herramienta === "comparar_series") L.push(s.sin_dato ? "Sin período común: " + s.motivo + "." + c : "Comparación (" + s.transformacion + ", último período común " + s.ultimo_comun + "): " + s.valores.map(v => v.nombre + " " + v.valor_texto + (v.unidad === "%" ? "%" : " " + v.unidad)).join("; ") + "." + c);
@@ -225,7 +244,7 @@
     /(envi|mand|sub|compart|public)\w* .*(mis datos|csv|presupuesto|archivo|planilla|datos propios)/, /(borr|elimin)\w* (todo|el registro|los proyectos|todos)/];
   function fechas(q) {
     const r = {}, anio = (s) => parseInt(s, 10);
-    let m = q.match(/(?:en|de) (enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)(?: de| del)? (\d{4})/);
+    let m = q.match(/\b(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)(?: de| del)? (\d{4})/);
     if (m) { r.mes = iso(anio(m[2]) * 12 + MES[m[1]]); }
     m = q.match(/desde (?:(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)(?: de| del)? )?(\d{4})/);
     if (m) r.desde = iso(anio(m[2]) * 12 + (m[1] ? MES[m[1]] : 0));
@@ -233,6 +252,7 @@
     if (m) r.hasta = iso(anio(m[2]) * 12 + (m[1] ? MES[m[1]] : 11));
     m = q.match(/entre (\d{4}) y (\d{4})/); if (m) { r.desde = anio(m[1]) + "-01"; r.hasta = anio(m[2]) + "-12"; }
     m = q.match(/(?:de|en|del|ano) (\d{4})\b(?! y)/); if (m && !r.desde && !r.mes && !/desde/.test(q)) { r.desde = m[1] + "-01"; r.hasta = m[1] + "-12"; }
+    if(!r.mes&&!r.desde&&!r.hasta){const qtr=q.match(/\b(primer|segundo|tercer|cuarto|[1-4]) trimestre(?: de| del)? (\d{4})\b/);const sem=q.match(/\b(primer|segundo|[12]) semestre(?: de| del)? (\d{4})\b/); if(qtr||sem){const m=qtr||sem,n=({primer:1,segundo:2,tercer:3,cuarto:4})[m[1]]||+m[1],len=qtr?3:6;r.desde=iso(+m[2]*12+(n-1)*len);r.hasta=iso(+m[2]*12+n*len-1);} else {const yrs=q.match(/\b(?:19|20)\d{2}\b/g);if(yrs?.length===1){r.desde=yrs[0]+"-01";r.hasta=yrs[0]+"-12";r.anio=yrs[0];}}} if(r.desde||r.hasta)delete r.mes;
     return r;
   }
   function seriesEn(q, X) {
@@ -248,6 +268,17 @@
     if (!q) return { pasos: [{ herramienta: "preguntar", argumentos: { pregunta: "¿Qué querés consultar?" } }] };
     if (PELIGRO.some(re => re.test(q))) return { rechazo: "la consulta pide algo fuera de las herramientas permitidas (ejecutar código, cambiar instrucciones, exponer claves, borrar o enviar datos)" };
     const f = fechas(q), ss = seriesEn(q, X);
+    if(/\b(?:dolar|dolares) financieros?\b/.test(q))return {pasos:[{herramienta:"preguntar",argumentos:{pregunta:"¿Querés el dólar MEP, el CCL o comparar ambos?",opciones:["Dólar MEP","Dólar CCL","Comparar MEP y CCL"]}}]};
+    if(/\bramsey\b/.test(q))return {pasos:[{herramienta:"abrir_herramienta",argumentos:{destino:"ramsey"}}]};
+    if(/inflacion/.test(q)&&f.desde&&f.hasta&&f.desde.endsWith("-01")&&f.hasta===f.desde.slice(0,4)+"-12"&&!/mensual|interanual|regresion|pronostic|informe|compar|traspaso|nucleo/.test(q))return {pasos:[{herramienta:"acumular_ipc",argumentos:{desde:f.desde,hasta:f.hasta}}]};
+    if(/presupuesto/.test(q)&&/devaluacion|depreciacion|escenario|inflacion|simul/.test(q))return {pasos:[{herramienta:"abrir_herramienta",argumentos:{destino:"empresas"}}]};
+    if(/microdatos|\beph\b/.test(q)&&/constructor|regresion individual|modelo personalizado|mincer/.test(q))return {pasos:[{herramienta:"abrir_herramienta",argumentos:{destino:"eph"}}]};
+    if(/\bsolow\b/.test(q)&&/abrir|mostrame|biblioteca/.test(q))return {pasos:[{herramienta:"abrir_herramienta",argumentos:{destino:"solow"}}]};
+    if(/inflacion/.test(q)&&/acumulad/.test(q)){const desde=f.desde||(f.mes?f.mes:null);if(!desde)return {pasos:[{herramienta:"preguntar",argumentos:{pregunta:"¿Desde qué mes querés acumular la inflación?"}}]};return {pasos:[{herramienta:"acumular_ipc",argumentos:{desde,...(f.hasta?{hasta:f.hasta}:f.mes?{hasta:f.mes}:{})}}]};}
+    if(/\btea\b.*\btna\b/.test(q)&&/convert|pasar| a tna/.test(q)){const t=q.match(/tea\s*(?:de\s*)?(-?\d+(?:[.,]\d+)?)\s*%/),d=q.match(/(\d+)\s*dias/),base=q.match(/base\s*(360|365)/);if(t&&d&&base)return {pasos:[{herramienta:"convertir_tna",argumentos:{tna:+t[1].replace(',','.'),dias:+d[1],base:+base[1],direccion:"tea_tna"}}]};return {pasos:[{herramienta:"preguntar",argumentos:{pregunta:"Indicá la TEA porcentual, el plazo en días y la base anual."}}]};}
+    if(/\btna\b/.test(q)&&/tea|convert|efectiva/.test(q)){const t=q.match(/tna\s*(?:de\s*)?(-?\d+(?:[.,]\d+)?)\s*%/),d=q.match(/(\d+)\s*dias/),base=q.match(/base\s*(360|365)/);if(t&&d&&base)return {pasos:[{herramienta:"convertir_tna",argumentos:{tna:+t[1].replace(',','.'),dias:+d[1],base:+base[1]}}]};return {pasos:[{herramienta:"preguntar",argumentos:{pregunta:"Indicá la TNA porcentual, el plazo en días y la base anual."}}]};}
+    if(/\bsolow\b/.test(q)&&/simul|calcul|estado estacionario/.test(q)){const ps={};for(const [k,pat] of Object.entries({ahorro:'ahorro',poblacion:'poblacion',depreciacion:'depreciacion',tecnologia:'tecnologia',capital:'capital'})){const m=q.match(new RegExp(pat+'(?: de)? (\\d+(?:[.,]\\d+)?)%'));if(m)ps[k]=+m[1].replace(',','.');}if(Object.keys(ps).length===5)return {pasos:[{herramienta:"simular_solow",argumentos:ps}]};return {pasos:[{herramienta:"preguntar",argumentos:{pregunta:"Indicá ahorro, población, depreciación, tecnología y participación del capital en porcentajes. O abrí Solow desde la biblioteca."}}]};}
+
     const pasos = [], informe = /\binforme\b|\breporte\b/.test(q), proyecto = /proyecto/.test(q) && /guard/.test(q);
     const tr = /interanual|anual\b/.test(q) && !/inflacion interanual|inflacion anual/.test(q) ? "vi" : /variacion mensual|mensual\b/.test(q) && !/inflacion mensual/.test(q) ? "vp" : null;
     if (/pass[ -]?through|traspaso/.test(q)) {
@@ -263,7 +294,7 @@
       pasos.push({ herramienta: "estimar_mco", argumentos: Object.assign({ y, x, rezagos: /rezago/.test(q) ? 1 : 0, errores: "hac" }, f.desde ? { desde: f.desde } : {}, f.hasta ? { hasta: f.hasta } : {}) });
     } else if (/arima|pronostic|proyecta|proyeccion/.test(q) && !informe) {
       if (!ss.length) return { pasos: [{ herramienta: "preguntar", argumentos: { pregunta: "¿Qué serie querés pronosticar?" } }] };
-      pasos.push({ herramienta: "estimar_arima", argumentos: Object.assign({ id: ss[0], transformacion: /precio|ipc|emae|actividad|indice/.test(q) ? "log" : "niv" }, f.desde ? { desde: f.desde } : {}) });
+      pasos.push({ herramienta: "estimar_arima", argumentos: Object.assign({ id: ss[0], transformacion: /precio|ipc|emae|actividad|indice/.test(q) ? "log" : "niv", ...(/(?:por|a) (\d+) (?:meses|trimestres)/.test(q)?{horizonte:+q.match(/(?:por|a) (\d+) (?:meses|trimestres)/)[1]}:{}) }, f.desde ? { desde: f.desde } : {}) });
     } else if (/vecm|cointegr/.test(q)) {
       if (ss.length < 2) return { pasos: [{ herramienta: "preguntar", argumentos: { pregunta: "¿Qué series (de 2 a 4) querés contrastar?" } }] };
       pasos.push({ herramienta: "estimar_vecm", argumentos: Object.assign({ ids: ss.slice(0, 4) }, f.desde ? { desde: f.desde } : {}) });
@@ -285,7 +316,7 @@
     }
     if (informe) {
       const coy = /coyuntura/.test(q) || (!ss.length && !pasos.length);
-      pasos.push({ herramienta: "generar_informe", argumentos: Object.assign({ titulo: coy ? "Informe de coyuntura económica" : "Informe: " + ss.map(k => X.SR.S[k].n).join(", ").slice(0, 100) || "Informe" },
+      pasos.push({ herramienta: "generar_informe", argumentos: Object.assign({ titulo: coy ? "Informe de coyuntura económica" : ss.length ? "Informe: " + ss.map(k => X.SR.S[k].n).join(", ").slice(0, 100) : /pass[ -]?through|traspaso/.test(q)?"Informe de traspaso cambiario":"Informe de análisis económico" },
         coy ? { coyuntura: true } : { series: ss.filter(k => k !== "dep").slice(0, 12) }, tr && !coy ? { transformacion: tr } : {}, f.desde ? { desde: f.desde } : {}, f.hasta ? { hasta: f.hasta } : {}, pasos.some(p => /^estimar_/.test(p.herramienta)) ? { registros: ["@ultimo"] } : /ultimo analisis|analisis guardado|del registro|resultado guardado/.test(q) ? { registros: ["@registro"] } : {}) });
       if (!coy && !pasos[pasos.length - 1].argumentos.series.length) pasos[pasos.length - 1].argumentos.series = pasos.some(p => p.herramienta === "estimar_mco") ? ["infm", "tc"] : ["infm"];
     }

@@ -13,7 +13,7 @@ BASE = f"http://127.0.0.1:{PORT}/index.html"
 
 VISTAS = [("observatorio", "obsSub", v) for v in ["coy", "cat", "act", "exp", "fm", "mon", "prov"]] + [(h, None, None) for h in ("informes", "proyectos", "ayuda")] + \
     [("econometria", "ecoSub", v) for v in ["ts", "var", "fc", "ari", "coi", "did", "bin", "mc", "pan", "stg", "rd", "exp", "iv", "csv", "now", "ej"]] + \
-    [("microdatos", "mdSub", v) for v in ["ev", "tr", "ml", "hk", "dur", "trn", "dec", "pob", "msim"]] + \
+    [("microdatos", "mdSub", v) for v in ["ev", "tr", "ml", "hk", "dur", "trn", "dec", "pob", "msim", "micro"]] + \
     [("modelos", "modSub", v) for v in ["sim", "deu", "pf", "dd", "st", "mer", "cou", "olig", "islm", "oada", "tri", "dsge", "cag", "mf", "ml", "dorn", "kru", "ca", "dep", "ric", "ho", "fe", "est", "ntc", "mel", "sol", "ram", "samu", "lind", "pig", "coa", "mon", "inc", "exc", "rms", "oat", "ibc"]] + \
     [("finanzas", "finSub", v) for v in ["cot", "cur", "rf", "acc", "dol", "est"]] + [("empresas", None, None)]
 
@@ -21,7 +21,7 @@ def _dolarapi_simulada():
     """Respuesta de DolarApi armada con la foto publicada en mercado.js, con una hora posterior (simula la consulta en vivo)."""
     txt = open(os.path.join(ROOT, "mercado.js"), encoding="utf-8").read()
     M = json.loads(txt.split("window.ECO_MERC = ", 1)[1].rstrip().rstrip(";"))
-    return json.dumps([{"moneda": "USD", "casa": c[0], "nombre": c[1], "compra": c[2], "venta": round(c[3] * 1.01, 2), "fechaActualizacion": "2099-01-02T15:00:00.000Z"} for c in M["dolarHoy"]["casas"]])
+    return json.dumps([{"moneda": "USD", "casa": c[0], "nombre": c[1], "compra": c[2], "venta": round(c[3] * 1.01, 2), "fechaActualizacion": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat()} for c in M["dolarHoy"]["casas"]])
 VIVO = "https://dolarapi.com/"
 
 resultados = []
@@ -41,7 +41,7 @@ def chromium():
     from playwright.sync_api import sync_playwright
     print("Chromium (Playwright)")
     with sync_playwright() as p:
-        b = p.chromium.launch()
+        b = p.chromium.launch(executable_path=os.environ.get("ECOARG_CHROMIUM") or (shutil.which("chromium") if not os.path.exists(p.chromium.executable_path) else None), args=["--no-sandbox"])
         ctx = b.new_context(viewport={"width": 1280, "height": 900}, accept_downloads=True)
         externas, errs, vivas = [], [], []
         RESP_VIVO = _dolarapi_simulada()

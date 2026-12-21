@@ -1,0 +1,11 @@
+{
+  "descripcion": "Cambios en la cantidad de acciones confirmados con fuente. La fecha es la primera rueda con el precio nuevo; factor = acciones nuevas por cada acción anterior. Un salto de precio sin confirmación no se ajusta: la historia se muestra solo desde el salto.",
+  "eventos": {
+    "YPFD": {
+      "2026-08-03": {"factor": 10, "tipo": "división 10:1 (valor nominal de $10 a $1)", "fuente": "YPF, hecho relevante ante la CNV del 20/07/2026; acreditación en Caja de Valores el 04/08/2026, precio de negociación ajustado desde el 03/08/2026"}
+    },
+    "BYMA": {
+      "2025-05-26": {"factor": 2, "tipo": "dividendo en acciones del 100% (1 acción nueva por cada una)", "fuente": "BYMA, aviso de pago en acciones del 22/05/2025: fecha ex 26/05/2025, pago 27/05/2025"}
+    }
+  }
+}

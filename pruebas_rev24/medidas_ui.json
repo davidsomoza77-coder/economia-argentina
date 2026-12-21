@@ -1,0 +1,107 @@
+[
+  {
+    "route": "#microdatos/dec",
+    "width": 320,
+    "scroll": 320
+  },
+  {
+    "route": "#microdatos/dec",
+    "width": 360,
+    "scroll": 360
+  },
+  {
+    "route": "#microdatos/dec",
+    "width": 390,
+    "scroll": 390
+  },
+  {
+    "route": "#microdatos/dec",
+    "width": 430,
+    "scroll": 430
+  },
+  {
+    "route": "#microdatos/dec",
+    "width": 768,
+    "scroll": 768
+  },
+  {
+    "route": "#microdatos/dec",
+    "width": 1024,
+    "scroll": 1024
+  },
+  {
+    "route": "#microdatos/dec",
+    "width": 1440,
+    "scroll": 1440
+  },
+  {
+    "route": "#modelos/fe",
+    "width": 320,
+    "scroll": 320
+  },
+  {
+    "route": "#modelos/fe",
+    "width": 360,
+    "scroll": 360
+  },
+  {
+    "route": "#modelos/fe",
+    "width": 390,
+    "scroll": 390
+  },
+  {
+    "route": "#modelos/fe",
+    "width": 430,
+    "scroll": 430
+  },
+  {
+    "route": "#modelos/fe",
+    "width": 768,
+    "scroll": 768
+  },
+  {
+    "route": "#modelos/fe",
+    "width": 1024,
+    "scroll": 1024
+  },
+  {
+    "route": "#modelos/fe",
+    "width": 1440,
+    "scroll": 1440
+  },
+  {
+    "route": "#modelos/oat",
+    "width": 320,
+    "scroll": 320
+  },
+  {
+    "route": "#modelos/oat",
+    "width": 360,
+    "scroll": 360
+  },
+  {
+    "route": "#modelos/oat",
+    "width": 390,
+    "scroll": 390
+  },
+  {
+    "route": "#modelos/oat",
+    "width": 430,
+    "scroll": 430
+  },
+  {
+    "route": "#modelos/oat",
+    "width": 768,
+    "scroll": 768
+  },
+  {
+    "route": "#modelos/oat",
+    "width": 1024,
+    "scroll": 1024
+  },
+  {
+    "route": "#modelos/oat",
+    "width": 1440,
+    "scroll": 1440
+  }
+]

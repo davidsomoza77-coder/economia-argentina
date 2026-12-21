@@ -36,16 +36,16 @@ m = AC.metricas(B["GD30"], 52.95, liq)
 pv = sum((c + a) / (1 + m["tir"] / 100) ** ((d - liq).days / 365) for d, c, a, _ in AC.flujos(B["GD30"]) if d > liq)
 check("v30 · la TIR descuenta los flujos al precio (error menor a 0,0001)", abs(pv - 52.95) < 1e-4, pv)
 check("v30 · paridad = precio / (residual + interés corrido 30/360)", abs(m["paridad"] - 52.95 / (64 + 64 * 0.0075 * 152 / 360) * 100) < 1e-6, m)
-check("v30 · un precio imposible (cero o mayor que la suma de los flujos) no da TIR", AC.metricas(B["GD30"], 0, liq) is None and AC.metricas(B["GD30"], 500, liq) is None)
+check("206 · precio cero se rechaza, precio superior a flujos admite TIR negativa", AC.metricas(B["GD30"], 0, liq) is None and AC.metricas(B["GD30"], 500, liq)["tir"] < 0)
 # soberanos(): no mezcla ruedas
 h = {"GD30D": {D(2026, 12, 14): 52.3, D(2026, 12, 15): 52.96}, "GD35D": {D(2026, 12, 14): 69.0}, "AL30D": {D(2026, 12, 15): 50.98}}
 ru, fil, hist, av = AC.soberanos(h, T, AM.Calendario(), D(2026, 12, 16))
 check("v30 · soberanos: solo entran los bonos de la rueda más reciente; el resto se informa", ru == D(2026, 12, 15) and sorted(r[0] for r in fil) == ["AL30", "GD30"] and any("GD35D" in a for a in av), (ru, fil, av))
 check("v30 · soberanos: la historia guarda la TIR diaria en formato compacto", set(hist) == {"GD30", "GD35", "AL30"} and len(hist["GD30"]["d"]) == 2)
 # divisiones de acciones
-adj, ev = AC.ajustar_divisiones({D(2026, 7, 31): 83000.0, D(2026, 8, 3): 8105.0})
+adj, ev = AC.ajustar_divisiones({D(2026, 7, 31): 83000.0, D(2026, 8, 3): 8105.0}, confirmados={"2026-08-03":10})
 check("v30 · división 10 a 1: los cierres anteriores se dividen por 10 y se informa", adj[D(2026, 7, 31)] == 8300 and ev == [["2026-08-03", 10, -90.2]], (adj, ev))
-adj, ev = AC.ajustar_divisiones({D(2025, 8, 12): 10.0, D(2025, 8, 13): 101.0})
+adj, ev = AC.ajustar_divisiones({D(2025, 8, 12): 10.0, D(2025, 8, 13): 101.0}, confirmados={"2025-08-13":0.1})
 check("v30 · agrupamiento 1 a 10: los cierres anteriores se multiplican por 10", adj[D(2025, 8, 12)] == 100 and ev[0][1] == -10, (adj, ev))
 adj, ev = AC.ajustar_divisiones({D(2025, 8, 12): 132.5, D(2025, 8, 13): 61.0})
 check("v30 · un salto que no coincide con un factor entero no se ajusta: se informa", adj[D(2025, 8, 12)] == 132.5 and ev[0][1] is None, (adj, ev))
@@ -91,7 +91,7 @@ def simulacion(d, salto_blue=False, sin_bonos=False):
             put(AC.D912_BONO.format(ticker=t + "D"), [{"date": (D(2026, 12, 1) + dt.timedelta(days=i)).isoformat(), "c": p} for i in range(15) if (D(2026, 12, 1) + dt.timedelta(days=i)).weekday() < 5], f"b_{t}.json")
     for j, t in enumerate(AC.PANEL):
         filas = [{"date": (D(2025, 12, 1) + dt.timedelta(days=i)).isoformat(), "c": 1000.0 + j + i} for i in range(380) if (D(2025, 12, 1) + dt.timedelta(days=i)).weekday() < 5]
-        if t == "YPFD":
+        if t in ("YPFD", "MIRG"):
             for x in filas:
                 if x["date"] < "2026-08-03":
                     x["c"] *= 10
@@ -107,8 +107,9 @@ simulacion(sim)
 c = AC.main(["--simular", sim, "--ahora", "2026-12-15T18:45", "--archivo", arch, "--cotizaciones", cot])
 M = AM.leer_actual(arch); C = AC.leer_cot(cot)
 check("v30 · corrida simulada: código 0 y las cinco partes actualizadas", c == 0 and all(M["estadoMercado"]["partes"][k]["codigo"] == 0 for k in ("dolar_historico", "dolar_hoy", "soberanos", "acciones", "adrs")), (c, {k: v["estado"] for k, v in M["estadoMercado"]["partes"].items()}))
-check("v30 · corrida simulada: 11 soberanos de la rueda del 15/12 y la división de YPFD ajustada", len(M["soberanos"]["filas"]) == 11 and M["soberanos"]["rueda"] == "2026-12-15" and any(e[0] == "YPFD" and e[2] == 10 for e in M["acciones"]["eventos"]))
-check("v30 · corrida simulada: la variación anual de YPFD usa los precios ajustados", next(r for r in M["acciones"]["filas"] if r[0] == "YPFD")[3] > 0)
+check("v31 · corrida simulada: 11 soberanos de la rueda del 15/12; YPFD ajustado por el evento confirmado y MIRG sin confirmar", len(M["soberanos"]["filas"]) == 11 and M["soberanos"]["rueda"] == "2026-12-15" and any(e[0] == "YPFD" and e[2] == 10 for e in M["acciones"]["eventos"]) and any(e[0] == "MIRG" and e[2] is None for e in M["acciones"]["eventos"]))
+fy = next(r for r in M["acciones"]["filas"] if r[0] == "YPFD"); fm = next(r for r in M["acciones"]["filas"] if r[0] == "MIRG")
+check("v31 · corrida simulada: YPFD tiene variación anual continua y MIRG queda sin dato por el salto sin confirmar", fy[3] is not None and 0 < fy[3] < 60 and fm[3] is None, [fy, fm])
 check("v30 · corrida simulada: las horas guardadas llevan la zona de Buenos Aires", M["dolarHoy"]["descarga"].endswith("-03:00") and C["generado"].endswith("-03:00"))
 check("v30 · corrida simulada: la tasa fija y los futuros no se tocan", M["fija"] == AM.leer_actual(os.path.join(HERE, "mercado.js"))["fija"])
 prev_sob = M["soberanos"]; prev_dol = C["dolar"]

@@ -1,0 +1,18 @@
+{
+  "id": 7,
+  "suite": "informes PDF y Excel",
+  "comando": [
+    "/opt/pyvenv/bin/python",
+    "-W",
+    "ignore",
+    "tests/test_informes.py"
+  ],
+  "codigo": 0,
+  "estado": "completada",
+  "conteo": [
+    21,
+    0
+  ],
+  "segundos": 8.9,
+  "log": "07_test_informes.log"
+}

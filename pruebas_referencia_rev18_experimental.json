@@ -1,0 +1,71 @@
+{
+ "fecha": "2026-12-16 05:48 UTC",
+ "python": "3.13.5",
+ "statsmodels": "no reejecutado",
+ "suites": [
+  {
+   "suite": "cálculo JavaScript",
+   "pasaron": 301,
+   "fallaron": 0,
+   "codigo": 0
+  },
+  {
+   "suite": "empresas",
+   "pasaron": 47,
+   "fallaron": 0,
+   "codigo": 0
+  },
+  {
+   "suite": "asistente y evaluación de 60 casos",
+   "pasaron": 17,
+   "fallaron": 0,
+   "codigo": 0
+  },
+  {
+   "suite": "cotizaciones JavaScript",
+   "pasaron": 23,
+   "fallaron": 0,
+   "codigo": 0
+  },
+  {
+   "suite": "cotizaciones Python",
+   "pasaron": 26,
+   "fallaron": 0,
+   "codigo": 0
+  },
+  {
+   "suite": "Rev17 casos específicos",
+   "pasaron": 21,
+   "fallaron": 0,
+   "codigo": 0
+  },
+  {
+   "suite": "Rev18 EPH y asistente",
+   "pasaron": 20,
+   "fallaron": 0,
+   "codigo": 0
+  },
+  {
+   "suite": "Rev18 contraste independiente NumPy",
+   "pasaron": 1,
+   "fallaron": 0,
+   "codigo": 0
+  },
+  {
+   "suite": "Rev18 recorrido Chromium inline",
+   "pasaron": 17,
+   "fallaron": 0,
+   "codigo": 0
+  }
+ ],
+ "total_pasaron": 473,
+ "total_fallaron": 0,
+ "completo": false,
+ "huellas": {
+  "codigo": "879f5ad49fb764fc",
+  "configuracion": "871ccf93f8ef165f",
+  "catalogo": "fb6dfb6c14dd0567",
+  "motor": "93fb4d1f8fc8ea62",
+  "interfaz": "50f5b13363ef4023"
+ }
+}

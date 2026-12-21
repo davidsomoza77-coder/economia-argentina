@@ -1,0 +1,16 @@
+{
+  "id": 1,
+  "suite": "actualizador",
+  "comando": [
+    "/opt/pyvenv/bin/python",
+    "tests/test_actualizar.py"
+  ],
+  "codigo": 0,
+  "estado": "completada",
+  "conteo": [
+    69,
+    0
+  ],
+  "segundos": 27.7,
+  "log": "01_test_actualizar.log"
+}

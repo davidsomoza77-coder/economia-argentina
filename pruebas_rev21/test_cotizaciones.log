@@ -1,0 +1,25 @@
+  ok    v30 · la serie compacta se decodifica con sus fechas
+  ok    v30 · alinear deja null el día sin operaciones (no rellena) y respeta el inicio
+  ok    v30 · brecha día por día; null si falta una de las dos
+  ok    v30 · índice base 100 en el primer dato del rango
+  ok    v30 · rangos: 1M, 1A, 5A y Máx contados desde la última fecha
+  ok    181 · hora de Argentina desde UTC con Z, con offset y sin zona (se toma UTC)
+  ok    181 · la fecha en Argentina cambia a medianoche de Buenos Aires, no a la de UTC
+  ok    v30 · la respuesta en vivo descarta valores no válidos y conserva la hora
+  ok    v30 · la foto de respaldo (filas del actualizador) se lee igual que la respuesta en vivo
+  ok    v30 · variación del día contra el último cierre anterior a la fecha de la cotización en vivo
+  ok    v30 · si la cotización en vivo es del mismo día que el último cierre, se compara con el cierre anterior
+  ok    v30 · último dato: la cotización en vivo gana solo si no es más vieja que el último cierre
+  ok    v30 · el valor en vivo se agrega a la serie solo si es de una fecha posterior
+  ok    v30 · acción en dólares: cada cierre dividido por el CCL del mismo día; sin CCL no hay punto
+  ok    v30 · resumen del panel: suben, bajan, mayor suba y baja, mediana
+  ok    v30 · cotizaciones.js trae las 5 casas desde 2017, con fechas crecientes y precios positivos
+  ok    v30 · la última cotización diaria no tiene más de 10 días respecto de la descarga
+  ok    v30 · mercado.js: foto del dólar con hora y fuente
+  ok    v30 · soberanos: 11 bonos de la misma rueda, TIR entre 0 y 60%, duration positiva y paridad menor a 120%
+  ok    v30 · soberanos: la historia de TIR de cada bono es compacta y termina en la rueda publicada
+  ok    v30 · acciones: el panel líder trae al menos 15 acciones con precio, variación y precio en dólares
+  ok    v30 · acciones: los saltos por división de acciones se informan (YPFD 10 a 1)
+  ok    v30 · acciones: con el ajuste, ninguna serie histórica tiene saltos de más de 60% en un día salvo los informados sin ajustar
+
+23 pasaron, 0 fallaron

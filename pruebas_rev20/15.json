@@ -1,0 +1,16 @@
+{
+  "id": 15,
+  "suite": "cotizaciones: dólar, soberanos y acciones (JavaScript)",
+  "comando": [
+    "node",
+    "tests/test_cotizaciones.js"
+  ],
+  "codigo": 0,
+  "estado": "completada",
+  "conteo": [
+    23,
+    0
+  ],
+  "segundos": 0.1,
+  "log": "15_test_cotizaciones.log"
+}

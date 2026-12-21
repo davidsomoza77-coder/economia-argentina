@@ -1,0 +1,22 @@
+ok 182: dolar bolsa → mep
+ok 182: dolar bolza → mep
+ok 182: inflasión → infm
+ok 182: riegso pais → embi
+ok 182: pbi → pib
+ok 198: sin coincidencias
+ok Biblioteca: ISLM y Solou
+ok EPH: ocho series, valores solo en cierre trimestral
+ok EPH: IPC trimestral compone los tres meses
+ok EPH: regresión de frecuencia común y coeficiente por covarianza independiente
+ok EPH: mezcla nativa bloqueada
+ok 203: brecha de diferentes fechas no se calcula
+ok 203: mismo día
+ok 210: sin fecha no desplaza cierre
+ok 205: cambio usa fecha del cierre mostrado
+ok 211: fin de mes
+ok 212: mediana de cuatro acciones
+ok 184: escala ARS declarada
+ok 199: período explícito
+ok 200: dólar bolsa no se confunde con mayorista
+ok 201: acumulación no se sustituye por una tasa mensual
+21 pasaron, 0 fallaron

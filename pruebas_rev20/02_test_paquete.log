@@ -1,0 +1,27 @@
+  ok    el paquete se arma y se verifica sin divergencias
+  ok    verificar el ZIP recién armado no encuentra problemas
+  ok    el manifiesto declara los flujos de GitHub, las dependencias y los archivos requeridos
+  ok    el manifiesto vincula el paquete con la identidad de los datos
+  ok    cambiar un byte del código invalida el paquete
+  ok    un archivo sin declarar invalida el paquete
+  ok    un archivo declarado que falta invalida el paquete
+  ok    retocar una huella del manifiesto para tapar un cambio se detecta
+  ok    la carpeta de trabajo coincide con el manifiesto recién generado
+  ok    una edición posterior al manifiesto se detecta en la carpeta
+117 · artefacto sellado y registros operativos
+  ok    117 · se sella: evidencia congelada, inventario de contenido y manifiesto al final; el ZIP verifica
+  ok    117 · los registros operativos no tienen huella en el manifiesto y se nombran como no sellados
+  ok    117 · escribir el estado integral y la bitácora después de sellar no modifica el artefacto: la carpeta y el ZIP siguen verificando
+  ok    117 · un fallo del push se registra fuera del artefacto con el ID y el hash del manifiesto, y el estado integral es fallo con esa causa
+  ok    117 · los registros operativos no rompen la verificación del artefacto
+118 · inventario de contenido y atestación separada
+  ok    118 · la atestación queda fuera del artefacto y se vincula al hash del manifiesto, al paquete y al release
+  ok    118 · el inventario de contenido no contiene la decisión técnica ni el identificador del paquete (sin circularidad)
+  ok    118 · recalculado, el inventario coincide con el sellado (conteos, estados, versiones, release, insumos) y la atestación corresponde a este artefacto
+  ok    118 · un inventario alterado se detecta (diferencia de campo y no es el que selló el manifiesto)
+  ok    118 · una atestación vinculada a otro release se detecta
+  ok    118 · después de un cambio y un nuevo sello, la atestación anterior ya no corresponde (no se regeneran huellas para ocultarlo)
+117 · vuelta atrás y verificación posterior
+  ok    117 · una vuelta atrás posterior al sello hace fallar la verificación posterior del estado integral y el vínculo de la atestación
+
+22 pasaron, 0 fallaron.

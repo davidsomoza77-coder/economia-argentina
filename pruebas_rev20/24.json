@@ -1,0 +1,13 @@
+{
+  "id": 24,
+  "suite": "Rev18 interfaz",
+  "comando": [
+    "/opt/pyvenv/bin/python",
+    "tests/test_rev18_ui.py"
+  ],
+  "codigo": 0,
+  "estado": "completada",
+  "conteo": null,
+  "segundos": 19.6,
+  "log": "24_test_rev18_ui.log"
+}

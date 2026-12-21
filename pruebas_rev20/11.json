@@ -1,0 +1,16 @@
+{
+  "id": 11,
+  "suite": "empresas, escenarios y contratos de dominio",
+  "comando": [
+    "node",
+    "tests/test_empresas.js"
+  ],
+  "codigo": 0,
+  "estado": "completada",
+  "conteo": [
+    47,
+    0
+  ],
+  "segundos": 5.1,
+  "log": "11_test_empresas.log"
+}

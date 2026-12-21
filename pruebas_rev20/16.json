@@ -1,0 +1,16 @@
+{
+  "id": 16,
+  "suite": "cotizaciones: dólar, soberanos y acciones (actualizador)",
+  "comando": [
+    "/opt/pyvenv/bin/python",
+    "tests/test_cotizaciones.py"
+  ],
+  "codigo": 0,
+  "estado": "completada",
+  "conteo": [
+    26,
+    0
+  ],
+  "segundos": 1.8,
+  "log": "16_test_cotizaciones.log"
+}

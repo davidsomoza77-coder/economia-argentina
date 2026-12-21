@@ -1,0 +1,16 @@
+{
+  "id": 17,
+  "suite": "Rev17 experimental: búsqueda, EPH, controles",
+  "comando": [
+    "node",
+    "tests/test_rev17.js"
+  ],
+  "codigo": 0,
+  "estado": "completada",
+  "conteo": [
+    21,
+    0
+  ],
+  "segundos": 0.6,
+  "log": "17_test_rev17.log"
+}

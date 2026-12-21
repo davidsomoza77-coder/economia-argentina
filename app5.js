@@ -54,7 +54,7 @@ function coyRun() {
     tile("Tasa BADLAR, " + E.lab(bd.t), nf(bd.v) + "%", "Tasa real ex ante " + sg(tr.v) + "% (" + E.lab(tr.t) + ")"),
     tile("Riesgo país (EMBI), " + E.lab(em.t), nf(em.v, 0) + " pb", sg(em.v - S.embi.v[em.i - 12], 0) + " pb en un año"),
     tile("Reservas brutas del BCRA, " + E.lab(rs.t), "USD " + nf(rs.v, 0) + " millones", sg(rs.v - S.res.v[rs.i - 12], 0) + " millones en un año; incluyen swap, encajes y repos"),
-    tile("Actividad (EMAE), " + E.lab(ea.t), sg(ea.v) + "%", "Variación interanual"),
+    tile("Actividad (EMAE), " + E.lab(ea.t), sg(ea.v) + "%", "Variación interanual del EMAE desestacionalizado"),
     tile("Desocupación, " + E.labQ(de.t - 1), nf(de.v) + "%", "Un año antes " + nf(S.desoc.v[de.i - 12]) + "%"),
     tile("Resultado fiscal, 12 meses a " + E.labQ(rp.t), `<span style="display:block">Primario ${sg(rp.v, 2)}%</span><span style="display:block;font-size:.72em">Financiero ${sg(rf.v, 2)}%</span>`, "% del PIB. Sector Público Nacional, base caja; el financiero descuenta los intereses")
   ].join("");
@@ -66,7 +66,7 @@ function coyRun() {
   }).join("")).join("");
   const META = window.ECO_META || {}, idD = E.dataId();
   const act = META.generado ? `La última actualización automática corrió el ${(window.ECO.horaAR && window.ECO.horaAR(META.generado)) || META.generado} (hora de Argentina).` : "Todavía no hubo una actualización automática: los datos vienen de la carga del 11 y 12/12/2026.";
-  $("coyNota").innerHTML = `<span>Al día: <b>${nAl} de ${nTot} variables</b></span><span>Revisado: <b>${hoy.toLocaleDateString("es-AR")}</b></span><span>${esc(act)}</span>`;
+  $("coyNota").innerHTML = `<span>Al día: <b>${nAl} de ${nTot} variables</b></span><span>Fecha de consulta local: <b>${hoy.toLocaleDateString("es-AR")}</b></span><span>${esc(act)}</span>`;
   $("coyNotaL").textContent = `Las variables con demora son las que el organismo publicó y todavía no se incorporaron, o que dejó de publicar en la API. Identificador de los datos: ${idD.id}.`;
   $("obsLead").textContent = `El dólar mayorista promedió ARS ${nf(tc.v, 0)} en ${E.lab(tc.t)}, la inflación mensual fue ${nf(im.v)}% en ${E.lab(im.t)} (${nf(ia.v)}% interanual) y el riesgo país cerró ${E.lab(em.t)} en ${nf(em.v, 0)} puntos.`;
   const kb = since("2025-01");

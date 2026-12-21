@@ -1,0 +1,16 @@
+{
+  "id": 12,
+  "suite": "vintages",
+  "comando": [
+    "/opt/pyvenv/bin/python",
+    "tests/test_vintages.py"
+  ],
+  "codigo": 0,
+  "estado": "completada",
+  "conteo": [
+    13,
+    0
+  ],
+  "segundos": 1.2,
+  "log": "12_test_vintages.log"
+}

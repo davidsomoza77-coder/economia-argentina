@@ -1,0 +1,5 @@
+/tmp/rev20/ecoarg/tests/e2e.py:569: SyntaxWarning: invalid escape sequence '\d'
+  ejes = pg.evaluate("""(()=>{const out=[];for(const [id,c] of Object.entries(APP.CH)){if(!/^xpChart\d*$/.test(id))continue;const sc=c.options.scales;for(const y of ['y0','y1'])if(sc[y]){const u=c.data.datasets.filter(d=>d.yAxisID===y).length;out.push({id,y,t:sc[y].title.text,n:u})}}return out})()""")
+WebKit: WebKitWebDriver no está instalado, se omite.
+
+0 pasaron, 0 fallaron (WebKit).

@@ -1,0 +1,449 @@
+[
+  {
+    "id": 0,
+    "suite": "cálculo (JavaScript)",
+    "comando": [
+      "node",
+      "tests/run_tests.js"
+    ],
+    "codigo": 0,
+    "estado": "completada",
+    "conteo": [
+      301,
+      0
+    ],
+    "segundos": 20.0,
+    "log": "00_run_tests.log"
+  },
+  {
+    "id": 1,
+    "suite": "actualizador",
+    "comando": [
+      "/opt/pyvenv/bin/python",
+      "tests/test_actualizar.py"
+    ],
+    "codigo": 0,
+    "estado": "completada",
+    "conteo": [
+      69,
+      0
+    ],
+    "segundos": 27.7,
+    "log": "01_test_actualizar.log"
+  },
+  {
+    "id": 2,
+    "suite": "paquete y manifiesto",
+    "comando": [
+      "/opt/pyvenv/bin/python",
+      "tests/test_paquete.py"
+    ],
+    "codigo": 0,
+    "estado": "completada",
+    "conteo": [
+      22,
+      0
+    ],
+    "segundos": 96.5,
+    "log": "02_test_paquete.log"
+  },
+  {
+    "id": 3,
+    "suite": "contrastes con SciPy",
+    "comando": [
+      "/opt/pyvenv/bin/python",
+      "tests/contraste_scipy.py"
+    ],
+    "codigo": 0,
+    "estado": "completada",
+    "conteo": [
+      4,
+      0
+    ],
+    "segundos": 4.4,
+    "log": "03_contraste_scipy.log"
+  },
+  {
+    "id": 4,
+    "suite": "motor de series temporales",
+    "comando": [
+      "/opt/pyvenv/bin/python",
+      "-W",
+      "ignore",
+      "tests/test_motor.py"
+    ],
+    "codigo": 0,
+    "estado": "completada",
+    "conteo": [
+      68,
+      0
+    ],
+    "segundos": 54.4,
+    "log": "04_test_motor.log"
+  },
+  {
+    "id": 5,
+    "suite": "cointegración y VECM",
+    "comando": [
+      "/opt/pyvenv/bin/python",
+      "-W",
+      "ignore",
+      "tests/test_cointegracion.py"
+    ],
+    "codigo": 0,
+    "estado": "completada",
+    "conteo": [
+      31,
+      0
+    ],
+    "segundos": 17.7,
+    "log": "05_test_cointegracion.log"
+  },
+  {
+    "id": 6,
+    "suite": "contratos de resultados",
+    "comando": [
+      "/opt/pyvenv/bin/python",
+      "-W",
+      "ignore",
+      "tests/test_contrato.py"
+    ],
+    "codigo": 0,
+    "estado": "completada",
+    "conteo": [
+      65,
+      0
+    ],
+    "segundos": 35.6,
+    "log": "06_test_contrato.log"
+  },
+  {
+    "id": 7,
+    "suite": "informes PDF y Excel",
+    "comando": [
+      "/opt/pyvenv/bin/python",
+      "-W",
+      "ignore",
+      "tests/test_informes.py"
+    ],
+    "codigo": 0,
+    "estado": "completada",
+    "conteo": [
+      21,
+      0
+    ],
+    "segundos": 8.9,
+    "log": "07_test_informes.log"
+  },
+  {
+    "id": 8,
+    "suite": "servicio local y VECM configurable",
+    "comando": [
+      "/opt/pyvenv/bin/python",
+      "-W",
+      "ignore",
+      "tests/test_servicio.py"
+    ],
+    "codigo": 0,
+    "estado": "completada",
+    "conteo": [
+      45,
+      0
+    ],
+    "segundos": 147.9,
+    "log": "08_test_servicio.log"
+  },
+  {
+    "id": 9,
+    "suite": "asistente y evaluación de 60 casos",
+    "comando": [
+      "node",
+      "tests/test_asistente.js"
+    ],
+    "codigo": 0,
+    "estado": "completada",
+    "conteo": [
+      17,
+      0
+    ],
+    "segundos": 3.6,
+    "log": "09_test_asistente.log"
+  },
+  {
+    "id": 10,
+    "suite": "proveedor del asistente",
+    "comando": [
+      "/opt/pyvenv/bin/python",
+      "-W",
+      "ignore",
+      "tests/test_asistente_proveedor.py"
+    ],
+    "codigo": 0,
+    "estado": "completada",
+    "conteo": [
+      15,
+      0
+    ],
+    "segundos": 3.5,
+    "log": "10_test_asistente_proveedor.log"
+  },
+  {
+    "id": 11,
+    "suite": "empresas, escenarios y contratos de dominio",
+    "comando": [
+      "node",
+      "tests/test_empresas.js"
+    ],
+    "codigo": 0,
+    "estado": "completada",
+    "conteo": [
+      47,
+      0
+    ],
+    "segundos": 5.1,
+    "log": "11_test_empresas.log"
+  },
+  {
+    "id": 12,
+    "suite": "vintages",
+    "comando": [
+      "/opt/pyvenv/bin/python",
+      "tests/test_vintages.py"
+    ],
+    "codigo": 0,
+    "estado": "completada",
+    "conteo": [
+      13,
+      0
+    ],
+    "segundos": 1.2,
+    "log": "12_test_vintages.log"
+  },
+  {
+    "id": 13,
+    "suite": "datos de mercado al cierre",
+    "comando": [
+      "/opt/pyvenv/bin/python",
+      "tests/test_mercado.py"
+    ],
+    "codigo": 0,
+    "estado": "completada",
+    "conteo": [
+      29,
+      0
+    ],
+    "segundos": 2.7,
+    "log": "13_test_mercado.log"
+  },
+  {
+    "id": 14,
+    "suite": "aprobación técnica y publicación",
+    "comando": [
+      "/opt/pyvenv/bin/python",
+      "tests/test_operacion.py"
+    ],
+    "codigo": 0,
+    "estado": "completada",
+    "conteo": [
+      52,
+      0
+    ],
+    "segundos": 2.5,
+    "log": "14_test_operacion.log"
+  },
+  {
+    "id": 15,
+    "suite": "cotizaciones: dólar, soberanos y acciones (JavaScript)",
+    "comando": [
+      "node",
+      "tests/test_cotizaciones.js"
+    ],
+    "codigo": 0,
+    "estado": "completada",
+    "conteo": [
+      23,
+      0
+    ],
+    "segundos": 0.1,
+    "log": "15_test_cotizaciones.log"
+  },
+  {
+    "id": 16,
+    "suite": "cotizaciones: dólar, soberanos y acciones (actualizador)",
+    "comando": [
+      "/opt/pyvenv/bin/python",
+      "tests/test_cotizaciones.py"
+    ],
+    "codigo": 0,
+    "estado": "completada",
+    "conteo": [
+      26,
+      0
+    ],
+    "segundos": 1.8,
+    "log": "16_test_cotizaciones.log"
+  },
+  {
+    "id": 17,
+    "suite": "Rev17 experimental: búsqueda, EPH, controles",
+    "comando": [
+      "node",
+      "tests/test_rev17.js"
+    ],
+    "codigo": 0,
+    "estado": "completada",
+    "conteo": [
+      21,
+      0
+    ],
+    "segundos": 0.6,
+    "log": "17_test_rev17.log"
+  },
+  {
+    "id": 18,
+    "suite": "Rev18 experimental: constructor EPH y asistente",
+    "comando": [
+      "node",
+      "tests/test_rev18.js"
+    ],
+    "codigo": 0,
+    "estado": "completada",
+    "conteo": [
+      20,
+      0
+    ],
+    "segundos": 0.8,
+    "log": "18_test_rev18.log"
+  },
+  {
+    "id": 19,
+    "suite": "Rev18 contraste NumPy EPH",
+    "comando": [
+      "/opt/pyvenv/bin/python",
+      "tests/contraste_rev18.py"
+    ],
+    "codigo": 0,
+    "estado": "completada",
+    "conteo": [
+      1,
+      0
+    ],
+    "segundos": 2.3,
+    "log": "19_contraste_rev18.log"
+  },
+  {
+    "id": 20,
+    "suite": "Rev19 constructor no lineal EPH",
+    "comando": [
+      "node",
+      "tests/test_rev19.js"
+    ],
+    "codigo": 0,
+    "estado": "completada",
+    "conteo": [
+      22,
+      0
+    ],
+    "segundos": 14.5,
+    "log": "20_test_rev19.log"
+  },
+  {
+    "id": 21,
+    "suite": "Rev19 contraste independiente EPH",
+    "comando": [
+      "/opt/pyvenv/bin/python",
+      "tests/contraste_rev19.py"
+    ],
+    "codigo": 0,
+    "estado": "completada",
+    "conteo": [
+      8,
+      0
+    ],
+    "segundos": 16.8,
+    "log": "21_contraste_rev19.log"
+  },
+  {
+    "id": 22,
+    "suite": "interfaz original",
+    "comando": [
+      "/opt/pyvenv/bin/python",
+      "-W",
+      "ignore",
+      "tests/e2e.py"
+    ],
+    "codigo": 1,
+    "estado": "falló o se interrumpió",
+    "conteo": null,
+    "segundos": 1.7,
+    "log": "22_e2e.log"
+  },
+  {
+    "id": 23,
+    "suite": "Rev17 interfaz",
+    "comando": [
+      "/opt/pyvenv/bin/python",
+      "tests/test_rev17_ui.py"
+    ],
+    "codigo": 0,
+    "estado": "recorrido sin contador",
+    "conteo": null,
+    "segundos": 11.6,
+    "log": "23_test_rev17_ui.log"
+  },
+  {
+    "id": 24,
+    "suite": "Rev18 interfaz",
+    "comando": [
+      "/opt/pyvenv/bin/python",
+      "tests/test_rev18_ui.py"
+    ],
+    "codigo": 0,
+    "estado": "completada",
+    "conteo": null,
+    "segundos": 19.6,
+    "log": "24_test_rev18_ui.log"
+  },
+  {
+    "id": 25,
+    "suite": "Rev19 interfaz",
+    "comando": [
+      "/opt/pyvenv/bin/python",
+      "tests/test_rev19_ui.py"
+    ],
+    "codigo": 1,
+    "estado": "falló o se interrumpió",
+    "conteo": [
+      21,
+      0
+    ],
+    "segundos": 18.5,
+    "log": "25_test_rev19_ui.log"
+  },
+  {
+    "id": 26,
+    "suite": "rendimiento",
+    "comando": [
+      "/opt/pyvenv/bin/python",
+      "tests/medir_rendimiento.py"
+    ],
+    "codigo": 1,
+    "estado": "falló o se interrumpió",
+    "conteo": null,
+    "segundos": 1.6,
+    "log": "26_medir_rendimiento.log"
+  },
+  {
+    "id": 27,
+    "suite": "benchmark catálogo",
+    "comando": [
+      "node",
+      "tests/benchmark_series.js"
+    ],
+    "codigo": 0,
+    "estado": "completada",
+    "conteo": null,
+    "segundos": 1.4,
+    "log": "27_benchmark_series.log"
+  }
+]

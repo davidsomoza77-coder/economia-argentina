@@ -1,0 +1,52 @@
+  ok    dos series cointegradas sintéticas: la traza al 5% da rango 1
+  ok    β normalizada recupera la relación verdadera (1, −2)
+  ok    la velocidad de ajuste de la variable que corrige es negativa y significativa
+  ok    los niveles ajustados más los residuos reconstruyen los datos
+  ok    el resultado pasa la validación y trae pronóstico en niveles e impulso-respuesta con su identificación
+  ok    tamaño estándar con deriva: rechaza rango 0 cerca del 5% (7.0% en 200 sorteos)
+  ok    alternativa experimental sin deriva: no rechaza de más (2.8% en 180)
+  ok    potencia: con series cointegradas rechaza rango 0 casi siempre (100.0%)
+  ok    el informe Monte Carlo tiene diseños de tamaño y potencia, semillas, réplicas e intervalos, separando estándar y alternativa
+104 · supuestos de Johansen y orientación condicional
+  ok    clasificación en 100 sorteos por clase: I(0) 92%, I(1) 74%, I(2) 91%; los desacuerdos caen en contradictorio
+  ok    todas I(0): VAR en niveles, sin cointegración
+  ok    todas I(1) y rango 0: VAR en diferencias, aclarando que no rechazar no prueba la ausencia de relación
+  ok    todas I(1) y 0 < r < K: VECM
+  ok    todas I(1) con rango completo: contradicción, sin recomendación
+  ok    mezcla I(0)/I(1), posible I(2) o pruebas contradictorias: exploratorio, sin VECM automático
+  ok    con una justificación explícita del usuario se permite el VECM y queda registrada
+  ok    una mezcla I(0)/I(1) real del motor: resultado exploratorio y sin VECM
+  ok    con rango 0 no se estima un VECM y la conclusión pide un VAR en diferencias
+  ok    tres variables con una relación: rango 1 y β ≈ (1, −1, −0,5)
+  ok    dos series estacionarias: rango completo, sin VECM y con aviso de I(0)
+  ok    variables con distinta frecuencia se rechazan
+  ok    una muestra común corta se rechaza
+  ok    con un hueco se usa el tramo común continuo más largo y se avisa (el contraste no admite huecos)
+  ok    un α no finito no pasa la validación
+Resultados publicados
+  ok    cointegracion_resultados.js trae versión, datos y un estado por especificación
+traza [36.58485368  2.31130777] máximo autovalor [34.27354591  2.31130777]
+  ok    el código publicado reproduce la traza, el máximo autovalor y β del ejemplo CCL y MEP
+  ok    la huella combinada de cada especificación publicada coincide con los datos vigentes
+  ok    cada ejemplo real informa la sensibilidad del rango a los rezagos
+115 · publicación con validación del contrato
+  ccl_mep: éxito en 0.0 s
+  tasas: éxito en 1.5 s
+  ppp: éxito en 0.0 s
+  dinero: éxito en 0.0 s
+/tmp/tmpi3p6ojov/coint.js: 4 especificaciones · éxito
+  ok    115 · cada resultado publicado trae contrato y huella del resultado, y cumple el contrato
+  ccl_mep: degradado en 0.0 s · pronostico.series.ccl[0]: límites invertidos (se exige L95 ≤ pronóstico ≤ U95)
+  tasas: éxito en 0.0 s
+  ppp: éxito en 0.1 s
+  dinero: éxito en 0.1 s
+/tmp/tmpi3p6ojov/coint.js: 4 especificaciones · degradado
+  ok    115 · límites invertidos no se publican: queda el último válido, con el motivo y la corrida degradada
+  ccl_mep: fallo en 0.0 s · pronostico.series.ccl[0]: límites invertidos (se exige L95 ≤ pronóstico ≤ U95)
+  tasas: éxito en 0.0 s
+  ppp: éxito en 0.1 s
+  dinero: éxito en 0.0 s
+/tmp/tmpi3p6ojov/coint.js: 4 especificaciones · fallo
+  ok    115 · un resultado anterior sin contrato no se conserva como último válido
+
+31 pasaron, 0 fallaron.

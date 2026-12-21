@@ -40,7 +40,7 @@
       dep: { n: "Tipo de cambio mayorista, variación mensual", u: "%", v: dep, src: D.tc },
       tcr: { n: "TC mayorista descontada la inflación local", u: "índice ene-17=100", v: tcrI, src: D.tc },
       emae: { n: "Actividad (EMAE desestacionalizado)", u: "índice", v: emae, src: D.emae },
-      emaea: { n: "Actividad, variación interanual", u: "%", v: pct(emae, 12), src: D.emae },
+      emaea: { n: "Actividad (EMAE desestacionalizado), variación interanual", u: "%", v: pct(emae, 12), src: D.emae },
       emaem: { n: "Actividad, variación mensual", u: "%", v: pct(emae, 1), src: D.emae },
       sal: { n: "Salarios registrados (nominal)", u: "índice", v: sal, src: D.sal },
       salr: { n: "Salario real registrado", u: "índice ene-17=100", v: salrI, src: D.sal },
@@ -66,7 +66,7 @@
       add("salpua", "Salario real del sector público, variación interanual", "%", pct(rpu, 12), D.salpu);
       add("brecha", "Salario no registrado relativo al registrado privado", "índice ene-17=100", snr.map((v, k) => v != null && spr[k] != null ? v / spr[k] / (snr[0] / spr[0]) * 100 : null), D.salnr);
       add("ipi", "Producción industrial (IPI manufacturero, desestacionalizado)", "índice", ipi, D.ipi);
-      add("ipia", "Producción industrial, variación interanual", "%", pct(ipi, 12), D.ipi);
+      add("ipia", "Producción industrial (IPI desestacionalizado), variación interanual", "%", pct(ipi, 12), D.ipi);
       add("sipa", "Trabajadores registrados (SIPA)", "miles", sipa, D.sipa);
       add("sipaa", "Trabajadores registrados, variación interanual", "%", pct(sipa, 12), D.sipa);
       add("expo", "Exportaciones", "US$ millones", ex, D.expo);
@@ -266,8 +266,8 @@
       const rk = x.raw || x.dep, c = (rk && CAT[rk]) || {}, e = x.src || {};
       out.push({ key: k, raw: x.raw || null, nombre: x.n, unidad: x.u, id: x.raw ? (c.id || (e.id ? (String(e.id).includes(":") ? e.id : "datos:" + e.id) : "manual:" + k)) : "derivada:" + k,
         fuente: e.fuente || c.fuente || "", id_original: e.id || "", f: x.f === "T" || (e.f === "T" && x.raw) ? "T" : "M", fn: c.fn || (e.f === "T" ? "T" : "M"), tipo: c.tipo || (x.raw ? null : "derivada"),
-        categoria: c.categoria || "Otras", etiquetas: c.etiquetas || [], licencia: c.licencia || "", derivada: !x.raw, dep: x.dep, desde: idx[i0], hasta: idx[i1], n: x.v.filter(v => v != null).length,
-        parcial: x.parcial || null, imp: x.imp || null, auto: !!x.auto, ultima_consulta: c.ultima_consulta || null, origen: c.origen || null, nota: c.descripcion || "" });
+        categoria: x.categoria || c.categoria || "Otras", etiquetas: c.etiquetas || [], licencia: c.licencia || "", derivada: !x.raw, dep: x.dep, desde: idx[i0], hasta: idx[i1], n: x.v.filter(v => v != null).length,
+        parcial: x.parcial || null, imp: x.imp || null, auto: !!x.auto, ultima_consulta: c.ultima_consulta || null, origen: c.origen || null, nota: x.nota || c.descripcion || "" });
     }
     // series catalogadas que todavía no tienen datos (se completan en la primera corrida del actualizador)
     for (const [k, c] of Object.entries(CAT)) if (!c.manual && !D[k] && !out.some(r => r.raw === k)) out.push({ key: null, catKey: k, nombre: c.nombre, unidad: c.unidad, id: c.id, fuente: c.fuente, f: c.f, fn: c.fn, tipo: c.tipo, categoria: c.categoria || "Otras", etiquetas: c.etiquetas || [], licencia: c.licencia, sinDatos: true, error: c.error || null });

@@ -10,11 +10,13 @@ SUITES = [("cálculo (JavaScript)", ["node", "tests/run_tests.js"]), ("actualiza
           ("asistente y evaluación de 60 casos", ["node", "tests/test_asistente.js"]), ("proveedor del asistente", [sys.executable, "-W", "ignore", "tests/test_asistente_proveedor.py"]),
           ("empresas, escenarios y contratos de dominio", ["node", "tests/test_empresas.js"]), ("vintages", [sys.executable, "tests/test_vintages.py"]), ("datos de mercado al cierre", [sys.executable, "tests/test_mercado.py"]),
           ("aprobación técnica y publicación", [sys.executable, "tests/test_operacion.py"]),
-          ("cotizaciones: dólar, soberanos y acciones (JavaScript)", ["node", "tests/test_cotizaciones.js"]), ("cotizaciones: dólar, soberanos y acciones (actualizador)", [sys.executable, "tests/test_cotizaciones.py"])]
+          ("cotizaciones: dólar, soberanos y acciones (JavaScript)", ["node", "tests/test_cotizaciones.js"]), ("cotizaciones: dólar, soberanos y acciones (actualizador)", [sys.executable, "tests/test_cotizaciones.py"]), ("Rev17 experimental: búsqueda, EPH, controles", ["node", "tests/test_rev17.js"]), ("Rev18 experimental: constructor EPH y asistente", ["node", "tests/test_rev18.js"]), ("Rev18 contraste NumPy EPH", [sys.executable, "tests/contraste_rev18.py"]), ("Rev19 constructor no lineal EPH", ["node", "tests/test_rev19.js"]), ("Rev19 contraste independiente EPH", [sys.executable, "tests/contraste_rev19.py"]), ("Rev21 aceptación científica y registro", ["node", "tests/test_rev21.js"]), ("Rev22 mercados y publicación", [sys.executable, "tests/test_rev22.py"]), ("Rev22 registro transaccional", ["node", "tests/test_rev22_registro.js"])]
 
 
 def main():
-    suites = list(SUITES) + ([("navegación (Chromium y WebKit)", [sys.executable, "-W", "ignore", "tests/e2e.py"])] if "--e2e" in sys.argv else [])
+    suites = list(SUITES) + [("Rev23 contrato común", ["node", "tests/test_rev23.js"]), ("Rev23 seguridad HTTP loopback", [sys.executable,"tests/test_rev23_seguridad.py"])] + ([("navegación (Chromium y WebKit)", [sys.executable, "-W", "ignore", "tests/e2e.py"])] if "--e2e" in sys.argv else [])
+    suites += [("Rev24 validación adversaria", ["node","tests/test_rev24.js"]),("Rev24 conciliación EPH",[sys.executable,"tests/test_rev24_eph.py"])]
+    if "--e2e" in sys.argv: suites += [("Rev22 interfaz inline", [sys.executable,"tests/test_rev22_inline.py"]),("Rev22 navegador con origen local", [sys.executable,"tests/test_rev22_ui.py"]),("Rev23 interfaz inline", [sys.executable,"tests/test_rev23_ui.py"]),("Rev24 interfaz dirigida",[sys.executable,"tests/test_rev24_ui.py"]),("Rev18 constructor EPH en navegador",[sys.executable,"tests/test_rev18_ui.py"]),("Rev19 constructor EPH no lineal en navegador",[sys.executable,"tests/test_rev19_ui.py"]),("Rev21 registro en navegador",[sys.executable,"tests/test_rev21_ui.py"])]
     out = {"fecha": time.strftime("%Y-%m-%d %H:%M"), "python": platform.python_version(), "suites": []}
     try:
         import statsmodels
@@ -22,8 +24,15 @@ def main():
     except ImportError:
         pass
     for nombre, cmd in suites:
-        t0 = time.time(); p = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True); txt = p.stdout + p.stderr
+        t0 = time.time()
+        try:
+            p = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=int(os.environ.get("ECOARG_TIMEOUT_SUITE", "600")))
+        except subprocess.TimeoutExpired:
+            out["suites"].append({"suite":nombre,"pasaron":0,"fallaron":1,"codigo":124,"segundos":round(time.time()-t0,1),"estado":"timeout"})
+            print(nombre+": interrumpida por timeout",flush=True); continue
+        txt = p.stdout + p.stderr
         partes = re.findall(r"(\d+) pasaron, (\d+) fallaron(?: \(([^)]+)\))?", txt)
+        if p.returncode and partes and not any(int(b)>0 for a,b,c in partes): partes.append(("0","1","ejecución no exitosa"))
         for ok, mal, etiqueta in partes or [("0", "1", "")]:
             out["suites"].append({"suite": nombre + (f" · {etiqueta}" if etiqueta else ""), "pasaron": int(ok), "fallaron": int(mal), "codigo": p.returncode, "segundos": round(time.time() - t0, 1)})
         print(f"{nombre}: " + "; ".join(f"{a} pasaron, {b} fallaron" + (f" ({c})" if c else "") for a, b, c in partes) + f" [{time.time() - t0:.0f} s]", flush=True)

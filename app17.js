@@ -24,15 +24,15 @@ V.cargar = async function (forzar) {
   V.consultando = true; V.ultimaConsulta = ahora; avisar();
   try {
     const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 8000);
-    const r = await fetch(VIVO_URL, { signal: ctl.signal, cache: "no-store" }); clearTimeout(to);
+    const r = await fetch(VIVO_URL, { signal: ctl.signal, cache: "no-store", credentials:"omit", referrerPolicy:"no-referrer", redirect:"error" }); clearTimeout(to);
     if (!r.ok) throw new Error("respuesta " + r.status);
     const lista = await r.json(), d = E.vivoDolar(lista);
     if (Object.keys(d).length < 4) throw new Error("respuesta incompleta");
     V.datos = d; V.hora = new Date().toISOString(); V.origen = "vivo"; V.error = null;
     try { localStorage.setItem(CLAVE, JSON.stringify({ t: Date.now(), lista })); } catch (e) { /* sin almacenamiento */ }
   } catch (e) {
-    V.error = e.name === "AbortError" ? "la fuente no respondió en 8 segundos" : String(e.message || e);
-    if (!V.datos || V.origen !== "vivo") respaldo();
+    V.error = e.name === "AbortError" ? "la fuente no respondió en 8 segundos" : /failed to fetch|networkerror|load failed/i.test(String(e.message || e)) ? "sin conexión con la fuente" : String(e.message || e);
+    if (!V.datos || V.origen !== "vivo") respaldo(); else V.origen="ultimo";
   } finally { V.consultando = false; avisar(); }
 };
 respaldo();
@@ -53,11 +53,13 @@ const lineaEstado = () => {
   const h = V.hora ? E.horaAR(V.hora) : null;
   if (V.consultando) return "Consultando cotizaciones…";
   if (V.origen === "vivo") return `Cotizaciones en vivo de DolarApi, consultadas a las ${esc(E.horaAR(V.hora, false))} (hora de Argentina). Cada valor muestra la hora en que lo informó la fuente.`;
-  if (V.origen === "foto") return `<b>No se pudo consultar en vivo${V.error ? " (" + esc(V.error) + ")" : ""}.</b> Se muestra la foto de la actualización automática del ${esc(h || "–")}.`;
+  if (V.origen === "ultimo") return `<b>Consulta fallida.</b> Se conservan los últimos valores recibidos. ${esc(V.error||"")}`;
+  if (V.origen === "foto" && V.error) return `<b>No se pudo consultar en vivo (${esc(V.error)}).</b> Se muestra la foto de la actualización automática del ${esc(h || "–")}.`;
+  if (V.origen === "foto") return `Se muestra la foto de la actualización automática del ${esc(h || "–")}. Tocá «Actualizar» para consultar en vivo.`;
   return "Sin cotizaciones disponibles.";
 };
 const dato = k => { const d = V.datos && V.datos[k]; return E.ultimoDolar(COT(), k, d); };
-const brechaCon = (k, ref) => { const a = dato(k), b = dato(ref); return a && b && b.venta ? (a.venta / b.venta - 1) * 100 : null; };
+const brechaCon = (k, ref) => { const a = dato(k), b = dato(ref); return E.brechaComparable(a,b); };
 
 /* ---------- Panorama: franja con el dólar del momento ---------- */
 function pintarFranja() {
@@ -81,9 +83,9 @@ function tarjetasDolar() {
   const C0 = COT();
   return CASAS.map(c => {
     const d = dato(c.k); if (!d) return tile(esc(c.n), "No disponible", "");
-    const vd = V.datos && V.datos[c.k] ? E.variacionDia(C0, c.k, V.datos[c.k]) : null;
+    const vd = E.variacionDia(C0, c.k, d);
     const br = c.k === "mayorista" ? null : brechaCon(c.k, "mayorista");
-    const hora = d.origen === "vivo" && d.hora ? "Informado " + E.horaAR(d.hora) : "Cierre del " + fdt(d.fecha);
+    const hora = E.estadoCotizacion(d) + " · " + (d.origen === "vivo" && d.hora ? "Informado " + E.horaAR(d.hora) : fdt(d.fecha));
     const det = [d.compra ? "Compra $" + nf(d.compra, 2) : null, vd ? `${sg(vd.var, 2)}% contra el cierre del ${fdt(vd.fechaPrevio)}` : null, br != null ? `Brecha con el mayorista ${sg(br, 1)}%` : null, hora].filter(Boolean).map(esc).join("<br>");
     return tile(esc(c.n), "$" + nf(d.venta, 2), det, c.k === "oficial");
   }).join("");
@@ -95,7 +97,7 @@ function datosGrafico() {
   const al = E.alinearDolar(C0, casas, E.rangoDesde(ult, DC.rango));
   // el valor en vivo de una fecha posterior al último cierre se agrega como último punto, rotulado
   const vivoF = V.origen === "vivo" ? Object.values(V.datos || {}).map(d => d.fecha).filter(Boolean).sort().pop() : null;
-  if (vivoF && vivoF > al.fechas[al.fechas.length - 1]) { al.fechas.push(vivoF); casas.forEach(k => al.valores[k].push(V.datos[k] ? V.datos[k].venta : null)); al.vivo = vivoF; }
+  if(V.origen==="vivo"){const maps=Object.fromEntries(casas.map(k=>[k,new Map(al.fechas.map((f,i)=>[f,al.valores[k][i]]))]));const nuevas=new Set(al.fechas);for(const k of casas){const d=V.datos[k];const s=E.serieDolar(C0,k);if(d&&d.fecha&&d.fecha>(s.f.at(-1)||"")&&d.fecha>=(E.rangoDesde(ult,DC.rango)||"")){maps[k].set(d.fecha,d.venta);nuevas.add(d.fecha);}}al.fechas=[...nuevas].sort();casas.forEach(k=>al.valores[k]=al.fechas.map(f=>maps[k].get(f)??null));al.vivo=vivoF;}
   return { al, casas };
 }
 function pintarGrafico() {
@@ -106,7 +108,7 @@ function pintarGrafico() {
   const yt = DC.modo === "brecha" ? "Brecha con el mayorista (%)" : DC.modo === "b100" ? "Índice, inicio del rango = 100" : "Pesos por dólar (venta)";
   chart("dvC1", { type: "line", data: { labels: labs, datasets: vis.map(k => ds(E.COT_NOMBRE(k), serie(k), CL.indexOf(k))) },
     options: { scales: { x: { ticks: { maxTicksLimit: 8, autoSkip: true } }, y: { title: { display: true, text: yt } } } } });
-  $("dvNota").textContent = `${al.fechas.length} días, del ${fdt(al.fechas[0])} al ${fdt(al.fechas[al.fechas.length - 1])}. Fuente del histórico: ArgentinaDatos (cotización de venta de cada día)${al.vivo ? "; el último punto es la cotización en vivo de DolarApi" : ""}. Los días sin operaciones (feriados, fines de semana) no tienen punto.`;
+  $("dvNota").textContent = `${al.fechas.length} días, del ${fdt(al.fechas[0])} al ${fdt(al.fechas[al.fechas.length - 1])}. Fuente del histórico: ArgentinaDatos (cotización de venta de cada día)${al.vivo ? "; incluye valores informados por DolarApi (ver fecha de cada observación)" : ""}. Los días sin operaciones (feriados, fines de semana) no tienen punto.`;
 }
 function pintarCot() {
   $("dvEstado").innerHTML = lineaEstado();
@@ -117,10 +119,11 @@ function pintarCot() {
 }
 function filasExport() {
   const z = datosGrafico(); if (!z) return null;
-  const vis = CL.filter(k => DC.casas.has(k) || k === "mayorista"), al = z.al;
-  const br = k => E.brechaSerie(al.valores[k] || [], al.valores.mayorista || []);
-  const cab = ["Fecha"].concat(vis.map(k => E.COT_NOMBRE(k) + " (venta, $)")).concat(vis.filter(k => k !== "mayorista").map(k => "Brecha " + E.COT_NOMBRE(k) + " / mayorista (%)"));
-  const filas = al.fechas.map((f, i) => [f].concat(vis.map(k => (al.valores[k] || [])[i] ?? null)).concat(vis.filter(k => k !== "mayorista").map(k => br(k)[i])));
+  const vis = CL.filter(k => DC.casas.has(k) && (DC.modo !== "brecha" || k !== "mayorista")), al=z.al;
+  const valores=Object.fromEntries(vis.map(k=>[k, DC.modo==="brecha"?E.brechaSerie(al.valores[k],al.valores.mayorista):DC.modo==="b100"?E.indiceBase100(al.valores[k]):al.valores[k]]));
+  const unidad=DC.modo==="brecha"?"brecha mayorista (%)":DC.modo==="b100"?"índice base 100":"venta ARS/USD";
+  const cab=["Fecha"].concat(vis.map(k=>E.COT_NOMBRE(k)+" ("+unidad+")"));
+  const filas=al.fechas.map((f,i)=>[f,...vis.map(k=>valores[k][i]??null)]);
   return { cab, filas, al };
 }
 const bajar = (contenido, tipo, nombre) => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([contenido], { type: tipo })); a.download = nombre; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); };
@@ -186,7 +189,7 @@ function pintarAcciones() {
   $("acMsg").innerHTML = `<p class="msg info">Panel líder de BYMA: <b>cierre de la rueda del ${fdt(Ac.rueda)}</b>. No son cotizaciones en tiempo real. Fuente: ${esc(Ac.fuente.replace(/^cierre de la rueda del [0-9/]+ /, ""))}.</p>`;
   const EV = Ac.eventos || [], aj = EV.filter(e => e[2] != null), sin = EV.filter(e => e[2] == null);
   $("acEventos").textContent = (aj.length ? "Precios ajustados por cambios en la cantidad de acciones: " + aj.map(e => `${e[0]} ${e[2] > 0 ? e[2] + " a 1" : "1 a " + -e[2]} el ${fdt(e[1])}`).join("; ") + ". " : "")
-    + (sin.length ? "Saltos de precio sin ajustar (posible evento corporativo; la variación anual los incluye): " + sin.map(e => `${e[0]} ${sg(e[3], 1)}% el ${fdt(e[1])}`).join("; ") + ". " : "") + "No se ajustan dividendos.";
+    + (sin.length ? "Saltos de precio sin evento societario confirmado (no se ajustan; el gráfico arranca en el salto y la variación anual no se calcula si lo incluye): " + sin.map(e => `${e[0]} ${sg(e[3], 1)}% el ${fdt(e[1])}`).join("; ") + ". " : "") + "No se ajustan dividendos.";
   $("acTiles").innerHTML = R ? [tile("Suben / bajan", R.suben + " / " + R.bajan, R.iguales ? R.iguales + " sin cambios" : "De " + Ac.filas.length + " acciones del panel líder"),
     tile("Mayor suba", R.mejor[0] + " " + sg(R.mejor[2], 2) + "%", "$" + nf(R.mejor[1], 2)), tile("Mayor baja", R.peor[0] + " " + sg(R.peor[2], 2) + "%", "$" + nf(R.peor[1], 2)),
     tile("Variación mediana", sg(R.mediana, 2) + "%", "Mitad del panel por encima, mitad por debajo")].join("") : "";
@@ -204,7 +207,7 @@ function pintarAccionHist() {
   chart("acC1", { type: "line", data: { labels: x.f.map(fdt), datasets: [ds(AC.sel + (AC.usd ? " en dólares CCL" : " en pesos"), x.v, AC.usd ? 2 : 0)] },
     options: { scales: { x: { ticks: { maxTicksLimit: 8 } }, y: { title: { display: true, text: AC.usd ? "Dólares por acción (CCL)" : "Pesos por acción" } } } } });
   const v0 = x.v.find(v => v != null), v1 = [...x.v].reverse().find(v => v != null);
-  $("acHistNota").textContent = `${AC.sel}: ${x.f.length} ruedas del ${fdt(x.f[0])} al ${fdt(x.f[x.f.length - 1])}; variación en el rango ${sg((v1 / v0 - 1) * 100, 1)}%${AC.usd ? " en dólares (cada cierre dividido por el CCL del mismo día; sin CCL ese día no hay punto)" : " en pesos"}. Fuente: data912.com${AC.usd ? " y ArgentinaDatos" : ""}. Ajustados por divisiones de acciones detectadas; sin ajuste por dividendos.`;
+  $("acHistNota").textContent = `${AC.sel}: ${x.f.length} ruedas del ${fdt(x.f[0])} al ${fdt(x.f[x.f.length - 1])}; variación en el rango ${sg((v1 / v0 - 1) * 100, 1)}%${AC.usd ? " en dólares (cada cierre dividido por el CCL del mismo día; sin CCL ese día no hay punto)" : " en pesos"}. Fuente: data912.com${AC.usd ? " y ArgentinaDatos" : ""}. Histórico de precios: los ajustes archivados requieren verificación; nuevos saltos sin confirmación no se ajustan. No incluye dividendos.`;
 }
 
 /* ---------- conexiones ---------- */

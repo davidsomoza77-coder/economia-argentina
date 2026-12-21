@@ -1,0 +1,73 @@
+INIT {'app': True, 'ep': ['eph_ag_act', 'eph_ag_emp', 'eph_ag_des', 'eph_ag_inf', 'eph_ag_y_oc', 'eph_ag_y_med', 'eph_ag_ipcf_med', 'eph_ag_gini'], 'idx': 119} ERRORS []
+search inputs [['tsAdd', 'Agregar regresor: buscar serie', 268]]
+inputs [['tsYBuscar', 'Buscar serie (nombre, organismo o tema)', 268], ['tsAdd', 'Agregar regresor: buscar serie', 268], ['vV1Buscar', 'Buscar serie (nombre, organismo o tema)', 0], ['vV2Buscar', 'Buscar serie (nombre, organismo o tema)', 0], ['vV3Buscar', 'Buscar serie (nombre, organismo o tema)', 0], ['vV4Buscar', 'Buscar serie (nombre, organismo o tema)', 0], ['fSBuscar', 'Buscar serie (nombre, organismo o tema)', 0], ['modQ', 'Por ejemplo: deuda, Dornbusch, comercio', 0], ['ipBuscar', 'Buscar serie: PBI, inflación, MEP, EPH…', 0]]
+tsYBuscar inflasión tsYBuscar-sugerencias-cy0eb3 Inflación mensual
+Mensual · % · INDEC
+Inflación interanual
+Mensual · % · INDEC
+Inflación núcleo, mensual
+Mensual · % mensual · INDEC
+Inflación núcleo, interanual
+Mensual · % · INDEC
+Inflación de EE. UU., interanual
+Mensual · % · BLS (FRED)
+Inflación de regulados, mensual
+Mensual · % mensual · INDEC
+Inflación de estacionales, mensual
+Mensual · % mensual · INDEC
+Inflación de regulados, interanual
+Me
+dep infm
+tsAdd dolar bolza tsAddRes Dólar MEP
+Mensual · $/US$ · ArgentinaDatos (cotizaciones de mercado)
+Dólar MEP, variación mensual
+Mensual · % · ArgentinaDatos (cotizaciones de mercado)
+Brecha cambiaria MEP
+Mensual · % sobre el mayorista · ArgentinaDatos (cotizaciones de mercado)
+regs ['dep', 'mep']
+modQ islm modQ-sugerencias-4eqqk6 IS-LM
+Macro de economía cerrada · Teórico: parámetros elegidos
+model islm
+ip visible True
+ipBuscar pbi ipBuscar-sugerencias-7ei49l PIB a precios corrientes, últimos 4 trimestres
+Trimestral · billones de $ · INDEC
+PIB en dólares, últimos 4 trimestres
+Trimestral · miles de millones de US$ · INDEC
+PIB real, variación interanual del trimestre
+Trimestral · % · INDEC
+PIB per cápita en dólares, últimos 4 trimestres
+Trimestral · US$ por habitante · INDEC
+PIB per cápita a precios corrientes, últimos 4 trimestres
+Trimestral · miles de 
+report pib
+EPH visible True
+bridge eph_ag_des T Observaciones
+38
+1T2017 a 2T2026
+R²
+0,192
+Errores HAC (Newey-West, 3 rezagos)
+Heterocedasticidad
+p = 0,345 / 0,328
+Breusch-Pagan / White con productos cruzados
+Raíz unitaria de la dependiente
+ADF t = -1,26 · KPSS 0,51
+ADF no rechaza: posible raíz unitaria Significativos al 5%: Inflación trimestral (t). Una correlación entre series no identifica causalidad; para eso está el módulo de diseños causales. Posible raíz unitaria (ADF no rechaza al 5%) en: Tasa de desocupación (EPH), Inflación trimestral. La prueba de Engle y Granger no rechaza la ausencia d
+invalid regression 0  Elegí al menos un regresor distinto de la variable dependiente.
+ipBuscar pbi ipBuscar-sugerencias-7ei49l PIB a precios corrientes, últimos 4 trimestres
+Trimestral · billones de $ · INDEC
+PIB en dólares, últimos 4 trimestres
+Trimestral · miles de millones de US$ · INDEC
+PIB real, variación interanual del trimestre
+Trimestral · % · INDEC
+PIB per cápita en dólares, últimos 4 trimestres
+Trimestral · US$ por habitante · INDEC
+PIB per cápita a precios corrientes, últimos 4 trimestres
+Trimestral · miles de 
+report selected PIB a precios corrientes, últimos 4 trimestres · nivel Quitar
+report preview Informe armado: 1 secciones, datos al 2026-12-16 03:02:15 (release 20261216T030215).
+projects onboarding True Todavía no guardaste análisis.
+saved budgets Presupuesto nuevo 2027-01 a 2027-12
+Abrir presupuesto
+open exact budget #empresas Presupuesto nuevo: 3 cuentas, 2027-01 a 2027-12, millones de pesos.
+ERRORS []

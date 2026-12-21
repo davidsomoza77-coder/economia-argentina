@@ -1,0 +1,18 @@
+ok EPH real: MCO con 15374 casos y 5 coeficientes
+ok Exportación CSV EPH
+ok EPH + macro, tres trimestres, inferencia omitida
+ok Edición invalida resultados EPH
+ok Pestaña inicial resultados
+ok Gráficos accesibles por pestaña
+ok Diagnósticos accesibles por pestaña
+ok Reproducibilidad accesible por pestaña
+ok Instantánea de regresión válida
+ok Resultado MCO JSON
+ok Dos regresiones guardadas en espacio de trabajo
+ok Comparación de regresiones sobre misma muestra
+ok Apertura desde proyectos
+ok Regresión inválida: no exporta resultado anterior
+ok Asistente conversión de tasa
+ok Asistente abre conversor con parámetros de la consulta
+ok Sin excepciones JavaScript en recorridos
+ERRORS []

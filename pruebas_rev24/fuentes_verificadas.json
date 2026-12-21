@@ -1,0 +1,34 @@
+{
+  "consulta": "2026-12-16",
+  "nota": "Referencias oficiales consultadas por web; no se recuperaron archivos originales ni se alteraron las series. El acceso HTTP desde Python falló por DNS.",
+  "publicaciones": [
+    {
+      "serie": "IPC",
+      "periodo": "2026-11",
+      "variacion_mensual_pct": 1.5,
+      "url": "https://www.indec.gob.ar/Nivel3/Tema/3/5"
+    },
+    {
+      "serie": "EMAE",
+      "periodo": "2026-09",
+      "variacion_interanual_original_pct": -1.2,
+      "variacion_mensual_desestacionalizada_pct": 1.1,
+      "url": "https://www.indec.gob.ar/Nivel4/Tema/3/9/48"
+    },
+    {
+      "serie": "IPI",
+      "periodo": "2026-10",
+      "variacion_interanual_original_pct": -2.7,
+      "url": "https://www.indec.gob.ar/Nivel4/Tema/3/6/14"
+    },
+    {
+      "serie": "EPH",
+      "periodo": "2026T2",
+      "actividad": 48.9,
+      "empleo": 45.0,
+      "desocupacion": 7.9,
+      "universo": "31 aglomerados, población total",
+      "url": "https://www.indec.gob.ar/Nivel4/Tema/4/31/58"
+    }
+  ]
+}

@@ -30,6 +30,7 @@ function arInit() {
 const ocultar = si => Array.from($("arTiles").parentElement.children).forEach(c => { if (c.id !== "arMsg") c.style.display = si ? "none" : ""; });
 const VAL = {};  // revisión 11, puntos 113 y 114: cada resultado se valida contra su contrato (esquema, coherencia y huella) antes de mostrarse
 async function arRun() {
+  E.invalidarNativo?.("ecoAri");
   if (!arInit()) return;
   const k = $("arS").value, r = todos()[k];
   if (!r || !r.modelo) { $("arMsg").innerHTML = '<p class="msg warn">Esta especificación no tiene un modelo válido publicado.</p>'; return; }
@@ -39,6 +40,7 @@ async function arRun() {
     $("arMsg").innerHTML = '<p class="msg warn">Este resultado no se muestra porque no cumple su contrato: ' + VAL[k].slice(0, 5).map(esc).join("; ") + (VAL[k].length > 5 ? " (y " + (VAL[k].length - 5) + " más)" : "") + ".</p>";
     ocultar(true); $("arMeta").textContent = ""; $("arVig").textContent = ""; return;
   }
+  E.capturarNativo?.("ecoAri","arima",r);
   ocultar(false); $("arMsg").innerHTML = "";
   const T = r.frecuencia === "T", ver = (PROPIOS[k] ? r.version_motor : LAB.version_motor), vers = r.versiones || LAB.versiones;
   const hs = r.evaluacion.expansiva.horizontes.map(h => h.h), hv = $("arH").value;

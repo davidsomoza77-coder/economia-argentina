@@ -1,0 +1,86 @@
+53 · períodos parciales y cobertura
+  ok    diciembre (mes abierto al 12/12) queda como parcial y no como mes cerrado
+  ok    noviembre con 2 de 21 días hábiles queda como faltante y no como promedio 110
+  ok    el faltante por cobertura queda registrado con su motivo
+  ok    la serie diaria se guarda en su frecuencia nativa
+  ok    mes con 4 feriados (17 de 21 días) se acepta como cerrado
+  ok    trimestre abierto (octubre a diciembre al 12/12) queda como parcial
+  ok    trimestre cerrado con un mes sin publicar (publicación atrasada) queda como faltante
+54 · empalmes
+  ok    empalme sin períodos en común se rechaza (octubre 100, noviembre 10.000)
+  ok    empalme compatible con 3 meses en común se acepta y conserva el origen por tramo
+  ok    una diferencia sostenida de 3% en el tramo común se rechaza y queda en cuarentena
+55 · revisiones
+  ok    un cambio mínimo (debajo de la tolerancia) se registra igual como revisión, sin alerta
+  ok    volver a correr con los mismos datos no registra cambios (idempotencia)
+  ok    una revisión masiva se bloquea y deja su evidencia completa en cuarentena
+58 · paginación, reintentos y contratos
+  ok    paginación: 3 páginas de 40 se juntan sin perder ni duplicar observaciones
+  ok    al desplegar un release se actualiza la identidad de los datos (manifiesto_datos.js) con la huella del data.js publicado
+  ok    429 y 503 se reintentan con espera y la tercera respuesta se usa
+  ok    500 persistente: falla registrada, queda la versión anterior y hay alerta
+  ok    respuesta truncada (declara más observaciones de las que llegan) se rechaza
+  ok    datos.gob.ar: si faltan solo períodos iniciales (contados por la API pero sin dato) y llegó el último declarado, no es truncamiento
+  ok    datos.gob.ar: si además falta el final declarado, sigue siendo truncamiento
+  ok    cambio de esquema se detecta
+  ok    frecuencia informada por la fuente distinta de la del catálogo se rechaza
+  ok    cambio de unidad informado por la fuente se rechaza
+66 · protección de observaciones históricas
+  ok    un valor publicado que la fuente deja vacío se conserva y genera alerta
+  ok    la propuesta, el motivo y la decisión quedan en el registro de revisiones
+  ok    un retiro oficial declarado publica el faltante con su evidencia
+  ok    un bloque de 3 meses vacíos también se conserva
+  ok    una respuesta con la mitad de la historia vacía se rechaza entera y va a cuarentena
+  ok    tras un reintento la historia sigue protegida
+  ok    una fuente que dejó de publicarse conserva el tramo cargado a mano que el catálogo declara
+  ok    sin esa declaración, la serie más corta se sigue rechazando
+  ok    el mes en curso y los posteriores no se publican como cerrados y quedan registrados
+76 · auditoría histórica independiente antes de publicar
+  ok    un error inyectado en 2019 bloquea el release, no se publica nada y la evidencia va a cuarentena
+  ok    el registro deja constancia del bloqueo
+  ok    sin el error, la auditoría compara toda la historia y el release se publica con su informe
+86 · completitud: omisiones, huecos, fuente sin crudos y excepciones
+  ok    un período que la fuente ya tiene y no se publicó al final bloquea la certificación
+  ok    un hueco interior sin justificación bloquea
+  ok    una serie procesada sin crudos que la respalden bloquea
+  ok    una fuente fallida deja la serie degradada y sin certificar, sin bloquear las demás
+  ok    una excepción declarada no bloquea y queda trazada con su motivo y la corrida
+90 · universo esperado: series ausentes, nuevas, retiradas y catálogo vacío
+  ok    con ipcnuc ausente: 1 esperada, 0 certificadas y bloqueo explícito con la lista de ausentes
+  ok    una clave que no está en el catálogo bloquea y se informa aparte
+  ok    varias ausencias en el plan de la corrida: todas bloquean y se listan
+  ok    una fuente fallida con su última versión válida queda degradada, no bloquea y el universo reconcilia
+  ok    una fuente fallida sin versión previa publicada es una ausencia y bloquea
+  ok    un retiro autorizado en el catálogo sale del universo esperado, queda listado y no bloquea
+  ok    con el catálogo vacío no hay universo y se bloquea
+59 · releases, interrupciones y vuelta atrás
+  ok    interrupción en la etapa de publicacion: la carpeta pública no cambia
+  ok    interrupción en la etapa de puntero: la carpeta pública no cambia
+  ok    interrupción durante el despliegue se detecta al verificar
+  ok    volver a desplegar deja la carpeta pública igual al release
+  ok    un release nuevo apunta al anterior
+  ok    la vuelta atrás recupera el release anterior en la carpeta pública
+  ok    dos corridas simultáneas no se pisan (candado)
+60 · faltantes
+  ok    un hueco queda como faltante (null) y no se imputa por defecto
+  ok    con imputación pedida en el catálogo, el faltante sigue siendo null y el valor imputado va aparte con su período
+61 · series nuevas del catálogo
+  ok    una serie nueva del catálogo se publica con su unidad, sin tocar código
+  ok    el catálogo publicado trae la procedencia, el último período y la consulta
+Reconstrucción desde crudos
+  ok    desde los crudos guardados se reconstruye la misma serie
+  ok    un crudo modificado se detecta por su huella y no se publica
+Catálogo
+  ok    toda serie de data.js está en el catálogo o declarada como manual
+  ok    toda serie del catálogo declara tipo, unidad, categoría, licencia y política de faltantes
+111 · conector de cotizaciones del BCRA (estadísticas cambiarias)
+  ok    cotizaciones del BCRA: toma la moneda pedida, el campo pedido (pase en dólares o cotización en pesos) y el total declarado
+  ok    cotizaciones del BCRA: un cambio de esquema se detecta
+  ok    cotizaciones del BCRA: las filas repetidas cuentan para el total declarado (la API cuenta filas, no días)
+  ok    cotizaciones del BCRA: un día con cotizaciones contradictorias se descarta y queda registrado; las repetidas iguales cuentan una vez
+  ok    la auditoría histórica aplica la misma regla de descarte (el día contradictorio no entra al promedio)
+111 · períodos iniciales sin dato que datos.gob.ar cuenta pero no devuelve
+  ok    períodos entre la fecha pedida y la primera observación (trimestral y mensual)
+  ok    cotizaciones del BCRA: la consulta pide la moneda, el rango y la página
+
+69 pasaron, 0 fallaron.

@@ -1,0 +1,16 @@
+{
+  "id": 25,
+  "suite": "Rev19 interfaz",
+  "comando": [
+    "/opt/pyvenv/bin/python",
+    "tests/test_rev19_ui.py"
+  ],
+  "codigo": 1,
+  "estado": "falló o se interrumpió",
+  "conteo": [
+    21,
+    0
+  ],
+  "segundos": 18.5,
+  "log": "25_test_rev19_ui.log"
+}

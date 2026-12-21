@@ -1,0 +1,8 @@
+{'suite': 'contraste_scipy', 'codigo': 0, 'pasaron': 4, 'fallaron': 0, 'segundos': 55.94}
+{'suite': 'test_motor', 'codigo': 124, 'pasaron': 0, 'fallaron': 0, 'segundos': 120.14}
+{'suite': 'test_cointegracion', 'codigo': 124, 'pasaron': 0, 'fallaron': 0, 'segundos': 120.14}
+{'suite': 'run_tests', 'codigo': 124, 'pasaron': 0, 'fallaron': 0, 'segundos': 120.17}
+{'suite': 'test_actualizar', 'codigo': 124, 'pasaron': 0, 'fallaron': 0, 'segundos': 120.18}
+{'suite': 'test_contrato', 'codigo': 124, 'pasaron': 0, 'fallaron': 0, 'segundos': 120.17}
+{'suite': 'test_vintages', 'codigo': 0, 'pasaron': 11, 'fallaron': 0, 'segundos': 14.87}
+{'suite': 'test_asistente_proveedor', 'codigo': 0, 'pasaron': 15, 'fallaron': 0, 'segundos': 22.08}

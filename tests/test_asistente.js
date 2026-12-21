@@ -8,7 +8,7 @@ const R = path.join(__dirname, "..");
 function contexto() {
   const ctx = { console, Math, Date, JSON, Number, String, Array, Object, Map, Set, isFinite, isNaN, parseFloat, parseInt, TextEncoder, crypto: require("crypto").webcrypto, Uint8Array, Uint32Array, DataView, ArrayBuffer, RegExp, Promise, Error, TypeError, setTimeout, clearTimeout };
   ctx.window = ctx; vm.createContext(ctx);
-  for (const f of ["data.js", "catalogo.js", "datos_meta.js", "manifiesto_datos.js", "core.js", "core2.js", "core3.js", "core4.js", "core5.js", "core6.js", "esquemas.js", "contrato.js", "laboratorio_series.js", "cointegracion_resultados.js", "informes.js", "registro.js", "asistente.js"])
+  for (const f of ["data.js", "catalogo.js", "datos_meta.js", "manifiesto_datos.js", "core.js", "core2.js", "core3.js", "core4.js", "core5.js", "core6.js", "busqueda.js", "esquemas.js", "contrato.js", "laboratorio_series.js", "cointegracion_resultados.js", "informes.js", "registro.js", "asistente.js"])
     vm.runInContext(fs.readFileSync(path.join(R, f), "utf8"), ctx, { filename: f });
   return ctx;
 }
@@ -111,7 +111,7 @@ async function evaluar(c) {
     X.motorLocal = { estado: { conectado: true }, planificar: async (t, h) => { enviado = { t, h }; return { pasos: [{ herramienta: "buscar_series", argumentos: { texto: "dólar" } }] }; } };
     const r = await E.asistente("Ventas de Acme: $ 125.000.000, CUIT 30-71234567-8, escribime a juan@acme.com; ¿qué pasa con el dólar?", X, { modo: "proveedor", consentimiento: true, confirmar: async () => true });
     A(enviado && !/Acme|125|30-7|juan@/.test(enviado.t) && /dólar/.test(enviado.t) && /omitieron 4/.test(r.aviso || ""), [enviado && enviado.t, r.aviso]); });
-  await T("esquemas JSON para el proveedor", async () => { const h = E.herramientasJson(); A(h.length === 9 && h.every(x => x.esquema.type === "object" && x.esquema.additionalProperties === false)); });
+  await T("esquemas JSON para el proveedor", async () => { const h = E.herramientasJson(); A(h.length === 13 && h.every(x => x.esquema.type === "object" && x.esquema.additionalProperties === false)); });
   await T("sin eval ni Function en el asistente", async () => { const s = fs.readFileSync(path.join(R, "asistente.js"), "utf8"); A(!/\beval\s*\(|new Function|innerHTML|fetch\s*\(/.test(s)); });
   // Conjunto de evaluación (136)
   const res = [];

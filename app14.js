@@ -93,7 +93,7 @@ A.serieVirtual = virtual;
 // categoría de cada serie; las fórmulas propias que se crean después van a «Mis fórmulas»
 const catDe = k => (CATREG.get(k) || {}).categoria || (/^fx_/.test(k) || SR.S[k].formula ? "Mis fórmulas" : "Otras");
 const fteDe = k => (CATREG.get(k) || {}).fuente || "";
-const todas = () => Object.keys(SR.S).filter(k => !SR.S[k].virtual && SR.S[k].v && SR.S[k].v.some(v => v != null) && (CATREG.has(k) || /^fx_/.test(k) || SR.S[k].formula))
+const todas = () => Object.keys(SR.S).filter(k => !SR.S[k].virtual && SR.S[k].v && SR.S[k].v.some(v => v != null) && (CATREG.has(k) || /^fx_/.test(k) || SR.S[k].formula || SR.S[k].ephAgregado))
   .sort((a, b) => catDe(a).localeCompare(catDe(b)) || SR.S[a].n.localeCompare(SR.S[b].n));
 function picker(id, sinTr) {
   const orig = $(id); if (!orig || orig.dataset.pk) return; orig.dataset.pk = "1";
@@ -101,15 +101,15 @@ function picker(id, sinTr) {
   const box = document.createElement("span"); box.className = "pk";
   box.innerHTML = `<input type="search" placeholder="Buscar serie (nombre, organismo o tema)" aria-label="Buscar serie"><select aria-label="Serie"></select><select aria-label="Mostrar como">${Object.entries(TRV).map(([v, t]) => `<option value="${v}">${t}</option>`).join("")}</select><small class="mute"></small>`;
   orig.after(box); orig.style.display = "none";
-  const [q, base, tr, aviso] = box.children; box.dataset.efimero = "1";
+  const [q, base, tr, aviso] = box.children; q.id=id+"Buscar"; box.dataset.efimero = "1";
   if (sinTr) tr.hidden = true;  // v27 (155): la variable ya tiene su propio selector de transformación; no se transforma dos veces
   const actual = () => { const v = orig.value, s = SR.S[v]; return s && s.virtual ? [s.virtual.base, s.virtual.tr] : [v, ""]; };
   const pintar = () => {
     const [b0] = actual(), toks = norm(q.value).split(/\s+/).filter(Boolean);
-    const ks = todas().filter(k => k === b0 || toks.every(t => norm(SR.S[k].n + " " + k + " " + catDe(k) + " " + fteDe(k)).includes(t)));
+    const ks = todas();
     const g = new Map(); ks.forEach(k => { const c = catDe(k); if (!g.has(c)) g.set(c, []); g.get(c).push(k); });
     base.innerHTML = extra.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join("") + [...g].map(([c, l]) => `<optgroup label="${esc(c)}">` + l.map(k => `<option value="${esc(k)}">${esc(SR.S[k].n)}</option>`).join("") + "</optgroup>").join("");
-    base.value = b0; aviso.textContent = toks.length ? ks.length + " series" : "";
+    base.value = b0; aviso.textContent = "";
   };
   const aplicar = () => {
     const b = base.value, t = SR.S[b] ? tr.value : "", v = t ? virtual(b, t) : b;
@@ -117,7 +117,7 @@ function picker(id, sinTr) {
     orig.value = v; orig.dispatchEvent(new Event("change", { bubbles: true }));
     aviso.textContent = SR.S[b] && !t && enNivel(b) ? "Está en nivel: para estimar o pronosticar suele convenir una variación." : "";
   };
-  q.addEventListener("input", pintar); base.addEventListener("change", aplicar); tr.addEventListener("change", aplicar); base.addEventListener("focus", () => { if (!q.value) pintar(); });
+  E.sugerencias(q,()=>todas().map(k=>({key:k,nombre:SR.S[k].n,unidad:SR.S[k].u,fuente:fteDe(k)||SR.S[k].src?.fuente,categoria:catDe(k),detalle:[SR.S[k].f==="T"?"Trimestral":"Mensual",SR.S[k].u,fteDe(k)||SR.S[k].src?.fuente].filter(Boolean).join(" · ")})),x=>{pintar();base.value=x.key;aplicar();}); base.addEventListener("change", aplicar); tr.addEventListener("change", aplicar); base.addEventListener("focus", () => { if (!q.value) pintar(); });
   const [, t0] = actual(); tr.value = t0; pintar();
   orig.addEventListener("change", () => { const [, t] = actual(); if (tr.value !== t) tr.value = t; if (base.value !== actual()[0]) pintar(); });
 }

@@ -1,0 +1,13 @@
+{
+  "id": 27,
+  "suite": "benchmark catálogo",
+  "comando": [
+    "node",
+    "tests/benchmark_series.js"
+  ],
+  "codigo": 0,
+  "estado": "completada",
+  "conteo": null,
+  "segundos": 1.4,
+  "log": "27_benchmark_series.log"
+}

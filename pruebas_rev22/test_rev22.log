@@ -1,0 +1,11 @@
+ok DST antes de cierre
+ok DST después de cierre
+ok invierno NY antes de cierre
+ok invierno NY después de cierre
+ok feriados propios NY
+ok feriado argentino no bloquea NY
+ok sin rueda futura
+ok todos los archivos publicados coinciden
+ok detecta divergencia en subcarpeta
+ok carpeta ausente no aprueba
+10 pasaron, 0 fallaron

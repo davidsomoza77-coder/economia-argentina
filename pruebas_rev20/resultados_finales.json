@@ -1,0 +1,265 @@
+{
+  "fecha": "2026-12-16 06:28",
+  "python": "3.13.5",
+  "statsmodels": "0.14.6",
+  "suites": [
+    {
+      "suite": "cálculo (JavaScript)",
+      "pasaron": 301,
+      "fallaron": 0,
+      "codigo": 0,
+      "segundos": 20.0,
+      "log": "00_run_tests.log"
+    },
+    {
+      "suite": "actualizador",
+      "pasaron": 69,
+      "fallaron": 0,
+      "codigo": 0,
+      "segundos": 27.7,
+      "log": "01_test_actualizar.log"
+    },
+    {
+      "suite": "paquete y manifiesto",
+      "pasaron": 22,
+      "fallaron": 0,
+      "codigo": 0,
+      "segundos": 96.5,
+      "log": "02_test_paquete.log"
+    },
+    {
+      "suite": "contrastes con SciPy",
+      "pasaron": 4,
+      "fallaron": 0,
+      "codigo": 0,
+      "segundos": 4.4,
+      "log": "03_contraste_scipy.log"
+    },
+    {
+      "suite": "motor de series temporales",
+      "pasaron": 68,
+      "fallaron": 0,
+      "codigo": 0,
+      "segundos": 54.4,
+      "log": "04_test_motor.log"
+    },
+    {
+      "suite": "cointegración y VECM",
+      "pasaron": 31,
+      "fallaron": 0,
+      "codigo": 0,
+      "segundos": 17.7,
+      "log": "05_test_cointegracion.log"
+    },
+    {
+      "suite": "contratos de resultados",
+      "pasaron": 65,
+      "fallaron": 0,
+      "codigo": 0,
+      "segundos": 35.6,
+      "log": "06_test_contrato.log"
+    },
+    {
+      "suite": "informes PDF y Excel",
+      "pasaron": 21,
+      "fallaron": 0,
+      "codigo": 0,
+      "segundos": 8.9,
+      "log": "07_test_informes.log"
+    },
+    {
+      "suite": "servicio local y VECM configurable",
+      "pasaron": 45,
+      "fallaron": 0,
+      "codigo": 0,
+      "segundos": 147.9,
+      "log": "08_test_servicio.log"
+    },
+    {
+      "suite": "asistente y evaluación de 60 casos",
+      "pasaron": 17,
+      "fallaron": 0,
+      "codigo": 0,
+      "segundos": 3.6,
+      "log": "09_test_asistente.log"
+    },
+    {
+      "suite": "proveedor del asistente",
+      "pasaron": 15,
+      "fallaron": 0,
+      "codigo": 0,
+      "segundos": 3.5,
+      "log": "10_test_asistente_proveedor.log"
+    },
+    {
+      "suite": "empresas, escenarios y contratos de dominio",
+      "pasaron": 47,
+      "fallaron": 0,
+      "codigo": 0,
+      "segundos": 5.1,
+      "log": "11_test_empresas.log"
+    },
+    {
+      "suite": "vintages",
+      "pasaron": 13,
+      "fallaron": 0,
+      "codigo": 0,
+      "segundos": 1.2,
+      "log": "12_test_vintages.log"
+    },
+    {
+      "suite": "datos de mercado al cierre",
+      "pasaron": 29,
+      "fallaron": 0,
+      "codigo": 0,
+      "segundos": 2.7,
+      "log": "13_test_mercado.log"
+    },
+    {
+      "suite": "aprobación técnica y publicación",
+      "pasaron": 52,
+      "fallaron": 0,
+      "codigo": 0,
+      "segundos": 2.5,
+      "log": "14_test_operacion.log"
+    },
+    {
+      "suite": "cotizaciones: dólar, soberanos y acciones (JavaScript)",
+      "pasaron": 23,
+      "fallaron": 0,
+      "codigo": 0,
+      "segundos": 0.1,
+      "log": "15_test_cotizaciones.log"
+    },
+    {
+      "suite": "cotizaciones: dólar, soberanos y acciones (actualizador)",
+      "pasaron": 26,
+      "fallaron": 0,
+      "codigo": 0,
+      "segundos": 1.8,
+      "log": "16_test_cotizaciones.log"
+    },
+    {
+      "suite": "Rev17 experimental: búsqueda, EPH, controles",
+      "pasaron": 21,
+      "fallaron": 0,
+      "codigo": 0,
+      "segundos": 0.6,
+      "log": "17_test_rev17.log"
+    },
+    {
+      "suite": "Rev18 experimental: constructor EPH y asistente",
+      "pasaron": 20,
+      "fallaron": 0,
+      "codigo": 0,
+      "segundos": 0.8,
+      "log": "18_test_rev18.log"
+    },
+    {
+      "suite": "Rev18 contraste NumPy EPH",
+      "pasaron": 1,
+      "fallaron": 0,
+      "codigo": 0,
+      "segundos": 2.3,
+      "log": "19_contraste_rev18.log"
+    },
+    {
+      "suite": "Rev19 constructor no lineal EPH",
+      "pasaron": 22,
+      "fallaron": 0,
+      "codigo": 0,
+      "segundos": 14.5,
+      "log": "20_test_rev19.log"
+    },
+    {
+      "suite": "Rev19 contraste independiente EPH",
+      "pasaron": 8,
+      "fallaron": 0,
+      "codigo": 0,
+      "segundos": 16.8,
+      "log": "21_contraste_rev19.log"
+    },
+    {
+      "suite": "Rev18 interfaz Chromium inline",
+      "pasaron": 17,
+      "fallaron": 0,
+      "codigo": 0,
+      "log": "24_test_rev18_ui.log"
+    },
+    {
+      "suite": "Rev20 interfaz EPH Chromium inline",
+      "pasaron": 20,
+      "fallaron": 0,
+      "codigo": 0,
+      "log": "reintento_rev19_ui_final.log"
+    },
+    {
+      "suite": "Apertura de vistas Chromium inline (precarga)",
+      "pasaron": 80,
+      "fallaron": 0,
+      "codigo": 0,
+      "log": "vistas_inline.log"
+    }
+  ],
+  "total_pasaron": 1037,
+  "total_fallaron": 0,
+  "completo": false,
+  "huellas": {
+    "codigo": "879f5ad49fb764fc",
+    "configuracion": "871ccf93f8ef165f",
+    "catalogo": "fb6dfb6c14dd0567",
+    "motor": "fd4ddc612c909491",
+    "interfaz": "1f0b74662c6b6194"
+  },
+  "no_completadas": [
+    {
+      "suite": "E2E Chromium original",
+      "causa": "Binario Playwright ausente; Chromium instalado bloquea navegación HTTP local (ERR_BLOCKED_BY_ADMINISTRATOR).",
+      "logs": [
+        "22_e2e.log",
+        "chromium_instalado.log"
+      ]
+    },
+    {
+      "suite": "E2E WebKit original",
+      "causa": "WebKitWebDriver ausente; 0 casos ejecutados.",
+      "logs": [
+        "webkit.log"
+      ]
+    },
+    {
+      "suite": "Rendimiento Chromium original",
+      "causa": "Binario Playwright ausente. Benchmark Node sí ejecutado.",
+      "logs": [
+        "26_medir_rendimiento.log"
+      ]
+    }
+  ],
+  "recorridos_sin_contador": [
+    {
+      "suite": "Rev17 interfaz",
+      "codigo": 0,
+      "log": "23_test_rev17_ui.log"
+    },
+    {
+      "suite": "Benchmark catálogo Node",
+      "codigo": 0,
+      "log": "27_benchmark_series.log"
+    }
+  ],
+  "reintentos": [
+    {
+      "suite": "Rev19/20 interfaz",
+      "estado_inicial": "Error al abrir Heckman con JSON reducido de prueba (no contiene k5/k14/pa).",
+      "correccion": "Precarga archivos JS completos, como usa la página; contador de aserciones real; no se eliminó ninguna aserción.",
+      "estado_final": "20/20",
+      "logs": [
+        "nav_preliminar.log",
+        "nav_diagnostico.log",
+        "25_test_rev19_ui.log",
+        "reintento_rev19_ui_final.log"
+      ]
+    }
+  ],
+  "nota": "22 suites completas, 920 casos; 37 aserciones de interfaz y 80 aperturas de vista inline adicionales. No equivalen a la batería E2E original. Los datos de vintages se aportaron a la copia de prueba desde el ZIP operativo (5) del usuario. Sin conexiones reales a fuentes ni publicación."
+}

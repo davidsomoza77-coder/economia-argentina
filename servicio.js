@@ -8,13 +8,15 @@
   const LS = "ecoarg.motor_local";
   const leer = () => { try { return JSON.parse(sessionStorage.getItem(LS) || "null") || {}; } catch (e) { return {}; } };
   const guardar = o => { try { sessionStorage.setItem(LS, JSON.stringify(o)); } catch (e) { /* sin almacenamiento */ } };
-  const estado = Object.assign({ url: "http://127.0.0.1:8765", token: "" }, leer(), { conectado: false, capacidades: null });
   const DIRECCION = /^http:\/\/(127\.0\.0\.1|localhost):\d{2,5}$/;
+  const estado = Object.assign({ url: "http://127.0.0.1:8765", token: "" }, leer(), { conectado: false, capacidades: null });
+  if(!DIRECCION.test(estado.url)){estado.url="http://127.0.0.1:8765";estado.token="";}
 
   async function pedir(ruta, opciones, ms) {
+    if(!DIRECCION.test(estado.url))throw Error("Dirección del motor local inválida");
     const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), ms || 10000);
     try {
-      const r = await fetch(estado.url + ruta, Object.assign({ signal: ctl.signal, mode: "cors", credentials: "omit", cache: "no-store" }, opciones || {}, {
+      const r = await fetch(estado.url + ruta, Object.assign({ signal: ctl.signal, mode: "cors", credentials: "omit", cache: "no-store", redirect:"error", referrerPolicy:"no-referrer" }, opciones || {}, {
         headers: Object.assign({ Authorization: "Bearer " + estado.token }, (opciones && opciones.body) ? { "Content-Type": "application/json" } : {}) }));
       const txt = await r.text(); let j = null;
       try { j = txt ? JSON.parse(txt) : {}; } catch (e) { throw new Error("el motor local respondió algo que no es JSON"); }
@@ -121,7 +123,7 @@
   /* Bloque de conexión reutilizable: dirección, token, botón y estado. */
   C.widgetMotorLocal = function (cont, alConectar) {
     const id = cont.id;
-    cont.innerHTML = `<p class="small" style="margin:8px 0 2px"><b>Motor local</b> <span class="mute">(opcional: corre en tu computadora con <code>python motor/servicio.py</code>)</span></p>
+    cont.setAttribute("data-efimero", ""); cont.innerHTML = `<p class="small" style="margin:8px 0 2px"><b>Motor local</b> <span class="mute">(opcional: corre en tu computadora con <code>python motor/servicio.py</code>)</span></p>
       <div class="two"><label>Dirección<input id="${id}U" type="text" value=""></label><label>Token local<input id="${id}T" type="password" autocomplete="off" placeholder="lo muestra la consola del servicio"></label></div>
       <p style="margin:4px 0"><button class="btn alt" id="${id}B">Conectar</button> <span class="note" id="${id}E"></span></p>${C.guiaMotorLocal()}`;
     const $ = s => document.getElementById(s);

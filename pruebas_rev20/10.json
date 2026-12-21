@@ -1,0 +1,18 @@
+{
+  "id": 10,
+  "suite": "proveedor del asistente",
+  "comando": [
+    "/opt/pyvenv/bin/python",
+    "-W",
+    "ignore",
+    "tests/test_asistente_proveedor.py"
+  ],
+  "codigo": 0,
+  "estado": "completada",
+  "conteo": [
+    15,
+    0
+  ],
+  "segundos": 3.5,
+  "log": "10_test_asistente_proveedor.log"
+}

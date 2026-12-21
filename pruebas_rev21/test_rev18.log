@@ -1,0 +1,26 @@
+REAL EPH {"n":15374,"nOriginal":37021,"nFiltrado":28259,"r2":0.21474658102735988,"coef":[{"nombre":"Constante","b":11.139855868989589,"ee":0.13603317846708277,"p":0},{"nombre":"Edad","b":0.07064806209388437,"ee":0.0068889750342866025,"p":1.3454634887843383e-24},{"nombre":"Edad² / 100","b":-0.07514093376783211,"ee":0.008294175688682317,"p":1.4658105741858385e-19},{"nombre":"Años de educación (aproximación)","b":0.09431340425050884,"ee":0.0036966933104584294,"p":1.1794590375258189e-140},{"nombre":"Mujer (CH04 = 2)","b":-0.5272607836240738,"ee":0.025243140302665647,"p":1.4794925122770918e-95}]}
+ok Mincer personalizado 2T2026: resultado finito y PONDIIO
+ok Contabilidad muestral
+ok Filtro región y sexo
+ok Regresor constante se rechaza
+ok LPM de desocupación: universo PEA y PONDERA
+ok PONDIIO no se aplica silenciosamente a tasa laboral
+ok Macro con un corte se rechaza
+REAL POOL {"n":45169,"r2":0.22682642361641847,"coef":[{"nombre":"Constante","b":11.211678746566276,"ee":null,"p":null},{"nombre":"Edad","b":0.0661521999592964,"ee":null,"p":null},{"nombre":"Edad² / 100","b":-0.06891998245191766,"ee":null,"p":null},{"nombre":"Años de educación (aproximación)","b":0.0954472216697854,"ee":null,"p":null},{"nombre":"Mujer (CH04 = 2)","b":-0.544444751187784,"ee":null,"p":null},{"nombre":"Inflación mensual · variación acumulada en el trimestre (se componen las tasas mensuales)","b":-0.0037868532137231904,"ee":null,"p":null}],"trimestres":[{"trimestre":"2025T4","original":36470,"filtrado":27823,"efectivo":14882,"peso":12722083,"macro":7.8566928402515,"observado":13.543947536232887,"ajustado":13.576129688478966},{"trimestre":"2026T1","original":36346,"filtrado":27789,"efectivo":14913,"peso":12654833,"macro":9.442290503811668,"observado":13.58335465863379,"ajustado":13.570161435299383},{"trimestre":"2026T2","original":37021,"filtrado":28259,"efectivo":15374,"peso":12737833,"macro":6.764876653922491,"observado":13.600765896723566,"ajustado":13.581730792874538}]}
+ok EPH + inflación trimestral: tres cortes reales y sin pseudo inferencia
+ok Macro faltante se rechaza
+ok Filtro inválido
+ok Sin microfilas en salida
+IPC listo Inflación acumulada desde 2026-01 hasta 2026-10: 26,3%. Base: 2025-12. Fuente: INDEC. [ev1]
+ok IPC acumulado: índice extremo con mes base
+ok IPC futuro no sustituye último dato
+TASA listo TNA 30,0%, plazo 30 días, base 365: TEA 34,5%, efectiva del plazo 2,47%. [ev1]
+ok Conversión TNA: resultado independiente
+ok TNA decimal
+ok Conversión sin plazo pide precisión
+SOLOW listo Solow: capital estacionario 3,52, producto 1,65, consumo 1,39. Unidades por trabajador efectivo; productividad unitaria; modelo teórico. [ev1]
+ok Solow: valor independiente
+ok Presupuesto: guía sin acceso a datos privados
+ok Constructor EPH: guía
+ok Pronóstico respeta horizonte
+20 pasaron, 0 fallaron

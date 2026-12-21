@@ -1,0 +1,115 @@
+  ok    un release nuevo que supera los controles se aprueba el mismo día, sin historial de corridas
+  ok    si cambió el código, hay que repetir las pruebas: no se aprueba con pruebas de otra versión
+  ok    repetidas las pruebas con el código nuevo, se aprueba el mismo día (sin esperar días)
+  ok    una corrida con datos corruptos no se aprueba (no hay historial que la compense)
+  ok    la falla de una fuente crítica bloquea el flujo de datos
+  ok    116 · una degradación no crítica se aprueba rotulada (alcance, causa y último válido), no como éxito completo
+  ok    un período sin explicar en la auditoría bloquea
+  ok    un universo que no reconcilia bloquea
+  ok    un paquete que no coincide con su manifiesto bloquea solo su flujo
+  ok    una prueba que falla bloquea
+  ok    sin la navegación en el navegador no se aprueba el alcance completo
+  ok    116 · el alcance datos y modelos no exige navegación y queda rotulado
+116 · evidencia obligatoria
+  ok    116 · sin el estado del laboratorio ARIMA no se aprueba (antes se omitía)
+  ok    116 · sin el estado de cointegración no se aprueba
+  ok    116 · una batería obligatoria ausente no aprueba
+  ok    116 · una batería con código de salida 2 no aprueba aunque informe cero fallas
+  ok    116 · una batería truncada (menos pruebas que el mínimo) no aprueba
+  ok    116 · totales que no coinciden con las baterías no aprueban
+  ok    116 · un estado de ARIMA calculado con otros datos (otro release) no aprueba
+  ok    116 · una auditoría de otro release no aprueba
+  ok    116 · una corrida de otro release no lo aprueba
+  ok    116 · una clasificación que no coincide con el recuento (éxito con una especificación fallida) no aprueba
+  ok    116 · falta una especificación configurada: no aprueba
+  ok    116 · un ARIMA degradado se aprueba rotulado, con la causa y el último válido
+  ok    116 · un resultado publicado que no cumple su contrato no aprueba su flujo
+  ok    116 · sin los resultados publicados no se aprueba
+  ok    el historial registra días e incidentes como información, sin condición temporal
+  ok    siete días exitosos previos no compensan una corrida actual con datos corruptos
+  ok    la configuración no tiene un mínimo de días ni un contador
+  ok    los días se cuentan por fecha de Buenos Aires: 01:30 UTC es el día anterior
+108 · estado integral de la actualización
+Actualización: fallo (release 20261214T103128)
+- datos: éxito
+- mercado: éxito
+- arima: fallo · badlar: el modelo no convergió
+- vecm: éxito
+- paquete: éxito
+- despliegue: éxito
+  ok    datos correctos y modelo fallido: el estado integral es fallo, con la causa del modelo, y la bitácora coincide
+Actualización: degradado (release 20261214T103128)
+- datos: éxito
+- mercado: éxito
+- arima: degradado · badlar: el modelo no convergió
+- vecm: éxito
+- paquete: éxito
+- despliegue: éxito
+  ok    un modelo degradado no se presenta como éxito integral
+Actualización: fallo (release 20261214T103128)
+- datos: éxito
+- mercado: éxito
+- arima: éxito
+- vecm: éxito
+- paquete: fallo · el contenido no coincide con el manifiesto
+- despliegue: éxito
+  ok    modelos correctos y fallo de empaquetado: fallo con la causa del paquete
+Actualización: éxito (release 20261214T103128)
+- datos: éxito
+- mercado: éxito
+- arima: éxito
+- vecm: éxito
+- paquete: éxito
+- despliegue: éxito
+  ok    recuperación: con todos los componentes bien, éxito y código 0
+Actualización: fallo (release 20261214T103128)
+- datos: éxito
+- mercado: éxito
+- arima: fallo · no se registró el resultado del componente
+- vecm: éxito
+- paquete: éxito
+- despliegue: éxito
+  ok    un componente sin resultado (paso que no corrió) figura como no registrado y falla
+169 y 170 · estado de mercados y puerta de publicación
+Actualización: éxito (release 20261214T103128)
+- datos: no corresponde a esta corrida
+- mercado: éxito
+- arima: éxito
+- vecm: éxito
+- paquete: éxito
+- despliegue: éxito
+  ok    169 · corrida de mercado: el componente macro figura como «no corresponde a esta corrida» y no cuenta como falla
+Actualización: degradado (release 20261214T103128)
+- datos: éxito
+- mercado: degradado · ver mercado.js
+- arima: éxito
+- vecm: éxito
+- paquete: éxito
+- despliegue: éxito
+  ok    169 · un mercado que conserva la rueda anterior deja la corrida degradada (no éxito), sin invalidar el paquete macro
+Actualización: fallo (release 20261214T103128)
+- datos: éxito
+- mercado: fallo · no se registró el resultado del componente
+- arima: éxito
+- vecm: éxito
+- paquete: éxito
+- despliegue: éxito
+  ok    169 · si el mercado no registró su resultado, la corrida no puede ser éxito
+  ok    170 · puerta: con el sello fallido (paquete=2) el candidato se rechaza
+  ok    170 · puerta: sin resultado del paquete el candidato se rechaza
+  ok    170 · puerta: un error de huella después de sellar rechaza el candidato
+  ok    170 · puerta: sello y verificación correctos aprueban
+Despliegue: fallo · la puerta de publicación no aprobó el candidato: se descartó y el sitio sigue con el release aprobado (paquete None, manifiesto None)
+  ok    170 · un candidato rechazado queda registrado como despliegue fallido con su causa
+Candidato descartado: el repositorio vuelve al último release aprobado (los registros operativos se conservan).
+  ok    170 · descartar el candidato devuelve el release aprobado, borra lo nuevo y conserva la bitácora de la falla
+  ok    170 · el flujo guarda y publica solo si la puerta aprobó, y descarta el candidato si no
+  ok    169 · el mercado corre después del cierre en su propio horario y registra su código (sin «; true»); v30: el peor de mercado y cotizaciones
+  ok    170 · la publicación verifica el artefacto antes de publicar y compara lo servido después
+  ok    guía: el bloque generado usa los conteos del inventario (series de fuente, data.js y navegador)
+  ok    guía: una guía con el bloque generado (con escapes de Markdown) verifica
+  ok    164 · un mapa de navegación desactualizado en la guía se detecta
+  ok    164 · el mapa empieza por los seis módulos y describe Informes, Proyectos y Ayuda
+  ok    guía: cifras viejas (201 series) y líneas agregadas a mano se detectan
+
+52 pasaron, 0 fallaron.
