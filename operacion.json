@@ -189,7 +189,9 @@
   "herramientas/inventario_variables.cjs",
   "herramientas/preparar_historia_api.cjs",
   "herramientas/recuento_catalogo.cjs",
-  "pruebas_metodos/catalogo_unico.cjs"
+  "pruebas_metodos/catalogo_unico.cjs",
+  "empalmes.py",
+  "tests/test_empalmes.py"
  ],
  "archivos_configuracion": [
   ".github/workflows/actualizar_datos.yml",
@@ -324,7 +326,8 @@
    "Rev23 seguridad HTTP loopback": 10,
    "Rev24 validación adversaria": 13,
    "Rev24 conciliación EPH": 9,
-   "métodos incorporados de la beta contra referencias independientes": 25
+   "métodos incorporados de la beta contra referencias independientes": 25,
+   "empalmes por concepto": 14
   },
   "suites_navegacion": {
    "navegación (Chromium y WebKit)": 201,

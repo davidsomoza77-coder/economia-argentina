@@ -137,17 +137,17 @@ function ampliado(nPlataforma, ultimaPagina, c, f, o, sf) {
     if (t !== ampTicket) return;
     // Relevancia: primero las series cuyo título contiene todas las palabras buscadas, después las más recientes y largas.
     const terms = norm(q).split(/\s+/).filter(Boolean), hoy = new Date().getFullYear();
-    const puntaje = x => { const tt = norm(x.titulo || ""); return 6 * terms.filter(w => tt.includes(w)).length + (terms.length && tt.startsWith(terms[0]) ? 3 : 0) + (x.origen === "armonizada" ? 4 : 0)
+    const puntaje = x => { const tt = norm(x.titulo || ""); return 6 * terms.filter(w => tt.includes(w)).length + (terms.length && tt.startsWith(terms[0]) ? 3 : 0) + (x.origen === "armonizada" ? 4 : 0) + (x.origen === "empalmada" ? 8 : 0)
       + (+String(x.fin || "").slice(0, 4) >= hoy - 1 ? 3 : 0) + (x.frecuencia === "R/P1M" || x.frecuencia === "R/P3M" ? 1 : 0) + Math.min(2, (x.n || 0) / 120); };
     const claveMasiva = id => "mas_" + Array.from(new TextEncoder().encode(id)).map(b => b.toString(16).padStart(2, "0")).join("");
-    const candidatos = r.items.filter(x => !["original", "historia", "eph"].includes(x.origen) && !(x.clave_original && S[x.clave_original]) && !S[claveMasiva(x.id)]);
+    const candidatos = r.items.filter(x => !["original", "historia", "eph"].includes(x.origen) && !(x.origen !== "empalmada" && x.clave_original && S[x.clave_original]) && !S[claveMasiva(x.id)]);
     const items = candidatos.map(x => [puntaje(x), x]).sort((a, b) => b[0] - a[0]).slice(0, AMP_MAX).map(z => z[1]);
     const total = Math.max(0, r.total - (r.items.length - candidatos.length));
     $("xpN").textContent += ` Catálogo ampliado de fuentes oficiales: ${total.toLocaleString("es-AR")} series más para esta búsqueda${total > items.length ? " (se muestran " + items.length + "; afiná la búsqueda o usá la búsqueda avanzada)" : ""}.`;
     if (!items.length || (!ultimaPagina && nPlataforma)) return;
     tb.insertAdjacentHTML("beforeend", `<tr class="amp-tit"><td colspan="5" style="text-align:left" class="small"><b>Fuentes oficiales · catálogo ampliado</b> · se cargan al agregarlas</td></tr>` + items.map(x => {
       const mt = x.frecuencia === "R/P1M" || x.frecuencia === "R/P3M", per = [fechaAmp(x.inicio, x.frecuencia), fechaAmp(x.fin, x.frecuencia)].filter(Boolean).join(" a ");
-      const extra = x.variantes?.length ? ` · también publicada como ${x.variantes.length === 1 ? "otra serie idéntica" : x.variantes.length + " series idénticas"}` : "";
+      const extra = (x.origen === "empalmada" ? ` · une ${x.tramos} tramos oficiales${x.clave_original && S[x.clave_original] ? " · historia completa de «" + S[x.clave_original].n + "»" : ""}` : "") + (x.variantes?.length ? ` · también publicada como ${x.variantes.length === 1 ? "otra serie idéntica" : x.variantes.length + " series idénticas"}` : "");
       return `<tr data-amp="${esc(x.id)}"><td></td><td style="text-align:left;cursor:pointer" data-amp-fi="${esc(x.id)}" tabindex="0"><b>${esc(x.titulo)}</b><br><span class="small mute">${esc([x.unidad, per].filter(Boolean).join(" · "))}${esc(extra)}</span></td><td style="text-align:left" class="small">${esc(x.fuente || "")}</td><td>${FREC_AMP[x.frecuencia] || ""}</td><td>${mt ? `<button type="button" class="btn alt" data-amp-add="${esc(x.id)}" aria-label="Agregar ${esc(x.titulo)} al análisis"${sel.length >= 8 ? " disabled" : ""}>＋</button>` : `<button type="button" class="lnk" data-amp-fi="${esc(x.id)}" aria-label="Ver ficha de ${esc(x.titulo)}">Ficha</button>`}</td></tr>`;
     }).join(""));
   }).catch(() => {});

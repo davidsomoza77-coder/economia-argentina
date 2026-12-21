@@ -72,6 +72,7 @@ jobs:
       - name: Controles del sitio armado (búsqueda única, armonización y empalmes)
         if: hashFiles('_sitio/series-masivas/manifiesto.json') != ''
         run: |
+          python tests/test_empalmes.py
           node pruebas_metodos/armonizacion_segura.cjs _sitio
           node pruebas_metodos/buscador.cjs _sitio
           node pruebas_metodos/empalmes_historicos.cjs _sitio .

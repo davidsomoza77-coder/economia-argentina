@@ -1,0 +1,91 @@
+"""Pruebas del motor de empalmes (empalmes.py) con datos sintéticos y, si está la carpeta del catálogo ampliado, con datos reales."""
+import json, math, os, sys, tempfile
+
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, HERE)
+import empalmes as EM  # noqa: E402
+
+OK, FAIL = [], []
+
+
+def check(nombre, cond, detalle=""):
+    (OK if cond else FAIL).append(nombre)
+    print(("  ok    " if cond else "  FALLA ") + nombre + ("" if cond else f"  → {str(detalle)[:300]}"))
+
+
+def mensual(desde, valores):
+    y, m = int(desde[:4]), int(desde[5:7])
+    out = []
+    for i, v in enumerate(valores):
+        t = y * 12 + m - 1 + i
+        out.append((f"{t // 12:04d}-{t % 12 + 1:02d}-01", v))
+    return out
+
+
+print("Empalme por coeficiente")
+# Serie "verdadera" con crecimiento del 0,5% mensual y estacionalidad; base vieja = verdadera / 1,6 desde 1993; base nueva desde 2004
+verdad = [100 * 1.005 ** i * (1 + 0.02 * math.sin(i * math.pi / 6)) for i in range(12 * 30)]
+vieja = EM.agregar(mensual("1993-01", [v / 1.6 for v in verdad[:12 * 21]]), 12, 12, False)   # 1993-2013
+nueva = EM.agregar(mensual("2004-01", verdad[12 * 11:]), 12, 12, False)                    # 2004-2022
+r = EM.construir([{"id": "nueva", "titulo": "n", "serie": nueva, "preferido": 1}, {"id": "vieja", "titulo": "v", "serie": vieja}], 12, "indice")
+check("une los dos tramos y la serie empieza en 1993", r and min(r["serie"]) == EM.periodo("1993-01-01", 12) and len(r["tramos"]) == 2, r and r["tramos"])
+check("el coeficiente recupera el cambio de nivel entre bases (1,6)", r and abs(r["tramos"][1]["coeficiente"] - 1.6) < 1e-9, r and r["tramos"][1]["coeficiente"])
+p0 = EM.periodo("1993-01-01", 12)
+check("los valores empalmados reproducen la serie verdadera (se conservan las variaciones y el nivel es el del tramo nuevo)",
+      r and max(abs(r["serie"][p0 + i] - verdad[i]) for i in range(len(verdad))) < 1e-8)
+check("el tramo nuevo queda igual", r and all(r["serie"][p] == v for p, v in nueva.items()))
+
+print("Controles en la unión")
+mala = {p: v * (1.25 if (p - p0) % 2 else 1) for p, v in vieja.items()}  # serie que no mide lo mismo: oscila 25%
+r2 = EM.construir([{"id": "nueva", "titulo": "n", "serie": nueva, "preferido": 1}, {"id": "mala", "titulo": "m", "serie": mala}], 12, "indice")
+check("un tramo con variaciones distintas en la unión no se empalma", r2 is None)
+sin = EM.agregar(mensual("1990-01", [1.0] * 120), 12, 12, False)  # 1990-1999: no se superpone con 2004
+r3 = EM.construir([{"id": "nueva", "titulo": "n", "serie": nueva, "preferido": 1}, {"id": "sin", "titulo": "s", "serie": sin}], 12, "indice")
+check("sin solapamiento no hay empalme", r3 is None)
+res, motivo = EM.enlazar(nueva, sin, 12, "indice")
+check("y el motivo queda explicado", res is None and "solapamiento" in motivo, motivo)
+
+print("Tasas: concatenación sin reescalar")
+t_n = EM.agregar(mensual("2016-01", [8.0 + 0.1 * i for i in range(60)]), 12, 12, False)
+t_v = EM.agregar(mensual("2003-01", [15.0 - 0.05 * i for i in range(13 * 12)] + [8.0 + 0.1 * i for i in range(24)]), 12, 12, False)
+r4 = EM.construir([{"id": "n", "titulo": "n", "serie": t_n, "preferido": 1}, {"id": "v", "titulo": "v", "serie": t_v}], 12, "tasa")
+check("la tasa vieja se agrega con su valor (coeficiente 1)", r4 and r4["tramos"][1]["coeficiente"] == 1.0 and r4["serie"][EM.periodo("2003-01-01", 12)] == 15.0, r4 and r4["tramos"])
+
+print("Frecuencias")
+m = mensual("2020-01", [float(i + 1) for i in range(24)])
+q = EM.agregar(m, 12, 4, False)
+check("mensual a trimestral: promedio de los tres meses", q[EM.periodo("2020-01-01", 4)] == 2.0 and len(q) == 8, q)
+a = EM.agregar(m, 12, 1, True)
+check("mensual a anual para flujos: suma de los doce meses", a[2020] == sum(range(1, 13)), a)
+incompleto = EM.agregar(mensual("2020-01", [1.0] * 14), 12, 1, False)
+check("solo períodos completos (un año con dos meses no se agrega)", list(incompleto) == [2020], incompleto)
+check("no se desagrega: de anual a mensual no hay conversión", EM.agregar([("2020-01-01", 1.0)], 1, 12, False) == {})
+
+print("Conceptos")
+c1 = EM.clave_concepto({"descripcion": "EMAE desestacionalizado. Base 2004", "unidad": "Índice 2004=100"})
+c2 = EM.clave_concepto({"descripcion": "Serie desestacionalizada EMAE en Mensual (base 1993)", "unidad": "Índice 1993=100"})
+check("el mismo concepto en dos bases se reconoce aunque cambie la redacción", c1 == c2, (c1, c2))
+c3 = EM.clave_concepto({"descripcion": "PIB a precios de comprador, en millones de pesos corrientes", "unidad": "Millones de pesos"})
+c4 = EM.clave_concepto({"descripcion": "PIB a precios de comprador, en millones de pesos de 2004", "unidad": "Millones de pesos a precios de 2004"})
+check("precios corrientes y constantes son conceptos distintos", c3 != c4, (c3, c4))
+
+carpeta = os.path.join(HERE, "series-masivas")
+if os.path.exists(os.path.join(carpeta, "catalogo.json")):
+    print("Datos reales del catálogo ampliado")
+    res, inf, nv = EM.calcular(carpeta, HERE)
+    d = {x["clave_original"]: x for x in res if x["clave_original"] and not x.get("frecuencia_menor")}
+    e = d.get("emae")
+    check("EMAE: la serie principal se empalma con las bases 2004 y 1993 y arranca en 1993", e and len(e["tramos"]) == 3 and min(e["serie"]) == EM.periodo("1993-01-01", 12), e and e["tramos"])
+    check("las uniones del EMAE pasan los controles (variaciones a menos de 3 puntos)", e and all(t.get("controles", {}).get("dif_variacion_pp", 0) < 3 for t in e["tramos"][1:]))
+    pib = d.get("pibr")
+    check("PIB real: empalma la base 1993 con la original (no con la desestacionalizada)", pib and pib["tramos"][-1]["id"] == "2.2_OGP_1993_T_17", pib and [t["id"] for t in pib["tramos"]])
+    check("hay series que no sirven para análisis y quedan marcadas con su motivo", inf["no_viables"] > 0 and all(isinstance(v, list) and v for v in nv.values()))
+    with tempfile.TemporaryDirectory() as t:
+        man = EM.exportar(res, inf, t, nv)
+        cat = json.load(open(os.path.join(t, "catalogo.json"), encoding="utf-8"))
+        check("la exportación declara cada archivo con su huella y cada serie trae sus tramos", man["series"] == len(cat) and all(x["tramos"] for x in cat) and "utilidad.json" in man["archivos"])
+else:
+    print("(sin la carpeta series-masivas: se omiten las pruebas con datos reales)")
+
+print(f"\n{len(OK)} pasaron, {len(FAIL)} fallaron.")
+sys.exit(1 if FAIL else 0)

@@ -40,7 +40,7 @@ REQUERIDOS += ["motor_nativo.js", "acceso_masivo.js", "masivo_puente.js", "masiv
                "chow_lin.js", "denton.js", "lineal_ui.js", "panel_universal.js", "panel_universal_ui.js", "did_cortes.js", "did_cortes_ui.js", "did_escalonado.js",
                "did_escalonado_ui.js", "riesgo_diario.js", "estructura_datos.js", "clasificacion_variables.js", "utilizabilidad.js", "vigencia_ui.js", "observatorio_beta.js",
                "biblioteca_beta.js", "cuentas_nacionales.py", "tests/test_metodos.py", "tests/datos_indec/sh_ipi_manufacturero_2026.xls",
-               ".github/workflows/actualizar_masivo.yml", "herramientas/armonizar.cjs", "herramientas/preparar_eph_historica.py", "herramientas/eph_historica_aprobada.json"]
+               ".github/workflows/actualizar_masivo.yml", "herramientas/armonizar.cjs", "herramientas/preparar_eph_historica.py", "herramientas/eph_historica_aprobada.json", "empalmes.py", "tests/test_empalmes.py"]
 
 REQUERIDOS += ["tests/test_rev24.js", "tests/test_rev24_eph.py", "tests/test_rev24_ui.py", "LEEME_Rev24_experimental.md"]
 

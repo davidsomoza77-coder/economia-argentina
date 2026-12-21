@@ -92,9 +92,20 @@ function crear(base="series-masivas",fetcher=globalThis.fetch){
   async function json(file){const m=await manifest(),expected=m.archivos[file];if(!expected)throw Error("Archivo no declarado: "+file);const res=await fetcher(path+"/"+file+"?v="+expected.sha256.slice(0,20));if(!res.ok)throw Error("No se pudo cargar "+file+": "+res.status);const raw=await res.arrayBuffer();if(raw.byteLength!==expected.bytes)throw Error("Tamaño inválido: "+file);const hash=Array.from(new Uint8Array(await globalThis.crypto.subtle.digest("SHA-256",raw))).map(b=>b.toString(16).padStart(2,"0")).join("");if(hash!==expected.sha256)throw Error("Huella inválida: "+file);return JSON.parse(new TextDecoder().decode(raw));}
   async function catalog(){if(!catalogo)catalogo=(async()=>{const data=await json("catalogo.json");if(!Array.isArray(data))throw Error("Catálogo incompatible");return data.map(frecuenciaObservada).map(tituloLegible).map(x=>({...x,_texto:norm([x.id,x.titulo,x.titulo_fuente,x.descripcion,x.fuente,x.catalogo,x.dataset,x.unidad,x.dataset_titulo,x.distribucion_titulo,x.responsable].join(" "))}));})().catch(e=>{catalogo=null;throw e});return catalogo;}
   async function buscar(q="",opt={}){const all=await catalog(),terms=norm(q).trim().split(/\s+/).filter(Boolean);const items=all.filter(s=>terms.every(t=>s._texto.includes(t))&&(!opt.frecuencia||s.frecuencia===opt.frecuencia)&&(!opt.catalogo||s.catalogo===opt.catalogo)&&(!opt.minObs||s.n>=opt.minObs)&&(opt.maxFaltantes==null||(s.calidad?.faltantes_pct!=null&&s.calidad.faltantes_pct<=opt.maxFaltantes))&&(!opt.vigencia||s.calidad?.vigencia===opt.vigencia)&&(!opt.sinConstantes||s.calidad?.constante===false)&&(!opt.calendarioValido||s.calidad?.calendario_valido===true)&&(!opt.alerta||s.calidad?.alertas.includes(opt.alerta)));const off=Math.max(0,opt.offset||0),lim=Math.min(200,Math.max(1,opt.limit||40));return {total:items.length,items:items.slice(off,off+lim).map(({_texto,...s})=>s)};}
-  async function serie(id){const all=await catalog(),m=all.find(x=>x.id===id);if(!m)throw Error("Serie no disponible: "+id);if(!/^[a-f0-9]{2}$/.test(m.bloque))throw Error("Bloque inválido");if(!cache.has(m.bloque)){const v=await json("bloques/"+m.bloque+".json");cache.set(m.bloque,v);if(cache.size>8)cache.delete(cache.keys().next().value);}const data=cache.get(m.bloque)[id];if(!Array.isArray(data)||data.filter(x=>x[1]!=null).length!==m.n)throw Error("Serie incompleta");const correccion=m.correccion_frecuencia?verificarFrecuencia(m,data,await serie(m.correccion_frecuencia.referencia)):null;const {_texto,...meta}=m;return {meta:{...meta,...(correccion?{correccion_frecuencia:correccion,calidad_fuente:meta.calidad}:{}),vintage:(await manifest()).id},observaciones:data.map(x=>x.slice())};}
+  async function serie(id){if(id.startsWith("empalme:"))return serieEmpalmada(id);const all=await catalog(),m=all.find(x=>x.id===id);if(!m)throw Error("Serie no disponible: "+id);if(!/^[a-f0-9]{2}$/.test(m.bloque))throw Error("Bloque inválido");if(!cache.has(m.bloque)){const v=await json("bloques/"+m.bloque+".json");cache.set(m.bloque,v);if(cache.size>8)cache.delete(cache.keys().next().value);}const data=cache.get(m.bloque)[id];if(!Array.isArray(data)||data.filter(x=>x[1]!=null).length!==m.n)throw Error("Serie incompleta");const correccion=m.correccion_frecuencia?verificarFrecuencia(m,data,await serie(m.correccion_frecuencia.referencia)):null;const {_texto,...meta}=m;return {meta:{...meta,...(correccion?{correccion_frecuencia:correccion,calidad_fuente:meta.calidad}:{}),vintage:(await manifest()).id},observaciones:data.map(x=>x.slice())};}
   async function legacy(clave){aliases??=await json("alias.json");const a=aliases[clave];if(!a)return null;return {...await serie(a.id),escalaLegacy:a.escala};}
   async function calidad(){return json('calidad.json');}
+  // v32 · series empalmadas (empalmes.py): carpeta hermana del catálogo ampliado, con su propio manifiesto de huellas.
+  const pathEmp=path.replace(/series-masivas$/,"series-empalmadas");let empPromise;
+  async function bytesVerificados(file,info){const res=await fetcher(pathEmp+"/"+file+"?v="+info.sha256.slice(0,20));if(!res.ok)throw Error("No se pudo cargar "+file);const raw=await res.arrayBuffer();if(raw.byteLength!==info.bytes)throw Error("Tamaño inválido de "+file);const h=Array.from(new Uint8Array(await globalThis.crypto.subtle.digest("SHA-256",raw))).map(b=>b.toString(16).padStart(2,"0")).join("");if(h!==info.sha256)throw Error("Huella inválida de "+file);return JSON.parse(new TextDecoder().decode(raw));}
+  function empalmes(){if(!empPromise)empPromise=(async()=>{try{const r=await fetcher(pathEmp+"/manifiesto.json",{cache:"no-cache"});if(!r.ok)return null;const m=await r.json();if(m.version!==1||!m.archivos?.["catalogo.json"])return null;
+    const [lista,utilidad]=await Promise.all([bytesVerificados("catalogo.json",m.archivos["catalogo.json"]),m.archivos["utilidad.json"]?bytesVerificados("utilidad.json",m.archivos["utilidad.json"]):{no_viables:{},absorbidas:{}}]);
+    return {manifiesto:m,lista,porId:new Map(lista.map(x=>[x.id,x])),utilidad,bloques:new Map()};}catch(e){return null;}})();return empPromise;}
+  async function serieEmpalmada(id){const e=await empalmes(),m=e?.porId.get(id);if(!m)throw Error("Serie empalmada no disponible: "+id);
+    if(!e.bloques.has(m.bloque)){const info=e.manifiesto.archivos["bloques/"+m.bloque+".json"];if(!info)throw Error("Bloque no declarado");e.bloques.set(m.bloque,await bytesVerificados("bloques/"+m.bloque+".json",info));}
+    const data=e.bloques.get(m.bloque)[id];if(!Array.isArray(data)||data.length!==m.n)throw Error("Serie empalmada incompleta");
+    return {meta:{...m,vintage:e.manifiesto.id,empalmada:true},observaciones:data.map(x=>x.slice())};}
+  async function utilidadDe(id){const e=await empalmes();return e?{no_viable:e.utilidad.no_viables[id]||null,empalme:e.utilidad.absorbidas[id]||null}:null;}
   async function copiasDe(id){const [all,report]=await Promise.all([catalog(),armonizacion().catch(()=>null)]);const d=agruparCopias(all,new Set(Object.keys(report?.canonicas||{})));const canon=d.de.get(id)||id;return {canonica:canon,variantes:[canon,...(d.variantes.get(canon)||[])].filter(x=>x!==id)};}
   async function coincidencias(id,tipo,offset=0,limit=25){
     if(!["coincidencia_valores","coincidencia_titulo"].includes(tipo))throw Error("Tipo de coincidencia inválido");
@@ -328,6 +339,9 @@ function crear(base="series-masivas",fetcher=globalThis.fetch){
     const keys=root.ECO_CAT?.series,raw=root.ECO_DATA||{},dynamic=[];
     const {list,porId,byKey,armonizadas}=indexarCatalogo(all,report,keys||null);
     const dup=opt.agrupar?agruparCopias(all,new Set(Object.keys(report?.canonicas||{}))):null;
+    const emp=opt.agrupar?await empalmes():null;
+    if(emp)for(const m of emp.lista)if(!opt.frecuencia||m.frecuencia===opt.frecuencia)dynamic.push(indexar({id:m.id,titulo:m.titulo,unidad:m.unidad,frecuencia:m.frecuencia,n:m.n,inicio:m.inicio,fin:m.fin,
+      fuente:m.fuente,origen:"empalmada",clave_original:m.clave_original||null,tramos:m.tramos.length,_texto:norm([m.id,m.titulo,m.descripcion,m.clave_original,keys?.[m.clave_original]?.nombre,keys?.[m.clave_original]?.categoria,(keys?.[m.clave_original]?.etiquetas||[]).join(" "),...m.tramos.map(t=>t.id+" "+t.titulo)].join(" "))}));
     const directas=opt.origen==="historia";
     const historiaPorClave=directas?new Map((report?.detalle||[]).filter(p=>p.dictamen?.historia_api).map(p=>[p.clave,p.dictamen.historia_api])):null;
     for(const [k,c] of Object.entries(keys||{})){
@@ -377,6 +391,7 @@ function crear(base="series-masivas",fetcher=globalThis.fetch){
       if(conAPI?!covered(x)?.api?.extra?.length:opt.origen&&x.origen!==opt.origen)continue;
       if(query&&!terms.every(t=>x._texto.includes(t)))continue;
       if(dup?.de.has(x.id)&&x._id!==query)continue;
+      if(emp&&x.origen==="masiva"&&(emp.utilidad.absorbidas[x.id]||emp.utilidad.no_viables[x.id])&&x._id!==query)continue;
       const ficha=covered(x);
       if(!incluir(x,ficha))continue;
       // Los identificadores exactos conservan prioridad, incluso para una versión menos reciente.
@@ -434,7 +449,7 @@ function crear(base="series-masivas",fetcher=globalThis.fetch){
     if(id.startsWith("original:")){const k=id.slice(9);if(!root.ECO_NATIVO?.desdeOriginal)throw Error("Adaptador original no disponible");return root.ECO_NATIVO.desdeOriginal(k,root.ECO_DATA?.[k],root.ECO_CAT?.series?.[k],root.ECO_META?.series?.[k],root.ECO_MANIF?.id);}
     return await canonica(id)||await serie(id);
   }
-  return {buscar,serie,legacy,manifest,calidad,copiasDe,coincidencias,revisiones,armonizacion,canonica,cobertura,buscarUniversal,serieUniversal,registrarDerivada,derivadas,estadoDerivadas,eliminarDerivada,repararDerivadas,restaurarDerivadas};
+  return {buscar,serie,legacy,manifest,calidad,copiasDe,utilidadDe,empalmes,coincidencias,revisiones,armonizacion,canonica,cobertura,buscarUniversal,serieUniversal,registrarDerivada,derivadas,estadoDerivadas,eliminarDerivada,repararDerivadas,restaurarDerivadas};
 }
 if(typeof module==="object"&&module.exports)module.exports={crear,revisarEmpalmes,frecuenciaObservada,verificarFrecuencia};else root.ECO_MASIVO={crear,revisarEmpalmes};
 })(typeof window!=="undefined"?window:globalThis);

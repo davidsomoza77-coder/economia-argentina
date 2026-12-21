@@ -54,8 +54,9 @@ jobs:
           mv series-masivas/.git "$RUNNER_TEMP/git-masivos"
           python -m motor.construir_masivo --work "$RUNNER_TEMP/bulk" --dest series-masivas | tee "$RUNNER_TEMP/masivo.log"
           mv "$RUNNER_TEMP/git-masivos" series-masivas/.git
-      - name: Armonización de prueba contra las series principales
+      - name: Armonización y empalmes de prueba contra las series principales
         run: |
+          python tests/test_empalmes.py
           python armar_sitio.py _sitio
           node pruebas_metodos/armonizacion_segura.cjs _sitio
           node pruebas_metodos/buscador.cjs _sitio

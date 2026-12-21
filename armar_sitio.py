@@ -22,6 +22,7 @@ import shutil
 import sys
 
 RAIZ = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(RAIZ))
 CARPETAS = ["microdatos", "nativas", "vendor"]
 
 
@@ -101,6 +102,15 @@ def masivos(destino):
             estado["catalogo_ampliado"]["calidad"] = {"fecha": perfil["fecha"], "auditadas": perfil["auditadas"], "vigencia": perfil["vigencia"]}
         ep.write_text("// Estado público generado por armar_sitio.py al publicar; no forma parte del artefacto sellado.\nwindow.ECO_ESTADO = "
                       + json.dumps(estado, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")
+        # v32: series empalmadas por concepto y utilidad de cada serie del catálogo ampliado (empalmes.py).
+        import empalmes
+        res, inf, nv = empalmes.calcular(str(raiz_m), str(RAIZ))
+        me = empalmes.exportar(res, inf, str(destino / "series-empalmadas"), nv)
+        estado["empalmes"] = {"id": me["id"], "series": me["series"], "metodo": me["metodo"], "no_viables": inf["no_viables"], "descartes": inf["descartes"]}
+        ep.write_text("// Estado público generado por armar_sitio.py al publicar; no forma parte del artefacto sellado.\nwindow.ECO_ESTADO = "
+                      + json.dumps(estado, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")
+        n += sum(1 for p in (destino / "series-empalmadas").rglob("*") if p.is_file())
+        print("Series empalmadas:", me["series"], "· no recomendadas para análisis:", inf["no_viables"], "· tramos descartados:", inf["descartes"])
         # Armonización: relaciona cada serie principal con su par del catálogo ampliado, decide empalmes y vigencia, y deja el
         # informe en armonizacion.json (con su huella en el estado público).
         r = subprocess.run(["node", str(RAIZ / "herramientas" / "armonizar.cjs"), str(RAIZ), str(destino)], capture_output=True, text=True)

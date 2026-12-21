@@ -1,11 +1,11 @@
 {
  "tipo": "atestacion-tecnica-v1",
- "generado": "2026-12-21T20:25:29",
- "paquete_id": "7f521b23036225ba44c8",
- "sha256_manifiesto": "afef6d35f8b7485518440a5c181716b986c12b1e6398960201111196a9856806",
+ "generado": "2026-12-21T21:26:55",
+ "paquete_id": "dd422d4fafbd41e77994",
+ "sha256_manifiesto": "baf44b097103a72815bf0db9d066465ac3adb12279d1a719fd1ddd6693e75e1e",
  "release_datos": "20261221T191300",
  "id_datos": "04ef4a32e8c7b9f7ca1d",
- "sha256_inventario": "656b86689cfdc6c27135bf872944e754fccb2311e086f2f7aa9b8f74d3d4e3a8",
+ "sha256_inventario": "04f2fddf814f068218f3b393fe38eb619b305397ca3e18752bbd5da12b7a424a",
  "alcance": "completo",
  "estado": "aprobado",
  "aprobado": true,
@@ -321,6 +321,13 @@
   },
   {
    "flujo": "pruebas",
+   "control": "batería empalmes por concepto: código 0, sin fallas y completa",
+   "ok": true,
+   "detalle": "código 0, 14 pasaron (mínimo 14), 0 fallaron",
+   "degradado": false
+  },
+  {
+   "flujo": "pruebas",
    "control": "batería navegación (Chromium y WebKit): código 0, sin fallas y completa",
    "ok": true,
    "detalle": "código 0, 203 pasaron (mínimo 201), 0 fallaron",
@@ -351,7 +358,7 @@
    "flujo": "pruebas",
    "control": "los totales coinciden con las baterías",
    "ok": true,
-   "detalle": "totales 1455/0, baterías 1455/0",
+   "detalle": "totales 1469/0, baterías 1469/0",
    "degradado": false
   },
   {
@@ -370,11 +377,11 @@
   }
  ],
  "huellas_software": {
-  "codigo": "ed0bf55bde89cddd",
-  "configuracion": "6e67109b1b22c774",
+  "codigo": "ac0571a8c5ddb1e6",
+  "configuracion": "d1bc5284635c0347",
   "catalogo": "e09a82c52246b435",
   "motor": "134bf337732a6f41",
-  "interfaz": "4d5630ee026e5ee3"
+  "interfaz": "678a47081270bcb8"
  },
  "historial": {
   "dias_observados": 3,
