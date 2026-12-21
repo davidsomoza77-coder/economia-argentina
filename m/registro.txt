@@ -1,0 +1,11 @@
+serie_ipc_divisiones.csv 200 1263534 application/octet-stream
+serie_ipc_aperturas.csv 200 2548536 application/octet-stream
+sh_emae_mensual_base2004.xls 200 72192 application/vnd.ms-excel
+sh_emae_actividad_base2004.xls 200 216064 application/vnd.ms-excel
+sh_ipi_manufacturero_2019.xls 200 338432 application/vnd.ms-excel
+sh_ipc_aperturas.xls 200 1277440 application/vnd.ms-excel
+Nivel4-Tema-3-5-31 200 38070
+Nivel4-Tema-3-9-48 200 38070
+Nivel4-Tema-3-6-18 200 38070
+Nivel4-Tema-3-6-14 200 38070
+Calendario-Fecha-0 200 38070
