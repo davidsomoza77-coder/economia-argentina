@@ -39,5 +39,6 @@ T("v30 · acciones: los saltos por división de acciones se informan (YPFD 10 a 
 T("v30 · acciones: con el ajuste, ninguna serie histórica tiene saltos de más de 60% en un día salvo los informados sin ajustar", () => { const sin = new Set((MK.acciones.eventos || []).filter(e => e[2] == null).map(e => e[0] + e[1]));
   return Object.entries(COT.acciones).every(([t, s]) => { const x = E.serieCompacta(COT.base, s); return x.v.every((v, i) => !i || (v / x.v[i - 1] < 1.6 && v / x.v[i - 1] > 0.4) || sin.has(t + x.f[i])); }); });
 
+T("v31 · estado de la cotización: de hoy según la fecha de Argentina, no por minutos", () => { const ahora = Date.parse("2026-12-21T15:49:00Z"); return E.estadoCotizacion({ origen: "vivo", hora: "2026-12-21T15:05:00Z" }, ahora) === "Cotización de hoy" && E.estadoCotizacion({ origen: "vivo", hora: "2026-12-19T19:05:00Z" }, ahora) === "Última cotización informada" && E.estadoCotizacion({ origen: "vivo", hora: "2026-12-21T23:50:00Z" }, Date.parse("2026-12-22T02:30:00Z")) === "Cotización de hoy" && E.estadoCotizacion({ origen: "foto" }) === "Cierre histórico"; });
 console.log(`\n${ok} pasaron, ${fallos.length} fallaron`);
 if (fallos.length) process.exit(1);

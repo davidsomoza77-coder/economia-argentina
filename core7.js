@@ -17,7 +17,7 @@
 
   const positivo = x => Number.isFinite(x) && x > 0;
   C.fechaCotValida = (f, ahora = Date.now()) => { if (typeof f !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(f)) return false; const t=Date.parse(f+"T00:00:00Z"); return Number.isFinite(t) && iso(t)===f && f<=iso(ahora-3*36e5); };
-  C.estadoCotizacion = (d, ahora=Date.now()) => !d ? "No disponible" : d.origen!=="vivo" ? "Cierre histórico" : !d.hora||!Number.isFinite(Date.parse(d.hora)) ? "Hora de fuente no verificable" : ahora-Date.parse(d.hora)>15*60000 ? "Cotización atrasada" : "Cotización reciente";
+  C.estadoCotizacion = (d, ahora=Date.now()) => !d ? "No disponible" : d.origen!=="vivo" ? "Cierre histórico" : !d.hora||!Number.isFinite(Date.parse(d.hora)) ? "Hora de fuente no verificable" : C.fechaAR(d.hora)===C.fechaAR(new Date(ahora).toISOString()) ? "Cotización de hoy" : "Última cotización informada";
   C.cotValida = (d, ahora=Date.now()) => !!d && positivo(d.venta) && C.fechaCotValida(d.fecha, ahora) && (!d.hora || (Number.isFinite(Date.parse(d.hora)) && Date.parse(d.hora)<=ahora+60000 && C.fechaAR(d.hora)===d.fecha));
   // Serie diaria de una casa a partir del formato compacto {base, casas: {k: {d: días desde base, v}}}
   C.serieDolar = function (cot, casa) {
