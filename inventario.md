@@ -1,4 +1,4 @@
-Inventario de contenido generado el 2026-12-21 13:04 para el release de datos 20261216T030215 (datos 3ada740bc92d520341a0). La decisión técnica está en la atestación separada.
+Inventario de contenido generado el 2026-12-21 16:19 para el release de datos 20261221T160926 (datos a20737019a0faff0e204). La decisión técnica está en la atestación separada.
 - Series del actualizador: 510 (datosgob 335, bcra 149, bcracamb 20, argdatos 4, fred 2); certificadas en el último release: 510; el universo esperado reconcilia.
 - Series publicadas en data.js: 512 (512 con datos). Con las derivadas que calcula la página, el navegador muestra 593 series con datos.
 - Indicadores por vigencia: vigente 509, indicador discontinuado 1.

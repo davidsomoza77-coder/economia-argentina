@@ -1,13 +1,13 @@
 {
  "_doc": "Copia congelada al sellar: la entrada de bitacora_corridas.jsonl de la última corrida del release vigente.",
- "release": "20261216T030215",
+ "release": "20261221T160926",
  "corrida": {
   "tipo": "corrida",
-  "corrida": "20261216T030215",
-  "inicio_utc": "2026-12-16T03:09:34",
-  "duracion_s": 438.6,
+  "corrida": "20261221T160926",
+  "inicio_utc": "2026-12-21T16:17:25",
+  "duracion_s": 478.7,
   "codigo_salida": 0,
-  "release_vigente": "20261216T030215",
+  "release_vigente": "20261221T160926",
   "release_publicado": true,
   "series": 510,
   "resultados": {
@@ -531,36 +531,30 @@
    "200": 562
   },
   "reintentos": 0,
-  "bytes": 28526557,
+  "bytes": 28554260,
   "latencia_ms": {
-   "mediana": 692.5,
-   "p95": 1252,
-   "max": 3122
+   "mediana": 692.0,
+   "p95": 1637,
+   "max": 7802
   },
   "alertas": 0,
-  "revisiones": 28,
+  "revisiones": 100,
   "auditoria_historica": {
    "periodos_coinciden": 61129,
    "bloqueantes": []
   },
-  "verificacion": "release 20261216T030215 · archivos distintos: ninguno",
+  "verificacion": "release 20261221T160926 · archivos distintos: ninguno",
   "fuentes_fallidas": [],
   "estado_por_fuente": {
-   "bcraxlsx": {
-    "consultas": 1,
-    "ok": 1,
-    "fallas": 0,
-    "series_fallidas": []
-   },
    "fred": {
     "consultas": 2,
     "ok": 2,
     "fallas": 0,
     "series_fallidas": []
    },
-   "bcra": {
-    "consultas": 160,
-    "ok": 160,
+   "bcraxlsx": {
+    "consultas": 1,
+    "ok": 1,
     "fallas": 0,
     "series_fallidas": []
    },
@@ -570,15 +564,21 @@
     "fallas": 0,
     "series_fallidas": []
    },
+   "bcracamb": {
+    "consultas": 60,
+    "ok": 60,
+    "fallas": 0,
+    "series_fallidas": []
+   },
    "datosgob": {
     "consultas": 335,
     "ok": 335,
     "fallas": 0,
     "series_fallidas": []
    },
-   "bcracamb": {
-    "consultas": 60,
-    "ok": 60,
+   "bcra": {
+    "consultas": 160,
+    "ok": 160,
     "fallas": 0,
     "series_fallidas": []
    }
@@ -613,8 +613,8 @@
    "origen": "plan de la corrida"
   },
   "huellas": {
-   "codigo": "b581910271e37256",
-   "configuracion": "ed4de9a043349c42",
+   "codigo": "98a40ae4ad7ffaa8",
+   "configuracion": "c8b71492067ad81c",
    "catalogo": "fb6dfb6c14dd0567"
   },
   "verificacion_ok": true,

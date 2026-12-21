@@ -1,0 +1,14 @@
+{
+ "serie": "ars_por_clp",
+ "fuente": "bcracamb",
+ "id": "CLP#cotizacion",
+ "url": "https://api.bcra.gob.ar/estadisticascambiarias/v1.0/Cotizaciones/CLP?fechadesde=2016-01-01&fechahasta=2026-12-21&limit=1000&offset=1000",
+ "consulta": "2026-12-21T16:09:26",
+ "pagina": 1,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 753,
+ "bytes": 137093,
+ "sha256": "7406e59abef937ed556145ff37d99bb676adef5721bc4ad35756dbe94a565156",
+ "archivo": "20261221T160926_bcracamb_CLP#cotizacion_p1.json"
+}

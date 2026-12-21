@@ -1,0 +1,14 @@
+{
+ "serie": "uscpi",
+ "fuente": "fred",
+ "id": "CPIAUCSL",
+ "url": "https://api.stlouisfed.org/fred/series/observations?series_id=CPIAUCSL&api_key=***&file_type=json&observation_start=2016-12-01",
+ "consulta": "2026-12-21T16:09:26",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 591,
+ "bytes": 12030,
+ "sha256": "d418d4b5c2cc66e10dbc1b298e5dfdfb6ba5544a4a805f9545c0f2e173b4bdb6",
+ "archivo": "20261221T160926_fred_CPIAUCSL_p0.json"
+}
