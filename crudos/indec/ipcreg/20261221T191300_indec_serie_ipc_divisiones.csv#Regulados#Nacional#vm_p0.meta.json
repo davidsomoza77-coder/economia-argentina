@@ -1,0 +1,14 @@
+{
+ "serie": "ipcreg",
+ "fuente": "indec",
+ "id": "serie_ipc_divisiones.csv#Regulados#Nacional#vm",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/serie_ipc_divisiones.csv",
+ "consulta": "2026-12-21T19:13:00",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 2361,
+ "bytes": 4403,
+ "sha256": "702464b4ee0746b101ee5b6825ffc0fcd2bf10346691bbef6478fdc6be0f4988",
+ "archivo": "20261221T191300_indec_serie_ipc_divisiones.csv#Regulados#Nacional#vm_p0.json"
+}
