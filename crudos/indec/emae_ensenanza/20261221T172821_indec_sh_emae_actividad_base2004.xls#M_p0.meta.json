@@ -1,0 +1,14 @@
+{
+ "serie": "emae_ensenanza",
+ "fuente": "indec",
+ "id": "sh_emae_actividad_base2004.xls#M",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/sh_emae_actividad_base2004.xls",
+ "consulta": "2026-12-21T17:28:21",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 1670,
+ "bytes": 9937,
+ "sha256": "1328bc0d93cc23427c10f5f3c63e1a5ffa77209737c35d04f0f0996addf556f5",
+ "archivo": "20261221T172821_indec_sh_emae_actividad_base2004.xls#M_p0.json"
+}

@@ -1,0 +1,14 @@
+{
+ "serie": "emae_explotacion_de_minas_y_canteras",
+ "fuente": "indec",
+ "id": "sh_emae_actividad_base2004.xls#C",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/sh_emae_actividad_base2004.xls",
+ "consulta": "2026-12-21T17:28:21",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 1670,
+ "bytes": 9818,
+ "sha256": "134a95f46efac792ae280d423712dd62e49d02270c1377d9160e7f4f5107bfa5",
+ "archivo": "20261221T172821_indec_sh_emae_actividad_base2004.xls#C_p0.json"
+}
