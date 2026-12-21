@@ -9,18 +9,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Descargar archivos y páginas del INDEC
+      - name: Probar la descarga como el actualizador
         run: |
           mkdir -p m
-          B=https://www.indec.gob.ar
-          for f in sh_ipi_manufacturero.xls sh_ipi_manufacturero_2016.xls sh_ipi_manufacturero_2004.xls sh_ipi_manufacturero_2023.xls sh_ipi_manufacturero_base2004.xls; do
-            curl -sSL -A "Mozilla/5.0 (economia-argentina; datos publicos)" --max-time 120 -o "m/$f" -w "$f %{http_code} %{size_download} %{content_type}\n" "$B/ftp/cuadros/economia/$f" >> m/registro.txt || echo "$f error" >> m/registro.txt
-          done
-          for p in ; do
-            curl -sSL -A "Mozilla/5.0" --max-time 60 -o "m/$p.html" -w "$p %{http_code} %{size_download}\n" "$B/indec/web/$p" >> m/registro.txt || true
-          done
-          grep -oh 'ftp/cuadros/economia/[A-Za-z0-9_.-]*\.\(xls\|xlsx\|csv\|zip\)' m/*.html | sort -u > m/enlaces.txt || true
-          cat m/registro.txt; cat m/enlaces.txt
+          python3 - <<'PY' > m/prueba_ua.txt
+          import urllib.request
+          for a in ["serie_ipc_divisiones.csv","sh_emae_mensual_base2004.xls","sh_emae_actividad_base2004.xls"]:
+              u="https://www.indec.gob.ar/ftp/cuadros/economia/"+a
+              req=urllib.request.Request(u,headers={"User-Agent":"ECONOMIA-Argentina/actualizador","Accept":"application/json, text/csv"})
+              try:
+                  with urllib.request.urlopen(req,timeout=60) as r: b=r.read(); print(a,r.status,len(b),b[:8])
+              except Exception as e: print(a,"ERROR",e)
+          PY
+          cat m/prueba_ua.txt
       - name: Guardar
         run: |
           git config user.name actualizador; git config user.email actualizador@users.noreply.github.com
