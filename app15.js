@@ -64,7 +64,7 @@ const pintarRes = () => {
   const consulta=$("gq").value;
   if(consulta.trim().length>=3 && A.masivo){
     const gen=++consultaMasiva;
-    Promise.all([A.masivo.api.buscar(consulta,{limit:8}),A.masivo.api.armonizacion()]).then(([r,ar])=>{
+    Promise.all([A.masivo.api.buscarUniversal(consulta,{limit:12,agrupar:true}).then(u=>({total:u.total,items:u.items.filter(x=>(x.origen==="masiva"||x.origen==="armonizada")&&!(x.clave_original&&window.ECO_DATA?.[x.clave_original])).slice(0,8)})),A.masivo.api.armonizacion()]).then(([r,ar])=>{
       if(gen!==consultaMasiva||$("gq").value!==consulta||$("gqRes").hidden||!ar)return;
       for(const [j,item] of s.entries()){
         const k=item.key,id=ar.detalle.find(p=>p.clave===k&&p.estado==="piloto_habilitado")?.id||"original:"+k;
@@ -73,8 +73,8 @@ const pintarRes = () => {
       }
       if(!r.items.length)return;
       $("gqRes").querySelector("p.mute")?.remove();
-      const title=document.createElement("div");title.className="gt";title.textContent="Catálogo ampliado";$("gqRes").append(title);
-      for(const m of r.items){const i=res.length;res.push(()=>A.masivo.abrir(m.id));const b=document.createElement("button");b.setAttribute("role","option");b.dataset.i=i;b.textContent=m.titulo||m.id;const d=document.createElement("small");const c=A.masivo.api.cobertura(m.id);const status=ar.canonicas[m.id]?"Armonizada hasta "+window.ECO_VIGENCIA.periodo(c.fin,m.frecuencia):window.ECO_VIGENCIA.texto(m,c);d.textContent=[m.unidad,m.frecuencia,m.catalogo,window.ECO_VIGENCIA.periodo(m.fin,m.frecuencia),status].filter(Boolean).join(" · ");b.append(d);$("gqRes").append(b);}
+      const title=document.createElement("div");title.className="gt";title.textContent="Fuentes oficiales · catálogo ampliado";$("gqRes").append(title);
+      for(const m of r.items){const i=res.length;res.push(()=>A.masivo.abrir(m.id));const b=document.createElement("button");b.setAttribute("role","option");b.dataset.i=i;b.textContent=m.titulo||m.id;const d=document.createElement("small");const c=A.masivo.api.cobertura(m.id);const status=ar.canonicas[m.id]?"Armonizada hasta "+window.ECO_VIGENCIA.periodo(c.fin,m.frecuencia):window.ECO_VIGENCIA.texto(m,c);d.textContent=[m.unidad,({"R/P1D":"diaria","R/P1M":"mensual","R/P3M":"trimestral","R/P6M":"semestral","R/P1Y":"anual"})[m.frecuencia]||m.frecuencia,m.fuente||m.catalogo,window.ECO_VIGENCIA.periodo(m.fin,m.frecuencia),status,m.variantes?.length?"agrupa "+(m.variantes.length+1)+" copias idénticas":""].filter(Boolean).join(" · ");b.append(d);$("gqRes").append(b);}
       if(sel<0)sel=0;marcar();
     }).catch(()=>{});
   }

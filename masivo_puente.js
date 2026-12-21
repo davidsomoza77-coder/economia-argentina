@@ -21,7 +21,7 @@ function preparar(payload,idx){
  if(!n)throw Error("No hay datos dentro de la ventana del motor actual.");
  const total=o.filter(x=>x[1]!=null).length;
  const key="mas_"+Array.from(new TextEncoder().encode(m.id)).map(b=>b.toString(16).padStart(2,"0")).join("");
- return {key,meta:m,excluidas:total-n,serie:{n:m.titulo||m.id,u:m.unidad,v,f,raw:key,masiva:true,categoria:"Catálogo masivo",tipo:"sin clasificar",agg:"sinregla",src:{id:m.id,fuente:"datos.gob.ar / "+(m.fuente||m.catalogo||""),f,vintage:m.vintage||null},nota:"Serie oficial de catálogo ampliado; controles estructurales. Frecuencia y unidad nativas. Agregación trimestral no clasificada. Ventana del motor: "+n+" de "+total+" observaciones. ID fuente: "+m.id}};
+ return {key,meta:m,excluidas:total-n,serie:{n:m.titulo||m.id,u:m.unidad,v,f,raw:key,masiva:true,categoria:"Fuentes oficiales (catálogo ampliado)",tipo:"sin clasificar",agg:"sinregla",src:{id:m.id,fuente:"datos.gob.ar / "+(m.fuente||m.catalogo||""),f,vintage:m.vintage||null},nota:"Serie oficial de catálogo ampliado; controles estructurales. Frecuencia y unidad nativas. Agregación trimestral no clasificada. Ventana del motor: "+n+" de "+total+" observaciones. ID fuente: "+m.id}};
 }
 if(typeof module==="object"&&module.exports)module.exports={preparar};else root.ECO_MASIVO_PUENTE={preparar};
 })(typeof window!=="undefined"?window:globalThis);

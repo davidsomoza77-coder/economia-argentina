@@ -48,7 +48,7 @@ function vincularReglas(fq,rule,origen,actual="",meta){
 }
 async function detalle(id){const n=++selSeq;ficha.replaceChildren();line(ficha,"Serie","Cargando…");try{const original=id.startsWith("original:");
  const [s,ar]=await Promise.all(original?[api.serieUniversal(id),null]:[api.serie(id),api.armonizacion()]);if(n!==selSeq)return;selected=s;frequencySource=s;ficha.replaceChildren();
- const h=document.createElement("h4");h.textContent=s.meta.titulo||id;ficha.append(h);
+ const h=document.createElement("h4");h.textContent=s.meta.titulo||id;ficha.append(h);api.copiasDe?.(id).then(c=>{if(n!==selSeq||!c.variantes.length)return;const box=document.createElement("p");box.className="small";const b=document.createElement("b");b.textContent="Copias idénticas: ";box.append(b,document.createTextNode("la fuente publica esta misma serie (mismas fechas, valores y unidad) con "+(c.variantes.length===1?"otro identificador":c.variantes.length+" identificadores")+". "));for(const v of c.variantes){const x=button(v,()=>detalle(v));x.className="lnk";box.append(x," ");}h.after(box);}).catch(()=>{});
  const cuenta=s.meta.cuentas_nacionales;
  if(cuenta){
   line(ficha,"ID oficial",s.meta.identidad_fuente);

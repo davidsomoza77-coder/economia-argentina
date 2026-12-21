@@ -116,12 +116,46 @@ let catalogoPrueba = null; // solo para medir la escala con catálogos sintétic
 function lista() {
   const q = norm($("xpQ").value).split(/\s+/).filter(Boolean), c = $("xpCat").value, f = $("xpF").value, o = $("xpO").value, sf = $("xpFav").checked;
   const firma = [q.join(" "), c, f, o, sf].join("|"); if (firma !== ultimoFiltro) { pagina = 0; ultimoFiltro = firma; }
-  const R = E.buscar(REG.filter(r => (!c || r.categoria === c) && (!f || r.f === f) && (!o || (o === "pub" ? !r.derivada && !r.sinDatos : o === "der" ? r.derivada && !r.fx : o === "fx" ? r.fx : r.sinDatos)) && (!sf || fav.has(r.key || r.catKey))), $("xpQ").value);
+  const R = o === "amp" ? [] : E.buscar(REG.filter(r => (!c || r.categoria === c) && (!f || r.f === f) && (!o || (o === "pub" ? !r.derivada && !r.sinDatos : o === "der" ? r.derivada && !r.fx : o === "fx" ? r.fx : r.sinDatos)) && (!sf || fav.has(r.key || r.catKey))), $("xpQ").value);
   const np = Math.max(1, Math.ceil(R.length / PAG)); pagina = Math.min(pagina, np - 1);
   $("xpN").textContent = `${R.length} de ${REG.length} series. ${REG.filter(r => !r.derivada && !r.sinDatos).length} publicadas por sus fuentes, ${REG.filter(r => r.derivada && !r.fx).length} derivadas, ${REG.filter(r => r.fx).length} fórmulas propias y ${REG.filter(r => r.sinDatos).length} catalogadas que se completan con la primera actualización.`;
   $("xpTab").tBodies[0].innerHTML = R.slice(pagina * PAG, (pagina + 1) * PAG).map(r => { const k = r.key || r.catKey, on = sel.includes(r.key); return `<tr data-k="${esc(k)}" class="${ficha === k ? "on" : ""}"><td><button class="star${fav.has(k) ? " on" : ""}" data-fav="${esc(k)}" aria-label="Favorita">${fav.has(k) ? "★" : "☆"}</button></td><td style="text-align:left;cursor:pointer" data-fi="${esc(k)}" tabindex="0"><b>${esc(r.nombre)}</b><br><span class="small mute">${esc(r.unidad || "")}${r.sinDatos ? "" : " · " + E.lab(r.desde) + " a " + E.lab(r.hasta)}${r.parcial ? " · parcial " + esc(r.parcial.per) : ""}${metaCat(r).discontinuada ? ' · <b class="dn">discontinuada</b>' : metaCat(r).error ? ' · <b class="dn">falló la última consulta</b>' : ""}</span></td><td style="text-align:left" class="small">${esc(fuenteDe(r))}</td><td>${(FREQ[r.f] || "").slice(0, 3)}.</td><td>${r.key ? `<input type="checkbox" data-cmp="${esc(r.key)}"${on ? " checked" : ""}${!on && sel.length >= 8 ? " disabled" : ""} aria-label="Comparar ${esc(r.nombre)}">` : ""}</td></tr>`; }).join("");
+  ampliado(R.length, pagina === np - 1, c, f, o, sf);
   $("xpPag").innerHTML = np > 1 ? `<button class="btn alt" data-pg="0"${pagina ? "" : " disabled"}>« Primera</button><button class="btn alt" data-pg="${pagina - 1}"${pagina ? "" : " disabled"}>‹ Anterior</button><span class="small">Página ${pagina + 1} de ${np} · filas ${pagina * PAG + 1} a ${Math.min(R.length, (pagina + 1) * PAG)} de ${R.length}</span><button class="btn alt" data-pg="${pagina + 1}"${pagina < np - 1 ? "" : " disabled"}>Siguiente ›</button><button class="btn alt" data-pg="${np - 1}"${pagina < np - 1 ? "" : " disabled"}>Última »</button>` : "";
   return { total: R.length, paginas: np, pagina };
+}
+// v32 · catálogo único: la misma búsqueda del Explorador sigue en el catálogo ampliado (fuentes oficiales). Se consulta recién al
+// escribir 3 letras o al elegir ese origen; las copias idénticas se agrupan y las series ya presentes en la plataforma no se repiten.
+const FREC_AMP = { "R/P1D": "Dia.", "R/P1W": "Sem.", "R/P1M": "Men.", "R/P3M": "Tri.", "R/P6M": "Sem.", "R/P1Y": "Anu." }, AMP_MAX = 30;
+let ampTicket = 0;
+function fechaAmp(d, fr) { if (!/^\d{4}-\d{2}/.test(d || "")) return ""; const y = d.slice(0, 4), m = +d.slice(5, 7); return fr === "R/P1Y" ? y : fr === "R/P3M" ? Math.ceil(m / 3) + "T" + y : fr === "R/P6M" ? (m <= 6 ? "1S" : "2S") + y : E.lab(E.mi(d.slice(0, 7))); }
+function ampliado(nPlataforma, ultimaPagina, c, f, o, sf) {
+  const t = ++ampTicket, q = $("xpQ").value.trim(), tb = $("xpTab").tBodies[0];
+  if (!A.masivo?.api || c || sf || (o && o !== "amp") || (q.length < 3 && o !== "amp")) return;
+  const fr = { M: "R/P1M", T: "R/P3M" }[f] || "";
+  A.masivo.api.buscarUniversal(q, { limit: 200, agrupar: true, frecuencia: fr || undefined }).then(r => {
+    if (t !== ampTicket) return;
+    // Relevancia: primero las series cuyo título contiene todas las palabras buscadas, después las más recientes y largas.
+    const terms = norm(q).split(/\s+/).filter(Boolean), hoy = new Date().getFullYear();
+    const puntaje = x => { const tt = norm(x.titulo || ""); return 6 * terms.filter(w => tt.includes(w)).length + (terms.length && tt.startsWith(terms[0]) ? 3 : 0) + (x.origen === "armonizada" ? 4 : 0)
+      + (+String(x.fin || "").slice(0, 4) >= hoy - 1 ? 3 : 0) + (x.frecuencia === "R/P1M" || x.frecuencia === "R/P3M" ? 1 : 0) + Math.min(2, (x.n || 0) / 120); };
+    const claveMasiva = id => "mas_" + Array.from(new TextEncoder().encode(id)).map(b => b.toString(16).padStart(2, "0")).join("");
+    const candidatos = r.items.filter(x => !["original", "historia", "eph"].includes(x.origen) && !(x.clave_original && S[x.clave_original]) && !S[claveMasiva(x.id)]);
+    const items = candidatos.map(x => [puntaje(x), x]).sort((a, b) => b[0] - a[0]).slice(0, AMP_MAX).map(z => z[1]);
+    const total = Math.max(0, r.total - (r.items.length - candidatos.length));
+    $("xpN").textContent += ` Catálogo ampliado de fuentes oficiales: ${total.toLocaleString("es-AR")} series más para esta búsqueda${total > items.length ? " (se muestran " + items.length + "; afiná la búsqueda o usá la búsqueda avanzada)" : ""}.`;
+    if (!items.length || (!ultimaPagina && nPlataforma)) return;
+    tb.insertAdjacentHTML("beforeend", `<tr class="amp-tit"><td colspan="5" style="text-align:left" class="small"><b>Fuentes oficiales · catálogo ampliado</b> · se cargan al agregarlas</td></tr>` + items.map(x => {
+      const mt = x.frecuencia === "R/P1M" || x.frecuencia === "R/P3M", per = [fechaAmp(x.inicio, x.frecuencia), fechaAmp(x.fin, x.frecuencia)].filter(Boolean).join(" a ");
+      const extra = x.variantes?.length ? ` · también publicada como ${x.variantes.length === 1 ? "otra serie idéntica" : x.variantes.length + " series idénticas"}` : "";
+      return `<tr data-amp="${esc(x.id)}"><td></td><td style="text-align:left;cursor:pointer" data-amp-fi="${esc(x.id)}" tabindex="0"><b>${esc(x.titulo)}</b><br><span class="small mute">${esc([x.unidad, per].filter(Boolean).join(" · "))}${esc(extra)}</span></td><td style="text-align:left" class="small">${esc(x.fuente || "")}</td><td>${FREC_AMP[x.frecuencia] || ""}</td><td>${mt ? `<button type="button" class="btn alt" data-amp-add="${esc(x.id)}" aria-label="Agregar ${esc(x.titulo)} al análisis"${sel.length >= 8 ? " disabled" : ""}>＋</button>` : `<button type="button" class="lnk" data-amp-fi="${esc(x.id)}" aria-label="Ver ficha de ${esc(x.titulo)}">Ficha</button>`}</td></tr>`;
+    }).join(""));
+  }).catch(() => {});
+}
+async function agregarAmpliada(id, boton) {
+  boton.disabled = true;
+  try { const z = A.masivo.preparar(await A.masivo.api.serieUniversal(id)), k = A.registrarMasiva(z); if (z.serie.f === "T") $("xpFq").value = "T"; if (!A.xpAgregar(k)) lista(); }
+  catch (e) { boton.disabled = false; $("xpN").textContent = "No se pudo agregar la serie: " + e.message; }
 }
 // Prueba de escala: reemplaza el catálogo por uno sintético y mide (solo la usan las pruebas automáticas)
 A.xpEscala = n => { const t0 = performance.now(), cat = { series: {} }; for (let i = 0; i < n; i++) cat.series["syn" + i] = { nombre: "Serie sintética " + i, fuente: "prueba", id: "syn:" + i, unidad: "x", f: i % 3 ? "M" : "T", tipo: "indice", categoria: "Sintética " + (i % 20), etiquetas: ["prueba", "lote" + (i % 50)] };
@@ -231,8 +265,8 @@ A.registrarMasiva = z => {
   if(S[k] && S[k].src?.id!==s.src.id)throw Error("Identificador ocupado");
   S[k]=s;
   const c=window.ECO_CAT.series;
-  c[k]={nombre:s.n,unidad:s.u,id:"datosgob:"+m.id,fuente:"datos.gob.ar / "+(m.fuente||m.catalogo),f:s.f,fn:s.f,tipo:"sin clasificar",categoria:"Catálogo masivo",licencia:"Ver fuente original",descripcion:s.nota};
-  registrar(k,"Catálogo masivo");
+  c[k]={nombre:s.n,unidad:s.u,id:"datosgob:"+m.id,fuente:"datos.gob.ar / "+(m.fuente||m.catalogo),f:s.f,fn:s.f,tipo:"sin clasificar",categoria:"Fuentes oficiales (catálogo ampliado)",licencia:"Ver fuente original",descripcion:s.nota};
+  registrar(k,"Fuentes oficiales (catálogo ampliado)");
   REG=regs();const filtro=$("xpCat").value;initFiltros();$("xpCat").value=filtro;
   A.catalogo.notificar("alta",k);lista();
   return k;
@@ -311,8 +345,10 @@ let filtrosListos = false; const initFiltrosOnce = () => { if (!filtrosListos) {
 $("xpTab").addEventListener("click", e => {
   const f = e.target.closest("[data-fav]"); if (f) { const k = f.dataset.fav; fav.has(k) ? fav.delete(k) : fav.add(k); lsSet(FAVK, [...fav]); lista(); return; }
   const fi = e.target.closest("[data-fi]"); if (fi) { verFicha(fi.dataset.fi); return; }
+  const ad = e.target.closest("[data-amp-add]"); if (ad) { agregarAmpliada(ad.dataset.ampAdd, ad); return; }
+  const af = e.target.closest("[data-amp-fi]"); if (af) { A.masivo.abrir(af.dataset.ampFi); return; }
 });
-$("xpTab").addEventListener("keydown", e => { const fi = e.target.closest("[data-fi]"); if (fi && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); verFicha(fi.dataset.fi); } });
+$("xpTab").addEventListener("keydown", e => { const af = e.target.closest("td[data-amp-fi]"); if (af && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); A.masivo.abrir(af.dataset.ampFi); return; } const fi = e.target.closest("[data-fi]"); if (fi && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); verFicha(fi.dataset.fi); } });
 $("xpTab").addEventListener("change", e => { const c = e.target.closest("[data-cmp]"); if (!c) return; const k = c.dataset.cmp; sel = c.checked ? sel.concat(k).slice(0, 8) : sel.filter(x => x !== k); lista(); comparar(); });
 // Datos diarios nativos: se cargan solo cuando se piden (un archivo por serie, generado por el actualizador)
 const NATIVAS = new Set(Object.entries((window.ECO_CAT || {}).series || {}).filter(([k, c]) => c && c.nativa_diaria && c.ultimo_periodo).map(([k]) => k));

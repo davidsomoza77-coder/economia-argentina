@@ -8,7 +8,7 @@ with sync_playwright() as p:
  pg.add_script_tag(content=(root/'microdatos/eph_2026T2.js').read_text());pg.wait_for_timeout(200)
  def nav(h):pg.evaluate('(h)=>location.hash=h',h);pg.wait_for_timeout(300)
  def check(c,n):print(('ok ' if c else 'FAIL ')+n,flush=True);return int(bool(c))
- tests=[];nav('#observatorio/coy');tests.append(check(pg.locator('#coyTiles [data-indicador]').count()==8,'8 accesos de indicadores'));tests.append(check(pg.locator('#rev21Publicaciones').is_visible(),'avisos de publicaciones'));pg.locator('#coyTiles [data-indicador]').first.click();pg.wait_for_timeout(500);tests.append(check(pg.locator('#xpQ').input_value()=='infm','indicador abre ficha'))
+ tests=[];nav('#observatorio/coy');tests.append(check(pg.locator('#coyTiles [data-indicador]').count()==8,'8 accesos de indicadores'));tests.append(check(pg.evaluate("(()=>{const n=document.getElementById('rev21Publicaciones');return !!n&&n.hidden===(n.querySelectorAll('li').length===0)})()"),'avisos de publicaciones: visibles solo si hay publicaciones pendientes'));pg.locator('#coyTiles [data-indicador]').first.click();pg.wait_for_timeout(500);tests.append(check(pg.locator('#xpQ').input_value()=='infm','indicador abre ficha'))
  nav('#econometria/arima');tests.append(check(pg.locator('#econometria').is_visible() and pg.locator('#ecoMenu').input_value()=='ari','enlace directo ARIMA'))
  nav('#microdatos/constructor');tests.append(check(pg.locator('#microLab').is_visible(),'enlace directo EPH'));tests.append(check(pg.locator('#miRun').is_visible(),'acción de estimar visible'));pg.screenshot(path=str(root/'pruebas_rev22/constructor_1440.png'))
  nav('#observatorio/coy');pg.screenshot(path=str(root/'pruebas_rev22/panorama_1440.png'))

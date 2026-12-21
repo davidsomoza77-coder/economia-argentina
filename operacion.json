@@ -188,7 +188,8 @@
   "herramientas/historia_api.cjs",
   "herramientas/inventario_variables.cjs",
   "herramientas/preparar_historia_api.cjs",
-  "herramientas/recuento_catalogo.cjs"
+  "herramientas/recuento_catalogo.cjs",
+  "pruebas_metodos/catalogo_unico.cjs"
  ],
  "archivos_configuracion": [
   ".github/workflows/actualizar_datos.yml",
@@ -323,7 +324,7 @@
    "Rev23 seguridad HTTP loopback": 10,
    "Rev24 validación adversaria": 13,
    "Rev24 conciliación EPH": 9,
-   "métodos incorporados de la beta contra referencias independientes": 24
+   "métodos incorporados de la beta contra referencias independientes": 25
   },
   "suites_navegacion": {
    "navegación (Chromium y WebKit)": 201,

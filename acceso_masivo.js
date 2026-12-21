@@ -95,6 +95,7 @@ function crear(base="series-masivas",fetcher=globalThis.fetch){
   async function serie(id){const all=await catalog(),m=all.find(x=>x.id===id);if(!m)throw Error("Serie no disponible: "+id);if(!/^[a-f0-9]{2}$/.test(m.bloque))throw Error("Bloque inválido");if(!cache.has(m.bloque)){const v=await json("bloques/"+m.bloque+".json");cache.set(m.bloque,v);if(cache.size>8)cache.delete(cache.keys().next().value);}const data=cache.get(m.bloque)[id];if(!Array.isArray(data)||data.filter(x=>x[1]!=null).length!==m.n)throw Error("Serie incompleta");const correccion=m.correccion_frecuencia?verificarFrecuencia(m,data,await serie(m.correccion_frecuencia.referencia)):null;const {_texto,...meta}=m;return {meta:{...meta,...(correccion?{correccion_frecuencia:correccion,calidad_fuente:meta.calidad}:{}),vintage:(await manifest()).id},observaciones:data.map(x=>x.slice())};}
   async function legacy(clave){aliases??=await json("alias.json");const a=aliases[clave];if(!a)return null;return {...await serie(a.id),escalaLegacy:a.escala};}
   async function calidad(){return json('calidad.json');}
+  async function copiasDe(id){const [all,report]=await Promise.all([catalog(),armonizacion().catch(()=>null)]);const d=agruparCopias(all,new Set(Object.keys(report?.canonicas||{})));const canon=d.de.get(id)||id;return {canonica:canon,variantes:[canon,...(d.variantes.get(canon)||[])].filter(x=>x!==id)};}
   async function coincidencias(id,tipo,offset=0,limit=25){
     if(!["coincidencia_valores","coincidencia_titulo"].includes(tipo))throw Error("Tipo de coincidencia inválido");
     const all=await catalog(),m=all.find(x=>x.id===id),g=m?.calidad?.[tipo]?.grupo;
@@ -292,6 +293,24 @@ function crear(base="series-masivas",fetcher=globalThis.fetch){
   const collator=new Intl.Collator("es");
   const order=(a,b)=>collator.compare(a.titulo,b.titulo)||a.id.localeCompare(b.id);
   const indexar=x=>({...x,_clave:norm(x.clave_original),_id:norm(x.id),_titulo:norm(x.titulo)});
+  // v32 (catálogo único): copias idénticas del catálogo ampliado. calidad.coincidencia_valores agrupa series con la misma unidad,
+  // la misma frecuencia y las mismas fechas y valores. En la búsqueda agrupada se muestra una sola, con las demás como variantes;
+  // ninguna se borra y todas siguen disponibles por su identificador. Se prefiere la que está armonizada con una serie principal y,
+  // si no hay, la de numeración más baja (el conjunto de datos más antiguo de la API).
+  let copias;
+  function agruparCopias(all,preferidas){
+    if(copias?.all===all&&copias.preferidas===preferidas)return copias;
+    const grupos=new Map();
+    for(const m of all){const g=m.calidad?.coincidencia_valores?.grupo;if(g){if(!grupos.has(g))grupos.set(g,[]);grupos.get(g).push(m.id);}}
+    const num=id=>id.split(/[._]/).map(x=>/^\d+$/.test(x)?x.padStart(6,"0"):x).join(".");
+    const de=new Map(),variantes=new Map();
+    for(const ids of grupos.values()){
+      if(ids.length<2)continue;
+      const orden=ids.slice().sort((a,b)=>(preferidas.has(b)-preferidas.has(a))||num(a).localeCompare(num(b)));
+      variantes.set(orden[0],orden.slice(1));for(const id of orden.slice(1))de.set(id,orden[0]);
+    }
+    return copias={all,preferidas,de,variantes};
+  }
   function indexarCatalogo(all,report,keys){
     if(indiceUniversal?.all===all&&indiceUniversal.report===report&&indiceUniversal.keys===keys)return indiceUniversal;
     const canonical=report?.canonicas||{},byKey=new Set(Object.values(canonical).map(z=>z.meta.clave_original));
@@ -308,6 +327,7 @@ function crear(base="series-masivas",fetcher=globalThis.fetch){
     const [all,report,guardadas]=await Promise.all([catalog(),armonizacion(),estadoDerivadas()]);
     const keys=root.ECO_CAT?.series,raw=root.ECO_DATA||{},dynamic=[];
     const {list,porId,byKey,armonizadas}=indexarCatalogo(all,report,keys||null);
+    const dup=opt.agrupar?agruparCopias(all,new Set(Object.keys(report?.canonicas||{}))):null;
     const directas=opt.origen==="historia";
     const historiaPorClave=directas?new Map((report?.detalle||[]).filter(p=>p.dictamen?.historia_api).map(p=>[p.clave,p.dictamen.historia_api])):null;
     for(const [k,c] of Object.entries(keys||{})){
@@ -356,6 +376,7 @@ function crear(base="series-masivas",fetcher=globalThis.fetch){
       if(opt.frecuencia&&x.frecuencia!==opt.frecuencia&&x.uso?.destino!==opt.frecuencia)continue;
       if(conAPI?!covered(x)?.api?.extra?.length:opt.origen&&x.origen!==opt.origen)continue;
       if(query&&!terms.every(t=>x._texto.includes(t)))continue;
+      if(dup?.de.has(x.id)&&x._id!==query)continue;
       const ficha=covered(x);
       if(!incluir(x,ficha))continue;
       // Los identificadores exactos conservan prioridad, incluso para una versión menos reciente.
@@ -381,6 +402,7 @@ function crear(base="series-masivas",fetcher=globalThis.fetch){
       items:show.map(({_texto,_titulo,_id,_clave,...x})=>{
         if(conAPI){const a=covered(x).api;x.origen="api";x.id="api:"+x.id;x.fin=a.hasta;x.n+=a.extra.length;}
         x.vigencia=cobertura(x.id);
+        if(dup?.variantes.has(x.id))x.variantes=dup.variantes.get(x.id).slice();
         if(root.ECO_CLASIFICAR&&!auditoria&&x.origen!=="derivada"){
           const b=porId.get(x.id.replace(/^api:/,""));
           x.perfil=root.ECO_CLASIFICAR.ficha(x,b,keys?.[x.clave_original],report?.canonicas?.[x.id]?.meta?.vintage||(b?report?.masivo:report?.original));
@@ -412,7 +434,7 @@ function crear(base="series-masivas",fetcher=globalThis.fetch){
     if(id.startsWith("original:")){const k=id.slice(9);if(!root.ECO_NATIVO?.desdeOriginal)throw Error("Adaptador original no disponible");return root.ECO_NATIVO.desdeOriginal(k,root.ECO_DATA?.[k],root.ECO_CAT?.series?.[k],root.ECO_META?.series?.[k],root.ECO_MANIF?.id);}
     return await canonica(id)||await serie(id);
   }
-  return {buscar,serie,legacy,manifest,calidad,coincidencias,revisiones,armonizacion,canonica,cobertura,buscarUniversal,serieUniversal,registrarDerivada,derivadas,estadoDerivadas,eliminarDerivada,repararDerivadas,restaurarDerivadas};
+  return {buscar,serie,legacy,manifest,calidad,copiasDe,coincidencias,revisiones,armonizacion,canonica,cobertura,buscarUniversal,serieUniversal,registrarDerivada,derivadas,estadoDerivadas,eliminarDerivada,repararDerivadas,restaurarDerivadas};
 }
 if(typeof module==="object"&&module.exports)module.exports={crear,revisarEmpalmes,frecuenciaObservada,verificarFrecuencia};else root.ECO_MASIVO={crear,revisarEmpalmes};
 })(typeof window!=="undefined"?window:globalThis);
