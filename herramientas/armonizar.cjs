@@ -2326,6 +2326,7 @@ function run(motor,site,log=console.log,auditar){
  const legacyManifest=readJS(path.join(motor,"manifiesto_datos.js"),"ECO_MANIF");
  const legacyHashes={};for(const name of ["data.js","datos_meta.js","catalogo_series.json"]){const hash=sha(fs.readFileSync(path.join(motor,name)));legacyHashes[name]=hash;if(name==="data.js"||legacyManifest.archivos[name]){if(legacyManifest.archivos[name]!==hash)throw Error("Huella legacy inválida "+name)}if(name!=="catalogo_series.json"&&sha(fs.readFileSync(path.join(site,name)))!==hash)throw Error("Candidato legacy distinto "+name)}
  const conf=read(path.join(motor,"catalogo_series.json")).series,legacy=readJS(path.join(motor,"data.js"),"ECO_DATA"),meta=readJS(path.join(motor,"datos_meta.js"),"ECO_META").series;
+ for(const k of Object.keys(conf))if(!legacy[k])delete conf[k]; // v33: las series recién catalogadas entran cuando tengan su primera corrida
  const aliases=verified("alias.json"),catalog=verified("catalogo.json"),quality=verified("calidad.json");
  const cat=new Map(catalog.map(x=>[x.id,x])),blocks=new Map(),detail=[],canonical={};
  if(cat.size!==catalog.length||cat.size!==manifest.series||quality.auditadas!==cat.size)throw Error("Catálogo duplicado o incompleto");

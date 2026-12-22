@@ -604,7 +604,7 @@ ta("124", "gráficos: reservas e inflación van en paneles separados; dos tasas 
 ta("125", "linaje: el saldo cita exportaciones e importaciones; el resultado fiscal sobre el PIB cita la fuente fiscal, el PIB y, si es estimado, el IPC y el EMAE", async () => {
   const m = await E.armarInforme(E.ESPEC_COYUNTURA, CTXI()), F = filasDe(m), s = F.find(r => r.clave === "saldo"), r = F.find(r => r.clave === "rprimp");
   const fs = x => x.linaje.fuentes.map(h => h.clave);
-  return ["expo", "impo"].every(k => fs(s).includes(k)) && /74\.3_IIT/.test(s.fuente) && ["rprim", "pibn", "ipc", "emae"].every(k => fs(r).includes(k)) && r.linaje.nodos.some(n => n.clave === "pib" && /estimado/.test(n.nota || "")) && m.fuentes.some(h => h.clave === "impo") || JSON.stringify([fs(s), fs(r)]);
+  return ["expo", "impo"].every(k => fs(s).includes(k)) && /74\.3_IIT|ica_cuadros/.test(s.fuente) /* v33: el intercambio comercial se lee del INDEC */ && ["rprim", "pibn", "ipc", "emae"].every(k => fs(r).includes(k)) && r.linaje.nodos.some(n => n.clave === "pib" && /estimado/.test(n.nota || "")) && m.fuentes.some(h => h.clave === "impo") || JSON.stringify([fs(s), fs(r)]);
 });
 ta("125", "linaje: fórmula encadenada, ciclo, fuente inexistente, dato estimado propagado y dependencia privada excluida por defecto", async () => {
   const c = CTXI(); c.SR.S.csv_mio = { n: "Mis ventas", u: "$", v: c.SR.S.emae.v.slice(), propia: true };

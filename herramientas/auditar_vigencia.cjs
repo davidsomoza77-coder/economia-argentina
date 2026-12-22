@@ -115,6 +115,7 @@ function auditar({report,site,motor,readJS,verified,catalog,quality,meta,legacy}
  check(!xtra.size&&(!canal||summary.nuevos+stats.retenidas===canal.resumen.nuevos&&Object.keys(canal.series).length===canal.resumen.objetivo),"cobertura de canal");
  for(const [m,rows] of corrections){verificarFrecuencia(m,rows,fix.get(m.correccion_frecuencia.referencia));summary.correcciones++}
  for(const p of report.detalle){
+  if(!legacy[p.clave])continue; // v33: serie recién catalogada que todavía no tuvo su primera corrida
   const k=p.clave,c=cat[k],base=N.desdeOriginal(k,legacy[k],c,meta[k],report.original);
   const canon=report.canonicas[p.id],s=canon||base,m=s.meta;
   const prim=indec?.series?.[k],fecha=indec?.fecha;
