@@ -1,12 +1,12 @@
 {
  "tipo": "atestacion-tecnica-v1",
- "generado": "2026-12-22T19:39:58",
- "paquete_id": "b645f20eee8a9a63e4e6",
- "sha256_manifiesto": "31613285930f94fef10668e7b5e984a971df39afa9fef049c4ad6fbd723740db",
+ "generado": "2026-12-22T22:21:43",
+ "paquete_id": "883e0a0e7c7d259c996f",
+ "sha256_manifiesto": "37028cc8fdb81a6bbe5590be5ca90155d9133fe8aa0bafc1add6c25868eb3117",
  "release_datos": "20261222T145434",
- "id_datos": "b18ade93840d4d2c0897",
- "sha256_inventario": "291beb2e09ece9fbfafc0978adedac2f20b36c9d75b6677fc1e636242c6264bf",
- "alcance": "completo",
+ "id_datos": "1102aae5e7a42820a5ad",
+ "sha256_inventario": "6aa248098f8b0aabf50c14df671148ff35419b828d512214b77ca89e006ca675",
+ "alcance": "datos y modelos",
  "estado": "aprobado",
  "aprobado": true,
  "flujos": {
@@ -92,7 +92,7 @@
    "flujo": "arima",
    "control": "el estado corresponde a los datos del release evaluado",
    "ok": true,
-   "detalle": "estado de los datos b18ade93840d4d2c0897, release b18ade93840d4d2c0897",
+   "detalle": "estado de los datos 1102aae5e7a42820a5ad, release 1102aae5e7a42820a5ad",
    "degradado": false
   },
   {
@@ -134,7 +134,7 @@
    "flujo": "vecm",
    "control": "el estado corresponde a los datos del release evaluado",
    "ok": true,
-   "detalle": "estado de los datos b18ade93840d4d2c0897, release b18ade93840d4d2c0897",
+   "detalle": "estado de los datos 1102aae5e7a42820a5ad, release 1102aae5e7a42820a5ad",
    "degradado": false
   },
   {
@@ -328,34 +328,6 @@
   },
   {
    "flujo": "pruebas",
-   "control": "batería navegación (Chromium y WebKit): código 0, sin fallas y completa",
-   "ok": true,
-   "detalle": "código 0, 208 pasaron (mínimo 201), 0 fallaron",
-   "degradado": false
-  },
-  {
-   "flujo": "pruebas",
-   "control": "batería navegación (Chromium y WebKit) · WebKit: código 0, sin fallas y completa",
-   "ok": true,
-   "detalle": "código 0, 81 pasaron (mínimo 80), 0 fallaron",
-   "degradado": false
-  },
-  {
-   "flujo": "pruebas",
-   "control": "batería Rev23 interfaz inline: código 0, sin fallas y completa",
-   "ok": true,
-   "detalle": "código 0, 20 pasaron (mínimo 20), 0 fallaron",
-   "degradado": false
-  },
-  {
-   "flujo": "pruebas",
-   "control": "batería Rev24 interfaz dirigida: código 0, sin fallas y completa",
-   "ok": true,
-   "detalle": "código 0, 28 pasaron (mínimo 28), 0 fallaron",
-   "degradado": false
-  },
-  {
-   "flujo": "pruebas",
    "control": "los totales coinciden con las baterías",
    "ok": true,
    "detalle": "totales 1574/0, baterías 1574/0",
@@ -364,13 +336,6 @@
   {
    "flujo": "pruebas",
    "control": "las pruebas corresponden al código evaluado (si cambió, hay que repetirlas)",
-   "ok": true,
-   "detalle": "",
-   "degradado": false
-  },
-  {
-   "flujo": "pruebas",
-   "control": "incluyen la navegación en el navegador",
    "ok": true,
    "detalle": "",
    "degradado": false
