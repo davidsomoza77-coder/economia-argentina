@@ -1,0 +1,14 @@
+{
+ "serie": "ipcnuc",
+ "fuente": "indec",
+ "id": "serie_ipc_divisiones.csv#Núcleo#Nacional#vm",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/serie_ipc_divisiones.csv",
+ "consulta": "2026-12-22T08:29:04",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 3793,
+ "bytes": 4412,
+ "sha256": "d0b72a1f31fa88b2655502f1c2df745e634f5e2e89a7b700c7c824a741f60ba4",
+ "archivo": "20261222T082904_indec_serie_ipc_divisiones.csv#Núcleo#Nacional#vm_p0.json"
+}

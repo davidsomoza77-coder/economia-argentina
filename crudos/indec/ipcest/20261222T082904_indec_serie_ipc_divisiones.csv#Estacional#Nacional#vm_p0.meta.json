@@ -1,0 +1,14 @@
+{
+ "serie": "ipcest",
+ "fuente": "indec",
+ "id": "serie_ipc_divisiones.csv#Estacional#Nacional#vm",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/serie_ipc_divisiones.csv",
+ "consulta": "2026-12-22T08:29:04",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 3793,
+ "bytes": 4425,
+ "sha256": "71c27f72cb36b25f2d82f6ba26099e15a8d3fc87273ed761901e996172d92c09",
+ "archivo": "20261222T082904_indec_serie_ipc_divisiones.csv#Estacional#Nacional#vm_p0.json"
+}
