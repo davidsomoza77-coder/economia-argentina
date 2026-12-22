@@ -1,0 +1,14 @@
+{
+ "serie": "ipc_alim_ana",
+ "fuente": "indec",
+ "id": "serie_ipc_divisiones.csv#01#Pampeana#indice",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/serie_ipc_divisiones.csv",
+ "consulta": "2026-12-22T07:32:17",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 1731,
+ "bytes": 3352,
+ "sha256": "36e5e418ac972323cb04340a56c81258d9304fef985d41aa1c9492edf227d621",
+ "archivo": "20261222T073217_indec_serie_ipc_divisiones.csv#01#Pampeana#indice_p0.json"
+}

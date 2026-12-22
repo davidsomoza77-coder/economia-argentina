@@ -1,0 +1,14 @@
+{
+ "serie": "emae_subsidios_netos",
+ "fuente": "indec",
+ "id": "sh_emae_actividad_base2004.xls#impuestos",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/sh_emae_actividad_base2004.xls",
+ "consulta": "2026-12-22T07:32:17",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 1450,
+ "bytes": 9978,
+ "sha256": "24e8480df8f5543b20c4184beda7a3f28ecdbe3c675978cf4c88ab31b56235c5",
+ "archivo": "20261222T073217_indec_sh_emae_actividad_base2004.xls#impuestos_p0.json"
+}

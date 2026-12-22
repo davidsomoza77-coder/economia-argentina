@@ -1,0 +1,14 @@
+{
+ "serie": "asal_ctes",
+ "fuente": "trabajo",
+ "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.2#7#corrientes",
+ "url": "https://www.argentina.gob.ar/sites/default/files/trabajoregistrado_2609_estadisticas.xlsx",
+ "consulta": "2026-12-22T07:32:17",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 157,
+ "bytes": 5362,
+ "sha256": "df0f0d04d0e6c7c1ba4f48493c252a75e3350dd72c947addbcc268415bc33935",
+ "archivo": "20261222T073217_trabajo_trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.2#7#corrientes_p0.json"
+}

@@ -1,0 +1,14 @@
+{
+ "serie": "emae_administracion_publica_defensa_y_segurid",
+ "fuente": "indec",
+ "id": "sh_emae_actividad_base2004.xls#L",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/sh_emae_actividad_base2004.xls",
+ "consulta": "2026-12-22T07:32:17",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 1450,
+ "bytes": 9979,
+ "sha256": "aa8f173d352a65ea43dcbce08fbd69d3289cee341d6be9630a96970fe9b445f6",
+ "archivo": "20261222T073217_indec_sh_emae_actividad_base2004.xls#L_p0.json"
+}

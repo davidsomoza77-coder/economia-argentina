@@ -1,0 +1,14 @@
+{
+ "serie": "desoc_cuyo",
+ "fuente": "indec",
+ "id": "sociedad/cuadros_eph_informe_MM_AA.xls@4-31-58#Cuadro 1.8|t#12#cuyo",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/sociedad/cuadros_eph_informe_12_26.xls",
+ "consulta": "2026-12-22T07:32:17",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 1444,
+ "bytes": 1008,
+ "sha256": "8248244e1bec9cf78810501fc203592adab9e289e107c0190f3522ec3078eb5e",
+ "archivo": "20261222T073217_indec_sociedad-cuadros_eph_informe_MM_AA.xls@4-31-58#Cuadro 1.8|t#12#cuyo_p0.json"
+}

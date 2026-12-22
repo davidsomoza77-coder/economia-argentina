@@ -1,0 +1,14 @@
+{
+ "serie": "salnr",
+ "fuente": "indec",
+ "id": "sociedad/indice_salarios.csv#csv#4#is_sector_no_registrado",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/sociedad/indice_salarios.csv",
+ "consulta": "2026-12-22T07:32:17",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 728,
+ "bytes": 3126,
+ "sha256": "fa2e8daa027135fada763a31b79d3968af8f5d435d0d00ccda03ec859ae04202",
+ "archivo": "20261222T073217_indec_sociedad-indice_salarios.csv#csv#4#is_sector_no_registrado_p0.json"
+}
