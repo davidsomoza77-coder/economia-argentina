@@ -177,9 +177,14 @@
    "f": "T",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "sociedad/cuadros_tasas_indicadores_eph_MM_AA.xls@4-31-58#Cuadro 1.1|t#10#desocupacion abierta"
+    },
+    {
      "fuente": "datosgob",
      "id": "42.3_EPH_PUNTUATAL_0_M_30",
-     "escala": 100
+     "escala": 100,
+     "respaldo": true
     }
    ],
    "rango": [
@@ -9393,8 +9398,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "serie_autoservicios_mayoristas.xlsx#Cuadro 1.#5#indice de ventas totales a precios constantes"
+    },
+    {
      "fuente": "datosgob",
-     "id": "456.1_VENTAS_PREADA_0_M_44_40"
+     "id": "456.1_VENTAS_PREADA_0_M_44_40",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -9514,8 +9524,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "sh_compras_MM_AA.xls@3-1-36#CuadroWEB_1#5#indice de ventas totales a precios constantes"
+    },
+    {
      "fuente": "datosgob",
-     "id": "458.1_VENTAS_TOTADA_0_M_52_56"
+     "id": "458.1_VENTAS_TOTADA_0_M_52_56",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -9635,8 +9650,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "sh_issp_AAAA.xls#1#3#indice serie desestacionalizada"
+    },
+    {
      "fuente": "datosgob",
-     "id": "302.3_S_DESEST_NRAL_0_S_19"
+     "id": "302.3_S_DESEST_NRAL_0_S_19",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -9672,8 +9692,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "sh_issp_AAAA.xls#1#1#indice serie original"
+    },
+    {
      "fuente": "datosgob",
-     "id": "302.3_S_ORIGINALRAL_0_S_21"
+     "id": "302.3_S_ORIGINALRAL_0_S_21",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -12633,8 +12658,13 @@
    "f": "T",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "cin_TT_AAAA.xls@3-35-45#Cuadro 1|t#6#1. cuenta corriente"
+    },
+    {
      "fuente": "datosgob",
-     "id": "160.2_TL_CUENNTE_0_T_22"
+     "id": "160.2_TL_CUENNTE_0_T_22",
+     "respaldo": true
     }
    ],
    "tipo": "flujo",
@@ -12670,8 +12700,13 @@
    "f": "T",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "cin_TT_AAAA.xls@3-35-45#Cuadro 1|t#8#1.a.a bienes"
+    },
+    {
      "fuente": "datosgob",
-     "id": "160.2_CTA_CORNES_0_T_46"
+     "id": "160.2_CTA_CORNES_0_T_46",
+     "respaldo": true
     }
    ],
    "tipo": "flujo",
@@ -12707,8 +12742,13 @@
    "f": "T",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "cin_TT_AAAA.xls@3-35-45#Cuadro 1|t#11#1.a.b servicios"
+    },
+    {
      "fuente": "datosgob",
-     "id": "160.2_CTA_CORIOS_0_T_49"
+     "id": "160.2_CTA_CORIOS_0_T_49",
+     "respaldo": true
     }
    ],
    "tipo": "flujo",
@@ -12744,8 +12784,13 @@
    "f": "T",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "cin_TT_AAAA.xls@3-35-45#Cuadro 1|t#37#3. cuenta financiera"
+    },
+    {
      "fuente": "datosgob",
-     "id": "160.2_TL_CUENERA_0_T_23"
+     "id": "160.2_TL_CUENERA_0_T_23",
+     "respaldo": true
     }
    ],
    "tipo": "flujo",
@@ -12781,8 +12826,13 @@
    "f": "T",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "cin_TT_AAAA.xls@3-35-45#Cuadro 1|t#38#3.1 inversion directa"
+    },
+    {
      "fuente": "datosgob",
-     "id": "160.2_CTA_FINCTA_0_T_41"
+     "id": "160.2_CTA_FINCTA_0_T_41",
+     "respaldo": true
     }
    ],
    "tipo": "flujo",
@@ -12818,8 +12868,13 @@
    "f": "T",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "cin_TT_AAAA.xls@3-35-45#Cuadro 1|t#41#3.2 inversion de cartera"
+    },
+    {
      "fuente": "datosgob",
-     "id": "160.2_CTA_FINERA_0_T_41"
+     "id": "160.2_CTA_FINERA_0_T_41",
+     "respaldo": true
     }
    ],
    "tipo": "flujo",
@@ -12855,8 +12910,13 @@
    "f": "T",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "cin_TT_AAAA.xls@3-35-45#Cuadro 1|t#50#3.5 activos de reserva"
+    },
+    {
      "fuente": "datosgob",
-     "id": "160.2_AVOS_RERVA_0_T_15"
+     "id": "160.2_AVOS_RERVA_0_T_15",
+     "respaldo": true
     }
    ],
    "tipo": "flujo",
@@ -12892,8 +12952,13 @@
    "f": "T",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "cin_TT_AAAA.xls@3-35-45#Cuadro 14|t#415#errores y omisiones netos"
+    },
+    {
      "fuente": "datosgob",
-     "id": "160.2_ERES_OMTOS_0_T_23"
+     "id": "160.2_ERES_OMTOS_0_T_23",
+     "respaldo": true
     }
    ],
    "tipo": "flujo",
@@ -13592,8 +13657,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "trabajo",
+     "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.2#4#chaco"
+    },
+    {
      "fuente": "datosgob",
-     "id": "154.2_COACO_S_0_0_5"
+     "id": "154.2_COACO_S_0_0_5",
+     "respaldo": true
     }
    ],
    "tipo": "stock",
@@ -13926,8 +13996,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "trabajo",
+     "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.2#12#la rioja"
+    },
+    {
      "fuente": "datosgob",
-     "id": "154.2_LIOJAOJA_S_0_0_8"
+     "id": "154.2_LIOJAOJA_S_0_0_8",
+     "respaldo": true
     }
    ],
    "tipo": "stock",
@@ -14936,8 +15011,14 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "trabajo",
+     "id": "https://www.argentina.gob.ar/trabajo/seguridadsocial/ripte#html_0#1#monto (en pesos)",
+     "historia_corta": true
+    },
+    {
      "fuente": "datosgob",
-     "id": "158.1_REPTE_0_0_5"
+     "id": "158.1_REPTE_0_0_5",
+     "respaldo": true
     }
    ],
    "tipo": "precio",

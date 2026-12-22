@@ -466,6 +466,26 @@ def combinar(cat, partes):
     emp = cat.get("empalme", {})
     nmin, tol = emp.get("solapamiento_min", 3), emp.get("tolerancia", 0.01)
     respaldos = {f"{s['fuente']}:{s['id']}" for s in cat.get("fuentes", []) if s.get("respaldo")}
+    principal = (cat.get("fuentes") or [{}])[0]
+    if principal.get("historia_corta") and partes[0][0] == f"{principal['fuente']}:{principal['id']}":
+        # v32: la principal publica solo los meses recientes (por ejemplo, una tabla web): manda en lo que cubre y la historia
+        # anterior sale de las demás fuentes. El empalme se controla en la superposición sin los últimos 3 períodos, donde la
+        # principal puede corregir datos provisorios o errores de la otra fuente.
+        for fuente, extra in partes[1:]:
+            if not extra or not base:
+                continue
+            comunes = sorted(t for t in extra if t in base)
+            control = comunes[:-3] if len(comunes) > nmin + 3 else comunes
+            if len(control) < nmin:
+                raise ValueError(f"empalme con {fuente} rechazado: {len(control)} períodos en común para controlar (se exigen {nmin})")
+            rel = [(extra[t] - base[t]) / max(1.0, abs(base[t])) for t in control]
+            if max(abs(r) for r in rel) > tol or abs(sum(rel) / len(rel)) > tol / 2:
+                raise ValueError(f"empalme con {fuente} rechazado: diferencias en los períodos comunes de hasta {max(abs(r) for r in rel):.2%} (tolerancia {tol:.2%})")
+            primero = min(base)
+            for t, v in extra.items():
+                if t < primero:
+                    base[t] = v; origen[t] = fuente
+        return base, origen
     for fuente, extra in partes[1:]:
         if not extra or not base:
             continue

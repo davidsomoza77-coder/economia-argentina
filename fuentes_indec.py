@@ -199,6 +199,22 @@ def nombre_real(archivo, hoy=None):
         y, m = hall[-1]
         _NOMBRES[archivo] = PAGINAS[pagina][1] + nombre.replace("AAMM", f"{y:02d}{m:02d}")
         return _NOMBRES[archivo]
+    if "TT_AAAA" in archivo:  # trimestre en números romanos y año: cin_II_2026.xls (cuentas internacionales)
+        if archivo in _NOMBRES:
+            return _NOMBRES[archivo]
+        base, _, tema = archivo.partition("@")
+        if not tema or DESCARGAR is None:
+            raise FormatoIndec(f"{archivo}: falta el tema del INDEC o la función de descarga para resolver el nombre")
+        html = (DESCARGAR(NIVEL4.format(tema=tema.replace("-", "/"))) or b"").decode("utf-8", "replace")
+        carpeta, _, nombre = base.rpartition("/")
+        patron = re.escape(nombre).replace("TT_AAAA", r"(IV|I{1,3})_(\d{4})")
+        rom = {"I": 1, "II": 2, "III": 3, "IV": 4}
+        hall = sorted({(int(y), rom[t]) for t, y in re.findall(patron, html)})
+        if not hall:
+            raise FormatoIndec(f"{archivo}: la página del tema {tema} no lista un archivo con ese nombre")
+        y, t = hall[-1]
+        _NOMBRES[archivo] = (carpeta + "/" if carpeta else "") + nombre.replace("TT_AAAA", f"{['I', 'II', 'III', 'IV'][t - 1]}_{y}")
+        return _NOMBRES[archivo]
     if "MM_AA" in archivo:
         if archivo in _NOMBRES:
             return _NOMBRES[archivo]

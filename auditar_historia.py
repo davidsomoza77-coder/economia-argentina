@@ -52,7 +52,12 @@ def obs_planilla(b, archivo, hoja, col):
     trimestre por su nombre (o una celda fecha). Los trimestres van al primer mes del trimestre."""
     import datetime as _dt, re as _re, unicodedata as _u
     nombre = archivo.rsplit("/", 1)[-1].lower()
-    if nombre.endswith(".csv"):
+    if hoja.startswith("html_"):  # tabla de una página web: se relee con pandas.read_html, sin el lector del actualizador
+        tablas = pd.read_html(io.StringIO(b.decode("utf-8", "replace")))
+        x = tablas[int(hoja[5:])]
+        t = pd.DataFrame([[str(c) for c in x.columns]] + x.astype(object).values.tolist())
+        t.columns = range(t.shape[1])
+    elif nombre.endswith(".csv"):
         t = None
         for enc in ("utf-8-sig", "latin1"):
             for sep in (";", ","):
@@ -83,6 +88,9 @@ def obs_planilla(b, archivo, hoja, col):
                 anio = int(m4.group(0))
             if _re.fullmatch(r"(19|20)\d\d-\d\d(-\d\d.*)?", c):
                 fecha = c[:7]; break
+            mt = _re.fullmatch(r"((?:19|20)\d\d)\s*t([1-4])\*?", c)
+            if mt:
+                fecha = f"{mt.group(1)}-{3 * int(mt.group(2)) - 2:02d}"; break
             md = _re.fullmatch(r"(\d{1,2})/(\d{1,2})/((?:19|20)\d\d)", c)
             if md:
                 fecha = f"{md.group(3)}-{int(md.group(2)):02d}"; break
@@ -98,7 +106,12 @@ def obs_planilla(b, archivo, hoja, col):
             continue
         v = t.iat[i, col]
         try:
-            x = float(str(v).replace(",", ".")) if not isinstance(v, (int, float)) else float(v)
+            if isinstance(v, (int, float)):
+                x = float(v)
+            else:
+                tv = str(v).replace("$", "").replace("\xa0", "").strip()
+                tv = tv.replace(".", "").replace(",", ".") if _re.fullmatch(r"-?[\d.]+,\d+", tv) else tv.replace(",", ".")
+                x = float(tv)
         except ValueError:
             continue
         if x == x:

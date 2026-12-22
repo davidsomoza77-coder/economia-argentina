@@ -24,8 +24,25 @@ def norm(s):
     return re.sub(r"\s+", " ", s).strip()
 
 
+def _html(body):
+    """Tablas de una página HTML, con su fila de títulos como primera fila (la misma grilla que una planilla)."""
+    texto = body.decode("utf-8", "replace")
+    out = {}
+    for i, t in enumerate(pd.read_html(io.StringIO(texto))):
+        enc = [" | ".join(str(x) for x in c) if isinstance(c, tuple) else str(c) for c in t.columns]
+        out[f"html_{i}"] = pd.DataFrame([enc] + t.astype(object).values.tolist())
+    return out
+
+
+def es_html(body):
+    cabeza = body[:2000].lstrip().lower()
+    return cabeza.startswith((b"<!doctype html", b"<html")) or b"<table" in body[:200000].lower() and not body.startswith(b"PK")
+
+
 def hojas(body, nombre):
     n = nombre.lower()
+    if n.endswith((".html", ".htm")) or es_html(body):
+        return _html(body)
     if n.endswith(".csv"):
         for enc in ("utf-8-sig", "latin1"):
             for sep in (";", ","):
@@ -81,6 +98,9 @@ def _fecha_celda(v):
     m = re.fullmatch(r"(\d{4})-(\d{2})(?:-\d{2})?(?: 00:00:00)?", t)
     if m:
         return f"{m.group(1)}-{m.group(2)}", "M"
+    m = re.fullmatch(r"(\d{4})\s*t([1-4])\*?", t)  # 2006T1
+    if m:
+        return f"{m.group(1)}-{3 * int(m.group(2)) - 2:02d}", "T"
     m = re.fullmatch(r"(\d{1,2})/(\d{1,2})/(\d{4})(?: 00:00(?::00)?)?", t)  # d/m/aaaa
     if m and 1 <= int(m.group(2)) <= 12:
         return f"{m.group(3)}-{int(m.group(2)):02d}", "M"
@@ -100,7 +120,7 @@ def _num(v):
         return None
     if isinstance(v, (int, float)):
         return None if pd.isna(v) else float(v)
-    t = str(v).strip().replace("\u2212", "-")
+    t = str(v).strip().replace("\u2212", "-").replace("$", "").replace("\xa0", " ").strip()
     if not t or t in ("-", "///", "s/d", "...", "x"):
         return None
     t = t.replace(".", "").replace(",", ".") if re.fullmatch(r"-?[\d.]+,\d+", t) else t
@@ -207,10 +227,12 @@ def extraer(body, nombre, hoja, col, encabezado=None):
     raise FormatoPlanilla(f"{nombre}: no se encontró la columna {col} de «{hoja}»")
 
 
-def emparejar(cols, actuales, minimo=6, tol=0.005, excepciones=0):
+def emparejar(cols, actuales, minimo=6, tol=0.005, excepciones=0, provisorios=0, tol_provisorios=0.03):
     """{clave: (AAAA-MM→valor)} actuales → {clave: mejor columna} si coincide en ≥ minimo períodos con error relativo máximo ≤ tol.
     excepciones: cantidad de períodos sueltos que pueden diferir más (revisiones puntuales), solo con 50 o más períodos comunes;
-    se informan en «excepciones» para que la decisión quede a la vista."""
+    se informan en «excepciones» para que la decisión quede a la vista.
+    provisorios: los últimos N períodos publicados pueden diferir hasta tol_provisorios (datos provisorios que el organismo
+    revisa); se informan en «revisados»."""
     res = {}
     for k, s in actuales.items():
         mejor = None
@@ -218,15 +240,18 @@ def emparejar(cols, actuales, minimo=6, tol=0.005, excepciones=0):
             comunes = [p for p in s if p in c["serie"] and s[p]]
             if len(comunes) < minimo:
                 continue
+            ultimos = set(sorted(s)[-provisorios:]) if provisorios else set()
             errs = sorted(((abs(c["serie"][p] / s[p] - 1), p) for p in comunes), reverse=True)
+            revisados = [p for e, p in errs if e > tol and p in ultimos and e <= tol_provisorios]
+            errs = [(e, p) for e, p in errs if p not in revisados]
             fuera = [p for e, p in errs if e > tol]
             if len(fuera) > (excepciones if len(comunes) >= 50 else 0):
                 continue
-            err = max(e for e, p in errs if p not in fuera)
+            err = max([e for e, p in errs if p not in fuera] or [0])
             if mejor is None or (len(comunes) - len(fuera), -err) > (mejor[1] - len(mejor[3]), -mejor[2]):
-                mejor = (c, len(comunes), err, fuera)
+                mejor = (c, len(comunes), err, fuera, revisados)
         if mejor:
-            c, n, e, fuera = mejor
+            c, n, e, fuera, revisados = mejor
             ultimo = max(c["serie"]); res[k] = {"hoja": c["hoja"], "col": c["col"], "encabezado": c["encabezado"], "comunes": n, "error": e,
-                                                "ultimo_fuente": ultimo, "ultimo_actual": max(s), "excepciones": fuera}
+                                                "ultimo_fuente": ultimo, "ultimo_actual": max(s), "excepciones": fuera, "revisados": revisados}
     return res

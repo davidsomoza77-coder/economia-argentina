@@ -40,15 +40,13 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.ref || 'main' }}
-      - name: Puntero del release vigente (rama datos-crudos, solo releases/ACTUAL, que entra en el sello)
-        uses: actions/checkout@v4
-        with:
-          ref: datos-crudos
-          path: ramas/auditoria
-          sparse-checkout: releases/ACTUAL
-          sparse-checkout-cone-mode: false
-      - name: Enlazar releases
-        run: ln -sfn ramas/auditoria/releases releases
+      - name: Puntero del release vigente (releases/ACTUAL de la rama datos-crudos; entra en el sello)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p releases
+          gh api "repos/${{ github.repository }}/contents/releases/ACTUAL?ref=datos-crudos" -H "Accept: application/vnd.github.raw" > releases/ACTUAL
+          echo "release vigente: $(cat releases/ACTUAL)"
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"

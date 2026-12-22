@@ -43,22 +43,28 @@ def etiqueta(enc):
 def main():
     a = sys.argv[1:]
     escribir = "--escribir" in a; a = [x for x in a if x != "--escribir"]
+    prov = int(next((x.split("=", 1)[1] for x in a if x.startswith("--provisorios=")), "0")); a = [x for x in a if not x.startswith("--provisorios=")]
+    tol = float(next((x.split("=", 1)[1] for x in a if x.startswith("--tol=")), "0.005")); a = [x for x in a if not x.startswith("--tol=")]
     exc = int(next((x.split("=", 1)[1] for x in a if x.startswith("--excepciones=")), "0")); a = [x for x in a if not x.startswith("--excepciones=")]
+    extension = "--extension" in a; a = [x for x in a if x != "--extension"]
     fuente = next((x.split("=", 1)[1] for x in a if x.startswith("--fuente=")), "indec"); a = [x for x in a if not x.startswith("--fuente=")]
     archivo, muestra, prefijos = a[0], a[1], a[2].split(",")
     cols = P.columnas(Path(muestra).read_bytes(), Path(muestra).name.split("__")[-1])
     act = publicadas(prefijos)
-    E = P.emparejar(cols, act, excepciones=exc)
+    E = P.emparejar(cols, act, tol=tol, excepciones=exc, provisorios=prov)
     C = json.loads(Path("catalogo_series.json").read_text(encoding="utf-8"))
     hechas = []
     for k, r in sorted(E.items()):
         c = C["series"].get(k)
         if not c or c["fuentes"][0]["fuente"] in ("indec", "trabajo", "bcraplanilla"):
             continue
-        if r["ultimo_fuente"] < r["ultimo_actual"]:  # una hoja vieja o discontinuada no reemplaza a la fuente vigente
-            print(f"{k}: se descarta {r['hoja']}#{r['col']} porque termina en {r['ultimo_fuente']} (publicada hasta {r['ultimo_actual']})" + (f"; difieren más de 0,5% en: {', '.join(r['excepciones'])}" if r["excepciones"] else "")); continue
+        if r["ultimo_fuente"] < r["ultimo_actual"] or (extension and r["ultimo_fuente"] == r["ultimo_actual"]):  # una hoja vieja o discontinuada no reemplaza a la fuente vigente
+            print(f"{k}: se descarta {r['hoja']}#{r['col']} porque termina en {r['ultimo_fuente']} (publicada hasta {r['ultimo_actual']})" + (f"; difieren más de {tol:.1%} en: {', '.join(r['excepciones'])}" if r["excepciones"] else "") + (f"; provisorios revisados: {', '.join(r['revisados'])}" if r["revisados"] else "")); continue
         nueva = {"fuente": fuente, "id": f"{archivo}#{r['hoja']}#{r['col']}#{etiqueta(r['encabezado'])}"}
-        c["fuentes"] = [nueva] + [dict(f, respaldo=True) for f in c["fuentes"] if f.get("fuente") not in ("indec", "trabajo", "bcraplanilla")]
+        if extension:  # fuente con historia corta: la principal sigue igual y esta solo agrega los períodos recientes (con control de empalme)
+            c["fuentes"] = [f for f in c["fuentes"] if f.get("id") != nueva["id"]] + [nueva]
+        else:
+            c["fuentes"] = [nueva] + [dict(f, respaldo=True) for f in c["fuentes"] if f.get("fuente") not in ("indec", "trabajo", "bcraplanilla")]
         hechas.append(k)
         print(f"{k}: {nueva['id']}  ({r['comunes']} períodos, error {r['error']:.3%}; fuente hasta {r['ultimo_fuente']}, publicada hasta {r['ultimo_actual']})")
     print("sin pareja:", [k for k in act if k not in E])

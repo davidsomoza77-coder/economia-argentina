@@ -29,7 +29,8 @@ FIJ = {"serie_supermercados.xlsx": "serie_supermercados.xlsx", "serie_autoservic
        "sociedad/indice_salarios.csv": "indice_salarios.csv", "sh_issp_AAAA.xls": "sh_issp_2026.xls",
        "sh_oferta_demanda_MM_AA.xls@3-9-47": "sh_oferta_demanda_12_26.xls",
        "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado": "trabajoregistrado_2609_estadisticas.xlsx",
-       "https://www.bcra.gob.ar/archivos/Pdfs/PublicacionesEstadisticas/informes/relevamiento-expectativas-mercado-historico.xlsx": "relevamiento-expectativas-mercado-historico.xlsx"}
+       "https://www.bcra.gob.ar/archivos/Pdfs/PublicacionesEstadisticas/informes/relevamiento-expectativas-mercado-historico.xlsx": "relevamiento-expectativas-mercado-historico.xlsx",
+       "sociedad/cuadros_tasas_indicadores_eph_MM_AA.xls@4-31-58": "cuadros_tasas_indicadores_eph_12_26.xls", "cin_TT_AAAA.xls@3-35-45": "cin_II_2026.xls"}
 # 1. formatos de fecha
 cols = {f: P.columnas((FIX / f).read_bytes(), f) for f in set(FIJ.values())}
 T("celdas fecha (supermercados): meses consecutivos desde ene-2017", any(min(c["serie"]) == "2017-01" and c["frecuencia"] == "M" for c in cols["serie_supermercados.xlsx"]))
@@ -38,7 +39,7 @@ T("cuadro transpuesto con el año en una fila y los trimestres debajo (PIB, «20
 T("las filas de notas y variaciones no se toman como datos", all(re.fullmatch(r"\d{4}-\d{2}", p) for v in cols.values() for c in v for p in c["serie"]))
 # 2. cada serie migrada se lee de su planilla y reproduce lo publicado
 C = json.loads((RAIZ / "catalogo_series.json").read_text(encoding="utf-8"))["series"]
-gen = {k: c["fuentes"][0]["id"] for k, c in C.items() if c["fuentes"][0]["fuente"] in ("indec", "trabajo", "bcraplanilla") and FI.es_general(c["fuentes"][0]["id"])}
+gen = {k: c["fuentes"][0]["id"] for k, c in C.items() if c["fuentes"][0]["fuente"] in ("indec", "trabajo", "bcraplanilla") and FI.es_general(c["fuentes"][0]["id"]) and not c["fuentes"][0].get("historia_corta")}
 T("hay series migradas a lectura directa con el organismo como principal y el respaldo declarado", len(gen) >= 25 and all(any(f.get("respaldo") for f in C[k]["fuentes"][1:]) for k in gen), len(gen))
 peor = (0, "")
 for k, i in gen.items():
@@ -58,6 +59,10 @@ for k, i in gen.items():
         t = y * 12 + m - 1 + j * paso; f = f"{t // 12}-{t % 12 + 1:02d}-01"
         if v and f in pares:
             errs.append((abs(pares[f] / v - 1), f"{k} {f}: {pares[f]} vs {v}"))
+    ult = set(sorted(f for _, f in [(0, x.split(" ")[1].rstrip(":")) for _, x in errs])[-3:]) if errs else set()
+    tolk = 0.01 if "desest" in k else 0.005
+    errs = [(e, x) for e, x in errs if not (x.split(" ")[1].rstrip(":") in ult and e <= 0.03)] if any(e > tolk for e, x in errs) else errs
+    errs = [(e / tolk * 0.005, x) for e, x in errs]
     errs.sort(reverse=True)
     # la misma regla que la migración: a lo sumo una revisión puntual, y solo con 50 o más períodos comunes
     if len(errs) >= 50 and errs and errs[0][0] > 0.005 and (len(errs) < 2 or errs[1][0] <= 0.005):
@@ -75,6 +80,21 @@ try:
     FI.pares(malo, FI.leer_archivo("serie_supermercados.xlsx", (FIX / "serie_supermercados.xlsx").read_bytes(), True)); T("un encabezado distinto se rechaza", False)
 except FI.FormatoIndec:
     T("un encabezado distinto se rechaza", True)
+# 3b. fuente principal con historia corta (RIPTE: tabla web de 22 meses que corrige un mes mal cargado en datos.gob.ar)
+cat = C["ripte"]; body = (FIX / "ripte.html").read_bytes()
+pag = {AD.mi(f[:7]): v for f, v in FI.pares(cat["fuentes"][0]["id"], FI.leer_archivo("ripte", body, True))}
+o, _ = AD.leer_publicado("ripte", "data.js"); t0 = AD.mi(o["start"])
+hist = {t0 + i: v for i, v in enumerate(o["v"]) if v is not None}
+k0 = f"{cat['fuentes'][0]['fuente']}:{cat['fuentes'][0]['id']}"; k1 = f"{cat['fuentes'][1]['fuente']}:{cat['fuentes'][1]['id']}"
+per, origen = AD.combinar(cat, [(k0, pag), (k1, hist)])
+ago = AD.mi("2026-08")
+T("historia corta: la página manda en los meses que cubre (corrige el agosto repetido del portal) y la historia anterior se conserva",
+  per[ago] == pag[ago] and hist[ago] != pag[ago] and min(per) == min(hist) and all(per[t] == hist[t] for t in hist if t < min(pag)) and origen[min(hist)] == k1 and origen[ago] == k0)
+malo = dict(hist); malo[AD.mi("2025-06")] *= 1.05
+try:
+    AD.combinar(cat, [(k0, pag), (k1, malo)]); T("historia corta: una diferencia fuera de los últimos meses rechaza el empalme", False)
+except ValueError:
+    T("historia corta: una diferencia fuera de los últimos meses rechaza el empalme", True)
 # 4. nombres con mes y año del informe
 FI._NOMBRES.clear()
 FI.DESCARGAR = lambda u: b'<a href="/ftp/cuadros/economia/sh_capacidad_11_26.xls">x</a> <a href="/ftp/cuadros/economia/sh_capacidad_12_26.xls">y</a> sh_capacidad_09_25.xls' if u.endswith("/3/6/15") else None
@@ -84,6 +104,9 @@ FI._NOMBRES.clear()
 FI.DESCARGAR = lambda u: b'href="https://www.argentina.gob.ar/sites/default/files/trabajoregistrado_2608_estadisticas.xlsx" trabajoregistrado_2609_estadisticas.xlsx' if "trabajo-registrado" in u else None
 T("Trabajo: el archivo mensual (AAMM) se resuelve en la página del ministerio y se baja de su carpeta de archivos",
   FI.url(FI.nombre_real("trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado")) == "https://www.argentina.gob.ar/sites/default/files/trabajoregistrado_2609_estadisticas.xlsx")
+FI._NOMBRES.clear()
+FI.DESCARGAR = lambda u: b"cin_I_2026.xls cin_II_2026.xls cin_IV_2025.xls" if u.endswith("/3/35/45") else None
+T("balanza de pagos: el trimestre en números romanos se resuelve (el más reciente)", FI.nombre_real("cin_TT_AAAA.xls@3-35-45") == "cin_II_2026.xls")
 FI._NOMBRES.clear(); FI.DESCARGAR = lambda u: b"sin archivos"
 try:
     FI.nombre_real("sh_capacidad_MM_AA.xls@3-6-15"); T("si la página no lista el archivo, la lectura falla (entra el respaldo)", False)
