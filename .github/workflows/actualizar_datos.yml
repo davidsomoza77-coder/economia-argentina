@@ -86,6 +86,25 @@ jobs:
         if: steps.alc.outputs.alcance == 'macro'
         run: |
           set +e; python actualizar_cotizaciones.py; echo "codigo de cotizaciones: $?"
+      - name: Zips de la EPH (cache de descargas del INDEC)
+        if: steps.alc.outputs.alcance != 'mercado'
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/eph-zips
+          key: eph-zips-${{ hashFiles('herramientas/eph_fuentes.json') }}
+          restore-keys: eph-zips-
+      - name: EPH, trimestre nuevo e indicadores trimestrales (se recalculan solo si cambió el manifiesto)
+        id: eph
+        if: steps.alc.outputs.alcance != 'mercado'
+        run: |
+          set +e
+          python herramientas/eph_nuevo.py --cache "$RUNNER_TEMP/eph-zips"; n=$?
+          m=$(python -c "import hashlib;print(hashlib.sha256(open('herramientas/eph_fuentes.json','rb').read()).hexdigest())")
+          if ! grep -q "\"manifiesto\":\"$m\"" eph_indicadores.js; then
+            python motor/eph_indicadores.py --cache "$RUNNER_TEMP/eph-zips" --descargar && python pruebas_metodos/eph_indicadores_prueba.py; c=$?
+            if [ "$c" != "0" ]; then git checkout -- eph_indicadores.js herramientas/eph_fuentes.json; fi
+          else c=0; fi
+          echo "eph=$([ "$n$c" = "00" ] && echo 0 || echo 1)" >> "$GITHUB_OUTPUT"
       - name: Modelos ARIMA y SARIMA (0 éxito, 1 degradado con último válido, 2 fallo)
         id: arima
         run: |
@@ -121,7 +140,7 @@ jobs:
           git config user.name "actualizador"
           git config user.email "actualizador@users.noreply.github.com"
           if [ "$v" = "0" ]; then
-            git add -A data.js datos_meta.js catalogo.js manifiesto_datos.js mercado.js cotizaciones.js inventario_guia.md mapa_navegacion.md laboratorio_series.js cointegracion_resultados.js motor/validos motor/estado_laboratorio.json motor/estado_cointegracion.json manifiesto.json inventario.json inventario.md evidencia_corrida.json nativas releases crudos cuarentena registro_actualizaciones.jsonl revisiones.jsonl alertas.json
+            git add -A data.js datos_meta.js catalogo.js manifiesto_datos.js mercado.js cotizaciones.js eph_indicadores.js herramientas/eph_fuentes.json inventario_guia.md mapa_navegacion.md laboratorio_series.js cointegracion_resultados.js motor/validos motor/estado_laboratorio.json motor/estado_cointegracion.json manifiesto.json inventario.json inventario.md evidencia_corrida.json nativas releases crudos cuarentena registro_actualizaciones.jsonl revisiones.jsonl alertas.json
             git diff --cached --quiet || git commit -m "Datos: release $(cat releases/ACTUAL)"
             git push; p=$?
           else

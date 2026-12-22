@@ -171,7 +171,7 @@ import inventario as INV, tempfile as _tf  # noqa: E402
 inv = json.load(open(os.path.join(HERE, "inventario.json"), encoding="utf-8"))
 bloque = INV.texto_guia(inv)
 check("guía: el bloque generado usa los conteos del inventario (series de fuente, data.js y navegador)",
-      f"actualizador: {inv['series']['actualizador']}" in bloque and f"muestra {inv['series']['plataforma_con_datos']} series" in bloque and inv["release_datos"] in bloque, bloque[:300])
+      f"actualizador: {inv['series']['actualizador']}" in bloque and (f"muestra {inv['series']['plataforma_con_datos']} series" in bloque or f"muestra {inv['series']['plataforma_con_datos']:,} series".replace(",", ".") in bloque) and inv["release_datos"] in bloque, bloque[:300])
 d = _tf.mkdtemp(); g = os.path.join(d, "guia.md")
 open(g, "w", encoding="utf-8").write("## X\n\n### Mapa de navegación\n\n" + INV.texto_mapa() + "\n### Inventario del release\n\nTexto.\n\n" + bloque.replace("_", "\\_") + "\n### Versión siguiente\n")
 check("guía: una guía con el bloque generado (con escapes de Markdown) verifica", INV.verificar_guia(g, inv) == [], INV.verificar_guia(g, inv))

@@ -134,6 +134,9 @@ const HIST = {}; A.HIST = HIST;
    cambia). Se puede apagar con la casilla «Con historia empalmada». */
 const HPEND = {};
 A.historiaLarga = k => {
+  // trimestres anteriores a la malla que ya vienen con la serie (indicadores EPH desde 2T2016)
+  if (S[k] && S[k].previas && !S[k].hist) { const p = S[k].previas; window.ECO_MALLA.extender(SR, Math.min(...p.map(x => x[0])) - 2); let n = 0; p.forEach(([t, x]) => { const i = SR.idx.indexOf(t); if (i >= 0 && S[k].v[i] == null) { S[k].v[i] = x; n++; } });
+    S[k].hist = { id: k, desde: Math.min(...p.map(x => x[0])), hasta: Math.max(...p.map(x => x[0])), agregados: n, nota: "Incluye los trimestres desde " + E.labQ(Math.min(...p.map(x => x[0]))) + "." }; return Promise.resolve(S[k].hist); }
   if (!HIST[k] || !S[k] || S[k].hist) return Promise.resolve(S[k] && S[k].hist || null);
   if (!HPEND[k]) HPEND[k] = A.masivo.api.serie(HIST[k].id).then(z => { const r = window.ECO_MALLA.completarHistoria(SR, k, z); delete S[k].histError; return r; })
     .catch(e => { S[k].histError = e.message; return null; });
@@ -142,7 +145,7 @@ A.historiaLarga = k => {
 // Econometría: la historia empalmada de Y y de las X elegidas, a pedido; el rango se abre hasta el primer mes común
 if ($("tsHist")) $("tsHist").addEventListener("click", async () => {
   const ks = [$("tsY").value, ...[...$("tsX").querySelectorAll("input:checked")].map(i => i.value)].filter(k => S[k]), nota = $("tsHistNota");
-  const con = ks.filter(k => HIST[k]); if (!con.length) { nota.textContent = "Ninguna de las series elegidas tiene serie empalmada."; return; }
+  const con = ks.filter(k => HIST[k] || S[k].previas); if (!con.length) { nota.textContent = "Ninguna de las series elegidas tiene serie empalmada."; return; }
   nota.textContent = "Cargando…"; await Promise.all(con.map(A.historiaLarga));
   const ok = con.filter(k => S[k].hist), mal = con.filter(k => !S[k].hist);
   const ini = ks.map(k => SR.idx[S[k].v.findIndex(v => v != null)]).filter(Number.isFinite), t0 = Math.max(...ini);
@@ -227,13 +230,13 @@ function fuenteDe(r) {
   if (r.fx) return "Mi fórmula";
   return r.derivada ? "Cálculo propio" + (f ? " sobre " + f : "") : f || "–";
 }
-const TRCORTO = { niv: "Nivel", vp: "Var. % período", vi: "Var. % interanual", b100: "Índice = 100", log: "Logaritmo", dif: "Diferencia", pm3: "Prom. móvil 3", pm12: "Prom. móvil 12", sm12: "Suma móvil 12" };
+const TRCORTO = { niv: "Nivel", vp: "Var. % período", vi: "Var. % interanual", real: "Real (descontada la inflación)", realvi: "Var. % interanual real", b100: "Índice = 100", log: "Logaritmo", dif: "Diferencia", pm3: "Prom. móvil 3", pm12: "Prom. móvil 12", sm12: "Suma móvil 12" };
 // Revisión 15 (165): la unidad resultante distingue el horizonte de las variaciones (contra el período anterior o interanual), así
 // dos porcentajes de distinta naturaleza no comparten eje.
 // una serie en «%» declara su horizonte (mensual, interanual o anual) según su definición, para no mezclar tasas de distinta naturaleza
 const uBase = k => { const u = S[k].u || "", n = S[k].n || ""; if (u !== "%") return u; return "%" + (/interanual/i.test(n) ? " interanual" : /mensual/i.test(n) ? " mensual" : /trimestral|trimestre/i.test(n) ? " trimestral" : /anual|TNA|TEA/i.test(n) ? " anual" : ""); };
-const unidadTr = (k, tr) => tr === "vp" ? "% contra el período anterior" : tr === "vi" ? "% interanual" : tr === "b100" ? "índice" : tr === "log" ? "logaritmo" : tr === "sm12" ? uBase(k) + ", suma de 12 meses" : tr === "dif" ? uBase(k) + ", diferencia" : uBase(k);
-const esTasa = (k, tr) => tr === "vp" || tr === "vi" || (tr !== "b100" && tr !== "log" && /%|pp|pb/.test(S[k].u || ""));
+const unidadTr = (k, tr) => tr === "real" ? uBase(k).replace(/corrientes?/i, "").replace(/\s+/g, " ").trim() + ", pesos constantes" : tr === "realvi" ? "% interanual real" : tr === "vp" ? "% contra el período anterior" : tr === "vi" ? "% interanual" : tr === "b100" ? "índice" : tr === "log" ? "logaritmo" : tr === "sm12" ? uBase(k) + ", suma de 12 meses" : tr === "dif" ? uBase(k) + ", diferencia" : uBase(k);
+const esTasa = (k, tr) => tr === "vp" || tr === "vi" || tr === "realvi" || (tr !== "b100" && tr !== "log" && /%|pp|pb/.test(S[k].u || ""));
 function pintarSel() {
   $("xpSel").innerHTML = sel.length ? sel.map((k, i) => `<div class="xr" data-k="${esc(k)}"><span class="sw" style="background:${PAL[i % PAL.length]}"></span><b title="${esc(S[k].n)}">${esc(S[k].n)}</b>
     <select data-tr aria-label="Transformación de ${esc(S[k].n)}">${Object.entries(TRCORTO).map(([v, t]) => `<option value="${v}"${trDe(k) === v ? " selected" : ""}>${t}</option>`).join("")}</select>
@@ -244,7 +247,7 @@ function pintarSel() {
 let paneles = [];
 function comparar() {
   const fqSel = $("xpFq").value; pintarSel();
-  if (!$("xpHist") || $("xpHist").checked) { const pend = sel.filter(k => HIST[k] && !S[k].hist && !S[k].histError); if (pend.length) Promise.all(pend.map(A.historiaLarga)).then(r => { if (r.some(Boolean)) comparar(); }); }
+  if (!$("xpHist") || $("xpHist").checked) { const pend = [...new Set(sel.concat(sel.some(k => /^real/.test(trDe(k))) ? ["ipc"] : []))].filter(k => (HIST[k] || (S[k] && S[k].previas)) && S[k] && !S[k].hist && !S[k].histError); if (pend.length) Promise.all(pend.map(A.historiaLarga)).then(r => { if (r.some(Boolean)) comparar(); }); }
   const borrar = id => { if (A.CH[id]) { A.CH[id].destroy(); delete A.CH[id]; } };
   const borrarExtra = () => { Object.keys(A.CH).filter(id => /^xpChart\d+$/.test(id)).forEach(borrar); $("xpPaneles").innerHTML = ""; };
   if (!sel.length) { if ($("xpAvisoFrec")) $("xpAvisoFrec").hidden = true; borrar("xpChart"); borrarExtra(); paneles = []; $("xpNota").textContent = ""; $("xpCor").innerHTML = '<p class="note">Elegí al menos dos series con período común.</p>'; $("xpDatos").tHead.innerHTML = ""; $("xpDatos").tBodies[0].innerHTML = ""; $("xpMet").innerHTML = ""; return null; }
@@ -278,7 +281,9 @@ function comparar() {
   const reglas = fq === "T" ? sel.map((k, j) => `${j + 1}. ${S[k].n}: ${z.reglas[j]}`).join("; ") + ". " : "";
   // v32: aviso breve, a la vista, cuando alguna serie elegida fue convertida de frecuencia
   { const av = sel.filter(k => S[k] && S[k].nota && /^Frecuencia convertida/.test(S[k].nota)).map(k => S[k].n + ": " + S[k].nota)
-      .concat(sel.filter(k => S[k] && S[k].hist && S[k].hist.agregados).map(k => S[k].n + ": " + S[k].hist.nota)), e = $("xpAvisoFrec"); if (e) { e.hidden = !av.length; e.textContent = av.join(" "); } }
+      .concat(sel.filter(k => S[k] && S[k].hist && S[k].hist.agregados && !S[k].previas).map(k => S[k].n + ": " + S[k].hist.nota))
+      .concat(z.deflactor != null ? ["Series reales: descontada la inflación con el IPC, en pesos de " + (fq === "T" ? E.labQ(z.deflactor) : E.lab(z.deflactor)) + (S.ipc && S.ipc.hist ? " (IPC con historia empalmada)." : ".")] : [])
+      .concat(sel.filter(k => S[k] && S[k].ephN && S[k].ephN.some(n => n > 0 && n < 200)).map(k => S[k].n + ": algún trimestre tiene menos de 200 casos en la muestra; el dato es poco preciso.")), e = $("xpAvisoFrec"); if (e) { e.hidden = !av.length; e.textContent = av.join(" "); } }
   $("xpNota").textContent = (fq === "T" && fqSel === "M" ? "Hay series trimestrales: todo se muestra trimestral (las trimestrales no se desagregan ni se inventan meses intermedios). " : "") + (fq === "T" ? "Cómo se pasa cada serie a trimestral: " + reglas + "Un trimestre con algún mes faltante queda vacío. " : "")
     + "Cada serie se lleva primero a la frecuencia común y después se transforma, una sola vez. "
     + (fq === "T" && trs.some(t => t === "vp" || t === "dif") ? "La variación se calcula contra el trimestre anterior. " : "")

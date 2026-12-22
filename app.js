@@ -1,6 +1,6 @@
 {
 const E = window.ECO, D = window.ECO_DATA, SR = E.buildSeries(D);
-const EPH_AG = E.registrarEPH(SR, window.EPH_SERIES);
+const EPH_AG = [...new Set(E.registrarEPHInd(SR, window.ECO_EPH_IND).concat(E.registrarEPH(SR, window.EPH_SERIES)))];
 const $ = id => document.getElementById(id);
 const nf = (v, d = 1) => v == null || !isFinite(v) ? "–" : Number(v).toLocaleString("es-AR", { minimumFractionDigits: d, maximumFractionDigits: d });
 const sg = (v, d = 1) => (v > 0 ? "+" : "") + nf(v, d);

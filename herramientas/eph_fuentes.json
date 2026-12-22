@@ -1,0 +1,170 @@
+{
+ "version": 1,
+ "descripcion": "Zips oficiales de la EPH (usuarios) por trimestre, con su huella sha256. Los 32 primeros coinciden con la auditoría de eph_historica_aprobada.json; los demás se verificaron al incorporarlos.",
+ "archivos": {
+  "2016T2": {
+   "url": "https://www.indec.gob.ar/ftp/cuadros/menusuperior/eph/EPH_usu_2doTrim_2016_txt.zip",
+   "sha256_zip": "3fba3f33fa1e59fe98d638a05bfbc1f4b91bdc6c985609cc01c499ec327ec3b6"
+  },
+  "2016T3": {
+   "url": "https://www.indec.gob.ar/ftp/cuadros/menusuperior/eph/EPH_usu_3erTrim_2016_txt.zip",
+   "sha256_zip": "bed8d2285508a1c29fcd13defb3cdeecd52324a4bb17a18e337d00f37bc54b0a"
+  },
+  "2016T4": {
+   "url": "https://www.indec.gob.ar/ftp/cuadros/menusuperior/eph/EPH_usu_4toTrim_2016_txt.zip",
+   "sha256_zip": "9a721a91b01a42bfb6a8bb623f0f41653486f21be577d747d92eb4f0658c715e"
+  },
+  "2017T1": {
+   "url": "https://www.indec.gob.ar/ftp/cuadros/menusuperior/eph/EPH_usu_1er_Trim_2017_txt.zip",
+   "sha256_zip": "03a73372aa0d3372f560501c6b77cd18df481e51cfaddd252eda51b3e0a8172b"
+  },
+  "2017T2": {
+   "url": "https://www.indec.gob.ar/ftp/cuadros/menusuperior/eph/EPH_usu_2_Trim_2017_txt.zip",
+   "sha256_zip": "0b844fb14c06ed328999d57cf0c273061d6402771fbd7419b2c8659ce8b3b31b"
+  },
+  "2017T3": {
+   "url": "https://www.indec.gob.ar/ftp/cuadros/menusuperior/eph/EPH_usu_3_Trim_2017_txt.zip",
+   "sha256_zip": "a08d9911c2e85a9ea240c64c2471c2fdcaeab5be3be5222d232fc05dc4668e19"
+  },
+  "2017T4": {
+   "url": "https://www.indec.gob.ar/ftp/cuadros/menusuperior/eph/EPH_usu_4_Trim_2017_txt.zip",
+   "sha256_zip": "bedad5f49933b4d0d88c47dbeab113844b0c7ed11bef77987bd9ee4767bf70d9"
+  },
+  "2018T1": {
+   "url": "https://www.indec.gob.ar/ftp/cuadros/menusuperior/eph/EPH_usu_1_Trim_2018_txt.zip",
+   "sha256_zip": "cfb96074a6976bcc011df87a922e87c9ae581d1f31dc003abab383db6968e6fa"
+  },
+  "2018T2": {
+   "url": "https://www.indec.gob.ar/ftp/cuadros/menusuperior/eph/EPH_usu_2_Trim_2018_txt.zip",
+   "sha256_zip": "c3aebd1c8d68167fe4bd800ee332458626bcc56a026387bf0ba9ac09f7177463"
+  },
+  "2018T3": {
+   "url": "https://www.indec.gob.ar/ftp/cuadros/menusuperior/eph/EPH_usu_3_Trim_2018_txt.zip",
+   "sha256_zip": "8354432b1a3280cffb8e38eb6574a55750641b76b35d2b1021425d0c6a7d7d5b"
+  },
+  "2018T4": {
+   "url": "https://www.indec.gob.ar/ftp/cuadros/menusuperior/eph/EPH_usu_4_Trim_2018_txt.zip",
+   "sha256_zip": "795ef4f0b4d0725dc9ef4739dbf96fd7df07b8b4db9c532f23e3d22230b4baae"
+  },
+  "2019T1": {
+   "url": "https://www.indec.gob.ar/ftp/cuadros/menusuperior/eph/EPH_usu_1_Trim_2019_txt.zip",
+   "sha256_zip": "d48e6c448d21ae6a19e784e4fbcbc04a4dd3f7b1e6b9191a67fe564dea9c1984"
+  },
+  "2019T2": {
+   "url": "https://www.indec.gob.ar/ftp/cuadros/menusuperior/eph/EPH_usu_2_Trim_2019_txt.zip",
+   "sha256_zip": "ad2406f8fa8def5ab261127b224f50a4c3bdf2feca2af4fcc1499a90dd44f240"
+  },
+  "2019T3": {
+   "url": "https://www.indec.gob.ar/ftp/cuadros/menusuperior/eph/EPH_usu_3_Trim_2019_txt.zip",
+   "sha256_zip": "e9798c1677b09125f4ab95f9a2c71d9f1889400546b3cf9554493602dfbf564e"
+  },
+  "2019T4": {
+   "url": "https://www.indec.gob.ar/ftp/cuadros/menusuperior/eph/EPH_usu_4_Trim_2019_txt.zip",
+   "sha256_zip": "b855792c3001727ac603b1c53586ff871c50a6bac2100b850028a8e5fc4c0289"
+  },
+  "2020T1": {
+   "url": "https://www.indec.gob.ar/ftp/cuadros/menusuperior/eph/EPH_usu_1_Trim_2020_txt.zip",
+   "sha256_zip": "6add1735bd698b4e9a3ee74d34519b284776c7cf79575250f88f15a1e3e2397d"
+  },
+  "2020T2": {
+   "url": "https://www.indec.gob.ar/ftp/cuadros/menusuperior/eph/EPH_usu_2_Trim_2020_txt.zip",
+   "sha256_zip": "020f8864d1c85dd980c71b9e59cb3c1c0fd45840f18a88db165b6d131ff44cf4"
+  },
+  "2020T3": {
+   "url": "https://www.indec.gob.ar/ftp/cuadros/menusuperior/eph/EPH_usu_3_Trim_2020_txt.zip",
+   "sha256_zip": "e3fb9052df8145738c7cfcbabcbe64aef4860bcb6dddc955f8bd85339c95e6e7"
+  },
+  "2020T4": {
+   "url": "https://www.indec.gob.ar/ftp/cuadros/menusuperior/eph/EPH_usu_4_Trim_2020_txt.zip",
+   "sha256_zip": "7d24ef255d1ee3b052ec4edc215a0bc78edc958aedfb639ea882777c472eefdf"
+  },
+  "2021T1": {
+   "url": "https://www.indec.gob.ar/ftp/cuadros/menusuperior/eph/EPH_usu_1_Trim_2021_txt.zip",
+   "sha256_zip": "6ecf5826c3c9440cff179d7bd15616ea78c26df8038ab68899052f57d5de2502"
+  },
+  "2021T2": {
+   "url": "https://www.indec.gob.ar/ftp/cuadros/menusuperior/eph/EPH_usu_2_Trim_2021_txt.zip",
+   "sha256_zip": "93eb998e2139f5e875778aa7c04520c826ad587b60d6d03aab0c7d0cacbd94c5"
+  },
+  "2021T3": {
+   "url": "https://www.indec.gob.ar/ftp/cuadros/menusuperior/eph/EPH_usu_3_Trim_2021_txt.zip",
+   "sha256_zip": "c2032960feb2da53d2ade5cf02ef6320e7e6b8de13df826b6dd7526828f4df93"
+  },
+  "2021T4": {
+   "url": "https://www.indec.gob.ar/ftp/cuadros/menusuperior/eph/EPH_usu_4_Trim_2021_txt.zip",
+   "sha256_zip": "46b1b788740264ae8251a963dc6b327777580a1ecc65751162536c45c4785080"
+  },
+  "2022T1": {
+   "url": "https://www.indec.gob.ar/ftp/cuadros/menusuperior/eph/EPH_usu_1_Trim_2022_txt.zip",
+   "sha256_zip": "5bb61cabe45a972b708609865bd1592e66fad3b421e98e5ee467f5a50aa4f2f1"
+  },
+  "2022T2": {
+   "url": "https://www.indec.gob.ar/ftp/cuadros/menusuperior/eph/EPH_usu_2_Trim_2022_txt.zip",
+   "sha256_zip": "02dc0cd270f77efd05fc645c65ec0f31fe583d152abf210e7de1293ab1ec47b6"
+  },
+  "2022T3": {
+   "url": "https://www.indec.gob.ar/ftp/cuadros/menusuperior/eph/EPH_usu_3_Trim_2022_txt.zip",
+   "sha256_zip": "a959c28ccc20e2fd28373578a056580459a4bed13fac98e5a84c408f71d39e17"
+  },
+  "2022T4": {
+   "url": "https://www.indec.gob.ar/ftp/cuadros/menusuperior/eph/EPH_usu_4_Trim_2022_txt.zip",
+   "sha256_zip": "4b5433057710df970764d107f80832a24a7d2e29fdd3c0db0a74bda7757134bf"
+  },
+  "2023T1": {
+   "url": "https://www.indec.gob.ar/ftp/cuadros/menusuperior/eph/EPH_usu_1_Trim_2023_txt.zip",
+   "sha256_zip": "a87097abe8abfb33d2aada09b27fdcb422606f5d84019c946b6496744526b924"
+  },
+  "2023T2": {
+   "url": "https://www.indec.gob.ar/ftp/cuadros/menusuperior/eph/EPH_usu_2_Trim_2023_txt.zip",
+   "sha256_zip": "868f6bd08b9dfe778673037c3f6c66508d2a36409ecaa29b38725e157f4a4d0e"
+  },
+  "2023T3": {
+   "url": "https://www.indec.gob.ar/ftp/cuadros/menusuperior/eph/EPH_usu_3_Trim_2023_txt.zip",
+   "sha256_zip": "b278eae36817302937f9422adbb260ab3007ec5f6227aaa5ee0706cd14926bd0"
+  },
+  "2023T4": {
+   "url": "https://www.indec.gob.ar/ftp/cuadros/menusuperior/eph/EPH_usu_4_Trim_2023_txt.zip",
+   "sha256_zip": "d2cfd3d8c4f4df549dafec59336cca7c5b9e3ea2c573bb8406e02f84b995ff1f"
+  },
+  "2024T1": {
+   "url": "https://www.indec.gob.ar/ftp/cuadros/menusuperior/eph/EPH_usu_1_Trim_2024_txt.zip",
+   "sha256_zip": "b221dd2801274f8f79895679921f4b85ca9101e07278b17af71fe4567c6a303f"
+  },
+  "2024T2": {
+   "url": "https://www.indec.gob.ar/ftp/cuadros/menusuperior/eph/EPH_usu_2_Trim_2024_txt.zip",
+   "sha256_zip": "7223e785cf225e2af5d8ff5042851f2652cecbe089cba6e9d4833e9e07177e1a"
+  },
+  "2024T3": {
+   "url": "https://www.indec.gob.ar/ftp/cuadros/menusuperior/eph/EPH_usu_3_Trim_2024_txt.zip",
+   "sha256_zip": "fbeacb866777759e2fcbc64e9643734bae29ec6db480dd6d532dc505505b3204"
+  },
+  "2024T4": {
+   "url": "https://www.indec.gob.ar/ftp/cuadros/menusuperior/eph/EPH_usu_4_Trim_2024_txt.zip",
+   "sha256_zip": "dd7601c26cfd354828556a325c98147e7dd3fae71c7ab8f8393d5bef1339e214"
+  },
+  "2025T1": {
+   "url": "https://www.indec.gob.ar/ftp/cuadros/menusuperior/eph/EPH_usu_1_Trim_2025_txt.zip",
+   "sha256_zip": "1c0070ba5d4d6775bc7de444f9f81bf4b300e3d09fef5635a27a7049cec31f0c"
+  },
+  "2025T2": {
+   "url": "https://www.indec.gob.ar/ftp/cuadros/menusuperior/eph/EPH_usu_2_Trim_2025_txt.zip",
+   "sha256_zip": "c4f92368e2590daecd566368451a80a7935515b58059518a54152ea0897ed359"
+  },
+  "2025T3": {
+   "url": "https://www.indec.gob.ar/ftp/cuadros/menusuperior/eph/EPH_usu_3_Trim_2025_txt.zip",
+   "sha256_zip": "02e16a62a8330fddd67bbdfb334d6638ae1ad02b6b4040851e1e5250246fa848"
+  },
+  "2025T4": {
+   "url": "https://www.indec.gob.ar/ftp/cuadros/menusuperior/eph/EPH_usu_4_Trim_2025_txt.zip",
+   "sha256_zip": "7e523150c1da6bae28e35bfa9277d445208a6de73fc150c9f7d0d0b03c8a3473"
+  },
+  "2026T1": {
+   "url": "https://www.indec.gob.ar/ftp/cuadros/menusuperior/eph/EPH_usu_1_Trim_2026_txt.zip",
+   "sha256_zip": "d9d23945d4b1d3de362e154015fd9abacc76ed641aec6f41a805b809780c0343"
+  },
+  "2026T2": {
+   "url": "https://www.indec.gob.ar/ftp/cuadros/menusuperior/eph/EPH_usu_2_Trim_2026_txt.zip",
+   "sha256_zip": "2190e090829da9a967c346a64a28fea2a7db6be28a7e11a67b8ad905e4c5f715"
+  }
+ }
+}

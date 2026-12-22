@@ -32,6 +32,7 @@ PRUEBAS = [
     ("catálogo único: copias idénticas agrupadas y títulos legibles", ["node", "pruebas_metodos/catalogo_unico.cjs"]),
     ("cambio de frecuencia: interpolación suave, agregación exacta y nota", ["node", "pruebas_metodos/conversion_frecuencias.cjs"]),
     ("malla única: extensión hacia atrás e historia empalmada sin pisar datos", ["node", "pruebas_metodos/malla_larga.cjs"]),
+    ("indicadores trimestrales de la EPH: estimadores, estructura y contraste independiente", [sys.executable, "pruebas_metodos/eph_indicadores_prueba.py"]),
 ]
 
 ok = mal = 0

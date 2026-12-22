@@ -318,6 +318,16 @@
     const ser = (sp.series || []).map(x => typeof x === "string" ? { k: x, tr: sp.transformacion || "niv" } : { k: x.k || x.serie, tr: x.tr || x.transformacion || sp.transformacion || "niv", eje: x.eje || "auto" });
     return Object.assign({}, sp, { version: 2, series: ser.map(z => Object.assign({ eje: "auto" }, z)), claves: ser.map(z => z.k), trs: ser.map(z => z.tr) });
   };
+  /* v32: deflactación común. Lleva una serie en pesos corrientes a pesos constantes del último período con IPC: en mensual,
+     valor × IPC(último) / IPC(t); en trimestral, con el promedio del IPC de los tres meses del trimestre (trimestre completo).
+     Usa el IPC de la plataforma; si tiene la historia empalmada cargada, deflacta también antes de 2017. */
+  C.deflactar = function (v, fq, SR) {
+    const ipc = SR.S.ipc && SR.S.ipc.v; if (!ipc) return { v: v.map(() => null), ref: null };
+    const D = v.map((_, i) => fq === "T" ? (i >= 2 && [0, 1, 2].every(j => fin(ipc[i - j])) ? (ipc[i] + ipc[i - 1] + ipc[i - 2]) / 3 : null) : (fin(ipc[i]) ? ipc[i] : null));
+    let r = -1; for (let i = D.length - 1; i >= 0; i--) if (fin(D[i]) && (fq !== "T" || cierre(SR.idx, i))) { r = i; break; }
+    if (r < 0) return { v: v.map(() => null), ref: null };
+    return { v: v.map((x, i) => fin(x) && fin(D[i]) && D[i] > 0 ? x * D[r] / D[i] : null), ref: SR.idx[r] };
+  };
   C.aplicarEspec = function (spec0, SR, CAT) {
     const spec = C.normalizarEspec(spec0), keys = spec.claves, trs = spec.trs;
     const fq = keys.some(k => SR.S[k] && SR.S[k].f === "T") ? "T" : spec.frecuencia || "M";
@@ -325,7 +335,11 @@
     const reglas = M.map(z => z.etiqueta);
     let I = SR.idx.map((_, i) => i).filter(i => fq !== "T" || cierre(SR.idx, i));
     const tr = trs.every(t => t === trs[0]) ? trs[0] : "mixta";
-    let V = M.map((z, j) => (trs[j] === "b100" ? z.v.slice() : C.transformar(z.v, trs[j], fq)));
+    let deflactor = null;
+    let V = M.map((z, j) => {
+      if (trs[j] === "real" || trs[j] === "realvi") { const d = C.deflactar(z.v, fq, SR); deflactor = d.ref; return trs[j] === "real" ? d.v : C.transformar(d.v, "vi", fq); }
+      return trs[j] === "b100" ? z.v.slice() : C.transformar(z.v, trs[j], fq);
+    });
     // ventana visible primero (revisión 07, punto 74): últimos meses, desde y hasta
     const ultimo = Math.max(-1, ...I.filter(i => V.some(a => fin(a[i]))));
     if (spec.meses) I = I.filter(i => SR.idx[ultimo] - SR.idx[i] < spec.meses);
@@ -342,7 +356,7 @@
     }
     I = I.filter(i => V.some(a => fin(a[i])));
     const comun = I.filter(i => V.every(a => fin(a[i])));
-    return { fq, V, I, comun, reglas, base, sinBase, trs, claves: keys, tr, desde: comun.length ? SR.idx[comun[0]] : null, hasta: comun.length ? SR.idx[comun[comun.length - 1]] : null,
+    return { fq, V, I, comun, reglas, base, sinBase, trs, claves: keys, tr, deflactor, desde: comun.length ? SR.idx[comun[0]] : null, hasta: comun.length ? SR.idx[comun[comun.length - 1]] : null,
       sinComun: !comun.length ? (I.length ? "las series no tienen períodos en común con datos en la ventana elegida" : "no hay datos en la ventana elegida") : null };
   };
 

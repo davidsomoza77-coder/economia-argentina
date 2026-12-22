@@ -1,11 +1,11 @@
 {
  "tipo": "atestacion-tecnica-v1",
- "generado": "2026-12-22T00:16:29",
- "paquete_id": "74b9b626e894af36fe94",
- "sha256_manifiesto": "77819cf70a7fba76bdeace07be896f6acb83e6df7c320001dc3b57d3c5a071b8",
+ "generado": "2026-12-22T01:42:08",
+ "paquete_id": "93cb57b52197c21b26cc",
+ "sha256_manifiesto": "c77756f1d283469b2576efeccce22a5c2ce0cc9e387ddbcc30f062df343615b4",
  "release_datos": "20261221T191300",
  "id_datos": "5a02aae83433e4e6c61e",
- "sha256_inventario": "34a534d5713c44474c34f49709d64abaa9c89fbb4b288c5b53bdd37515f1c3c1",
+ "sha256_inventario": "1e559a4dad69d2ce6c8b406c8a01cc6aad25718948aa00022f37c58e0a17efbe",
  "alcance": "completo",
  "estado": "aprobado",
  "aprobado": true,
@@ -316,7 +316,7 @@
    "flujo": "pruebas",
    "control": "batería métodos incorporados de la beta contra referencias independientes: código 0, sin fallas y completa",
    "ok": true,
-   "detalle": "código 0, 27 pasaron (mínimo 27), 0 fallaron",
+   "detalle": "código 0, 28 pasaron (mínimo 28), 0 fallaron",
    "degradado": false
   },
   {
@@ -358,7 +358,7 @@
    "flujo": "pruebas",
    "control": "los totales coinciden con las baterías",
    "ok": true,
-   "detalle": "totales 1477/0, baterías 1477/0",
+   "detalle": "totales 1478/0, baterías 1478/0",
    "degradado": false
   },
   {
@@ -377,11 +377,11 @@
   }
  ],
  "huellas_software": {
-  "codigo": "6c95dc5d7ddb11dc",
-  "configuracion": "080e0d4ca97393ff",
+  "codigo": "b0c4c462f93d8ed6",
+  "configuracion": "16c85eb9792c90ed",
   "catalogo": "e09a82c52246b435",
   "motor": "134bf337732a6f41",
-  "interfaz": "347d157be5e03c7d"
+  "interfaz": "e70039cec7ccf1ef"
  },
  "historial": {
   "dias_observados": 3,

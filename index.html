@@ -439,7 +439,7 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
             <span class="xpacc"><button class="btn alt" id="xpCsv">CSV</button><button class="btn alt" id="xpXls">Excel</button><button class="btn alt" id="xpPng">PNG</button><button class="btn alt" id="xpEco">A Econometría</button><button class="btn alt" id="xpInf">Crear informe</button><button class="btn alt" id="xpGuardar">Guardar análisis</button></span></div>
           <div id="xpSel" class="xpsel"><p class="note" style="margin:0">Agregá hasta 8 series desde la lista o con el buscador global.</p></div>
           <div class="exbar" style="margin-top:6px">
-            <label>Aplicar a todas<select id="xpTr"><option value="">(cada serie con la suya)</option><option value="niv">Nivel</option><option value="vp">Variación % contra el período anterior</option><option value="vi">Variación % interanual</option><option value="b100">Índice, primer período común = 100</option><option value="log">Logaritmo</option><option value="dif">Diferencia contra el período anterior</option><option value="pm3">Promedio móvil de 3 meses</option><option value="pm12">Promedio móvil de 12 meses</option><option value="sm12">Suma móvil de 12 meses</option></select></label>
+            <label>Aplicar a todas<select id="xpTr"><option value="">(cada serie con la suya)</option><option value="niv">Nivel</option><option value="vp">Variación % contra el período anterior</option><option value="vi">Variación % interanual</option><option value="real">Real (descontada la inflación, pesos del último período)</option><option value="realvi">Variación % interanual real</option><option value="b100">Índice, primer período común = 100</option><option value="log">Logaritmo</option><option value="dif">Diferencia contra el período anterior</option><option value="pm3">Promedio móvil de 3 meses</option><option value="pm12">Promedio móvil de 12 meses</option><option value="sm12">Suma móvil de 12 meses</option></select></label>
             <label>Frecuencia común<select id="xpFq"><option value="M">Mensual</option><option value="T">Trimestral</option></select></label>
             <label>Escalas<select id="xpEsc"><option value="un">Un eje por unidad; tasas y niveles en paneles separados</option><option value="uno">Un solo eje (solo con la misma unidad, por ejemplo base 100)</option></select></label>
           </div>
@@ -1628,6 +1628,7 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
 <script src="catalogo.js"></script>
 <script src="manifiesto_datos.js"></script>
 <script src="eph_series.js"></script>
+<script src="eph_indicadores.js"></script>
 <script src="eph_aglo.js"></script>
 <script src="core.js"></script>
 <script src="core2.js"></script>

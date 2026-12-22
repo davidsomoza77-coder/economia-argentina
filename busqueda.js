@@ -12,7 +12,9 @@ E.buscar = function(items,q,lim=Infinity){
  for(const x of items){const n=normal(x.nombre||x.t||x.n), k=normal(x.key||x.v||''), a=normal([x.alias||'',...aliases.filter(([r])=>r.test(n+' '+k)).map(z=>z[1])].join(' ')), meta=normal([x.fuente,x.categoria,x.d,x.detalle,x.id,x.unidad,(x.etiquetas||[]).join?.(' ')].join(' '));
   const grupos=[tokens(n),tokens(a),tokens(k),tokens(meta)]; let score=0, ok=true;
   for(const w of qs){let best=0;for(let i=0;i<grupos.length;i++)for(const t of grupos[i]){const peso=[12,11,10,5][i]; if(t===w)best=Math.max(best,peso);else if(w.length>=2&&t.startsWith(w))best=Math.max(best,peso*.77);else if(w.length>=4&&Math.abs(t.length-w.length)<=2){const d=dist(w,t), max=w.length>=7?2:1;if(d<=max)best=Math.max(best,peso*(d===1?.58:.35));}} if(!best){ok=false;break;}score+=best;}
-  const rank=target.indexOf(x.key||x.v); if(rank>=0){ok=true;score+=500-rank*25;} if(ok){score+=(n===Q?100:0)+(k===Q?75:0)+(n.startsWith(Q)?20:0)+(a.includes(Q)?12:0)-n.length*.025;out.push({x,score});}
+  const rank=target.indexOf(x.key||x.v); if(rank>=0){ok=true;score+=500-rank*25;} if(ok){const tn=tokens(n);let ady=0;for(let i=0;i+1<qs.length;i++){const j=tn.findIndex(t=>t===qs[i]||t.startsWith(qs[i]));if(j>=0&&tn[j+1]&&(tn[j+1]===qs[i+1]||tn[j+1].startsWith(qs[i+1])))ady++;}
+  // v32: frases contiguas pesan más, y entre las variantes de la EPH primero el total de aglomerados (salvo que se pida una región o un sexo)
+  score+=(n===Q?100:0)+(k===Q?75:0)+(n.startsWith(Q)?20:0)+(a.includes(Q)?12:0)+ady*6-(/\beph (?!total aglomerados\b)/.test(n)?4:0)-n.length*.025;out.push({x,score});}
  }
  return out.sort((a,b)=>b.score-a.score||String(a.x.nombre||a.x.t||'').localeCompare(String(b.x.nombre||b.x.t||''),'es')).slice(0,lim).map(z=>z.x);
 };
@@ -29,8 +31,35 @@ E.sugerencias = function(input, proveedor, elegir, opts={}){
  function mostrar(){const q=input.value.trim();list=E.buscar(proveedor(),q,opts.lim||12);sel=0;panel.replaceChildren();if(!list.length){const p=document.createElement('p');p.className='small mute';p.textContent='Sin coincidencias. Probá otro término.';panel.append(p);}else list.forEach((x,i)=>{const b=document.createElement('button');b.type='button';b.tabIndex=-1;b.id=id+'-'+i;b.setAttribute('role','option');b.dataset.i=i;const n=document.createElement('strong');n.textContent=x.nombre||x.t||x.n;b.append(n);const m=document.createElement('small');m.textContent=x.detalle||[x.unidad,x.fuente,x.categoria].filter(Boolean).join(' · ');b.append(m);b.addEventListener('mousedown',e=>e.preventDefault());b.addEventListener('click',()=>elegirI(i));panel.append(b);});panel.hidden=false;input.setAttribute('aria-expanded','true');status.textContent=list.length?list.length+' sugerencias disponibles':'Sin coincidencias';marca();}
  input.addEventListener('blur',cerrar);input.addEventListener('input',mostrar);input.addEventListener('focus',mostrar);input.addEventListener('keydown',e=>{if(e.key==='Escape'||e.key==='Tab'){cerrar();return;}if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(panel.hidden)mostrar();else sel=Math.max(0,Math.min(list.length-1,sel+(e.key==='ArrowDown'?1:-1)));marca();panel.querySelector('.on')?.scrollIntoView({block:'nearest'});}else if(e.key==='Enter'&&!panel.hidden){if(list[sel]){e.preventDefault();elegirI(sel);}}});document.addEventListener('click',e=>{if(e.target!==input&&!panel.contains(e.target))cerrar();});return {mostrar,cerrar};
 };
+/* v32: catálogo de indicadores trimestrales de la EPH (eph_indicadores.js, calculado por motor/eph_indicadores.py desde los
+   microdatos oficiales). Cada indicador por región y sexo es una serie trimestral más: Explorador, Econometría, fórmulas y
+   exportación. Las series nacionales que ya existían conservan su identificador (eph_ag_*). Los trimestres anteriores a la
+   malla quedan guardados en «previas» y entran cuando el análisis extiende la malla. */
+E.EPH_ALIAS={act:'act',emp:'emp',des:'des',inf:'inf',y_ocu_media:'y_oc',y_ocu_mediana:'y_med',ipcf_mediana:'ipcf_med',gini_ipcf:'gini'};
+E.registrarEPHInd = function(SR,B){
+ if(!B||B.version!==1||!Array.isArray(B.q)||!B.series||!B.definiciones)return [];
+ const t=B.q.map(q=>{const m=/^(\d{4})T([1-4])$/.exec(q);return m?+m[1]*12 + +m[2]*3-1:null;});
+ const GR={'Mercado de trabajo':'EPH · Mercado de trabajo','Ingresos':'EPH · Ingresos','Distribución y brechas':'EPH · Distribución y brechas'};
+ const out=[];
+ for(const [key,vals] of Object.entries(B.series)){
+  const [k,geo,sx]=key.split('|'),d=B.definiciones[k];if(!d||!Array.isArray(vals)||vals.length!==B.q.length)continue;
+  const id=geo==='tot'&&sx==='a'&&E.EPH_ALIAS[k]?'eph_ag_'+E.EPH_ALIAS[k]:'eph_'+k+'_'+geo+'_'+sx;
+  if(SR.S[id])continue;
+  const v=SR.idx.map(()=>null),previas=[],nq=(B.n&&B.n[key])||[];
+  t.forEach((tt,i)=>{const x=vals[i];if(tt==null||!Number.isFinite(x))return;const j=SR.idx.indexOf(tt);if(j>=0)v[j]=x;else if(tt<SR.idx[0])previas.push([tt,x]);});
+  if(!v.some(Number.isFinite))continue;
+  const lugar=(B.geos&&B.geos[geo])||geo,sexo=sx==='a'?'':', '+((B.sexos&&B.sexos[sx])||sx);
+  const chico=nq.filter(n=>n>0&&n<200).length;
+  SR.S[id]={n:d.n+' (EPH, '+(geo==='tot'?'total aglomerados':lugar)+sexo+')',u:d.u,v,f:'T',agg:'ya',tipo:d.tipo==='tasa'?'tasa':'nivel',deriv:true,auto:true,ephAgregado:true,ephInd:{k,geo,sx},ephN:nq,
+   previas:previas.length?previas:null,categoria:GR[d.grupo]||'EPH · indicadores',
+   src:{fuente:'INDEC · EPH, microdatos; cálculo de la plataforma',id:'eph_indicadores.js:'+key,f:'T'},
+   nota:'Universo: '+d.universo+'. Ponderador: '+d.ponderador+'. Cálculo: '+d.formula+'. 31 aglomerados urbanos; no equivale al total nacional.'+(d.monetaria?' En pesos corrientes: para descontar la inflación usá la transformación «Real».':'')+(chico?' En '+chico+' trimestres la muestra tiene menos de 200 casos.':'')};
+  out.push(id);
+ }
+ return out;
+};
 E.registrarEPH = function(SR,eps){if(!eps||!Array.isArray(eps.q)||!Array.isArray(eps.nat))return [];
  const def=[['act','Tasa de actividad','%','Personas activas / población con ESTADO 1–4; PONDERA'],['emp','Tasa de empleo','%','Ocupados / población con ESTADO 1–4; PONDERA'],['des','Tasa de desocupación','%','Desocupados / población activa; PONDERA'],['inf','Asalariados sin descuento jubilatorio','%','Asalariados con PP07H 1–2; PONDERA'],['y_oc','Ingreso medio de la ocupación principal','ARS','Ocupados con ingreso declarado positivo; PONDIIO'],['y_med','Ingreso mediano de la ocupación principal','ARS','Ocupados con ingreso declarado positivo; PONDIIO'],['ipcf_med','Ingreso per cápita familiar mediano','ARS','Personas con IPCF válido; PONDIH'],['gini','Gini del ingreso per cápita familiar','coeficiente','Distribución de IPCF; PONDIH']];
- const out=[];for(const [k,n,u,universo] of def){const id='eph_ag_'+k,v=SR.idx.map(()=>null);eps.q.forEach((q,i)=>{const m=/^(\d{4})T([1-4])$/.exec(q);if(!m)return;const j=SR.idx.indexOf(+m[1]*12 + +m[2]*3-1);const x=eps.nat[i]?.[k];if(j>=0&&Number.isFinite(x))v[j]=x;});if(!v.some(Number.isFinite))continue;SR.S[id]={n:n+' (EPH)',u,v,f:'T',agg:'ya',tipo:u==='%'?'tasa':'nivel',deriv:true,auto:false,ephAgregado:true,categoria:'EPH · indicadores agregados',src:{fuente:'INDEC · EPH, cálculo de la plataforma',id:'eph_series.js:nat.'+k,f:'T'},nota:universo+'. 31 aglomerados urbanos; no equivale al total nacional.'};out.push(id);}return out;
+ const out=[];for(const [k,n,u,universo] of def){const id='eph_ag_'+k;if(SR.S[id]){out.push(id);continue;}const v=SR.idx.map(()=>null);eps.q.forEach((q,i)=>{const m=/^(\d{4})T([1-4])$/.exec(q);if(!m)return;const j=SR.idx.indexOf(+m[1]*12 + +m[2]*3-1);const x=eps.nat[i]?.[k];if(j>=0&&Number.isFinite(x))v[j]=x;});if(!v.some(Number.isFinite))continue;SR.S[id]={n:n+' (EPH)',u,v,f:'T',agg:'ya',tipo:u==='%'?'tasa':'nivel',deriv:true,auto:false,ephAgregado:true,categoria:'EPH · indicadores agregados',src:{fuente:'INDEC · EPH, cálculo de la plataforma',id:'eph_series.js:nat.'+k,f:'T'},nota:universo+'. 31 aglomerados urbanos; no equivale al total nacional.'};out.push(id);}return out;
 };
 })(window.ECO);

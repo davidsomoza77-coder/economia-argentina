@@ -54,8 +54,10 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 const loading = () => [...document.querySelectorAll('main section.on [id$="Load"]')].some(el => !el.hidden && el.offsetParent !== null && /Cargando/.test(el.textContent));
 function apply(p, kinds) {
   let n = 0, miss = 0;
+  // v32: un índice por contenedor (con más de mil series, buscar casilla por casilla volvía lenta la restauración)
+  const idxC = {}, enC = (c, nombre) => { if (!idxC[c]) { idxC[c] = new Map(); for (const x of document.querySelectorAll("#" + CSS.escape(c) + " input, #" + CSS.escape(c) + " select")) { const q = x.name || x.value; if (!idxC[c].has(q)) idxC[c].set(q, x); } } return idxC[c].get(nombre); };
   for (const [key, v] of Object.entries(p.ctl)) {
-    const el = key.includes("::") ? [...document.querySelectorAll("#" + CSS.escape(key.split("::")[0]) + " input, #" + CSS.escape(key.split("::")[0]) + " select")].find(x => (x.name || x.value) === key.split("::").slice(1).join("::")) : $(key);
+    const el = key.includes("::") ? enC(key.split("::")[0], key.split("::").slice(1).join("::")) : $(key);
     // v31: una casilla desmarcada o un campo vacío que no existe en este navegador (serie de otra sesión, columna de un CSV propio, conversión cambiaria) no cambia el análisis
     if (!el) { if (v === false || v === "" || key.includes("::fx_") || (p.csv && /^(cvX|cvZ)::/.test(key))) continue; miss++; continue; }
     const kind = el.tagName === "SELECT" ? "select" : el.type === "checkbox" || el.type === "radio" ? "check" : "input";

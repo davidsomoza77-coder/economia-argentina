@@ -26,8 +26,8 @@ def js(nombre, var):
 
 
 def conteo_series():
-    code = ("global.window={};const fs=require('fs');for(const f of ['data.js','catalogo.js','core.js','core2.js','core3.js','core4.js','core5.js','core6.js','eph_series.js','busqueda.js'])eval(fs.readFileSync(f,'utf8'));"
-            "const D=window.ECO_DATA,E=window.ECO,SR=E.buildSeries(D,window.ECO_CAT);E.registrarEPH(SR,window.EPH_SERIES);const con=k=>D[k].v&&D[k].v.some(v=>v!=null);"
+    code = ("global.window={};const fs=require('fs');for(const f of ['data.js','catalogo.js','core.js','core2.js','core3.js','core4.js','core5.js','core6.js','eph_series.js','eph_indicadores.js','busqueda.js'])eval(fs.readFileSync(f,'utf8'));"
+            "const D=window.ECO_DATA,E=window.ECO,SR=E.buildSeries(D,window.ECO_CAT);E.registrarEPHInd(SR,window.ECO_EPH_IND);E.registrarEPH(SR,window.EPH_SERIES);const con=k=>D[k].v&&D[k].v.some(v=>v!=null);"
             "const S=Object.keys(SR.S).filter(k=>SR.S[k].v&&SR.S[k].v.some(v=>v!=null));"
             "process.stdout.write(JSON.stringify({data_js:Object.keys(D).length,data_js_con_datos:Object.keys(D).filter(con).length,plataforma_con_datos:S.length,derivadas:S.filter(k=>!D[k]).length}))")
     return json.loads(subprocess.run(["node", "-e", code], cwd=HERE, capture_output=True, text=True, check=True).stdout)

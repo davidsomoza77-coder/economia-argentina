@@ -36,6 +36,8 @@ REQUERIDOS += ["resultados_comunes.js", "app20.js", "tests/test_rev23.js", "test
 
 REQUERIDOS += ["fuentes_indec.py", "tests/test_indec.py", "tests/datos_indec/sh_emae_mensual_base2004.xls", "tests/datos_indec/sh_emae_actividad_base2004.xls"]
 
+REQUERIDOS += ["eph_indicadores.js", "herramientas/eph_fuentes.json", "motor/eph_indicadores.py", "herramientas/eph_nuevo.py", "pruebas_metodos/eph_indicadores_prueba.py"]
+
 REQUERIDOS += ["motor_nativo.js", "acceso_masivo.js", "masivo_puente.js", "malla.js", "masivo_ui.js", "variables.js", "variables_ui.js", "comparador_frecuencias.js", "comparador_ui.js",
                "chow_lin.js", "denton.js", "lineal_ui.js", "panel_universal.js", "panel_universal_ui.js", "did_cortes.js", "did_cortes_ui.js", "did_escalonado.js",
                "did_escalonado_ui.js", "riesgo_diario.js", "estructura_datos.js", "clasificacion_variables.js", "utilizabilidad.js", "vigencia_ui.js", "observatorio_beta.js",

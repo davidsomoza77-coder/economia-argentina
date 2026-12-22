@@ -194,7 +194,10 @@
   "tests/test_empalmes.py",
   "depurar_masivo.py",
   "pruebas_metodos/conversion_frecuencias.cjs",
-  "pruebas_metodos/malla_larga.cjs"
+  "pruebas_metodos/malla_larga.cjs",
+  "motor/eph_indicadores.py",
+  "herramientas/eph_nuevo.py",
+  "pruebas_metodos/eph_indicadores_prueba.py"
  ],
  "archivos_configuracion": [
   ".github/workflows/actualizar_datos.yml",
@@ -206,7 +209,8 @@
   "requirements.txt",
   "tests/eval_asistente.json",
   "tests/golden.json",
-  ".github/workflows/actualizar_masivo.yml"
+  ".github/workflows/actualizar_masivo.yml",
+  "herramientas/eph_fuentes.json"
  ],
  "_decision_rev10": "Revisión 10 (decisión del titular): no hay un mínimo de días de operación para desarrollar, aprobar ni habilitar la programación. La aprobación es técnica y se refiere al release actual: corrida no fallida, auditoría sin bloqueantes ni diferencias inexplicadas, universo reconciliado, paquete que coincide con su manifiesto y pruebas aprobadas con las huellas actuales del código. Las huellas se conservan como trazabilidad; un cambio material exige repetir las pruebas, no esperar días. La activación de la corrida programada es una decisión del responsable (variable ECOARG_PROGRAMACION_APROBADA), separada de esta evaluación.",
  "archivos_motor": [
@@ -287,6 +291,7 @@
   "lineal_ui.js",
   "masivo_puente.js",
   "malla.js",
+  "eph_indicadores.js",
   "masivo_ui.js",
   "motor_nativo.js",
   "observatorio_beta.js",
@@ -330,7 +335,7 @@
    "Rev23 seguridad HTTP loopback": 10,
    "Rev24 validación adversaria": 13,
    "Rev24 conciliación EPH": 9,
-   "métodos incorporados de la beta contra referencias independientes": 27,
+   "métodos incorporados de la beta contra referencias independientes": 28,
    "empalmes por concepto": 18
   },
   "suites_navegacion": {
