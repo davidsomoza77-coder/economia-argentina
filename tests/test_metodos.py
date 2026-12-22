@@ -31,6 +31,7 @@ PRUEBAS = [
     ("calendario nativo de frecuencias", ["node", "tests/test_motor_nativo.cjs"]),
     ("catálogo único: copias idénticas agrupadas y títulos legibles", ["node", "pruebas_metodos/catalogo_unico.cjs"]),
     ("cambio de frecuencia: interpolación suave, agregación exacta y nota", ["node", "pruebas_metodos/conversion_frecuencias.cjs"]),
+    ("malla única: extensión hacia atrás e historia empalmada sin pisar datos", ["node", "pruebas_metodos/malla_larga.cjs"]),
 ]
 
 ok = mal = 0

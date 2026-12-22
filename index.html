@@ -443,7 +443,7 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
             <label>Frecuencia común<select id="xpFq"><option value="M">Mensual</option><option value="T">Trimestral</option></select></label>
             <label>Escalas<select id="xpEsc"><option value="un">Un eje por unidad; tasas y niveles en paneles separados</option><option value="uno">Un solo eje (solo con la misma unidad, por ejemplo base 100)</option></select></label>
           </div>
-          <div class="sub" id="xpR" style="margin:6px 0"><button data-r="12" aria-pressed="false">1A</button><button data-r="36" aria-pressed="false">3A</button><button data-r="60" aria-pressed="false">5A</button><button data-r="120" aria-pressed="false">10A</button><button data-r="0" aria-pressed="true">Máx</button></div>
+          <div class="sub" id="xpR" style="margin:6px 0"><button data-r="12" aria-pressed="false">1A</button><button data-r="36" aria-pressed="false">3A</button><button data-r="60" aria-pressed="false">5A</button><button data-r="120" aria-pressed="false">10A</button><button data-r="0" aria-pressed="true">Máx</button> <label class="small" style="margin-left:10px"><input type="checkbox" id="xpHist" checked> Con historia empalmada</label></div>
           <div class="tabsr" id="xpTabs" role="tablist"><button aria-pressed="true" data-x="gra">Gráfico</button><button aria-pressed="false" data-x="dat">Datos</button><button aria-pressed="false" data-x="cmp">Comparación</button><button aria-pressed="false" data-x="met">Metodología</button><button aria-pressed="false" data-x="fx">Fórmulas</button></div>
           <div id="xpV-gra"><p class="small" style="margin:0 0 4px"><b id="xpTit1"></b></p><p class="small mute" id="xpAvisoFrec" hidden style="margin:0 0 4px"></p><div class="cv"><canvas id="xpChart"></canvas></div><div id="xpPaneles"></div></div>
           <div id="xpV-dat" hidden><div class="scroll" style="max-height:420px"><table class="stack" id="xpDatos"><thead></thead><tbody></tbody></table></div></div>
@@ -557,7 +557,7 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
       <label>Errores estándar<select id="tsSe"><option value="hac">HAC (Newey-West)</option><option value="hc1">Robustos (HC1)</option><option value="hc2">Robustos (HC2)</option><option value="hc3">Robustos (HC3)</option><option value="clasico">Clásicos</option><option value="mcpf">Mínimos cuadrados ponderados factibles</option></select></label>
       <label id="tsBgLabel">Orden de Breusch–Godfrey<input id="tsBgOrder" type="number" min="1" step="1" value="1" list="tsBgSuggested" aria-describedby="tsBgRange"><datalist id="tsBgSuggested"></datalist></label>
       <p class="note" id="tsBgRange" role="status"></p>
-      <div class="two"><label>Desde<select id="tsFrom"></select></label><label>Hasta<select id="tsTo"></select></label></div>
+      <div class="two"><label>Desde<select id="tsFrom"></select></label><label>Hasta<select id="tsTo"></select></label></div><p class="small" style="margin:4px 0"><button type="button" class="lnk" id="tsHist">Usar la historia empalmada de las series elegidas</button> <span class="mute" id="tsHistNota"></span></p>
     </div>
     <div>
       <div class="tiles" id="tsTiles"></div>
@@ -1635,6 +1635,7 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
 <script src="core4.js"></script>
 <script src="core5.js"></script>
 <script src="core6.js"></script>
+<script src="malla.js"></script>
 <script src="core7.js"></script>
 <script src="busqueda.js"></script>
 <script src="estructura_datos.js"></script>

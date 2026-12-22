@@ -128,7 +128,38 @@ function lista() {
 // escribir 3 letras o al elegir ese origen; las copias idénticas se agrupan y las series ya presentes en la plataforma no se repiten.
 // v32 · una sola entrada por concepto: si la serie principal tiene una versión larga empalmada, la fila muestra el enlace a su
 // historia en lugar de repetirla como otra serie.
-const HIST = {};
+const HIST = {}; A.HIST = HIST;
+/* v32 · etapa 4: una fila, una serie completa. Si una serie de la plataforma tiene serie empalmada, al usarla en el
+   análisis se le agregan los meses anteriores a su primer dato (la malla se extiende hacia atrás; ningún dato publicado
+   cambia). Se puede apagar con la casilla «Con historia empalmada». */
+const HPEND = {};
+A.historiaLarga = k => {
+  if (!HIST[k] || !S[k] || S[k].hist) return Promise.resolve(S[k] && S[k].hist || null);
+  if (!HPEND[k]) HPEND[k] = A.masivo.api.serie(HIST[k].id).then(z => { const r = window.ECO_MALLA.completarHistoria(SR, k, z); delete S[k].histError; return r; })
+    .catch(e => { S[k].histError = e.message; return null; });
+  return HPEND[k];
+};
+// Econometría: la historia empalmada de Y y de las X elegidas, a pedido; el rango se abre hasta el primer mes común
+if ($("tsHist")) $("tsHist").addEventListener("click", async () => {
+  const ks = [$("tsY").value, ...[...$("tsX").querySelectorAll("input:checked")].map(i => i.value)].filter(k => S[k]), nota = $("tsHistNota");
+  const con = ks.filter(k => HIST[k]); if (!con.length) { nota.textContent = "Ninguna de las series elegidas tiene serie empalmada."; return; }
+  nota.textContent = "Cargando…"; await Promise.all(con.map(A.historiaLarga));
+  const ok = con.filter(k => S[k].hist), mal = con.filter(k => !S[k].hist);
+  const ini = ks.map(k => SR.idx[S[k].v.findIndex(v => v != null)]).filter(Number.isFinite), t0 = Math.max(...ini);
+  if (ok.length && Number.isFinite(t0) && [...$("tsFrom").options].some(o => +o.value === t0)) $("tsFrom").value = t0;
+  nota.textContent = (ok.length ? ok.map(k => S[k].n + " desde " + E.lab(S[k].hist.desde)).join("; ") + ". " : "") + (mal.length ? "Sin historia: " + mal.map(k => S[k].n + " (" + (S[k].histError || "no disponible") + ")").join("; ") + ". " : "") + "La muestra usa el período común.";
+  $("tsFrom").dispatchEvent(new Event("change"));
+});
+A.quitarHistoria = k => { const h = S[k] && S[k].hist; if (!h) return; SR.idx.forEach((t, i) => { if (t >= h.desde && t <= h.hasta) S[k].v[i] = null; }); delete S[k].hist; delete HPEND[k]; };
+window.addEventListener("eco:malla", e => {
+  const pad = e.detail.pad, t0 = e.detail.desde;
+  if (Array.isArray(A.MON)) A.MON.unshift(...Array.from({ length: pad }, (_, i) => t0 + i).filter(t => t > SR.idx[0]));
+  // selectores de período: se agregan los meses nuevos al principio, sin cambiar lo elegido
+  ["tsFrom", "tsTo", "vFrom", "vTo", "fFrom", "caFrom", "caTo", "mcFrom", "mcTo"].forEach(id => { const el = $(id); if (!el || !el.options.length) return; const v = el.value, primero = +el.options[0].value;
+    el.insertAdjacentHTML("afterbegin", SR.idx.filter(t => t < primero && t > SR.idx[0]).map(t => `<option value="${t}">${E.lab(t)}</option>`).join("")); el.value = v; });
+  // las fórmulas se recalculan sobre la malla extendida
+  lsGet(FXK, []).forEach(f => { if (S[f.key] && S[f.key].fx) try { crearFormula(f, false); } catch (_) {} });
+});
 window.addEventListener("load", () => A.masivo?.api?.empalmes?.().then(e => { if (!e) return; for (const m of e.lista) if (m.clave_original && (!HIST[m.clave_original] || m.inicio < HIST[m.clave_original].inicio) && S[m.clave_original] && m.frecuencia === ({ M: "R/P1M", T: "R/P3M" })[S[m.clave_original].f || "M"]) HIST[m.clave_original] = m; lista(); }).catch(() => {}), { once: true });
 const FREC_AMP = { "R/P1D": "Dia.", "R/P1W": "Sem.", "R/P1M": "Men.", "R/P3M": "Tri.", "R/P6M": "Sem.", "R/P1Y": "Anu." }, AMP_MAX = 30;
 let ampTicket = 0;
@@ -176,7 +207,7 @@ function verFicha(k) {
   const ulv = ult.length ? ult[0] : null, fi = A.fichaIndicador && r.key ? A.fichaIndicador(r.key) : null;
   $("xpFicha").innerHTML = `<h3>${esc(r.nombre)}</h3><p><span class="et">${esc(fi ? fi.estado : r.derivada ? "Calculado" : "Publicado")}</span> ${esc(fuenteDe(r))} · ${esc(r.unidad || "sin unidad")} · ${esc((FREQ[r.f] || "").toLowerCase())}${r.sinDatos ? "" : " · " + E.lab(r.desde) + " a " + (r.f === "T" ? E.labQ(r.hasta) : E.lab(r.hasta))}</p>`
     + (ulv ? `<p>Último valor: <b>${nf(ulv[1], Math.abs(ulv[1]) < 100 ? 2 : 0)}</b> (${x.f === "T" ? E.labQ(ulv[0]) : E.lab(ulv[0])})</p>` : "")
-    + `<p class="small mute">${esc(estado(r))}</p><details class="meto"><summary>Ficha completa y metodología</summary><table class="stack"><tbody>${fila("Identificador", esc(r.id))}${fila("Fuente", esc(r.fuente || meta.fuente || ""))}${fila("Identificador en la fuente", esc(r.id_original || meta.id_original || ""))}${fila("Unidad", esc(r.unidad || ""))}${fila("Frecuencia", (FREQ[r.f] || "") + (r.fn && r.fn !== r.f ? ", nativa " + (FREQ[r.fn] || r.fn).toLowerCase() : ""))}${fila("Tipo", esc(r.tipo || ""))}${fila("Categoría", esc(r.categoria))}${fila("Etiquetas", esc((r.etiquetas || []).join(", ")))}${fila("Cobertura", r.sinDatos ? "" : E.lab(r.desde) + " a " + E.lab(r.hasta) + " (" + r.n + " observaciones)")}${fila("Estado", esc(estado(r)))}${fila("Dato parcial", r.parcial ? esc(r.parcial.per + ": " + nf(r.parcial.v, 2) + " con datos hasta " + r.parcial.corte + " (no entra en las estimaciones)") : "")}${fila("Imputaciones", r.imp ? esc(r.imp.join(", ") + " (solo las usa la derivada que lo declara)") : "")}${fila("Regla para pasar a trimestral", r.key && S[r.key] ? esc(E.reglaAgreg(r.key, SR, window.ECO_CAT).etiqueta) : "")}${fila("Se calcula a partir de", r.derivada ? esc(x && x.formula ? x.formula : (r.dep || "")) : "")}${fila("Notas de auditoría", (metaCat(r).notas_auditoria || []).map(esc).join("<br>"))}${fila("Procedencia por tramo", meta.origen ? esc(meta.origen.map(o => o.fuente + " " + o.desde + " a " + o.hasta).join("; ")) : "")}${fila("Última consulta a la fuente", esc(meta.ultima_consulta || ""))}${fila("Licencia", esc(r.licencia || meta.licencia || ""))}${fila("Nota", esc(r.nota || ""))}</tbody></table></details>`
+    + `<p class="small mute">${esc(estado(r))}</p><details class="meto"><summary>Ficha completa y metodología</summary><table class="stack"><tbody>${fila("Identificador", esc(r.id))}${fila("Fuente", esc(r.fuente || meta.fuente || ""))}${S[r.key] && S[r.key].hist ? fila("Historia", esc(S[r.key].hist.nota)) : ""}${fila("Identificador en la fuente", esc(r.id_original || meta.id_original || ""))}${fila("Unidad", esc(r.unidad || ""))}${fila("Frecuencia", (FREQ[r.f] || "") + (r.fn && r.fn !== r.f ? ", nativa " + (FREQ[r.fn] || r.fn).toLowerCase() : ""))}${fila("Tipo", esc(r.tipo || ""))}${fila("Categoría", esc(r.categoria))}${fila("Etiquetas", esc((r.etiquetas || []).join(", ")))}${fila("Cobertura", r.sinDatos ? "" : E.lab(r.desde) + " a " + E.lab(r.hasta) + " (" + r.n + " observaciones)")}${fila("Estado", esc(estado(r)))}${fila("Dato parcial", r.parcial ? esc(r.parcial.per + ": " + nf(r.parcial.v, 2) + " con datos hasta " + r.parcial.corte + " (no entra en las estimaciones)") : "")}${fila("Imputaciones", r.imp ? esc(r.imp.join(", ") + " (solo las usa la derivada que lo declara)") : "")}${fila("Regla para pasar a trimestral", r.key && S[r.key] ? esc(E.reglaAgreg(r.key, SR, window.ECO_CAT).etiqueta) : "")}${fila("Se calcula a partir de", r.derivada ? esc(x && x.formula ? x.formula : (r.dep || "")) : "")}${fila("Notas de auditoría", (metaCat(r).notas_auditoria || []).map(esc).join("<br>"))}${fila("Procedencia por tramo", meta.origen ? esc(meta.origen.map(o => o.fuente + " " + o.desde + " a " + o.hasta).join("; ")) : "")}${fila("Última consulta a la fuente", esc(meta.ultima_consulta || ""))}${fila("Licencia", esc(r.licencia || meta.licencia || ""))}${fila("Nota", esc(r.nota || ""))}</tbody></table></details>`
     + (ult.length ? `<details class="meto"><summary>Últimos 12 datos</summary><table class="stack"><tbody>${ult.map(([t, v]) => `<tr><td>${x.f === "T" ? E.labQ(t) : E.lab(t)}</td><td>${nf(v, Math.abs(v) < 100 ? 2 : 0)}</td></tr>`).join("")}</tbody></table></details>` : "")
     + (NATIVAS.has(r.raw || r.catKey) ? `<p style="margin:10px 0 0"><button class="btn alt" data-nat="${esc(r.raw || r.catKey)}">Ver los datos diarios</button></p><div id="xpNat"></div>` : "")
     + (r.key ? `<p style="margin:10px 0 0"><button class="btn alt" data-add="${esc(r.key)}">${sel.includes(r.key) ? "Quitar del comparador" : "Agregar al comparador"}</button>${r.fx ? ` <button class="btn alt" data-delfx="${esc(r.key)}">Borrar fórmula</button>` : ""}</p>` : "");
@@ -213,6 +244,7 @@ function pintarSel() {
 let paneles = [];
 function comparar() {
   const fqSel = $("xpFq").value; pintarSel();
+  if (!$("xpHist") || $("xpHist").checked) { const pend = sel.filter(k => HIST[k] && !S[k].hist && !S[k].histError); if (pend.length) Promise.all(pend.map(A.historiaLarga)).then(r => { if (r.some(Boolean)) comparar(); }); }
   const borrar = id => { if (A.CH[id]) { A.CH[id].destroy(); delete A.CH[id]; } };
   const borrarExtra = () => { Object.keys(A.CH).filter(id => /^xpChart\d+$/.test(id)).forEach(borrar); $("xpPaneles").innerHTML = ""; };
   if (!sel.length) { if ($("xpAvisoFrec")) $("xpAvisoFrec").hidden = true; borrar("xpChart"); borrarExtra(); paneles = []; $("xpNota").textContent = ""; $("xpCor").innerHTML = '<p class="note">Elegí al menos dos series con período común.</p>'; $("xpDatos").tHead.innerHTML = ""; $("xpDatos").tBodies[0].innerHTML = ""; $("xpMet").innerHTML = ""; return null; }
@@ -245,7 +277,8 @@ function comparar() {
   paneles = pgs.map((gs, i) => ({ canvas: i ? "xpChart" + (i + 1) : "xpChart", unidades: gs, titulo: titulo(gs), series: sel.filter((k, j) => gs.includes(unid[j])) }));
   const reglas = fq === "T" ? sel.map((k, j) => `${j + 1}. ${S[k].n}: ${z.reglas[j]}`).join("; ") + ". " : "";
   // v32: aviso breve, a la vista, cuando alguna serie elegida fue convertida de frecuencia
-  { const av = sel.filter(k => S[k] && S[k].nota && /^Frecuencia convertida/.test(S[k].nota)).map(k => S[k].n + ": " + S[k].nota), e = $("xpAvisoFrec"); if (e) { e.hidden = !av.length; e.textContent = av.join(" "); } }
+  { const av = sel.filter(k => S[k] && S[k].nota && /^Frecuencia convertida/.test(S[k].nota)).map(k => S[k].n + ": " + S[k].nota)
+      .concat(sel.filter(k => S[k] && S[k].hist && S[k].hist.agregados).map(k => S[k].n + ": " + S[k].hist.nota)), e = $("xpAvisoFrec"); if (e) { e.hidden = !av.length; e.textContent = av.join(" "); } }
   $("xpNota").textContent = (fq === "T" && fqSel === "M" ? "Hay series trimestrales: todo se muestra trimestral (las trimestrales no se desagregan ni se inventan meses intermedios). " : "") + (fq === "T" ? "Cómo se pasa cada serie a trimestral: " + reglas + "Un trimestre con algún mes faltante queda vacío. " : "")
     + "Cada serie se lleva primero a la frecuencia común y después se transforma, una sola vez. "
     + (fq === "T" && trs.some(t => t === "vp" || t === "dif") ? "La variación se calcula contra el trimestre anterior. " : "")
@@ -378,6 +411,7 @@ $("xpSel").addEventListener("click", e => {
 });
 ["xpQ", "xpCat", "xpF", "xpO", "xpFav"].forEach(id => $(id).addEventListener(id === "xpQ" ? "input" : "change", lista));
 ["xpFq", "xpEsc"].forEach(id => $(id).addEventListener("change", comparar));
+$("xpHist").addEventListener("change", () => { if (!$("xpHist").checked) Object.keys(S).forEach(A.quitarHistoria); comparar(); });
 $("xpTr").addEventListener("change", () => { const v = $("xpTr").value; if (v) sel.forEach(k => { trSel[k] = v; }); comparar(); });
 $("xpSel").addEventListener("change", e => { const r = e.target.closest(".xr"); if (!r) return; const k = r.dataset.k;
   if (e.target.matches("[data-tr]")) { trSel[k] = e.target.value; $("xpTr").value = ""; } if (e.target.matches("[data-eje]")) ejeSel[k] = e.target.value; comparar(); });
