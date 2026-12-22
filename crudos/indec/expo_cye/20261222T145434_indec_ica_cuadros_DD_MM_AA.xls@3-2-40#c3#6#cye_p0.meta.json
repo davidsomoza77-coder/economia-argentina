@@ -1,0 +1,14 @@
+{
+ "serie": "expo_cye",
+ "fuente": "indec",
+ "id": "ica_cuadros_DD_MM_AA.xls@3-2-40#c3#6#cye",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/ica_cuadros_18_12_26.xls",
+ "consulta": "2026-12-22T14:54:34",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 1633,
+ "bytes": 890,
+ "sha256": "937e07c730e2a6992b1f01a1d3952101fc266d88bb59b674e359547d7adbda49",
+ "archivo": "20261222T145434_indec_ica_cuadros_DD_MM_AA.xls@3-2-40#c3#6#cye_p0.json"
+}

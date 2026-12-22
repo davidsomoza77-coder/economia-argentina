@@ -1,0 +1,14 @@
+{
+ "serie": "asal_rn",
+ "fuente": "trabajo",
+ "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.2#16#rio negro",
+ "url": "https://www.argentina.gob.ar/sites/default/files/trabajoregistrado_2609_estadisticas.xlsx",
+ "consulta": "2026-12-22T14:54:34",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 440,
+ "bytes": 5535,
+ "sha256": "a2390b7ba5f1a0ac9c6b404afef8e828c1d9bb46539e77d5df6c579b637cc63f",
+ "archivo": "20261222T145434_trabajo_trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.2#16#rio negro_p0.json"
+}

@@ -1,0 +1,14 @@
+{
+ "serie": "isac_placas_de_yeso_serie_sin_estacionalidad",
+ "fuente": "indec",
+ "id": "sh_isac_AAAA.xls#Cuadro 3.1#12#placas de yeso",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/sh_isac_2026.xls",
+ "consulta": "2026-12-22T14:54:34",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 1594,
+ "bytes": 6205,
+ "sha256": "8860389531a405ae37e0ed1a31499201e3423b478e575f623e77da42874a40b0",
+ "archivo": "20261222T145434_indec_sh_isac_AAAA.xls#Cuadro 3.1#12#placas de yeso_p0.json"
+}

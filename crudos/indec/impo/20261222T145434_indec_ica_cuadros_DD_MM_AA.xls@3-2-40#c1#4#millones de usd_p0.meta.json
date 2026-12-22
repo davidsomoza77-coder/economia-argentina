@@ -1,0 +1,14 @@
+{
+ "serie": "impo",
+ "fuente": "indec",
+ "id": "ica_cuadros_DD_MM_AA.xls@3-2-40#c1#4#millones de usd",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/ica_cuadros_18_12_26.xls",
+ "consulta": "2026-12-22T14:54:34",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 1633,
+ "bytes": 902,
+ "sha256": "1ed42570f4b5ac1153efef9a29fb9955f0e05e8a8f377b4a73266b72a3fe8a72",
+ "archivo": "20261222T145434_indec_ica_cuadros_DD_MM_AA.xls@3-2-40#c1#4#millones de usd_p0.json"
+}
