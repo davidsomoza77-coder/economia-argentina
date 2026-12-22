@@ -23,9 +23,14 @@ def bajar(url, intentos=4, timeout=90):
 
 
 # 1. Listado de variables de la API v4
-st, body = bajar("https://api.bcra.gob.ar/estadisticas/v4.0/monetarias")
-registro.append(["listado", st, len(body)])
-lista = json.loads(body).get("results", []) if st == 200 else []
+lista, off = [], 0
+while True:  # el listado se pagina de a 1000
+    st, body = bajar(f"https://api.bcra.gob.ar/estadisticas/v4.0/monetarias?limit=1000&offset={off}")
+    registro.append(["listado", off, st, len(body)])
+    pag = json.loads(body).get("results", []) if st == 200 else []
+    lista += pag
+    if len(pag) < 1000: break
+    off += 1000
 json.dump(lista, open(f"{OUT}/listado.json", "w"), ensure_ascii=False)
 
 # 2. Historia completa de cada variable (paginada)
