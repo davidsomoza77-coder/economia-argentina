@@ -1,0 +1,1038 @@
+Año;CABPS2010;Descrip_CABPS2010;Operación;Modo;Millones de dólares
+2021;200;Servicios;Crédito;Modo 1;7.640,1
+2021;200;Servicios;Crédito;Modo 2;1.193,3
+2021;200;Servicios;Crédito;Modo 4;495,1
+2021;200;Servicios;Crédito;No Aplica;260,3
+2021;200;Servicios;Débito;Modo 1;10.976,1
+2021;200;Servicios;Débito;Modo 2;1.442,7
+2021;200;Servicios;Débito;Modo 4;494,8
+2021;200;Servicios;Débito;No Aplica;375,2
+2021;1;Servicios de manufactura sobre insumos físicos pertenecientes a otros;Débito;Modo 2;1,9
+2021;2;Mantenimiento y reparaciones n.i.o.p.;Crédito;Modo 2;62,5
+2021;2;Mantenimiento y reparaciones n.i.o.p.;Crédito;Modo 4;7,4
+2021;2;Mantenimiento y reparaciones n.i.o.p.;Débito;Modo 2;188,2
+2021;2;Mantenimiento y reparaciones n.i.o.p.;Débito;Modo 4;49,8
+2021;3.1.1;Transporte marítimo: pasajeros;Crédito;Modo 1;0,0
+2021;3.3.1;Otras modalidades de transporte: pasajeros;Crédito;Modo 1;0,3
+2021;3.4;Servicios postales y de mensajería;Crédito;Modo 1;31,7
+2021;3.2.1;Transporte aéreo: pasajeros;Crédito;Modo 1;38,6
+2021;3.2.2;Transporte aéreo: flete;Crédito;Modo 1;67,8
+2021;3.1.2;Transporte marítimo: flete;Crédito;Modo 1;101,4
+2021;3.1.3;Transporte marítimo: otros excluyendo pasajeros y fletes;Crédito;Modo 1;199,8
+2021;3.3.2;Otras modalidades de transporte: flete;Crédito;Modo 1;435,0
+2021;3;Transporte;Crédito;Modo 1;874,6
+2021;3.3.3;Otras modalidades de transporte: otros;Crédito;Modo 2;18,7
+2021;3.2.3;Transporte aéreo: otros;Crédito;Modo 2;159,2
+2021;3.1.3;Transporte marítimo: otros excluyendo pasajeros y fletes;Crédito;Modo 2;635,2
+2021;3;Transporte;Crédito;Modo 2;813,1
+2021;3.3.1;Otras modalidades de transporte: pasajeros;Débito;Modo 1;1,5
+2021;3.1.1;Transporte marítimo: pasajeros;Débito;Modo 1;32,4
+2021;3.4;Servicios postales y de mensajería;Débito;Modo 1;50,7
+2021;3.3.2;Otras modalidades de transporte: flete;Débito;Modo 1;333,4
+2021;3.2.2;Transporte aéreo: flete;Débito;Modo 1;430,3
+2021;3.2.1;Transporte aéreo: pasajeros;Débito;Modo 1;475,7
+2021;3.1.2;Transporte marítimo: flete;Débito;Modo 1;2.280,2
+2021;3;Transporte;Débito;Modo 1;3.604,1
+2021;3.1.3;Transporte marítimo: otros excluyendo pasajeros y fletes;Débito;Modo 2;18,5
+2021;3.3.3;Otras modalidades de transporte: otros;Débito;Modo 2;26,7
+2021;3.2.3;Transporte aéreo: otros;Débito;Modo 2;40,3
+2021;3;Transporte;Débito;Modo 2;85,5
+2021;4a.2;Viajes: Servicios de transporte local;Crédito;Modo 2;51,2
+2021;4a.5;Viajes: Otros servicios;Crédito;Modo 2;55,3
+2021;4a.3;Viajes: Servicios de hospedaje;Crédito;Modo 2;78,8
+2021;4a.4;Viajes: Servicios de suministro de alimentos;Crédito;Modo 2;132,5
+2021;4;Viajes;Crédito;Modo 2;317,8
+2021;4a.1;Viajes: Bienes;Crédito;No Aplica;76,4
+2021;4;Viajes;Crédito;No Aplica;76,4
+2021;4a.5;Viajes: Otros servicios;Débito;Modo 2;101,3
+2021;4a.2;Viajes: Servicios de transporte local;Débito;Modo 2;124,3
+2021;4a.4;Viajes: Servicios de suministro de alimentos;Débito;Modo 2;458,4
+2021;4a.3;Viajes: Servicios de hospedaje;Débito;Modo 2;483,1
+2021;4;Viajes;Débito;Modo 2;1.167,0
+2021;4a.1;Viajes: Bienes;Débito;No Aplica;189,9
+2021;4;Viajes;Débito;No Aplica;189,9
+2021;5;Construcción;Crédito;Modo 4;0,2
+2021;5.1;Construcción en el extranjero;Crédito;Modo 4;0,2
+2021;5;Construcción;Débito;Modo 4;10,6
+2021;5.2;Construcción en la economía declarante;Débito;Modo 4;10,6
+2021;6.2;Reaseguros;Crédito;Modo 1;0,6
+2021;6.3;Servicios auxiliares de los seguros;Crédito;Modo 1;35,1
+2021;6;Servicios de seguros y pensiones;Crédito;Modo 1;35,7
+2021;6;Servicios de seguros y pensiones;Crédito;Modo 4;1,5
+2021;6.3;Servicios auxiliares de los seguros;Crédito;Modo 4;1,5
+2021;6.3;Servicios auxiliares de los seguros;Débito;Modo 1;4,2
+2021;6.1.2;Seguros directos: seguros de cargas;Débito;Modo 1;141,6
+2021;6.2;Reaseguros;Débito;Modo 1;270,9
+2021;6;Servicios de seguros y pensiones;Débito;Modo 1;416,6
+2021;7.2;Servicios de Intermediación Financiera medidos indirectamente (SIFMI);Crédito;Modo 1;47,8
+2021;7.1;Servicios que se cobran explícitamente y otros servicios financieros;Crédito;Modo 1;95,5
+2021;7;Servicios financieros;Crédito;Modo 1;143,3
+2021;7.1;Servicios que se cobran explícitamente y otros servicios financieros;Crédito;Modo 4;5,7
+2021;7;Servicios financieros;Crédito;Modo 4;5,7
+2021;7.1;Servicios que se cobran explícitamente y otros servicios financieros;Débito;Modo 1;153,1
+2021;7;Servicios financieros;Débito;Modo 1;153,1
+2021;8.4.2;Licencias para reproducir y/o distribuir otros productos;Crédito;Modo 1;6,1
+2021;8.2;Licencias para aplicar los resultados de la investigación y el desarrollo;Crédito;Modo 1;9,1
+2021;8.3;Licencias para reproducir y/o distribuir programas informáticos;Crédito;Modo 1;20,3
+2021;8.1;Derechos de concesión/uso de licencias de franquicia y marca registrada;Crédito;Modo 1;35,1
+2021;8.4.1;Licencias para reproducir y/o distribuir productos audiovisuales;Crédito;Modo 1;175,3
+2021;8;Cargos por el uso de propiedad intelectual n.i.o.p.;Crédito;Modo 1;245,9
+2021;8.4.2;Licencias para reproducir y/o distribuir otros productos;Débito;Modo 1;24,2
+2021;8.3;Licencias para reproducir y/o distribuir programas informáticos;Débito;Modo 1;27,2
+2021;8.2;Licencias para aplicar los resultados de la investigación y el desarrollo;Débito;Modo 1;44,4
+2021;8.4.1;Licencias para reproducir y/o distribuir productos audiovisuales;Débito;Modo 1;195,9
+2021;8.1;Derechos de concesión/uso de licencias de franquicia y marca registrada;Débito;Modo 1;1.078,7
+2021;8;Cargos por el uso de propiedad intelectual n.i.o.p.;Débito;Modo 1;1.370,4
+2021;9.3.1;Agencia de noticias;Crédito;Modo 1;0,6
+2021;9.3.2;Otros servicios de información;Crédito;Modo 1;26,5
+2021;9.1;Servicios de telecomunicaciones;Crédito;Modo 1;125,4
+2021;9.2.1;Programas informáticos;Crédito;Modo 1;190,3
+2021;9.2.2;Otros servicios de informática;Crédito;Modo 1;1.807,9
+2021;9;Servicios de telecomunicaciones, informática e información;Crédito;Modo 1;2.150,7
+2021;9.2.1;Programas informáticos;Crédito;Modo 4;8,8
+2021;9.2.2;Otros servicios de informática;Crédito;Modo 4;200,7
+2021;9;Servicios de telecomunicaciones, informática e información;Crédito;Modo 4;209,5
+2021;9.3.1;Agencia de noticias;Débito;Modo 1;4,4
+2021;9.3.2;Otros servicios de información;Débito;Modo 1;42,8
+2021;9.1;Servicios de telecomunicaciones;Débito;Modo 1;248,6
+2021;9.2.1;Programas informáticos;Débito;Modo 1;475,1
+2021;9.2.2;Otros servicios de informática;Débito;Modo 1;1.039,3
+2021;9;Servicios de telecomunicaciones, informática e información;Débito;Modo 1;1.810,1
+2021;9.2.1;Programas informáticos;Débito;Modo 4;1,6
+2021;9.2.2;Otros servicios de informática;Débito;Modo 4;193,9
+2021;9;Servicios de telecomunicaciones, informática e información;Débito;Modo 4;195,5
+2021;10.2.2.1;Sevicios de publicidad, investigación de mercado y encuestas de opinión pública, de los cuales Servicios de organización de convenciones, ferias comerciales y exposiciones;Crédito;Modo 1;0,1
+2021;10.3.1.1;Servicios de arquitectura;Crédito;Modo 1;2,2
+2021;10.3.2.1;Tratamiento de residuos y descontaminación;Crédito;Modo 1;2,3
+2021;10.3.2.3;Servicios incidentales a la minería y la extracción de petróleo y gas;Crédito;Modo 1;7,9
+2021;10.3.5.1;Otros servicios empresariales n.i.o.p., de los cuales Servicios de empleo, (servicios de búsqueda, colocación y suministro de personal);Crédito;Modo 1;21,8
+2021;10.3.1.3;Servicios científicos y otros servicios técnicos;Crédito;Modo 1;61,7
+2021;10.3.3;Servicios de arrendamiento operativo;Crédito;Modo 1;63,3
+2021;10.3.1.2;Servicios de ingeniería;Crédito;Modo 1;75,8
+2021;10.2.1.1;Servicios jurídicos;Crédito;Modo 1;97,2
+2021;10.3.4;Servicios relacionados con el comercio;Crédito;Modo 1;108,6
+2021;10.1.1.1;Prestación de servicios de investigación y desarrollo adaptados y no adaptados a necesidades especiales;Crédito;Modo 1;207,9
+2021;10.1.2;Otros servicios de investigación y desarrollo;Crédito;Modo 1;316,3
+2021;10.2.2;Sevicios de publicidad, investigación de mercado y encuestas de opinión pública;Crédito;Modo 1;329,7
+2021;10.2.1.2;Servicios de contabilidad, auditoría, teneduría de libros y asesoramiento en materia de impuestos;Crédito;Modo 1;555,2
+2021;10.2.1.3;Servicios de consultoría empresarial y en administración de empresas y de relaciones públicas;Crédito;Modo 1;927,6
+2021;10.3.5;Otros servicios empresariales n.i.o.p.;Crédito;Modo 1;1.051,3
+2021;10;Otros servicios empresariales;Crédito;Modo 1;3.807,1
+2021;10.3.2.3;Servicios incidentales a la minería y la extracción de petróleo y gas;Crédito;Modo 4;0,1
+2021;10.3.2.1;Tratamiento de residuos y descontaminación;Crédito;Modo 4;0,3
+2021;10.1.1.1;Prestación de servicios de investigación y desarrollo adaptados y no adaptados a necesidades especiales;Crédito;Modo 4;0,5
+2021;10.3.5.1;Otros servicios empresariales n.i.o.p., de los cuales Servicios de empleo, (servicios de búsqueda, colocación y suministro de personal);Crédito;Modo 4;2,1
+2021;10.2.1.1;Servicios jurídicos;Crédito;Modo 4;2,6
+2021;10.3.5;Otros servicios empresariales n.i.o.p.;Crédito;Modo 4;2,9
+2021;10.3.1.2;Servicios de ingeniería;Crédito;Modo 4;7,0
+2021;10.2.2.1;Sevicios de publicidad, investigación de mercado y encuestas de opinión pública, de los cuales Servicios de organización de convenciones, ferias comerciales y exposiciones;Crédito;Modo 4;7,2
+2021;10.3.4;Servicios relacionados con el comercio;Crédito;Modo 4;10,6
+2021;10.3.1.3;Servicios científicos y otros servicios técnicos;Crédito;Modo 4;12,5
+2021;10.3.2.2;Servicios incidentales a la agricultura, la silvicultura y la pesca;Crédito;Modo 4;12,6
+2021;10.2.2;Sevicios de publicidad, investigación de mercado y encuestas de opinión pública;Crédito;Modo 4;16,3
+2021;10.2.1.2;Servicios de contabilidad, auditoría, teneduría de libros y asesoramiento en materia de impuestos;Crédito;Modo 4;34,8
+2021;10.1.2;Otros servicios de investigación y desarrollo;Crédito;Modo 4;71,1
+2021;10.2.1.3;Servicios de consultoría empresarial y en administración de empresas y de relaciones públicas;Crédito;Modo 4;87,5
+2021;10;Otros servicios empresariales;Crédito;Modo 4;258,9
+2021;10.3.2.2;Servicios incidentales a la agricultura, la silvicultura y la pesca;Débito;Modo 1;0,0
+2021;10.1.1.2.2;Compraventa de derechos de autor derivados de la investigación y el desarrollo;Débito;Modo 1;0,1
+2021;10.1.1.2.1;Compraventa de patentes;Débito;Modo 1;0,1
+2021;10.1.1.2.4;Compraventa de otros derechos de propiedad que se derivan de la investigación y el desarrollo;Débito;Modo 1;0,7
+2021;10.3.2.1;Tratamiento de residuos y descontaminación;Débito;Modo 1;1,4
+2021;10.3.1.1;Servicios de arquitectura;Débito;Modo 1;2,2
+2021;10.2.2.1;Sevicios de publicidad, investigación de mercado y encuestas de opinión pública, de los cuales Servicios de organización de convenciones, ferias comerciales y exposiciones;Débito;Modo 1;9,2
+2021;10.3.2.3;Servicios incidentales a la minería y la extracción de petróleo y gas;Débito;Modo 1;10,0
+2021;10.1.1.1;Prestación de servicios de investigación y desarrollo adaptados y no adaptados a necesidades especiales;Débito;Modo 1;10,5
+2021;10.3.5.1;Otros servicios empresariales n.i.o.p., de los cuales Servicios de empleo, (servicios de búsqueda, colocación y suministro de personal);Débito;Modo 1;24,6
+2021;10.1.2;Otros servicios de investigación y desarrollo;Débito;Modo 1;28,9
+2021;10.2.1.2;Servicios de contabilidad, auditoría, teneduría de libros y asesoramiento en materia de impuestos;Débito;Modo 1;50,0
+2021;10.2.1.1;Servicios jurídicos;Débito;Modo 1;59,8
+2021;10.3.1.2;Servicios de ingeniería;Débito;Modo 1;98,4
+2021;10.3.4;Servicios relacionados con el comercio;Débito;Modo 1;104,1
+2021;10.3.1.3;Servicios científicos y otros servicios técnicos;Débito;Modo 1;109,7
+2021;10.2.2;Sevicios de publicidad, investigación de mercado y encuestas de opinión pública;Débito;Modo 1;350,4
+2021;10.3.3;Servicios de arrendamiento operativo;Débito;Modo 1;682,3
+2021;10.3.5;Otros servicios empresariales n.i.o.p.;Débito;Modo 1;683,9
+2021;10.2.1.3;Servicios de consultoría empresarial y en administración de empresas y de relaciones públicas;Débito;Modo 1;754,5
+2021;10;Otros servicios empresariales;Débito;Modo 1;2.947,3
+2021;10.1.1.1;Prestación de servicios de investigación y desarrollo adaptados y no adaptados a necesidades especiales;Débito;Modo 4;0,0
+2021;10.2.2.1;Sevicios de publicidad, investigación de mercado y encuestas de opinión pública, de los cuales Servicios de organización de convenciones, ferias comerciales y exposiciones;Débito;Modo 4;0,1
+2021;10.3.2.2;Servicios incidentales a la agricultura, la silvicultura y la pesca;Débito;Modo 4;0,1
+2021;10.3.2.1;Tratamiento de residuos y descontaminación;Débito;Modo 4;0,2
+2021;10.1.2;Otros servicios de investigación y desarrollo;Débito;Modo 4;0,7
+2021;10.2.1.1;Servicios jurídicos;Débito;Modo 4;4,0
+2021;10.2.2;Sevicios de publicidad, investigación de mercado y encuestas de opinión pública;Débito;Modo 4;7,1
+2021;10.3.4;Servicios relacionados con el comercio;Débito;Modo 4;7,6
+2021;10.3.1.3;Servicios científicos y otros servicios técnicos;Débito;Modo 4;17,2
+2021;10.3.2.3;Servicios incidentales a la minería y la extracción de petróleo y gas;Débito;Modo 4;23,4
+2021;10.2.1.2;Servicios de contabilidad, auditoría, teneduría de libros y asesoramiento en materia de impuestos;Débito;Modo 4;29,0
+2021;10.2.1.3;Servicios de consultoría empresarial y en administración de empresas y de relaciones públicas;Débito;Modo 4;33,8
+2021;10.3.1.2;Servicios de ingeniería;Débito;Modo 4;47,1
+2021;10.3.5;Otros servicios empresariales n.i.o.p.;Débito;Modo 4;47,1
+2021;10;Otros servicios empresariales;Débito;Modo 4;217,3
+2021;11.2.2;Otros servicios personales, culturales y recreativos: Servicios de enseñanza/educación (excluye los que se prestan a no residentes en Argentina);Crédito;Modo 1;2,4
+2021;11.1.1.a;Servicios audiovisuales, de los cuales Audiovisuales originales (films, discos, programas de radio y TV y grabaciones musicales y sus licencias de uso);Crédito;Modo 1;6,8
+2021;11.2.1;Otros servicios personales, culturales y recreativos: Servicios de salud (excluye los que se prestan a no residentes en Argentina);Crédito;Modo 1;13,1
+2021;11.2.4;Otros servicios personales, culturales y recreativos: Otros servicios personales (servicios sociales, cuotas de membresía a asociaciones empresarias, etc);Crédito;Modo 1;15,8
+2021;11.2.3;Otros servicios personales, culturales y recreativos: Servicios patrimoniales y recreativos (museos y otras actividades culturales, deportivas, de apuestas y recreativas);Crédito;Modo 1;57,2
+2021;11.1.1;Servicios audiovisuales;Crédito;Modo 1;294,3
+2021;11;Servicios personales, culturales y recreativos;Crédito;Modo 1;382,9
+2021;11.2.2;Otros servicios personales, culturales y recreativos: Servicios de enseñanza/educación (excluye los que se prestan a no residentes en Argentina);Crédito;Modo 4;2,9
+2021;11.1.2;Servicios artísticos conexos (servicios de artistas, autores, compositores, escultores, modelos, diseñadores de escenarios, doblaje, promoción de espectáculos, etc);Crédito;Modo 4;4,2
+2021;11.2.4;Otros servicios personales, culturales y recreativos: Otros servicios personales (servicios sociales, cuotas de membresía a asociaciones empresarias, etc);Crédito;Modo 4;5,0
+2021;11;Servicios personales, culturales y recreativos;Crédito;Modo 4;12,1
+2021;11.2.1;Otros servicios personales, culturales y recreativos: Servicios de salud (excluye los que se prestan a no residentes en Argentina);Débito;Modo 1;0,0
+2021;11.1.1.a;Servicios audiovisuales, de los cuales Audiovisuales originales (films, discos, programas de radio y TV y grabaciones musicales y sus licencias de uso);Débito;Modo 1;2,9
+2021;11.2.3;Otros servicios personales, culturales y recreativos: Servicios patrimoniales y recreativos (museos y otras actividades culturales, deportivas, de apuestas y recreativas);Débito;Modo 1;4,9
+2021;11.1.2;Servicios artísticos conexos (servicios de artistas, autores, compositores, escultores, modelos, diseñadores de escenarios, doblaje, promoción de espectáculos, etc);Débito;Modo 1;6,8
+2021;11.2.2;Otros servicios personales, culturales y recreativos: Servicios de enseñanza/educación (excluye los que se prestan a no residentes en Argentina);Débito;Modo 1;7,9
+2021;11.2.4;Otros servicios personales, culturales y recreativos: Otros servicios personales (servicios sociales, cuotas de membresía a asociaciones empresarias, etc);Débito;Modo 1;39,9
+2021;11.1.1;Servicios audiovisuales;Débito;Modo 1;614,9
+2021;11;Servicios personales, culturales y recreativos;Débito;Modo 1;674,5
+2021;11.2.2;Otros servicios personales, culturales y recreativos: Servicios de enseñanza/educación (excluye los que se prestan a no residentes en Argentina);Débito;Modo 4;0,2
+2021;11.2.1;Otros servicios personales, culturales y recreativos: Servicios de salud (excluye los que se prestan a no residentes en Argentina);Débito;Modo 4;1,0
+2021;11.1.1;Servicios audiovisuales;Débito;Modo 4;2,2
+2021;11.2.4;Otros servicios personales, culturales y recreativos: Otros servicios personales (servicios sociales, cuotas de membresía a asociaciones empresarias, etc);Débito;Modo 4;18,2
+2021;11;Servicios personales, culturales y recreativos;Débito;Modo 4;21,6
+2021;12;Bienes y servicios del gobierno n.i.o.p.;Crédito;No Aplica;183,8
+2021;12;Bienes y servicios del gobierno n.i.o.p.;Débito;No Aplica;185,3
+2022;200;Servicios;Crédito;Modo 1;9.344,0
+2022;200;Servicios;Crédito;Modo 2;3.868,8
+2022;200;Servicios;Crédito;Modo 4;385,4
+2022;200;Servicios;Crédito;No Aplica;817,6
+2022;200;Servicios;Débito;Modo 1;14.635,8
+2022;200;Servicios;Débito;Modo 2;5.117,4
+2022;200;Servicios;Débito;Modo 4;448,3
+2022;200;Servicios;Débito;No Aplica;989,2
+2022;1;Servicios de manufactura sobre insumos físicos pertenecientes a otros;Débito;Modo 2;2,0
+2022;2;Mantenimiento y reparaciones n.i.o.p.;Crédito;Modo 2;40,4
+2022;2;Mantenimiento y reparaciones n.i.o.p.;Crédito;Modo 4;17,3
+2022;2;Mantenimiento y reparaciones n.i.o.p.;Débito;Modo 2;179,8
+2022;2;Mantenimiento y reparaciones n.i.o.p.;Débito;Modo 4;72,6
+2022;3.1.1;Transporte marítimo: pasajeros;Crédito;Modo 1;0,7
+2022;3.3.1;Otras modalidades de transporte: pasajeros;Crédito;Modo 1;11,3
+2022;3.4;Servicios postales y de mensajería;Crédito;Modo 1;16,1
+2022;3.2.2;Transporte aéreo: flete;Crédito;Modo 1;78,8
+2022;3.1.2;Transporte marítimo: flete;Crédito;Modo 1;122,2
+2022;3.2.1;Transporte aéreo: pasajeros;Crédito;Modo 1;208,1
+2022;3.1.3;Transporte marítimo: otros excluyendo pasajeros y fletes;Crédito;Modo 1;253,7
+2022;3.3.2;Otras modalidades de transporte: flete;Crédito;Modo 1;499,0
+2022;3;Transporte;Crédito;Modo 1;1.189,9
+2022;3.3.3;Otras modalidades de transporte: otros;Crédito;Modo 2;19,8
+2022;3.2.3;Transporte aéreo: otros;Crédito;Modo 2;296,0
+2022;3.1.3;Transporte marítimo: otros excluyendo pasajeros y fletes;Crédito;Modo 2;667,0
+2022;3;Transporte;Crédito;Modo 2;982,7
+2022;3.3.1;Otras modalidades de transporte: pasajeros;Débito;Modo 1;20,7
+2022;3.4;Servicios postales y de mensajería;Débito;Modo 1;59,5
+2022;3.1.1;Transporte marítimo: pasajeros;Débito;Modo 1;94,2
+2022;3.2.2;Transporte aéreo: flete;Débito;Modo 1;486,1
+2022;3.3.2;Otras modalidades de transporte: flete;Débito;Modo 1;491,9
+2022;3.2.1;Transporte aéreo: pasajeros;Débito;Modo 1;1.719,0
+2022;3.1.2;Transporte marítimo: flete;Débito;Modo 1;3.327,6
+2022;3;Transporte;Débito;Modo 1;6.199,1
+2022;3.1.3;Transporte marítimo: otros excluyendo pasajeros y fletes;Débito;Modo 2;20,5
+2022;3.3.3;Otras modalidades de transporte: otros;Débito;Modo 2;23,8
+2022;3.2.3;Transporte aéreo: otros;Débito;Modo 2;121,0
+2022;3;Transporte;Débito;Modo 2;165,3
+2022;4a.2;Viajes: Servicios de transporte local;Crédito;Modo 2;471,6
+2022;4a.5;Viajes: Otros servicios;Crédito;Modo 2;471,8
+2022;4a.3;Viajes: Servicios de hospedaje;Crédito;Modo 2;927,9
+2022;4a.4;Viajes: Servicios de suministro de alimentos;Crédito;Modo 2;974,5
+2022;4;Viajes;Crédito;Modo 2;2.845,7
+2022;4;Viajes;Crédito;No Aplica;627,8
+2022;4a.1;Viajes: Bienes;Crédito;No Aplica;627,8
+2022;4a.5;Viajes: Otros servicios;Débito;Modo 2;441,2
+2022;4a.2;Viajes: Servicios de transporte local;Débito;Modo 2;501,6
+2022;4a.4;Viajes: Servicios de suministro de alimentos;Débito;Modo 2;1.541,6
+2022;4a.3;Viajes: Servicios de hospedaje;Débito;Modo 2;2.285,9
+2022;4;Viajes;Débito;Modo 2;4.770,3
+2022;4;Viajes;Débito;No Aplica;796,0
+2022;4a.1;Viajes: Bienes;Débito;No Aplica;796,0
+2022;5.1;Construcción en el extranjero;Crédito;Modo 4;0,4
+2022;5;Construcción;Crédito;Modo 4;0,4
+2022;5.2;Construcción en la economía declarante;Débito;Modo 4;9,2
+2022;5;Construcción;Débito;Modo 4;9,2
+2022;6.2;Reaseguros;Crédito;Modo 1;1,0
+2022;6.3;Servicios auxiliares de los seguros;Crédito;Modo 1;55,8
+2022;6;Servicios de seguros y pensiones;Crédito;Modo 1;56,8
+2022;6;Servicios de seguros y pensiones;Crédito;Modo 4;1,2
+2022;6.3;Servicios auxiliares de los seguros;Crédito;Modo 4;1,2
+2022;6.3;Servicios auxiliares de los seguros;Débito;Modo 1;2,1
+2022;6.1.2;Seguros directos: seguros de cargas;Débito;Modo 1;176,5
+2022;6.2;Reaseguros;Débito;Modo 1;323,5
+2022;6;Servicios de seguros y pensiones;Débito;Modo 1;502,0
+2022;6;Servicios de seguros y pensiones;Débito;Modo 4;0,1
+2022;6.3;Servicios auxiliares de los seguros;Débito;Modo 4;0,1
+2022;7.2;Servicios de Intermediación Financiera medidos indirectamente (SIFMI);Crédito;Modo 1;39,7
+2022;7.1;Servicios que se cobran explícitamente y otros servicios financieros;Crédito;Modo 1;139,3
+2022;7;Servicios financieros;Crédito;Modo 1;179,0
+2022;7;Servicios financieros;Crédito;Modo 4;15,8
+2022;7.1;Servicios que se cobran explícitamente y otros servicios financieros;Crédito;Modo 4;15,8
+2022;7;Servicios financieros;Débito;Modo 1;380,8
+2022;7.1;Servicios que se cobran explícitamente y otros servicios financieros;Débito;Modo 1;380,8
+2022;7;Servicios financieros;Débito;Modo 4;0,4
+2022;7.1;Servicios que se cobran explícitamente y otros servicios financieros;Débito;Modo 4;0,4
+2022;8.2;Licencias para aplicar los resultados de la investigación y el desarrollo;Crédito;Modo 1;2,7
+2022;8.4.2;Licencias para reproducir y/o distribuir otros productos;Crédito;Modo 1;4,1
+2022;8.1;Derechos de concesión/uso de licencias de franquicia y marca registrada;Crédito;Modo 1;18,6
+2022;8.3;Licencias para reproducir y/o distribuir programas informáticos;Crédito;Modo 1;24,8
+2022;8.4.1;Licencias para reproducir y/o distribuir productos audiovisuales;Crédito;Modo 1;205,1
+2022;8;Cargos por el uso de propiedad intelectual n.i.o.p.;Crédito;Modo 1;255,3
+2022;8.3;Licencias para reproducir y/o distribuir programas informáticos;Débito;Modo 1;22,8
+2022;8.4.2;Licencias para reproducir y/o distribuir otros productos;Débito;Modo 1;54,9
+2022;8.2;Licencias para aplicar los resultados de la investigación y el desarrollo;Débito;Modo 1;91,9
+2022;8.4.1;Licencias para reproducir y/o distribuir productos audiovisuales;Débito;Modo 1;201,9
+2022;8.1;Derechos de concesión/uso de licencias de franquicia y marca registrada;Débito;Modo 1;1.349,4
+2022;8;Cargos por el uso de propiedad intelectual n.i.o.p.;Débito;Modo 1;1.720,8
+2022;9.3.1;Agencia de noticias;Crédito;Modo 1;1,3
+2022;9.3.2;Otros servicios de información;Crédito;Modo 1;27,9
+2022;9.1;Servicios de telecomunicaciones;Crédito;Modo 1;111,9
+2022;9.2.1;Programas informáticos;Crédito;Modo 1;213,7
+2022;9.2.2;Otros servicios de informática;Crédito;Modo 1;2.242,7
+2022;9;Servicios de telecomunicaciones, informática e información;Crédito;Modo 1;2.597,5
+2022;9.2.1;Programas informáticos;Crédito;Modo 4;2,5
+2022;9.2.2;Otros servicios de informática;Crédito;Modo 4;113,9
+2022;9;Servicios de telecomunicaciones, informática e información;Crédito;Modo 4;116,4
+2022;9.3.1;Agencia de noticias;Débito;Modo 1;3,4
+2022;9.3.2;Otros servicios de información;Débito;Modo 1;48,8
+2022;9.1;Servicios de telecomunicaciones;Débito;Modo 1;226,5
+2022;9.2.1;Programas informáticos;Débito;Modo 1;526,6
+2022;9.2.2;Otros servicios de informática;Débito;Modo 1;1.025,1
+2022;9;Servicios de telecomunicaciones, informática e información;Débito;Modo 1;1.830,4
+2022;9.2.1;Programas informáticos;Débito;Modo 4;17,2
+2022;9.2.2;Otros servicios de informática;Débito;Modo 4;64,2
+2022;9;Servicios de telecomunicaciones, informática e información;Débito;Modo 4;81,4
+2022;10.3.2.1;Tratamiento de residuos y descontaminación;Crédito;Modo 1;2,4
+2022;10.3.2.3;Servicios incidentales a la minería y la extracción de petróleo y gas;Crédito;Modo 1;3,5
+2022;10.3.2.2;Servicios incidentales a la agricultura, la silvicultura y la pesca;Crédito;Modo 1;5,1
+2022;10.3.1.1;Servicios de arquitectura;Crédito;Modo 1;8,2
+2022;10.2.2.1;Sevicios de publicidad, investigación de mercado y encuestas de opinión pública, de los cuales Servicios de organización de convenciones, ferias comerciales y exposiciones;Crédito;Modo 1;8,5
+2022;10.3.5.1;Otros servicios empresariales n.i.o.p., de los cuales Servicios de empleo, (servicios de búsqueda, colocación y suministro de personal);Crédito;Modo 1;36,6
+2022;10.3.1.3;Servicios científicos y otros servicios técnicos;Crédito;Modo 1;70,2
+2022;10.2.1.1;Servicios jurídicos;Crédito;Modo 1;92,7
+2022;10.3.1.2;Servicios de ingeniería;Crédito;Modo 1;94,7
+2022;10.3.4;Servicios relacionados con el comercio;Crédito;Modo 1;118,1
+2022;10.3.3;Servicios de arrendamiento operativo;Crédito;Modo 1;119,6
+2022;10.1.1.1;Prestación de servicios de investigación y desarrollo adaptados y no adaptados a necesidades especiales;Crédito;Modo 1;226,4
+2022;10.2.2;Sevicios de publicidad, investigación de mercado y encuestas de opinión pública;Crédito;Modo 1;394,1
+2022;10.1.2;Otros servicios de investigación y desarrollo;Crédito;Modo 1;437,2
+2022;10.2.1.2;Servicios de contabilidad, auditoría, teneduría de libros y asesoramiento en materia de impuestos;Crédito;Modo 1;595,5
+2022;10.2.1.3;Servicios de consultoría empresarial y en administración de empresas y de relaciones públicas;Crédito;Modo 1;1.197,0
+2022;10.3.5;Otros servicios empresariales n.i.o.p.;Crédito;Modo 1;1.282,1
+2022;10;Otros servicios empresariales;Crédito;Modo 1;4.646,8
+2022;10.3.2.2;Servicios incidentales a la agricultura, la silvicultura y la pesca;Crédito;Modo 4;0,0
+2022;10.2.2.1;Sevicios de publicidad, investigación de mercado y encuestas de opinión pública, de los cuales Servicios de organización de convenciones, ferias comerciales y exposiciones;Crédito;Modo 4;0,0
+2022;10.3.1.1;Servicios de arquitectura;Crédito;Modo 4;0,2
+2022;10.3.2.1;Tratamiento de residuos y descontaminación;Crédito;Modo 4;0,2
+2022;10.1.2;Otros servicios de investigación y desarrollo;Crédito;Modo 4;0,7
+2022;10.3.2.3;Servicios incidentales a la minería y la extracción de petróleo y gas;Crédito;Modo 4;0,8
+2022;10.3.5.1;Otros servicios empresariales n.i.o.p., de los cuales Servicios de empleo, (servicios de búsqueda, colocación y suministro de personal);Crédito;Modo 4;1,5
+2022;10.2.1.1;Servicios jurídicos;Crédito;Modo 4;2,8
+2022;10.3.4;Servicios relacionados con el comercio;Crédito;Modo 4;3,8
+2022;10.2.2;Sevicios de publicidad, investigación de mercado y encuestas de opinión pública;Crédito;Modo 4;4,8
+2022;10.3.1.2;Servicios de ingeniería;Crédito;Modo 4;9,5
+2022;10.3.1.3;Servicios científicos y otros servicios técnicos;Crédito;Modo 4;13,0
+2022;10.3.5;Otros servicios empresariales n.i.o.p.;Crédito;Modo 4;17,3
+2022;10.2.1.3;Servicios de consultoría empresarial y en administración de empresas y de relaciones públicas;Crédito;Modo 4;45,2
+2022;10.2.1.2;Servicios de contabilidad, auditoría, teneduría de libros y asesoramiento en materia de impuestos;Crédito;Modo 4;128,9
+2022;10;Otros servicios empresariales;Crédito;Modo 4;227,2
+2022;10.1.1.2.2;Compraventa de derechos de autor derivados de la investigación y el desarrollo;Débito;Modo 1;0,0
+2022;10.3.2.2;Servicios incidentales a la agricultura, la silvicultura y la pesca;Débito;Modo 1;0,1
+2022;10.1.1.2.1;Compraventa de patentes;Débito;Modo 1;0,1
+2022;10.1.1.2.4;Compraventa de otros derechos de propiedad que se derivan de la investigación y el desarrollo;Débito;Modo 1;0,9
+2022;10.3.1.1;Servicios de arquitectura;Débito;Modo 1;2,0
+2022;10.3.2.1;Tratamiento de residuos y descontaminación;Débito;Modo 1;2,1
+2022;10.3.2.3;Servicios incidentales a la minería y la extracción de petróleo y gas;Débito;Modo 1;14,7
+2022;10.2.2.1;Sevicios de publicidad, investigación de mercado y encuestas de opinión pública, de los cuales Servicios de organización de convenciones, ferias comerciales y exposiciones;Débito;Modo 1;17,0
+2022;10.1.1.1;Prestación de servicios de investigación y desarrollo adaptados y no adaptados a necesidades especiales;Débito;Modo 1;24,0
+2022;10.3.5.1;Otros servicios empresariales n.i.o.p., de los cuales Servicios de empleo, (servicios de búsqueda, colocación y suministro de personal);Débito;Modo 1;24,9
+2022;10.1.2;Otros servicios de investigación y desarrollo;Débito;Modo 1;26,1
+2022;10.2.1.1;Servicios jurídicos;Débito;Modo 1;54,1
+2022;10.3.1.2;Servicios de ingeniería;Débito;Modo 1;67,3
+2022;10.2.1.2;Servicios de contabilidad, auditoría, teneduría de libros y asesoramiento en materia de impuestos;Débito;Modo 1;70,9
+2022;10.3.4;Servicios relacionados con el comercio;Débito;Modo 1;115,9
+2022;10.3.1.3;Servicios científicos y otros servicios técnicos;Débito;Modo 1;131,1
+2022;10.2.2;Sevicios de publicidad, investigación de mercado y encuestas de opinión pública;Débito;Modo 1;333,6
+2022;10.3.3;Servicios de arrendamiento operativo;Débito;Modo 1;542,9
+2022;10.3.5;Otros servicios empresariales n.i.o.p.;Débito;Modo 1;720,0
+2022;10.2.1.3;Servicios de consultoría empresarial y en administración de empresas y de relaciones públicas;Débito;Modo 1;1.097,5
+2022;10;Otros servicios empresariales;Débito;Modo 1;3.203,5
+2022;10.2.2.1;Sevicios de publicidad, investigación de mercado y encuestas de opinión pública, de los cuales Servicios de organización de convenciones, ferias comerciales y exposiciones;Débito;Modo 4;0,1
+2022;10.3.1.1;Servicios de arquitectura;Débito;Modo 4;0,2
+2022;10.1.1.1;Prestación de servicios de investigación y desarrollo adaptados y no adaptados a necesidades especiales;Débito;Modo 4;0,3
+2022;10.3.2.1;Tratamiento de residuos y descontaminación;Débito;Modo 4;0,5
+2022;10.3.5.1;Otros servicios empresariales n.i.o.p., de los cuales Servicios de empleo, (servicios de búsqueda, colocación y suministro de personal);Débito;Modo 4;0,6
+2022;10.2.2;Sevicios de publicidad, investigación de mercado y encuestas de opinión pública;Débito;Modo 4;3,4
+2022;10.1.2;Otros servicios de investigación y desarrollo;Débito;Modo 4;3,6
+2022;10.3.2.3;Servicios incidentales a la minería y la extracción de petróleo y gas;Débito;Modo 4;4,3
+2022;10.2.1.2;Servicios de contabilidad, auditoría, teneduría de libros y asesoramiento en materia de impuestos;Débito;Modo 4;7,2
+2022;10.3.1.3;Servicios científicos y otros servicios técnicos;Débito;Modo 4;8,1
+2022;10.2.1.1;Servicios jurídicos;Débito;Modo 4;8,1
+2022;10.3.4;Servicios relacionados con el comercio;Débito;Modo 4;12,0
+2022;10.2.1.3;Servicios de consultoría empresarial y en administración de empresas y de relaciones públicas;Débito;Modo 4;27,1
+2022;10.3.5;Otros servicios empresariales n.i.o.p.;Débito;Modo 4;66,8
+2022;10.3.1.2;Servicios de ingeniería;Débito;Modo 4;91,8
+2022;10;Otros servicios empresariales;Débito;Modo 4;233,5
+2022;11.2.2;Otros servicios personales, culturales y recreativos: Servicios de enseñanza/educación (excluye los que se prestan a no residentes en Argentina);Crédito;Modo 1;6,1
+2022;11.1.1.a;Servicios audiovisuales, de los cuales Audiovisuales originales (films, discos, programas de radio y TV y grabaciones musicales y sus licencias de uso);Crédito;Modo 1;6,7
+2022;11.2.1;Otros servicios personales, culturales y recreativos: Servicios de salud (excluye los que se prestan a no residentes en Argentina);Crédito;Modo 1;17,2
+2022;11.2.4;Otros servicios personales, culturales y recreativos: Otros servicios personales (servicios sociales, cuotas de membresía a asociaciones empresarias, etc);Crédito;Modo 1;17,5
+2022;11.2.3;Otros servicios personales, culturales y recreativos: Servicios patrimoniales y recreativos (museos y otras actividades culturales, deportivas, de apuestas y recreativas);Crédito;Modo 1;44,0
+2022;11.1.1;Servicios audiovisuales;Crédito;Modo 1;334,1
+2022;11;Servicios personales, culturales y recreativos;Crédito;Modo 1;418,8
+2022;11.1.2;Servicios artísticos conexos (servicios de artistas, autores, compositores, escultores, modelos, diseñadores de escenarios, doblaje, promoción de espectáculos, etc);Crédito;Modo 4;2,4
+2022;11.2.4;Otros servicios personales, culturales y recreativos: Otros servicios personales (servicios sociales, cuotas de membresía a asociaciones empresarias, etc);Crédito;Modo 4;4,7
+2022;11;Servicios personales, culturales y recreativos;Crédito;Modo 4;7,1
+2022;11.2.1;Otros servicios personales, culturales y recreativos: Servicios de salud (excluye los que se prestan a no residentes en Argentina);Débito;Modo 1;0,1
+2022;11.1.1.a;Servicios audiovisuales, de los cuales Audiovisuales originales (films, discos, programas de radio y TV y grabaciones musicales y sus licencias de uso);Débito;Modo 1;4,0
+2022;11.2.3;Otros servicios personales, culturales y recreativos: Servicios patrimoniales y recreativos (museos y otras actividades culturales, deportivas, de apuestas y recreativas);Débito;Modo 1;8,6
+2022;11.2.2;Otros servicios personales, culturales y recreativos: Servicios de enseñanza/educación (excluye los que se prestan a no residentes en Argentina);Débito;Modo 1;13,8
+2022;11.2.4;Otros servicios personales, culturales y recreativos: Otros servicios personales (servicios sociales, cuotas de membresía a asociaciones empresarias, etc);Débito;Modo 1;61,2
+2022;11.1.1;Servicios audiovisuales;Débito;Modo 1;715,5
+2022;11;Servicios personales, culturales y recreativos;Débito;Modo 1;799,2
+2022;11.1.1.a;Servicios audiovisuales, de los cuales Audiovisuales originales (films, discos, programas de radio y TV y grabaciones musicales y sus licencias de uso);Débito;Modo 4;0,0
+2022;11.2.2;Otros servicios personales, culturales y recreativos: Servicios de enseñanza/educación (excluye los que se prestan a no residentes en Argentina);Débito;Modo 4;0,2
+2022;11.1.1;Servicios audiovisuales;Débito;Modo 4;0,4
+2022;11.2.1;Otros servicios personales, culturales y recreativos: Servicios de salud (excluye los que se prestan a no residentes en Argentina);Débito;Modo 4;1,7
+2022;11.1.2;Servicios artísticos conexos (servicios de artistas, autores, compositores, escultores, modelos, diseñadores de escenarios, doblaje, promoción de espectáculos, etc);Débito;Modo 4;48,9
+2022;11;Servicios personales, culturales y recreativos;Débito;Modo 4;51,3
+2022;12;Bienes y servicios del gobierno n.i.o.p.;Crédito;No Aplica;189,8
+2022;12;Bienes y servicios del gobierno n.i.o.p.;Débito;No Aplica;193,1
+2023;200;Servicios;Crédito;Modo 1;9.296,8
+2023;200;Servicios;Crédito;Modo 2;5.556,3
+2023;200;Servicios;Crédito;Modo 4;460,3
+2023;200;Servicios;Crédito;No Aplica;1.007,1
+2023;200;Servicios;Débito;Modo 1;14.376,7
+2023;200;Servicios;Débito;Modo 2;6.618,6
+2023;200;Servicios;Débito;Modo 4;351,0
+2023;200;Servicios;Débito;No Aplica;1.350,3
+2023;1;Servicios de manufactura sobre insumos físicos pertenecientes a otros;Débito;Modo 2;5,3
+2023;2;Mantenimiento y reparaciones n.i.o.p.;Crédito;Modo 1;0,0
+2023;2;Mantenimiento y reparaciones n.i.o.p.;Crédito;Modo 2;53,6
+2023;2;Mantenimiento y reparaciones n.i.o.p.;Crédito;Modo 4;20,9
+2023;2;Mantenimiento y reparaciones n.i.o.p.;Débito;Modo 1;10,1
+2023;2;Mantenimiento y reparaciones n.i.o.p.;Débito;Modo 2;217,6
+2023;2;Mantenimiento y reparaciones n.i.o.p.;Débito;Modo 4;77,0
+2023;3.1.1;Transporte marítimo: pasajeros;Crédito;Modo 1;1,9
+2023;3.3.1;Otras modalidades de transporte: pasajeros;Crédito;Modo 1;15,3
+2023;3.4;Servicios postales y de mensajería;Crédito;Modo 1;15,7
+2023;3.1.2;Transporte marítimo: flete;Crédito;Modo 1;77,0
+2023;3.2.2;Transporte aéreo: flete;Crédito;Modo 1;77,2
+2023;3.1.3;Transporte marítimo: otros excluyendo pasajeros y fletes;Crédito;Modo 1;146,1
+2023;3.3.2;Otras modalidades de transporte: flete;Crédito;Modo 1;294,4
+2023;3.2.1;Transporte aéreo: pasajeros;Crédito;Modo 1;348,6
+2023;3;Transporte;Crédito;Modo 1;976,2
+2023;3.3.3;Otras modalidades de transporte: otros;Crédito;Modo 2;16,7
+2023;3.2.3;Transporte aéreo: otros;Crédito;Modo 2;418,1
+2023;3.1.3;Transporte marítimo: otros excluyendo pasajeros y fletes;Crédito;Modo 2;571,9
+2023;3;Transporte;Crédito;Modo 2;1.006,7
+2023;3.3.1;Otras modalidades de transporte: pasajeros;Débito;Modo 1;25,1
+2023;3.4;Servicios postales y de mensajería;Débito;Modo 1;32,0
+2023;3.1.1;Transporte marítimo: pasajeros;Débito;Modo 1;94,4
+2023;3.2.2;Transporte aéreo: flete;Débito;Modo 1;347,9
+2023;3.3.2;Otras modalidades de transporte: flete;Débito;Modo 1;466,9
+2023;3.2.1;Transporte aéreo: pasajeros;Débito;Modo 1;1.925,4
+2023;3.1.2;Transporte marítimo: flete;Débito;Modo 1;2.341,5
+2023;3;Transporte;Débito;Modo 1;5.233,2
+2023;3.3.3;Otras modalidades de transporte: otros;Débito;Modo 2;13,0
+2023;3.1.3;Transporte marítimo: otros excluyendo pasajeros y fletes;Débito;Modo 2;15,8
+2023;3.2.3;Transporte aéreo: otros;Débito;Modo 2;160,2
+2023;3;Transporte;Débito;Modo 2;189,0
+2023;4a.2;Viajes: Servicios de transporte local;Crédito;Modo 2;611,9
+2023;4a.5;Viajes: Otros servicios;Crédito;Modo 2;790,9
+2023;4a.3;Viajes: Servicios de hospedaje;Crédito;Modo 2;1.543,6
+2023;4a.4;Viajes: Servicios de suministro de alimentos;Crédito;Modo 2;1.549,0
+2023;4;Viajes;Crédito;Modo 2;4.495,5
+2023;4;Viajes;Crédito;No Aplica;990,8
+2023;4a.1;Viajes: Bienes;Crédito;No Aplica;990,8
+2023;4a.2;Viajes: Servicios de transporte local;Débito;Modo 2;616,8
+2023;4a.5;Viajes: Otros servicios;Débito;Modo 2;649,4
+2023;4a.4;Viajes: Servicios de suministro de alimentos;Débito;Modo 2;2.027,1
+2023;4a.3;Viajes: Servicios de hospedaje;Débito;Modo 2;2.912,1
+2023;4;Viajes;Débito;Modo 2;6.205,4
+2023;4a.1;Viajes: Bienes;Débito;No Aplica;1.100,5
+2023;4;Viajes;Débito;No Aplica;1.100,5
+2023;5;Construcción;Crédito;Modo 4;17,5
+2023;5.1;Construcción en el extranjero;Crédito;Modo 4;17,5
+2023;5;Construcción;Débito;Modo 4;8,4
+2023;5.2;Construcción en la economía declarante;Débito;Modo 4;8,4
+2023;6.2;Reaseguros;Crédito;Modo 1;1,8
+2023;6.3;Servicios auxiliares de los seguros;Crédito;Modo 1;50,7
+2023;6;Servicios de seguros y pensiones;Crédito;Modo 1;52,6
+2023;6;Servicios de seguros y pensiones;Crédito;Modo 4;2,9
+2023;6.3;Servicios auxiliares de los seguros;Crédito;Modo 4;2,9
+2023;6.3;Servicios auxiliares de los seguros;Débito;Modo 1;1,5
+2023;6.1.2;Seguros directos: seguros de cargas;Débito;Modo 1;163,6
+2023;6.2;Reaseguros;Débito;Modo 1;341,4
+2023;6;Servicios de seguros y pensiones;Débito;Modo 1;506,5
+2023;6;Servicios de seguros y pensiones;Débito;Modo 4;0,1
+2023;6.3;Servicios auxiliares de los seguros;Débito;Modo 4;0,1
+2023;7.2;Servicios de Intermediación Financiera medidos indirectamente (SIFMI);Crédito;Modo 1;14,2
+2023;7.1;Servicios que se cobran explícitamente y otros servicios financieros;Crédito;Modo 1;161,6
+2023;7;Servicios financieros;Crédito;Modo 1;175,7
+2023;7;Servicios financieros;Crédito;Modo 4;17,4
+2023;7.1;Servicios que se cobran explícitamente y otros servicios financieros;Crédito;Modo 4;17,4
+2023;7;Servicios financieros;Débito;Modo 1;290,7
+2023;7.1;Servicios que se cobran explícitamente y otros servicios financieros;Débito;Modo 1;290,7
+2023;7;Servicios financieros;Débito;Modo 4;0,6
+2023;7.1;Servicios que se cobran explícitamente y otros servicios financieros;Débito;Modo 4;0,6
+2023;8.4.2;Licencias para reproducir y/o distribuir otros productos;Crédito;Modo 1;3,5
+2023;8.2;Licencias para aplicar los resultados de la investigación y el desarrollo;Crédito;Modo 1;13,7
+2023;8.1;Derechos de concesión/uso de licencias de franquicia y marca registrada;Crédito;Modo 1;21,0
+2023;8.3;Licencias para reproducir y/o distribuir programas informáticos;Crédito;Modo 1;28,8
+2023;8.4.1;Licencias para reproducir y/o distribuir productos audiovisuales;Crédito;Modo 1;181,9
+2023;8;Cargos por el uso de propiedad intelectual n.i.o.p.;Crédito;Modo 1;248,9
+2023;8.3;Licencias para reproducir y/o distribuir programas informáticos;Débito;Modo 1;18,5
+2023;8.4.2;Licencias para reproducir y/o distribuir otros productos;Débito;Modo 1;52,6
+2023;8.2;Licencias para aplicar los resultados de la investigación y el desarrollo;Débito;Modo 1;124,8
+2023;8.4.1;Licencias para reproducir y/o distribuir productos audiovisuales;Débito;Modo 1;148,2
+2023;8.1;Derechos de concesión/uso de licencias de franquicia y marca registrada;Débito;Modo 1;1.475,8
+2023;8;Cargos por el uso de propiedad intelectual n.i.o.p.;Débito;Modo 1;1.820,0
+2023;9.3.1;Agencia de noticias;Crédito;Modo 1;0,7
+2023;9.3.2;Otros servicios de información;Crédito;Modo 1;22,0
+2023;9.1;Servicios de telecomunicaciones;Crédito;Modo 1;97,7
+2023;9.2.1;Programas informáticos;Crédito;Modo 1;169,9
+2023;9.2.2;Otros servicios de informática;Crédito;Modo 1;2.201,6
+2023;9;Servicios de telecomunicaciones, informática e información;Crédito;Modo 1;2.491,9
+2023;9.2.1;Programas informáticos;Crédito;Modo 4;5,6
+2023;9.2.2;Otros servicios de informática;Crédito;Modo 4;125,6
+2023;9;Servicios de telecomunicaciones, informática e información;Crédito;Modo 4;131,2
+2023;9.3.1;Agencia de noticias;Débito;Modo 1;3,4
+2023;9.3.2;Otros servicios de información;Débito;Modo 1;58,7
+2023;9.1;Servicios de telecomunicaciones;Débito;Modo 1;218,0
+2023;9.2.1;Programas informáticos;Débito;Modo 1;683,4
+2023;9.2.2;Otros servicios de informática;Débito;Modo 1;1.180,9
+2023;9;Servicios de telecomunicaciones, informática e información;Débito;Modo 1;2.144,5
+2023;9.2.1;Programas informáticos;Débito;Modo 4;4,7
+2023;9.2.2;Otros servicios de informática;Débito;Modo 4;78,6
+2023;9;Servicios de telecomunicaciones, informática e información;Débito;Modo 4;83,3
+2023;10.3.2.3;Servicios incidentales a la minería y la extracción de petróleo y gas;Crédito;Modo 1;0,3
+2023;10.3.2.1;Tratamiento de residuos y descontaminación;Crédito;Modo 1;2,6
+2023;10.2.2.1;Sevicios de publicidad, investigación de mercado y encuestas de opinión pública, de los cuales Servicios de organización de convenciones, ferias comerciales y exposiciones;Crédito;Modo 1;4,5
+2023;10.3.1.1;Servicios de arquitectura;Crédito;Modo 1;5,5
+2023;10.3.2.2;Servicios incidentales a la agricultura, la silvicultura y la pesca;Crédito;Modo 1;7,3
+2023;10.3.5.1;Otros servicios empresariales n.i.o.p., de los cuales Servicios de empleo, (servicios de búsqueda, colocación y suministro de personal);Crédito;Modo 1;31,9
+2023;10.2.1.1;Servicios jurídicos;Crédito;Modo 1;84,1
+2023;10.3.1.3;Servicios científicos y otros servicios técnicos;Crédito;Modo 1;84,9
+2023;10.3.1.2;Servicios de ingeniería;Crédito;Modo 1;101,1
+2023;10.3.3;Servicios de arrendamiento operativo;Crédito;Modo 1;122,2
+2023;10.3.4;Servicios relacionados con el comercio;Crédito;Modo 1;160,0
+2023;10.1.1.1;Prestación de servicios de investigación y desarrollo adaptados y no adaptados a necesidades especiales;Crédito;Modo 1;324,1
+2023;10.1.2;Otros servicios de investigación y desarrollo;Crédito;Modo 1;426,5
+2023;10.2.2;Sevicios de publicidad, investigación de mercado y encuestas de opinión pública;Crédito;Modo 1;462,2
+2023;10.2.1.2;Servicios de contabilidad, auditoría, teneduría de libros y asesoramiento en materia de impuestos;Crédito;Modo 1;670,2
+2023;10.2.1.3;Servicios de consultoría empresarial y en administración de empresas y de relaciones públicas;Crédito;Modo 1;1.178,0
+2023;10.3.5;Otros servicios empresariales n.i.o.p.;Crédito;Modo 1;1.381,4
+2023;10;Otros servicios empresariales;Crédito;Modo 1;5.010,4
+2023;10;Otros servicios empresariales;Crédito;Modo 2;0,5
+2023;10.2.2;Sevicios de publicidad, investigación de mercado y encuestas de opinión pública;Crédito;Modo 2;0,5
+2023;10.2.2.1;Sevicios de publicidad, investigación de mercado y encuestas de opinión pública, de los cuales Servicios de organización de convenciones, ferias comerciales y exposiciones;Crédito;Modo 2;0,5
+2023;10.3.5.1;Otros servicios empresariales n.i.o.p., de los cuales Servicios de empleo, (servicios de búsqueda, colocación y suministro de personal);Crédito;Modo 4;0,0
+2023;10.2.2.1;Sevicios de publicidad, investigación de mercado y encuestas de opinión pública, de los cuales Servicios de organización de convenciones, ferias comerciales y exposiciones;Crédito;Modo 4;0,0
+2023;10.3.2.1;Tratamiento de residuos y descontaminación;Crédito;Modo 4;0,2
+2023;10.3.1.1;Servicios de arquitectura;Crédito;Modo 4;0,2
+2023;10.1.2;Otros servicios de investigación y desarrollo;Crédito;Modo 4;0,6
+2023;10.1.1.1;Prestación de servicios de investigación y desarrollo adaptados y no adaptados a necesidades especiales;Crédito;Modo 4;0,6
+2023;10.3.4;Servicios relacionados con el comercio;Crédito;Modo 4;1,5
+2023;10.2.2;Sevicios de publicidad, investigación de mercado y encuestas de opinión pública;Crédito;Modo 4;1,6
+2023;10.2.1.1;Servicios jurídicos;Crédito;Modo 4;2,2
+2023;10.3.2.3;Servicios incidentales a la minería y la extracción de petróleo y gas;Crédito;Modo 4;4,1
+2023;10.3.1.3;Servicios científicos y otros servicios técnicos;Crédito;Modo 4;7,9
+2023;10.3.1.2;Servicios de ingeniería;Crédito;Modo 4;11,6
+2023;10.3.5;Otros servicios empresariales n.i.o.p.;Crédito;Modo 4;36,6
+2023;10.2.1.3;Servicios de consultoría empresarial y en administración de empresas y de relaciones públicas;Crédito;Modo 4;40,1
+2023;10.2.1.2;Servicios de contabilidad, auditoría, teneduría de libros y asesoramiento en materia de impuestos;Crédito;Modo 4;156,0
+2023;10;Otros servicios empresariales;Crédito;Modo 4;263,1
+2023;10.1.1.2.1;Compraventa de patentes;Débito;Modo 1;0,0
+2023;10.3.2.2;Servicios incidentales a la agricultura, la silvicultura y la pesca;Débito;Modo 1;0,6
+2023;10.1.1.2.4;Compraventa de otros derechos de propiedad que se derivan de la investigación y el desarrollo;Débito;Modo 1;1,4
+2023;10.3.1.1;Servicios de arquitectura;Débito;Modo 1;2,2
+2023;10.3.2.1;Tratamiento de residuos y descontaminación;Débito;Modo 1;5,2
+2023;10.2.2.1;Sevicios de publicidad, investigación de mercado y encuestas de opinión pública, de los cuales Servicios de organización de convenciones, ferias comerciales y exposiciones;Débito;Modo 1;9,9
+2023;10.1.1.1;Prestación de servicios de investigación y desarrollo adaptados y no adaptados a necesidades especiales;Débito;Modo 1;12,0
+2023;10.3.2.3;Servicios incidentales a la minería y la extracción de petróleo y gas;Débito;Modo 1;18,1
+2023;10.3.5.1;Otros servicios empresariales n.i.o.p., de los cuales Servicios de empleo, (servicios de búsqueda, colocación y suministro de personal);Débito;Modo 1;23,4
+2023;10.2.1.1;Servicios jurídicos;Débito;Modo 1;27,5
+2023;10.1.2;Otros servicios de investigación y desarrollo;Débito;Modo 1;53,4
+2023;10.2.1.2;Servicios de contabilidad, auditoría, teneduría de libros y asesoramiento en materia de impuestos;Débito;Modo 1;96,9
+2023;10.3.4;Servicios relacionados con el comercio;Débito;Modo 1;101,6
+2023;10.3.1.2;Servicios de ingeniería;Débito;Modo 1;137,1
+2023;10.3.1.3;Servicios científicos y otros servicios técnicos;Débito;Modo 1;229,4
+2023;10.2.2;Sevicios de publicidad, investigación de mercado y encuestas de opinión pública;Débito;Modo 1;406,6
+2023;10.3.3;Servicios de arrendamiento operativo;Débito;Modo 1;538,5
+2023;10.3.5;Otros servicios empresariales n.i.o.p.;Débito;Modo 1;739,1
+2023;10.2.1.3;Servicios de consultoría empresarial y en administración de empresas y de relaciones públicas;Débito;Modo 1;1.080,0
+2023;10;Otros servicios empresariales;Débito;Modo 1;3.449,6
+2023;10;Otros servicios empresariales;Débito;Modo 2;1,3
+2023;10.2.2.1;Sevicios de publicidad, investigación de mercado y encuestas de opinión pública, de los cuales Servicios de organización de convenciones, ferias comerciales y exposiciones;Débito;Modo 2;1,3
+2023;10.2.2;Sevicios de publicidad, investigación de mercado y encuestas de opinión pública;Débito;Modo 2;1,3
+2023;10.3.2.1;Tratamiento de residuos y descontaminación;Débito;Modo 4;0,1
+2023;10.3.2.2;Servicios incidentales a la agricultura, la silvicultura y la pesca;Débito;Modo 4;0,1
+2023;10.2.2.1;Sevicios de publicidad, investigación de mercado y encuestas de opinión pública, de los cuales Servicios de organización de convenciones, ferias comerciales y exposiciones;Débito;Modo 4;0,2
+2023;10.1.1.1;Prestación de servicios de investigación y desarrollo adaptados y no adaptados a necesidades especiales;Débito;Modo 4;0,2
+2023;10.3.1.1;Servicios de arquitectura;Débito;Modo 4;0,6
+2023;10.3.5.1;Otros servicios empresariales n.i.o.p., de los cuales Servicios de empleo, (servicios de búsqueda, colocación y suministro de personal);Débito;Modo 4;0,7
+2023;10.1.2;Otros servicios de investigación y desarrollo;Débito;Modo 4;1,3
+2023;10.3.2.3;Servicios incidentales a la minería y la extracción de petróleo y gas;Débito;Modo 4;4,0
+2023;10.3.4;Servicios relacionados con el comercio;Débito;Modo 4;5,1
+2023;10.2.2;Sevicios de publicidad, investigación de mercado y encuestas de opinión pública;Débito;Modo 4;6,8
+2023;10.2.1.2;Servicios de contabilidad, auditoría, teneduría de libros y asesoramiento en materia de impuestos;Débito;Modo 4;6,9
+2023;10.3.1.3;Servicios científicos y otros servicios técnicos;Débito;Modo 4;7,0
+2023;10.2.1.1;Servicios jurídicos;Débito;Modo 4;7,3
+2023;10.2.1.3;Servicios de consultoría empresarial y en administración de empresas y de relaciones públicas;Débito;Modo 4;7,3
+2023;10.3.5;Otros servicios empresariales n.i.o.p.;Débito;Modo 4;31,0
+2023;10.3.1.2;Servicios de ingeniería;Débito;Modo 4;86,0
+2023;10;Otros servicios empresariales;Débito;Modo 4;163,6
+2023;11.2.2;Otros servicios personales, culturales y recreativos: Servicios de enseñanza/educación (excluye los que se prestan a no residentes en Argentina);Crédito;Modo 1;1,1
+2023;11.1.1.a;Servicios audiovisuales, de los cuales Audiovisuales originales (films, discos, programas de radio y TV y grabaciones musicales y sus licencias de uso);Crédito;Modo 1;6,3
+2023;11.2.1;Otros servicios personales, culturales y recreativos: Servicios de salud (excluye los que se prestan a no residentes en Argentina);Crédito;Modo 1;12,5
+2023;11.2.4;Otros servicios personales, culturales y recreativos: Otros servicios personales (servicios sociales, cuotas de membresía a asociaciones empresarias, etc);Crédito;Modo 1;22,8
+2023;11.2.3;Otros servicios personales, culturales y recreativos: Servicios patrimoniales y recreativos (museos y otras actividades culturales, deportivas, de apuestas y recreativas);Crédito;Modo 1;23,4
+2023;11.1.1;Servicios audiovisuales;Crédito;Modo 1;281,2
+2023;11;Servicios personales, culturales y recreativos;Crédito;Modo 1;341,0
+2023;11.2.4;Otros servicios personales, culturales y recreativos: Otros servicios personales (servicios sociales, cuotas de membresía a asociaciones empresarias, etc);Crédito;Modo 4;1,3
+2023;11.1.2;Servicios artísticos conexos (servicios de artistas, autores, compositores, escultores, modelos, diseñadores de escenarios, doblaje, promoción de espectáculos, etc);Crédito;Modo 4;2,1
+2023;11.2.2;Otros servicios personales, culturales y recreativos: Servicios de enseñanza/educación (excluye los que se prestan a no residentes en Argentina);Crédito;Modo 4;3,9
+2023;11;Servicios personales, culturales y recreativos;Crédito;Modo 4;7,3
+2023;11.2.1;Otros servicios personales, culturales y recreativos: Servicios de salud (excluye los que se prestan a no residentes en Argentina);Débito;Modo 1;0,1
+2023;11.1.1.a;Servicios audiovisuales, de los cuales Audiovisuales originales (films, discos, programas de radio y TV y grabaciones musicales y sus licencias de uso);Débito;Modo 1;5,9
+2023;11.2.3;Otros servicios personales, culturales y recreativos: Servicios patrimoniales y recreativos (museos y otras actividades culturales, deportivas, de apuestas y recreativas);Débito;Modo 1;7,2
+2023;11.2.2;Otros servicios personales, culturales y recreativos: Servicios de enseñanza/educación (excluye los que se prestan a no residentes en Argentina);Débito;Modo 1;9,6
+2023;11.1.2;Servicios artísticos conexos (servicios de artistas, autores, compositores, escultores, modelos, diseñadores de escenarios, doblaje, promoción de espectáculos, etc);Débito;Modo 1;45,0
+2023;11.2.4;Otros servicios personales, culturales y recreativos: Otros servicios personales (servicios sociales, cuotas de membresía a asociaciones empresarias, etc);Débito;Modo 1;54,6
+2023;11.1.1;Servicios audiovisuales;Débito;Modo 1;805,6
+2023;11;Servicios personales, culturales y recreativos;Débito;Modo 1;922,2
+2023;11.2.2;Otros servicios personales, culturales y recreativos: Servicios de enseñanza/educación (excluye los que se prestan a no residentes en Argentina);Débito;Modo 4;0,7
+2023;11.2.1;Otros servicios personales, culturales y recreativos: Servicios de salud (excluye los que se prestan a no residentes en Argentina);Débito;Modo 4;1,6
+2023;11.1.1;Servicios audiovisuales;Débito;Modo 4;2,3
+2023;11.2.4;Otros servicios personales, culturales y recreativos: Otros servicios personales (servicios sociales, cuotas de membresía a asociaciones empresarias, etc);Débito;Modo 4;13,5
+2023;11;Servicios personales, culturales y recreativos;Débito;Modo 4;18,1
+2023;12;Bienes y servicios del gobierno n.i.o.p.;Crédito;No Aplica;16,2
+2023;12;Bienes y servicios del gobierno n.i.o.p.;Débito;No Aplica;249,9
+2024;200;Servicios;Crédito;Modo 1;9.928,4
+2024;200;Servicios;Crédito;Modo 2;5.614,7
+2024;200;Servicios;Crédito;Modo 4;516,3
+2024;200;Servicios;Crédito;No Aplica;1.056,1
+2024;200;Servicios;Débito;Modo 1;13.135,7
+2024;200;Servicios;Débito;Modo 2;6.789,4
+2024;200;Servicios;Débito;Modo 4;535,0
+2024;200;Servicios;Débito;No Aplica;1.593,6
+2024;1;Servicios de manufactura sobre insumos físicos pertenecientes a otros;Débito;Modo 2;5,7
+2024;2;Mantenimiento y reparaciones n.i.o.p.;Crédito;Modo 1;1,8
+2024;2;Mantenimiento y reparaciones n.i.o.p.;Crédito;Modo 2;61,9
+2024;2;Mantenimiento y reparaciones n.i.o.p.;Crédito;Modo 4;17,0
+2024;2;Mantenimiento y reparaciones n.i.o.p.;Débito;Modo 1;13,7
+2024;2;Mantenimiento y reparaciones n.i.o.p.;Débito;Modo 2;233,3
+2024;2;Mantenimiento y reparaciones n.i.o.p.;Débito;Modo 4;87,6
+2024;3.1.1;Transporte marítimo: pasajeros;Crédito;Modo 1;0,7
+2024;3.4;Servicios postales y de mensajería;Crédito;Modo 1;17,3
+2024;3.3.1;Otras modalidades de transporte: pasajeros;Crédito;Modo 1;20,3
+2024;3.2.2;Transporte aéreo: flete;Crédito;Modo 1;84,3
+2024;3.1.2;Transporte marítimo: flete;Crédito;Modo 1;85,9
+2024;3.1.3;Transporte marítimo: otros excluyendo pasajeros y fletes;Crédito;Modo 1;164,7
+2024;3.3.2;Otras modalidades de transporte: flete;Crédito;Modo 1;348,4
+2024;3.2.1;Transporte aéreo: pasajeros;Crédito;Modo 1;404,7
+2024;3;Transporte;Crédito;Modo 1;1.126,3
+2024;3.3.3;Otras modalidades de transporte: otros;Crédito;Modo 2;14,5
+2024;3.2.3;Transporte aéreo: otros;Crédito;Modo 2;410,0
+2024;3.1.3;Transporte marítimo: otros excluyendo pasajeros y fletes;Crédito;Modo 2;979,5
+2024;3;Transporte;Crédito;Modo 2;1.404,0
+2024;3.3.1;Otras modalidades de transporte: pasajeros;Débito;Modo 1;31,0
+2024;3.4;Servicios postales y de mensajería;Débito;Modo 1;57,2
+2024;3.1.1;Transporte marítimo: pasajeros;Débito;Modo 1;78,1
+2024;3.2.2;Transporte aéreo: flete;Débito;Modo 1;303,8
+2024;3.3.2;Otras modalidades de transporte: flete;Débito;Modo 1;445,3
+2024;3.2.1;Transporte aéreo: pasajeros;Débito;Modo 1;1.349,8
+2024;3.1.2;Transporte marítimo: flete;Débito;Modo 1;1.920,9
+2024;3;Transporte;Débito;Modo 1;4.186,0
+2024;3.3.3;Otras modalidades de transporte: otros;Débito;Modo 2;12,4
+2024;3.1.3;Transporte marítimo: otros excluyendo pasajeros y fletes;Débito;Modo 2;14,0
+2024;3.2.3;Transporte aéreo: otros;Débito;Modo 2;102,3
+2024;3;Transporte;Débito;Modo 2;128,7
+2024;4a.2;Viajes: Servicios de transporte local;Crédito;Modo 2;574,7
+2024;4a.5;Viajes: Otros servicios;Crédito;Modo 2;839,7
+2024;4a.3;Viajes: Servicios de hospedaje;Crédito;Modo 2;1.341,5
+2024;4a.4;Viajes: Servicios de suministro de alimentos;Crédito;Modo 2;1.391,7
+2024;4;Viajes;Crédito;Modo 2;4.147,7
+2024;4;Viajes;Crédito;No Aplica;811,8
+2024;4a.1;Viajes: Bienes;Crédito;No Aplica;811,8
+2024;4a.2;Viajes: Servicios de transporte local;Débito;Modo 2;700,0
+2024;4a.5;Viajes: Otros servicios;Débito;Modo 2;758,8
+2024;4a.4;Viajes: Servicios de suministro de alimentos;Débito;Modo 2;2.014,5
+2024;4a.3;Viajes: Servicios de hospedaje;Débito;Modo 2;2.946,9
+2024;4;Viajes;Débito;Modo 2;6.420,1
+2024;4a.1;Viajes: Bienes;Débito;No Aplica;1.384,4
+2024;4;Viajes;Débito;No Aplica;1.384,4
+2024;5;Construcción;Crédito;Modo 4;13,8
+2024;5.1;Construcción en el extranjero;Crédito;Modo 4;13,8
+2024;5;Construcción;Débito;Modo 4;21,6
+2024;5.2;Construcción en la economía declarante;Débito;Modo 4;21,6
+2024;6.2;Reaseguros;Crédito;Modo 1;1,4
+2024;6.3;Servicios auxiliares de los seguros;Crédito;Modo 1;49,1
+2024;6;Servicios de seguros y pensiones;Crédito;Modo 1;50,6
+2024;6;Servicios de seguros y pensiones;Crédito;Modo 4;12,6
+2024;6.3;Servicios auxiliares de los seguros;Crédito;Modo 4;12,6
+2024;6.3;Servicios auxiliares de los seguros;Débito;Modo 1;2,7
+2024;6.1.2;Seguros directos: seguros de cargas;Débito;Modo 1;149,8
+2024;6.2;Reaseguros;Débito;Modo 1;450,5
+2024;6;Servicios de seguros y pensiones;Débito;Modo 1;603,0
+2024;6;Servicios de seguros y pensiones;Débito;Modo 4;0,0
+2024;6.3;Servicios auxiliares de los seguros;Débito;Modo 4;0,0
+2024;7.2;Servicios de Intermediación Financiera medidos indirectamente (SIFMI);Crédito;Modo 1;47,9
+2024;7.1;Servicios que se cobran explícitamente y otros servicios financieros;Crédito;Modo 1;304,3
+2024;7;Servicios financieros;Crédito;Modo 1;352,2
+2024;7;Servicios financieros;Crédito;Modo 4;10,8
+2024;7.1;Servicios que se cobran explícitamente y otros servicios financieros;Crédito;Modo 4;10,8
+2024;7;Servicios financieros;Débito;Modo 1;435,4
+2024;7.1;Servicios que se cobran explícitamente y otros servicios financieros;Débito;Modo 1;435,4
+2024;7;Servicios financieros;Débito;Modo 4;0,7
+2024;7.1;Servicios que se cobran explícitamente y otros servicios financieros;Débito;Modo 4;0,7
+2024;8.4.2;Licencias para reproducir y/o distribuir otros productos;Crédito;Modo 1;3,4
+2024;8.2;Licencias para aplicar los resultados de la investigación y el desarrollo;Crédito;Modo 1;10,6
+2024;8.3;Licencias para reproducir y/o distribuir programas informáticos;Crédito;Modo 1;30,4
+2024;8.1;Derechos de concesión/uso de licencias de franquicia y marca registrada;Crédito;Modo 1;31,9
+2024;8.4.1;Licencias para reproducir y/o distribuir productos audiovisuales;Crédito;Modo 1;217,3
+2024;8;Cargos por el uso de propiedad intelectual n.i.o.p.;Crédito;Modo 1;293,5
+2024;8.3;Licencias para reproducir y/o distribuir programas informáticos;Débito;Modo 1;11,1
+2024;8.4.2;Licencias para reproducir y/o distribuir otros productos;Débito;Modo 1;41,0
+2024;8.2;Licencias para aplicar los resultados de la investigación y el desarrollo;Débito;Modo 1;102,3
+2024;8.4.1;Licencias para reproducir y/o distribuir productos audiovisuales;Débito;Modo 1;228,4
+2024;8.1;Derechos de concesión/uso de licencias de franquicia y marca registrada;Débito;Modo 1;1.642,5
+2024;8;Cargos por el uso de propiedad intelectual n.i.o.p.;Débito;Modo 1;2.025,2
+2024;9.3.1;Agencia de noticias;Crédito;Modo 1;1,0
+2024;9.3.2;Otros servicios de información;Crédito;Modo 1;22,5
+2024;9.1;Servicios de telecomunicaciones;Crédito;Modo 1;104,7
+2024;9.2.1;Programas informáticos;Crédito;Modo 1;137,9
+2024;9.2.2;Otros servicios de informática;Crédito;Modo 1;2.129,8
+2024;9;Servicios de telecomunicaciones, informática e información;Crédito;Modo 1;2.395,9
+2024;9.2.1;Programas informáticos;Crédito;Modo 4;3,8
+2024;9.2.2;Otros servicios de informática;Crédito;Modo 4;137,6
+2024;9;Servicios de telecomunicaciones, informática e información;Crédito;Modo 4;141,4
+2024;9.3.1;Agencia de noticias;Débito;Modo 1;3,0
+2024;9.3.2;Otros servicios de información;Débito;Modo 1;48,0
+2024;9.1;Servicios de telecomunicaciones;Débito;Modo 1;199,0
+2024;9.2.1;Programas informáticos;Débito;Modo 1;753,4
+2024;9.2.2;Otros servicios de informática;Débito;Modo 1;982,8
+2024;9;Servicios de telecomunicaciones, informática e información;Débito;Modo 1;1.986,2
+2024;9.2.1;Programas informáticos;Débito;Modo 4;11,1
+2024;9.2.2;Otros servicios de informática;Débito;Modo 4;89,1
+2024;9;Servicios de telecomunicaciones, informática e información;Débito;Modo 4;100,2
+2024;10.3.2.1;Tratamiento de residuos y descontaminación;Crédito;Modo 1;2,8
+2024;10.3.2.3;Servicios incidentales a la minería y la extracción de petróleo y gas;Crédito;Modo 1;2,8
+2024;10.3.1.1;Servicios de arquitectura;Crédito;Modo 1;8,0
+2024;10.2.2.1;Sevicios de publicidad, investigación de mercado y encuestas de opinión pública, de los cuales Servicios de organización de convenciones, ferias comerciales y exposiciones;Crédito;Modo 1;8,4
+2024;10.3.2.2;Servicios incidentales a la agricultura, la silvicultura y la pesca;Crédito;Modo 1;11,1
+2024;10.3.5.1;Otros servicios empresariales n.i.o.p., de los cuales Servicios de empleo, (servicios de búsqueda, colocación y suministro de personal);Crédito;Modo 1;33,0
+2024;10.3.1.3;Servicios científicos y otros servicios técnicos;Crédito;Modo 1;80,6
+2024;10.3.1.2;Servicios de ingeniería;Crédito;Modo 1;109,7
+2024;10.2.1.1;Servicios jurídicos;Crédito;Modo 1;111,9
+2024;10.3.3;Servicios de arrendamiento operativo;Crédito;Modo 1;123,5
+2024;10.3.4;Servicios relacionados con el comercio;Crédito;Modo 1;171,5
+2024;10.1.1.1;Prestación de servicios de investigación y desarrollo adaptados y no adaptados a necesidades especiales;Crédito;Modo 1;331,9
+2024;10.1.2;Otros servicios de investigación y desarrollo;Crédito;Modo 1;401,9
+2024;10.2.2;Sevicios de publicidad, investigación de mercado y encuestas de opinión pública;Crédito;Modo 1;402,5
+2024;10.2.1.2;Servicios de contabilidad, auditoría, teneduría de libros y asesoramiento en materia de impuestos;Crédito;Modo 1;712,4
+2024;10.2.1.3;Servicios de consultoría empresarial y en administración de empresas y de relaciones públicas;Crédito;Modo 1;1.362,0
+2024;10.3.5;Otros servicios empresariales n.i.o.p.;Crédito;Modo 1;1.581,1
+2024;10;Otros servicios empresariales;Crédito;Modo 1;5.413,9
+2024;10.2.2.1;Sevicios de publicidad, investigación de mercado y encuestas de opinión pública, de los cuales Servicios de organización de convenciones, ferias comerciales y exposiciones;Crédito;Modo 2;1,1
+2024;10;Otros servicios empresariales;Crédito;Modo 2;1,1
+2024;10.2.2;Sevicios de publicidad, investigación de mercado y encuestas de opinión pública;Crédito;Modo 2;1,1
+2024;10.3.2.1;Tratamiento de residuos y descontaminación;Crédito;Modo 4;0,2
+2024;10.3.1.1;Servicios de arquitectura;Crédito;Modo 4;0,3
+2024;10.3.2.3;Servicios incidentales a la minería y la extracción de petróleo y gas;Crédito;Modo 4;0,5
+2024;10.3.5.1;Otros servicios empresariales n.i.o.p., de los cuales Servicios de empleo, (servicios de búsqueda, colocación y suministro de personal);Crédito;Modo 4;1,6
+2024;10.1.1.1;Prestación de servicios de investigación y desarrollo adaptados y no adaptados a necesidades especiales;Crédito;Modo 4;2,4
+2024;10.3.4;Servicios relacionados con el comercio;Crédito;Modo 4;2,5
+2024;10.2.1.1;Servicios jurídicos;Crédito;Modo 4;2,6
+2024;10.2.2;Sevicios de publicidad, investigación de mercado y encuestas de opinión pública;Crédito;Modo 4;2,9
+2024;10.1.2;Otros servicios de investigación y desarrollo;Crédito;Modo 4;5,0
+2024;10.3.1.3;Servicios científicos y otros servicios técnicos;Crédito;Modo 4;5,9
+2024;10.3.5;Otros servicios empresariales n.i.o.p.;Crédito;Modo 4;24,9
+2024;10.3.1.2;Servicios de ingeniería;Crédito;Modo 4;30,4
+2024;10.2.1.3;Servicios de consultoría empresarial y en administración de empresas y de relaciones públicas;Crédito;Modo 4;75,1
+2024;10.2.1.2;Servicios de contabilidad, auditoría, teneduría de libros y asesoramiento en materia de impuestos;Crédito;Modo 4;151,5
+2024;10;Otros servicios empresariales;Crédito;Modo 4;304,4
+2024;10.1.1.2.1;Compraventa de patentes;Débito;Modo 1;0,0
+2024;10.3.2.2;Servicios incidentales a la agricultura, la silvicultura y la pesca;Débito;Modo 1;0,0
+2024;10.1.1.2.3;Compraventa de procesos y diseños industriales;Débito;Modo 1;0,1
+2024;10.1.1.2.4;Compraventa de otros derechos de propiedad que se derivan de la investigación y el desarrollo;Débito;Modo 1;1,1
+2024;10.3.1.1;Servicios de arquitectura;Débito;Modo 1;1,9
+2024;10.3.2.1;Tratamiento de residuos y descontaminación;Débito;Modo 1;3,0
+2024;10.2.2.1;Sevicios de publicidad, investigación de mercado y encuestas de opinión pública, de los cuales Servicios de organización de convenciones, ferias comerciales y exposiciones;Débito;Modo 1;7,2
+2024;10.1.1.1;Prestación de servicios de investigación y desarrollo adaptados y no adaptados a necesidades especiales;Débito;Modo 1;10,4
+2024;10.3.5.1;Otros servicios empresariales n.i.o.p., de los cuales Servicios de empleo, (servicios de búsqueda, colocación y suministro de personal);Débito;Modo 1;23,9
+2024;10.1.2;Otros servicios de investigación y desarrollo;Débito;Modo 1;29,4
+2024;10.3.2.3;Servicios incidentales a la minería y la extracción de petróleo y gas;Débito;Modo 1;30,9
+2024;10.2.1.1;Servicios jurídicos;Débito;Modo 1;45,0
+2024;10.2.1.2;Servicios de contabilidad, auditoría, teneduría de libros y asesoramiento en materia de impuestos;Débito;Modo 1;60,6
+2024;10.3.4;Servicios relacionados con el comercio;Débito;Modo 1;93,2
+2024;10.3.1.3;Servicios científicos y otros servicios técnicos;Débito;Modo 1;118,0
+2024;10.3.1.2;Servicios de ingeniería;Débito;Modo 1;141,6
+2024;10.2.2;Sevicios de publicidad, investigación de mercado y encuestas de opinión pública;Débito;Modo 1;404,4
+2024;10.3.3;Servicios de arrendamiento operativo;Débito;Modo 1;595,5
+2024;10.3.5;Otros servicios empresariales n.i.o.p.;Débito;Modo 1;608,5
+2024;10.2.1.3;Servicios de consultoría empresarial y en administración de empresas y de relaciones públicas;Débito;Modo 1;829,0
+2024;10;Otros servicios empresariales;Débito;Modo 1;2.972,7
+2024;10;Otros servicios empresariales;Débito;Modo 2;1,6
+2024;10.2.2;Sevicios de publicidad, investigación de mercado y encuestas de opinión pública;Débito;Modo 2;1,6
+2024;10.2.2.1;Sevicios de publicidad, investigación de mercado y encuestas de opinión pública, de los cuales Servicios de organización de convenciones, ferias comerciales y exposiciones;Débito;Modo 2;1,6
+2024;10.1.1.1;Prestación de servicios de investigación y desarrollo adaptados y no adaptados a necesidades especiales;Débito;Modo 4;0,0
+2024;10.3.2.2;Servicios incidentales a la agricultura, la silvicultura y la pesca;Débito;Modo 4;0,1
+2024;10.3.1.1;Servicios de arquitectura;Débito;Modo 4;0,1
+2024;10.1.2;Otros servicios de investigación y desarrollo;Débito;Modo 4;0,6
+2024;10.3.2.1;Tratamiento de residuos y descontaminación;Débito;Modo 4;0,7
+2024;10.3.5.1;Otros servicios empresariales n.i.o.p., de los cuales Servicios de empleo, (servicios de búsqueda, colocación y suministro de personal);Débito;Modo 4;0,9
+2024;10.3.2.3;Servicios incidentales a la minería y la extracción de petróleo y gas;Débito;Modo 4;3,4
+2024;10.2.1.1;Servicios jurídicos;Débito;Modo 4;4,3
+2024;10.2.2.1;Sevicios de publicidad, investigación de mercado y encuestas de opinión pública, de los cuales Servicios de organización de convenciones, ferias comerciales y exposiciones;Débito;Modo 4;4,7
+2024;10.3.4;Servicios relacionados con el comercio;Débito;Modo 4;5,0
+2024;10.2.2;Sevicios de publicidad, investigación de mercado y encuestas de opinión pública;Débito;Modo 4;5,7
+2024;10.2.1.2;Servicios de contabilidad, auditoría, teneduría de libros y asesoramiento en materia de impuestos;Débito;Modo 4;6,7
+2024;10.3.1.3;Servicios científicos y otros servicios técnicos;Débito;Modo 4;10,7
+2024;10.3.5;Otros servicios empresariales n.i.o.p.;Débito;Modo 4;45,2
+2024;10.2.1.3;Servicios de consultoría empresarial y en administración de empresas y de relaciones públicas;Débito;Modo 4;78,3
+2024;10.3.1.2;Servicios de ingeniería;Débito;Modo 4;111,4
+2024;10;Otros servicios empresariales;Débito;Modo 4;272,3
+2024;11.2.2;Otros servicios personales, culturales y recreativos: Servicios de enseñanza/educación (excluye los que se prestan a no residentes en Argentina);Crédito;Modo 1;2,0
+2024;11.1.1.a;Servicios audiovisuales, de los cuales Audiovisuales originales (films, discos, programas de radio y TV y grabaciones musicales y sus licencias de uso);Crédito;Modo 1;6,3
+2024;11.2.1;Otros servicios personales, culturales y recreativos: Servicios de salud (excluye los que se prestan a no residentes en Argentina);Crédito;Modo 1;15,9
+2024;11.2.3;Otros servicios personales, culturales y recreativos: Servicios patrimoniales y recreativos (museos y otras actividades culturales, deportivas, de apuestas y recreativas);Crédito;Modo 1;18,2
+2024;11.2.4;Otros servicios personales, culturales y recreativos: Otros servicios personales (servicios sociales, cuotas de membresía a asociaciones empresarias, etc);Crédito;Modo 1;36,8
+2024;11.1.1;Servicios audiovisuales;Crédito;Modo 1;221,1
+2024;11;Servicios personales, culturales y recreativos;Crédito;Modo 1;294,1
+2024;11.1.1;Servicios audiovisuales;Crédito;Modo 4;3,3
+2024;11.2.4;Otros servicios personales, culturales y recreativos: Otros servicios personales (servicios sociales, cuotas de membresía a asociaciones empresarias, etc);Crédito;Modo 4;3,6
+2024;11.2.2;Otros servicios personales, culturales y recreativos: Servicios de enseñanza/educación (excluye los que se prestan a no residentes en Argentina);Crédito;Modo 4;4,0
+2024;11.1.2;Servicios artísticos conexos (servicios de artistas, autores, compositores, escultores, modelos, diseñadores de escenarios, doblaje, promoción de espectáculos, etc);Crédito;Modo 4;5,3
+2024;11;Servicios personales, culturales y recreativos;Crédito;Modo 4;16,3
+2024;11.2.1;Otros servicios personales, culturales y recreativos: Servicios de salud (excluye los que se prestan a no residentes en Argentina);Débito;Modo 1;0,1
+2024;11.1.1.a;Servicios audiovisuales, de los cuales Audiovisuales originales (films, discos, programas de radio y TV y grabaciones musicales y sus licencias de uso);Débito;Modo 1;3,7
+2024;11.2.2;Otros servicios personales, culturales y recreativos: Servicios de enseñanza/educación (excluye los que se prestan a no residentes en Argentina);Débito;Modo 1;10,5
+2024;11.2.3;Otros servicios personales, culturales y recreativos: Servicios patrimoniales y recreativos (museos y otras actividades culturales, deportivas, de apuestas y recreativas);Débito;Modo 1;11,3
+2024;11.2.4;Otros servicios personales, culturales y recreativos: Otros servicios personales (servicios sociales, cuotas de membresía a asociaciones empresarias, etc);Débito;Modo 1;36,9
+2024;11.1.1;Servicios audiovisuales;Débito;Modo 1;854,8
+2024;11;Servicios personales, culturales y recreativos;Débito;Modo 1;913,6
+2024;11.2.2;Otros servicios personales, culturales y recreativos: Servicios de enseñanza/educación (excluye los que se prestan a no residentes en Argentina);Débito;Modo 4;0,1
+2024;11.2.1;Otros servicios personales, culturales y recreativos: Servicios de salud (excluye los que se prestan a no residentes en Argentina);Débito;Modo 4;1,1
+2024;11.1.1;Servicios audiovisuales;Débito;Modo 4;10,9
+2024;11.2.4;Otros servicios personales, culturales y recreativos: Otros servicios personales (servicios sociales, cuotas de membresía a asociaciones empresarias, etc);Débito;Modo 4;11,6
+2024;11.1.2;Servicios artísticos conexos (servicios de artistas, autores, compositores, escultores, modelos, diseñadores de escenarios, doblaje, promoción de espectáculos, etc);Débito;Modo 4;28,8
+2024;11;Servicios personales, culturales y recreativos;Débito;Modo 4;52,5
+2024;12;Bienes y servicios del gobierno n.i.o.p.;Crédito;No Aplica;244,4
+2024;12;Bienes y servicios del gobierno n.i.o.p.;Débito;No Aplica;209,2
+2025;200;Servicios;Crédito;Modo 1;11.290,0
+2025;200;Servicios;Crédito;Modo 2;5.461,7
+2025;200;Servicios;Crédito;Modo 4;616,7
+2025;200;Servicios;Crédito;No Aplica;972,5
+2025;200;Servicios;Débito;Modo 1;16.653,9
+2025;200;Servicios;Débito;Modo 2;9.921,7
+2025;200;Servicios;Débito;Modo 4;629,7
+2025;200;Servicios;Débito;No Aplica;2.736,6
+2025;1;Servicios de manufactura sobre insumos físicos pertenecientes a otros;Débito;Modo 2;3,8
+2025;2;Mantenimiento y reparaciones n.i.o.p.;Crédito;Modo 1;3,9
+2025;2;Mantenimiento y reparaciones n.i.o.p.;Crédito;Modo 2;69,1
+2025;2;Mantenimiento y reparaciones n.i.o.p.;Crédito;Modo 4;18,5
+2025;2;Mantenimiento y reparaciones n.i.o.p.;Débito;Modo 1;39,9
+2025;2;Mantenimiento y reparaciones n.i.o.p.;Débito;Modo 2;224,2
+2025;2;Mantenimiento y reparaciones n.i.o.p.;Débito;Modo 4;101,7
+2025;3.1.1;Transporte marítimo: pasajeros;Crédito;Modo 1;0,9
+2025;3.3.1;Otras modalidades de transporte: pasajeros;Crédito;Modo 1;15,5
+2025;3.4;Servicios postales y de mensajería;Crédito;Modo 1;17,7
+2025;3.1.2;Transporte marítimo: flete;Crédito;Modo 1;78,6
+2025;3.2.2;Transporte aéreo: flete;Crédito;Modo 1;87,2
+2025;3.1.3;Transporte marítimo: otros excluyendo pasajeros y fletes;Crédito;Modo 1;164,9
+2025;3.3.2;Otras modalidades de transporte: flete;Crédito;Modo 1;322,1
+2025;3.2.1;Transporte aéreo: pasajeros;Crédito;Modo 1;378,4
+2025;3;Transporte;Crédito;Modo 1;1.065,3
+2025;3.3.3;Otras modalidades de transporte: otros;Crédito;Modo 2;16,2
+2025;3.2.3;Transporte aéreo: otros;Crédito;Modo 2;473,4
+2025;3.1.3;Transporte marítimo: otros excluyendo pasajeros y fletes;Crédito;Modo 2;778,6
+2025;3;Transporte;Crédito;Modo 2;1.268,2
+2025;3.3.1;Otras modalidades de transporte: pasajeros;Débito;Modo 1;35,1
+2025;3.4;Servicios postales y de mensajería;Débito;Modo 1;58,9
+2025;3.1.1;Transporte marítimo: pasajeros;Débito;Modo 1;87,9
+2025;3.2.2;Transporte aéreo: flete;Débito;Modo 1;308,3
+2025;3.3.2;Otras modalidades de transporte: flete;Débito;Modo 1;577,3
+2025;3.1.2;Transporte marítimo: flete;Débito;Modo 1;2.277,4
+2025;3.2.1;Transporte aéreo: pasajeros;Débito;Modo 1;2.459,2
+2025;3;Transporte;Débito;Modo 1;5.804,1
+2025;3.3.3;Otras modalidades de transporte: otros;Débito;Modo 2;12,0
+2025;3.1.3;Transporte marítimo: otros excluyendo pasajeros y fletes;Débito;Modo 2;19,6
+2025;3.2.3;Transporte aéreo: otros;Débito;Modo 2;125,8
+2025;3;Transporte;Débito;Modo 2;157,5
+2025;4a.2;Viajes: Servicios de transporte local;Crédito;Modo 2;644,6
+2025;4a.5;Viajes: Otros servicios;Crédito;Modo 2;761,8
+2025;4a.3;Viajes: Servicios de hospedaje;Crédito;Modo 2;1.213,4
+2025;4a.4;Viajes: Servicios de suministro de alimentos;Crédito;Modo 2;1.503,4
+2025;4;Viajes;Crédito;Modo 2;4.123,3
+2025;4a.1;Viajes: Bienes;Crédito;No Aplica;728,4
+2025;4;Viajes;Crédito;No Aplica;728,4
+2025;4a.5;Viajes: Otros servicios;Débito;Modo 2;1.003,6
+2025;4a.2;Viajes: Servicios de transporte local;Débito;Modo 2;1.201,1
+2025;4a.4;Viajes: Servicios de suministro de alimentos;Débito;Modo 2;3.176,3
+2025;4a.3;Viajes: Servicios de hospedaje;Débito;Modo 2;4.153,3
+2025;4;Viajes;Débito;Modo 2;9.534,2
+2025;4;Viajes;Débito;No Aplica;2.538,2
+2025;4a.1;Viajes: Bienes;Débito;No Aplica;2.538,2
+2025;5;Construcción;Crédito;Modo 4;0,2
+2025;5.1;Construcción en el extranjero;Crédito;Modo 4;0,2
+2025;5.1;Construcción en el extranjero;Débito;Modo 4;0,0
+2025;5.2;Construcción en la economía declarante;Débito;Modo 4;3,8
+2025;5;Construcción;Débito;Modo 4;3,8
+2025;6.2;Reaseguros;Crédito;Modo 1;1,6
+2025;6.3;Servicios auxiliares de los seguros;Crédito;Modo 1;61,2
+2025;6;Servicios de seguros y pensiones;Crédito;Modo 1;62,8
+2025;6;Servicios de seguros y pensiones;Crédito;Modo 4;1,9
+2025;6.3;Servicios auxiliares de los seguros;Crédito;Modo 4;1,9
+2025;6.3;Servicios auxiliares de los seguros;Débito;Modo 1;2,8
+2025;6.1.2;Seguros directos: seguros de cargas;Débito;Modo 1;171,2
+2025;6.2;Reaseguros;Débito;Modo 1;477,1
+2025;6;Servicios de seguros y pensiones;Débito;Modo 1;651,2
+2025;6;Servicios de seguros y pensiones;Débito;Modo 4;0,1
+2025;6.3;Servicios auxiliares de los seguros;Débito;Modo 4;0,1
+2025;7.2;Servicios de Intermediación Financiera medidos indirectamente (SIFMI);Crédito;Modo 1;31,3
+2025;7.1;Servicios que se cobran explícitamente y otros servicios financieros;Crédito;Modo 1;409,7
+2025;7;Servicios financieros;Crédito;Modo 1;441,0
+2025;7.1;Servicios que se cobran explícitamente y otros servicios financieros;Crédito;Modo 4;25,1
+2025;7;Servicios financieros;Crédito;Modo 4;25,1
+2025;7;Servicios financieros;Débito;Modo 1;594,6
+2025;7.1;Servicios que se cobran explícitamente y otros servicios financieros;Débito;Modo 1;594,6
+2025;7;Servicios financieros;Débito;Modo 4;0,1
+2025;7.1;Servicios que se cobran explícitamente y otros servicios financieros;Débito;Modo 4;0,1
+2025;8.4.2;Licencias para reproducir y/o distribuir otros productos;Crédito;Modo 1;3,5
+2025;8.2;Licencias para aplicar los resultados de la investigación y el desarrollo;Crédito;Modo 1;10,6
+2025;8.1;Derechos de concesión/uso de licencias de franquicia y marca registrada;Crédito;Modo 1;32,7
+2025;8.3;Licencias para reproducir y/o distribuir programas informáticos;Crédito;Modo 1;32,8
+2025;8.4.1;Licencias para reproducir y/o distribuir productos audiovisuales;Crédito;Modo 1;262,8
+2025;8;Cargos por el uso de propiedad intelectual n.i.o.p.;Crédito;Modo 1;342,4
+2025;8.3;Licencias para reproducir y/o distribuir programas informáticos;Débito;Modo 1;21,3
+2025;8.4.2;Licencias para reproducir y/o distribuir otros productos;Débito;Modo 1;37,2
+2025;8.2;Licencias para aplicar los resultados de la investigación y el desarrollo;Débito;Modo 1;133,0
+2025;8.4.1;Licencias para reproducir y/o distribuir productos audiovisuales;Débito;Modo 1;304,8
+2025;8.1;Derechos de concesión/uso de licencias de franquicia y marca registrada;Débito;Modo 1;1.657,2
+2025;8;Cargos por el uso de propiedad intelectual n.i.o.p.;Débito;Modo 1;2.153,6
+2025;9.3.1;Agencia de noticias;Crédito;Modo 1;1,4
+2025;9.3.2;Otros servicios de información;Crédito;Modo 1;36,5
+2025;9.2.1;Programas informáticos;Crédito;Modo 1;136,5
+2025;9.1;Servicios de telecomunicaciones;Crédito;Modo 1;140,5
+2025;9.2.2;Otros servicios de informática;Crédito;Modo 1;2.423,7
+2025;9;Servicios de telecomunicaciones, informática e información;Crédito;Modo 1;2.738,6
+2025;9.2.1;Programas informáticos;Crédito;Modo 4;2,4
+2025;9.2.2;Otros servicios de informática;Crédito;Modo 4;178,7
+2025;9;Servicios de telecomunicaciones, informática e información;Crédito;Modo 4;181,0
+2025;9.3.1;Agencia de noticias;Débito;Modo 1;3,7
+2025;9.3.2;Otros servicios de información;Débito;Modo 1;54,9
+2025;9.1;Servicios de telecomunicaciones;Débito;Modo 1;176,6
+2025;9.2.1;Programas informáticos;Débito;Modo 1;896,3
+2025;9.2.2;Otros servicios de informática;Débito;Modo 1;1.299,5
+2025;9;Servicios de telecomunicaciones, informática e información;Débito;Modo 1;2.431,0
+2025;9.2.1;Programas informáticos;Débito;Modo 4;6,1
+2025;9.2.2;Otros servicios de informática;Débito;Modo 4;114,2
+2025;9;Servicios de telecomunicaciones, informática e información;Débito;Modo 4;120,4
+2025;10.3.2.3;Servicios incidentales a la minería y la extracción de petróleo y gas;Crédito;Modo 1;1,6
+2025;10.3.2.2;Servicios incidentales a la agricultura, la silvicultura y la pesca;Crédito;Modo 1;2,9
+2025;10.3.2.1;Tratamiento de residuos y descontaminación;Crédito;Modo 1;3,4
+2025;10.3.1.1;Servicios de arquitectura;Crédito;Modo 1;10,7
+2025;10.2.2.1;Sevicios de publicidad, investigación de mercado y encuestas de opinión pública, de los cuales Servicios de organización de convenciones, ferias comerciales y exposiciones;Crédito;Modo 1;13,3
+2025;10.3.5.1;Otros servicios empresariales n.i.o.p., de los cuales Servicios de empleo, (servicios de búsqueda, colocación y suministro de personal);Crédito;Modo 1;41,0
+2025;10.3.1.2;Servicios de ingeniería;Crédito;Modo 1;124,3
+2025;10.3.1.3;Servicios científicos y otros servicios técnicos;Crédito;Modo 1;130,6
+2025;10.2.1.1;Servicios jurídicos;Crédito;Modo 1;138,0
+2025;10.3.3;Servicios de arrendamiento operativo;Crédito;Modo 1;147,0
+2025;10.3.4;Servicios relacionados con el comercio;Crédito;Modo 1;224,8
+2025;10.1.1.1;Prestación de servicios de investigación y desarrollo adaptados y no adaptados a necesidades especiales;Crédito;Modo 1;325,6
+2025;10.2.2;Sevicios de publicidad, investigación de mercado y encuestas de opinión pública;Crédito;Modo 1;449,4
+2025;10.1.2;Otros servicios de investigación y desarrollo;Crédito;Modo 1;516,1
+2025;10.2.1.2;Servicios de contabilidad, auditoría, teneduría de libros y asesoramiento en materia de impuestos;Crédito;Modo 1;829,1
+2025;10.2.1.3;Servicios de consultoría empresarial y en administración de empresas y de relaciones públicas;Crédito;Modo 1;1.407,9
+2025;10.3.5;Otros servicios empresariales n.i.o.p.;Crédito;Modo 1;1.890,0
+2025;10;Otros servicios empresariales;Crédito;Modo 1;6.201,3
+2025;10.2.2.1;Sevicios de publicidad, investigación de mercado y encuestas de opinión pública, de los cuales Servicios de organización de convenciones, ferias comerciales y exposiciones;Crédito;Modo 2;1,1
+2025;10.2.2;Sevicios de publicidad, investigación de mercado y encuestas de opinión pública;Crédito;Modo 2;1,1
+2025;10;Otros servicios empresariales;Crédito;Modo 2;1,1
+2025;10.3.5.1;Otros servicios empresariales n.i.o.p., de los cuales Servicios de empleo, (servicios de búsqueda, colocación y suministro de personal);Crédito;Modo 4;0,0
+2025;10.3.2.2;Servicios incidentales a la agricultura, la silvicultura y la pesca;Crédito;Modo 4;0,0
+2025;10.3.2.1;Tratamiento de residuos y descontaminación;Crédito;Modo 4;0,3
+2025;10.1.2;Otros servicios de investigación y desarrollo;Crédito;Modo 4;0,5
+2025;10.3.1.1;Servicios de arquitectura;Crédito;Modo 4;0,5
+2025;10.2.2.1;Sevicios de publicidad, investigación de mercado y encuestas de opinión pública, de los cuales Servicios de organización de convenciones, ferias comerciales y exposiciones;Crédito;Modo 4;0,7
+2025;10.3.2.3;Servicios incidentales a la minería y la extracción de petróleo y gas;Crédito;Modo 4;1,7
+2025;10.3.4;Servicios relacionados con el comercio;Crédito;Modo 4;2,2
+2025;10.2.1.1;Servicios jurídicos;Crédito;Modo 4;3,0
+2025;10.2.2;Sevicios de publicidad, investigación de mercado y encuestas de opinión pública;Crédito;Modo 4;3,6
+2025;10.3.1.3;Servicios científicos y otros servicios técnicos;Crédito;Modo 4;7,0
+2025;10.3.1.2;Servicios de ingeniería;Crédito;Modo 4;27,1
+2025;10.3.5;Otros servicios empresariales n.i.o.p.;Crédito;Modo 4;28,6
+2025;10.2.1.3;Servicios de consultoría empresarial y en administración de empresas y de relaciones públicas;Crédito;Modo 4;113,6
+2025;10.2.1.2;Servicios de contabilidad, auditoría, teneduría de libros y asesoramiento en materia de impuestos;Crédito;Modo 4;172,4
+2025;10;Otros servicios empresariales;Crédito;Modo 4;360,7
+2025;10.1.1.2.2;Compraventa de derechos de autor derivados de la investigación y el desarrollo;Débito;Modo 1;0,0
+2025;10.1.1.2.1;Compraventa de patentes;Débito;Modo 1;0,0
+2025;10.1.1.2.3;Compraventa de procesos y diseños industriales;Débito;Modo 1;0,0
+2025;10.3.2.2;Servicios incidentales a la agricultura, la silvicultura y la pesca;Débito;Modo 1;0,0
+2025;10.1.1.2.4;Compraventa de otros derechos de propiedad que se derivan de la investigación y el desarrollo;Débito;Modo 1;0,9
+2025;10.3.1.1;Servicios de arquitectura;Débito;Modo 1;1,5
+2025;10.3.2.1;Tratamiento de residuos y descontaminación;Débito;Modo 1;4,5
+2025;10.1.1.1;Prestación de servicios de investigación y desarrollo adaptados y no adaptados a necesidades especiales;Débito;Modo 1;5,9
+2025;10.2.2.1;Sevicios de publicidad, investigación de mercado y encuestas de opinión pública, de los cuales Servicios de organización de convenciones, ferias comerciales y exposiciones;Débito;Modo 1;9,0
+2025;10.3.2.3;Servicios incidentales a la minería y la extracción de petróleo y gas;Débito;Modo 1;30,0
+2025;10.3.5.1;Otros servicios empresariales n.i.o.p., de los cuales Servicios de empleo, (servicios de búsqueda, colocación y suministro de personal);Débito;Modo 1;33,3
+2025;10.1.2;Otros servicios de investigación y desarrollo;Débito;Modo 1;33,6
+2025;10.2.1.1;Servicios jurídicos;Débito;Modo 1;34,9
+2025;10.2.1.2;Servicios de contabilidad, auditoría, teneduría de libros y asesoramiento en materia de impuestos;Débito;Modo 1;62,1
+2025;10.3.4;Servicios relacionados con el comercio;Débito;Modo 1;118,3
+2025;10.3.1.2;Servicios de ingeniería;Débito;Modo 1;250,0
+2025;10.3.1.3;Servicios científicos y otros servicios técnicos;Débito;Modo 1;278,8
+2025;10.3.3;Servicios de arrendamiento operativo;Débito;Modo 1;595,5
+2025;10.2.2;Sevicios de publicidad, investigación de mercado y encuestas de opinión pública;Débito;Modo 1;657,6
+2025;10.2.1.3;Servicios de consultoría empresarial y en administración de empresas y de relaciones públicas;Débito;Modo 1;818,6
+2025;10.3.5;Otros servicios empresariales n.i.o.p.;Débito;Modo 1;894,6
+2025;10;Otros servicios empresariales;Débito;Modo 1;3.787,0
+2025;10.3.5;Otros servicios empresariales n.i.o.p.;Débito;Modo 2;0,1
+2025;10.2.2;Sevicios de publicidad, investigación de mercado y encuestas de opinión pública;Débito;Modo 2;1,9
+2025;10.2.2.1;Sevicios de publicidad, investigación de mercado y encuestas de opinión pública, de los cuales Servicios de organización de convenciones, ferias comerciales y exposiciones;Débito;Modo 2;1,9
+2025;10;Otros servicios empresariales;Débito;Modo 2;2,0
+2025;10.3.2.2;Servicios incidentales a la agricultura, la silvicultura y la pesca;Débito;Modo 4;0,1
+2025;10.1.2;Otros servicios de investigación y desarrollo;Débito;Modo 4;0,5
+2025;10.3.2.1;Tratamiento de residuos y descontaminación;Débito;Modo 4;0,8
+2025;10.3.5.1;Otros servicios empresariales n.i.o.p., de los cuales Servicios de empleo, (servicios de búsqueda, colocación y suministro de personal);Débito;Modo 4;1,1
+2025;10.3.4;Servicios relacionados con el comercio;Débito;Modo 4;1,8
+2025;10.3.2.3;Servicios incidentales a la minería y la extracción de petróleo y gas;Débito;Modo 4;2,2
+2025;10.2.1.1;Servicios jurídicos;Débito;Modo 4;2,4
+2025;10.2.2.1;Sevicios de publicidad, investigación de mercado y encuestas de opinión pública, de los cuales Servicios de organización de convenciones, ferias comerciales y exposiciones;Débito;Modo 4;4,1
+2025;10.2.2;Sevicios de publicidad, investigación de mercado y encuestas de opinión pública;Débito;Modo 4;5,4
+2025;10.2.1.2;Servicios de contabilidad, auditoría, teneduría de libros y asesoramiento en materia de impuestos;Débito;Modo 4;7,2
+2025;10.3.1.3;Servicios científicos y otros servicios técnicos;Débito;Modo 4;33,2
+2025;10.3.5;Otros servicios empresariales n.i.o.p.;Débito;Modo 4;36,0
+2025;10.3.1.2;Servicios de ingeniería;Débito;Modo 4;103,9
+2025;10.2.1.3;Servicios de consultoría empresarial y en administración de empresas y de relaciones públicas;Débito;Modo 4;186,4
+2025;10;Otros servicios empresariales;Débito;Modo 4;379,9
+2025;11.2.2;Otros servicios personales, culturales y recreativos: Servicios de enseñanza/educación (excluye los que se prestan a no residentes en Argentina);Crédito;Modo 1;0,8
+2025;11.1.1.a;Servicios audiovisuales, de los cuales Audiovisuales originales (films, discos, programas de radio y TV y grabaciones musicales y sus licencias de uso);Crédito;Modo 1;6,9
+2025;11.2.1;Otros servicios personales, culturales y recreativos: Servicios de salud (excluye los que se prestan a no residentes en Argentina);Crédito;Modo 1;27,3
+2025;11.2.3;Otros servicios personales, culturales y recreativos: Servicios patrimoniales y recreativos (museos y otras actividades culturales, deportivas, de apuestas y recreativas);Crédito;Modo 1;33,9
+2025;11.2.4;Otros servicios personales, culturales y recreativos: Otros servicios personales (servicios sociales, cuotas de membresía a asociaciones empresarias, etc);Crédito;Modo 1;51,2
+2025;11.1.1;Servicios audiovisuales;Crédito;Modo 1;321,5
+2025;11;Servicios personales, culturales y recreativos;Crédito;Modo 1;434,7
+2025;11.1.1;Servicios audiovisuales;Crédito;Modo 4;6,3
+2025;11.2.2;Otros servicios personales, culturales y recreativos: Servicios de enseñanza/educación (excluye los que se prestan a no residentes en Argentina);Crédito;Modo 4;6,6
+2025;11.2.4;Otros servicios personales, culturales y recreativos: Otros servicios personales (servicios sociales, cuotas de membresía a asociaciones empresarias, etc);Crédito;Modo 4;6,8
+2025;11.1.2;Servicios artísticos conexos (servicios de artistas, autores, compositores, escultores, modelos, diseñadores de escenarios, doblaje, promoción de espectáculos, etc);Crédito;Modo 4;9,6
+2025;11;Servicios personales, culturales y recreativos;Crédito;Modo 4;29,4
+2025;11.2.1;Otros servicios personales, culturales y recreativos: Servicios de salud (excluye los que se prestan a no residentes en Argentina);Débito;Modo 1;0,1
+2025;11.1.1.a;Servicios audiovisuales, de los cuales Audiovisuales originales (films, discos, programas de radio y TV y grabaciones musicales y sus licencias de uso);Débito;Modo 1;4,4
+2025;11.2.2;Otros servicios personales, culturales y recreativos: Servicios de enseñanza/educación (excluye los que se prestan a no residentes en Argentina);Débito;Modo 1;13,5
+2025;11.2.3;Otros servicios personales, culturales y recreativos: Servicios patrimoniales y recreativos (museos y otras actividades culturales, deportivas, de apuestas y recreativas);Débito;Modo 1;22,8
+2025;11.1.2;Servicios artísticos conexos (servicios de artistas, autores, compositores, escultores, modelos, diseñadores de escenarios, doblaje, promoción de espectáculos, etc);Débito;Modo 1;24,0
+2025;11.2.4;Otros servicios personales, culturales y recreativos: Otros servicios personales (servicios sociales, cuotas de membresía a asociaciones empresarias, etc);Débito;Modo 1;37,5
+2025;11.1.1;Servicios audiovisuales;Débito;Modo 1;1.094,6
+2025;11;Servicios personales, culturales y recreativos;Débito;Modo 1;1.192,6
+2025;11.2.2;Otros servicios personales, culturales y recreativos: Servicios de enseñanza/educación (excluye los que se prestan a no residentes en Argentina);Débito;Modo 4;0,3
+2025;11.2.1;Otros servicios personales, culturales y recreativos: Servicios de salud (excluye los que se prestan a no residentes en Argentina);Débito;Modo 4;1,2
+2025;11.2.3;Otros servicios personales, culturales y recreativos: Servicios patrimoniales y recreativos (museos y otras actividades culturales, deportivas, de apuestas y recreativas);Débito;Modo 4;2,4
+2025;11.2.4;Otros servicios personales, culturales y recreativos: Otros servicios personales (servicios sociales, cuotas de membresía a asociaciones empresarias, etc);Débito;Modo 4;6,8
+2025;11.1.1;Servicios audiovisuales;Débito;Modo 4;12,9
+2025;11;Servicios personales, culturales y recreativos;Débito;Modo 4;23,7
+2025;12;Bienes y servicios del gobierno n.i.o.p.;Crédito;No Aplica;244,1
+2025;12;Bienes y servicios del gobierno n.i.o.p.;Débito;No Aplica;198,4
