@@ -1,22 +1,27 @@
 {
  "tipo": "atestacion-tecnica-v1",
- "generado": "2026-12-22T07:29:37",
- "paquete_id": "6bd8706339825250ef48",
- "sha256_manifiesto": "bade38a1e43c7601b4ea8bcb5ddf0af999711ca5c7cda9a0d30a4dfe603ceb54",
+ "generado": "2026-12-22T07:50:47",
+ "paquete_id": "0a8f1aa6f2c4e219d696",
+ "sha256_manifiesto": "3a08282dc024718ff6188cb2e1c82c1ab156179dbca2beb9f0121b3c19917dbc",
  "release_datos": "20261222T061608",
- "id_datos": "ea7d3c7fc5778b76c79e",
- "sha256_inventario": "8a923ecdef42f984e74de5cc78c7f825208dc6ae7a51e71bdbb1877c18bddb86",
- "alcance": "completo",
- "estado": "aprobado",
+ "id_datos": "bedab0df72c5ab2b6bdc",
+ "sha256_inventario": "61613f72a2675bf08ca769feeaf3322434f8d40156375fe625ecf566419a0b36",
+ "alcance": "datos y modelos",
+ "estado": "aprobado con degradaciones",
  "aprobado": true,
  "flujos": {
-  "datos": "ok",
+  "datos": "degradado",
   "paquete": "ok",
   "arima": "ok",
   "vecm": "ok",
   "pruebas": "ok"
  },
- "degradaciones": [],
+ "degradaciones": [
+  {
+   "flujo": "datos",
+   "detalle": "degradadas: "
+  }
+ ],
  "controles": [
   {
    "flujo": "datos",
@@ -29,7 +34,7 @@
    "flujo": "datos",
    "control": "la última corrida no falló (verificación, auditoría y fuentes críticas)",
    "ok": true,
-   "detalle": "clasificación exitosa",
+   "detalle": "clasificación degradada",
    "degradado": false
   },
   {
@@ -59,6 +64,13 @@
    "ok": true,
    "detalle": "510 certificadas de 510 esperadas",
    "degradado": false
+  },
+  {
+   "flujo": "datos",
+   "control": "degradación no crítica documentada: se conserva el último valor válido",
+   "ok": true,
+   "detalle": "degradadas: ",
+   "degradado": true
   },
   {
    "flujo": "paquete",
@@ -92,7 +104,7 @@
    "flujo": "arima",
    "control": "el estado corresponde a los datos del release evaluado",
    "ok": true,
-   "detalle": "estado de los datos ea7d3c7fc5778b76c79e, release ea7d3c7fc5778b76c79e",
+   "detalle": "estado de los datos bedab0df72c5ab2b6bdc, release bedab0df72c5ab2b6bdc",
    "degradado": false
   },
   {
@@ -134,7 +146,7 @@
    "flujo": "vecm",
    "control": "el estado corresponde a los datos del release evaluado",
    "ok": true,
-   "detalle": "estado de los datos ea7d3c7fc5778b76c79e, release ea7d3c7fc5778b76c79e",
+   "detalle": "estado de los datos bedab0df72c5ab2b6bdc, release bedab0df72c5ab2b6bdc",
    "degradado": false
   },
   {
@@ -328,34 +340,6 @@
   },
   {
    "flujo": "pruebas",
-   "control": "batería navegación (Chromium y WebKit): código 0, sin fallas y completa",
-   "ok": true,
-   "detalle": "código 0, 203 pasaron (mínimo 201), 0 fallaron",
-   "degradado": false
-  },
-  {
-   "flujo": "pruebas",
-   "control": "batería navegación (Chromium y WebKit) · WebKit: código 0, sin fallas y completa",
-   "ok": true,
-   "detalle": "código 0, 81 pasaron (mínimo 80), 0 fallaron",
-   "degradado": false
-  },
-  {
-   "flujo": "pruebas",
-   "control": "batería Rev23 interfaz inline: código 0, sin fallas y completa",
-   "ok": true,
-   "detalle": "código 0, 20 pasaron (mínimo 20), 0 fallaron",
-   "degradado": false
-  },
-  {
-   "flujo": "pruebas",
-   "control": "batería Rev24 interfaz dirigida: código 0, sin fallas y completa",
-   "ok": true,
-   "detalle": "código 0, 28 pasaron (mínimo 28), 0 fallaron",
-   "degradado": false
-  },
-  {
-   "flujo": "pruebas",
    "control": "los totales coinciden con las baterías",
    "ok": true,
    "detalle": "totales 1485/0, baterías 1485/0",
@@ -364,13 +348,6 @@
   {
    "flujo": "pruebas",
    "control": "las pruebas corresponden al código evaluado (si cambió, hay que repetirlas)",
-   "ok": true,
-   "detalle": "",
-   "degradado": false
-  },
-  {
-   "flujo": "pruebas",
-   "control": "incluyen la navegación en el navegador",
    "ok": true,
    "detalle": "",
    "degradado": false
@@ -388,7 +365,7 @@
   "dias_exitosos": 2,
   "dias_degradados": 2,
   "dias_con_falla": 0,
-  "incidentes": 2
+  "incidentes": 3
  },
  "nota": "Atestación de la evaluación técnica del paquete sellado. No forma parte del artefacto: lo referencia por su manifiesto. No reemplaza la decisión del responsable sobre activar la corrida programada."
 }
