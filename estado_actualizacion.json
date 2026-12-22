@@ -1,21 +1,21 @@
 {
  "tipo": "estado_integral",
  "artefacto": {
-  "paquete_id": "1b324db34ddfe5752f88",
-  "sha256_manifiesto": "f7b20a0ecd61dd085beacb9e8e045a43fe75f4d66ed031cfce9b13f720d2678c"
+  "paquete_id": "b068a961f812eb2550fd",
+  "sha256_manifiesto": "a1a69de5ca26dded64427a113a75b42fb06c4ba77a81f4c257a853b9bae5019e"
  },
  "verificacion_posterior": "sin divergencias",
- "inicio_utc": "2026-12-21T22:23:17",
- "release": "20261221T191300",
+ "inicio_utc": "2026-12-22T02:35:13",
+ "release": "20261222T023112",
  "componentes": {
   "datos": {
-   "codigo": 0,
-   "estado": "no corresponde a esta corrida",
-   "causa": null
+   "codigo": 1,
+   "estado": "degradado",
+   "causa": "fuentes con falla: ars_por_brl, ars_por_clp, ars_por_cny, ars_por_eur, ars_por_uyu, usd_por_aud, usd_por_bob, usd_por_brl, usd_por_cad, usd_por_chf, usd_por_clp, usd_por_cny, usd_por_cop, usd_por_eur, usd_por_gbp, usd_por_jpy, usd_por_mxp, usd_por_pen, usd_por_pyg, usd_por_uyu; degradadas: ars_por_brl, ars_por_clp, ars_por_cny, ars_por_eur, ars_por_uyu, usd_por_aud, usd_por_bob, usd_por_brl, usd_por_cad, usd_por_chf, usd_por_clp, usd_por_cny, usd_por_cop, usd_por_eur, usd_por_gbp, usd_por_jpy, usd_por_mxp, usd_por_pen, usd_por_pyg, usd_por_uyu"
   },
   "mercado": {
    "codigo": 0,
-   "estado": "éxito",
+   "estado": "no corresponde a esta corrida",
    "causa": null
   },
   "arima": {
@@ -39,6 +39,6 @@
    "causa": null
   }
  },
- "codigo": 0,
- "estado": "éxito"
+ "codigo": 1,
+ "estado": "degradado"
 }
