@@ -1,0 +1,14 @@
+{
+ "serie": "emae_comercio_mayorista_y_minorista_y_reparac",
+ "fuente": "indec",
+ "id": "sh_emae_actividad_base2004.xls#G",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/sh_emae_actividad_base2004.xls",
+ "consulta": "2026-12-22T12:04:27",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 1750,
+ "bytes": 9987,
+ "sha256": "d4a13a99adf2bb64241db0e8b41d838006c67515afafc41dc2fb8266ab923c98",
+ "archivo": "20261222T120427_indec_sh_emae_actividad_base2004.xls#G_p0.json"
+}

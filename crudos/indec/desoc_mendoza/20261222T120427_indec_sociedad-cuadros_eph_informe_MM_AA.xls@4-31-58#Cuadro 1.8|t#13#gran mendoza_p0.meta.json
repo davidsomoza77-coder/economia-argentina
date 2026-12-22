@@ -1,0 +1,14 @@
+{
+ "serie": "desoc_mendoza",
+ "fuente": "indec",
+ "id": "sociedad/cuadros_eph_informe_MM_AA.xls@4-31-58#Cuadro 1.8|t#13#gran mendoza",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/sociedad/cuadros_eph_informe_12_26.xls",
+ "consulta": "2026-12-22T12:04:27",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 1800,
+ "bytes": 1093,
+ "sha256": "1e3b08e433ba916e8affadc9102b22942319abb9a3afdf0194c0016e53aab67b",
+ "archivo": "20261222T120427_indec_sociedad-cuadros_eph_informe_MM_AA.xls@4-31-58#Cuadro 1.8|t#13#gran mendoza_p0.json"
+}

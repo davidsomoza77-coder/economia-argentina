@@ -1,0 +1,14 @@
+{
+ "serie": "asal_lp",
+ "fuente": "trabajo",
+ "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.2#11#la pampa",
+ "url": "https://www.argentina.gob.ar/sites/default/files/trabajoregistrado_2609_estadisticas.xlsx",
+ "consulta": "2026-12-22T12:04:27",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 182,
+ "bytes": 5363,
+ "sha256": "2037a0819f10ef96da11c68f98411b69c5f09d258e43ac59a9550c979008a942",
+ "archivo": "20261222T120427_trabajo_trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.2#11#la pampa_p0.json"
+}
