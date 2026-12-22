@@ -111,7 +111,9 @@ jobs:
             python motor/eph_indicadores.py --cache "$RUNNER_TEMP/eph-zips" --descargar && python pruebas_metodos/eph_indicadores_prueba.py; c=$?
             if [ "$c" != "0" ]; then git checkout -- eph_indicadores.js herramientas/eph_fuentes.json; fi
           else c=0; fi
-          echo "eph=$([ "$n$c" = "00" ] && echo 0 || echo 1)" >> "$GITHUB_OUTPUT"
+          # v33: bases del laboratorio de microdatos para los trimestres nuevos (todo o nada; nunca borra trimestres)
+          python herramientas/eph_laboratorio.py --trabajo "$RUNNER_TEMP/eph-laboratorio"; l=$?
+          echo "eph=$([ "$n$c$l" = "000" ] && echo 0 || echo 1)" >> "$GITHUB_OUTPUT"
       - name: Modelos ARIMA y SARIMA (0 éxito, 1 degradado con último válido, 2 fallo)
         id: arima
         run: |
@@ -147,7 +149,7 @@ jobs:
           git config user.name "actualizador"
           git config user.email "actualizador@users.noreply.github.com"
           if [ "$v" = "0" ]; then
-            git add -A data.js datos_meta.js catalogo.js manifiesto_datos.js mercado.js cotizaciones.js eph_indicadores.js herramientas/eph_fuentes.json inventario_guia.md mapa_navegacion.md laboratorio_series.js cointegracion_resultados.js motor/validos motor/estado_laboratorio.json motor/estado_cointegracion.json manifiesto.json inventario.json inventario.md evidencia_corrida.json nativas cuarentena registro_actualizaciones.jsonl revisiones.jsonl alertas.json
+            git add -A data.js datos_meta.js catalogo.js manifiesto_datos.js mercado.js cotizaciones.js eph_indicadores.js herramientas/eph_fuentes.json eph_series.js eph_aglo.js eph_trans.js eph_desoc.js eph_pobreza.js microdatos inventario_guia.md mapa_navegacion.md laboratorio_series.js cointegracion_resultados.js motor/validos motor/estado_laboratorio.json motor/estado_cointegracion.json manifiesto.json inventario.json inventario.md evidencia_corrida.json nativas cuarentena registro_actualizaciones.jsonl revisiones.jsonl alertas.json
             git diff --cached --quiet || git commit -m "Datos: release $(cat releases/ACTUAL)"
             git push; p=$?
           else

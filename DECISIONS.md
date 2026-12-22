@@ -4,6 +4,8 @@ Registro breve de las decisiones que condicionan el trabajo. Las más nuevas, ar
 
 ## 22/12/2026 · versión 33
 
+- **Laboratorio EPH automático.** Se encadenan las herramientas de la BETA (vigencia, canastas, candidato, integración en aislamiento) y, si todo verifica, se publican los agregados, los microdatos del trimestre nuevo y el manifiesto de datos. La BETA dejaba el candidato en cuarentena para aprobarlo a mano; acá se publica solo porque las mismas verificaciones son las que lo habilitarían. Es todo o nada, no cambia trimestres ya publicados y no borra ninguno. La lista de trimestres del laboratorio sale del manifiesto de datos.
+
 - **Explorador como sección propia.** Tiene entrada en el menú pero sigue en `#observatorio/cat`, así no se rompen los enlaces, los proyectos guardados ni las pruebas. «Coyuntura» siempre abre el tablero.
 - **Vigencia y conciliación en Metodología y ayuda.** Sin el catálogo ampliado (una copia local), el panel lo explica en lugar de quedar vacío.
 - **Una sola Econometría de series.** La vista de regresión muestra un estimador por vez: especificaciones armadas o cualquier serie del catálogo. Los dos usan el mismo `E.ols`. No se fusionaron los motores: se eligió consolidar la interfaz y no reescribir código probado.

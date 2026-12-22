@@ -6,6 +6,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PY = sys.executable
 PRUEBAS = [
     ("escenario base del REM desde la última encuesta", [PY, "pruebas_metodos/rem_base_prueba.py"]),
+    ("laboratorio EPH: trimestres nuevos incorporados solos, sin tocar lo publicado", [PY, "-W", "ignore", "pruebas_metodos/eph_laboratorio_prueba.py"]),
     # v33 · punto 3: pruebas de la BETA que estaban copiadas pero no se ejecutaban y pasan sobre la plataforma
     ("EPH: canastas de pobreza e indigencia por región (beta)", [PY, "pruebas_metodos/canastas_eph.py"]),
     ("EPH: deciles con acumulación entera y fracciones (beta)", [PY, "pruebas_metodos/orden_deciles.py"]),

@@ -58,7 +58,7 @@ def chromium():
         pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
         t0 = time.time(); pg.goto(BASE); pg.wait_for_selector("#coyTiles .tile", state="attached", timeout=20000)
         check("carga en frío sin conexión externa", time.time() - t0 < 20, f"{time.time()-t0:.1f}s")
-        lent = []
+        lent, fechas2 = [], []
         for h, nav, v in VISTAS:
             n0 = len(errs); t = time.time()
             pg.evaluate(f"location.hash='#{h}'"); pg.wait_for_timeout(150)
@@ -73,6 +73,10 @@ def chromium():
             dt = time.time() - t; lent.append((f"{h}/{v}", dt))
             vis = pg.evaluate("(()=>{const s=document.querySelector('main section.on');const c=[...s.querySelectorAll('canvas')].filter(e=>e.offsetParent);const t=[...s.querySelectorAll('.tiles .tile, table tbody tr, .msg, .card')].filter(e=>e.offsetParent);return {c:c.length,t:t.length}})()")
             check(f"vista {h}/{v or '-'} abre sin errores y con contenido", len(errs) == n0 and (vis["c"] + vis["t"]) > 0, errs[n0:] or vis)
+            # v33: ninguna vista muestra fechas con año de 2 dígitos («nov-26», «IV-26»)
+            for m in re.finditer(r"\b(?:ene|feb|mar|abr|may|jun|jul|ago|sep|oct|nov|dic|I|II|III|IV)-\d\d\b", pg.evaluate("document.querySelector('main section.on').innerText")):
+                fechas2.append(f"{h}/{v or '-'}: {m.group(0)}")
+        check("v33 · ninguna de las vistas muestra años de 2 dígitos", not fechas2, fechas2[:8])
         lentas = sorted(lent, key=lambda z: -z[1])[:3]
         print("  vistas más lentas:", ", ".join(f"{a} {b:.1f}s" for a, b in lentas))
         # v33 · punto 2: el Explorador es una entrada propia del menú y la vigencia vive en Metodología

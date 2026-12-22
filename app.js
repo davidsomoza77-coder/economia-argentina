@@ -34,7 +34,9 @@ const qMid = k => (+k.slice(0, 4)) * 12 + (+k.slice(-1) - 1) * 3 + 1;
 const ipcQ = k => { const st = qMid(k) - 1, v = [0, 1, 2].map(j => { const i = SR.idx.indexOf(st + j); return i < 0 ? null : SR.S.ipc.v[i]; }); return v.every(x => x != null) ? (v[0] + v[1] + v[2]) / 3 : null; };
 const IPC_REF = ipcQ(EPQ[EPQ.length - 1]);
 const AE = { 7: 0, 1: 3, 2: 7, 3: 9.5, 4: 12, 5: 14, 6: 17 };
-const MQ = Object.keys(window.EPH_Q || {}).length ? Object.keys(window.EPH_Q) : ["2024T2", "2024T3", "2024T4", "2025T1", "2025T2", "2025T3", "2025T4", "2026T1", "2026T2"];
+// v33: los trimestres del laboratorio salen del manifiesto de datos publicado, así un trimestre nuevo aparece solo
+const MQ = (() => { const m = Object.keys((window.ECO_MANIF || {}).archivos || {}).map(f => (f.match(/^microdatos\/eph_(\d{4}T[1-4])\.js$/) || [])[1]).filter(Boolean).sort();
+  return m.length ? m : Object.keys(window.EPH_Q || {}).length ? Object.keys(window.EPH_Q) : ["2024T2", "2024T3", "2024T4", "2025T1", "2025T2", "2025T3", "2025T4", "2026T1", "2026T2"]; })();
 const realQ = (v, k) => { const d = ipcQ(k); return v == null || d == null ? null : v * IPC_REF / d; };
 
 /* ============ 01 OBSERVATORIO ============ */
@@ -867,7 +869,7 @@ $("siCusBox").addEventListener("input", siRun);
 $("siEsc").addEventListener("change", siRun);
 
 /* ============ Navegación y tema ============ */
-const PT = E.passThrough(SR); state.theta = PT.err ? 0.2 : PT.thetaQ; state.thetaTxt = "traspaso trimestral (depreciación repartida en el trimestre) estimado con inflación mensual y depreciación, feb-17 a sep-26; la persistencia posterior la genera la indexación del modelo";
+const PTfin = Math.max(E.mi("2026-09"), E.finDatos(SR, ["infm", "dep"])), PT = E.passThrough(SR, E.mi("2017-02"), PTfin); state.theta = PT.err ? 0.2 : PT.thetaQ; state.thetaTxt = "traspaso trimestral (depreciación repartida en el trimestre) estimado con inflación mensual y depreciación, " + E.lab(E.mi("2017-02")) + " a " + E.lab(PTfin) + "; la persistencia posterior la genera la indexación del modelo";  // v33: la ventana avanza con los datos
 const MODS = { observatorio: () => { obsTiles(); obsDraw(); }, econometria: () => ECOR[ecoCur](), microdatos: () => MDR[mdCur](), modelos: () => MODR[modCur](), simulador: siRun };
 let routeReady = false;
 function route() {

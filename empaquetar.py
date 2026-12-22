@@ -41,7 +41,7 @@ REQUERIDOS += ["eph_indicadores.js", "herramientas/eph_fuentes.json", "motor/eph
 REQUERIDOS += ["motor_nativo.js", "acceso_masivo.js", "masivo_puente.js", "malla.js", "masivo_ui.js", "variables.js", "variables_ui.js", "comparador_frecuencias.js", "comparador_ui.js",
                "chow_lin.js", "denton.js", "lineal_ui.js", "panel_universal.js", "panel_universal_ui.js", "did_cortes.js", "did_cortes_ui.js", "did_escalonado.js",
                "did_escalonado_ui.js", "riesgo_diario.js", "estructura_datos.js", "clasificacion_variables.js", "utilizabilidad.js", "vigencia_ui.js", "observatorio_beta.js",
-               "biblioteca_beta.js", "explorador_seccion.js", "econometria_modo.js", "cuentas_nacionales.py", "tests/test_metodos.py", "tests/test_recorridos.py", "rem_base.py", "pruebas_metodos/rem_base_prueba.py", "tests/datos_indec/rem_encuestas_ago_nov_2026.xlsx", "tests/datos_indec/sh_ipi_manufacturero_2026.xls",
+               "biblioteca_beta.js", "explorador_seccion.js", "econometria_modo.js", "cuentas_nacionales.py", "tests/test_metodos.py", "tests/test_recorridos.py", "rem_base.py", "herramientas/eph_laboratorio.py", "pruebas_metodos/eph_laboratorio_prueba.py", "pruebas_metodos/rem_base_prueba.py", "tests/datos_indec/rem_encuestas_ago_nov_2026.xlsx", "tests/datos_indec/sh_ipi_manufacturero_2026.xls",
                ".github/workflows/actualizar_masivo.yml", "herramientas/armonizar.cjs", "herramientas/preparar_eph_historica.py", "herramientas/eph_historica_aprobada.json", "empalmes.py", "depurar_masivo.py", "tests/test_empalmes.py"]
 
 REQUERIDOS += ["tests/test_rev24.js", "tests/test_rev24_eph.py", "tests/test_rev24_ui.py", "LEEME_Rev24_experimental.md"]
