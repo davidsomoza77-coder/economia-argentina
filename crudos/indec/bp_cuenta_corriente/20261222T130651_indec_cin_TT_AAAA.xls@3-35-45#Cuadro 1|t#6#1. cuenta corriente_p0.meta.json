@@ -1,0 +1,14 @@
+{
+ "serie": "bp_cuenta_corriente",
+ "fuente": "indec",
+ "id": "cin_TT_AAAA.xls@3-35-45#Cuadro 1|t#6#1. cuenta corriente",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/cin_II_2026.xls",
+ "consulta": "2026-12-22T13:06:51",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 2134,
+ "bytes": 3117,
+ "sha256": "bb0d8872c6472bf1772a9e412fdeb17c0f00193b54842a222370c8bc1e0bb7d8",
+ "archivo": "20261222T130651_indec_cin_TT_AAAA.xls@3-35-45#Cuadro 1|t#6#1. cuenta corriente_p0.json"
+}

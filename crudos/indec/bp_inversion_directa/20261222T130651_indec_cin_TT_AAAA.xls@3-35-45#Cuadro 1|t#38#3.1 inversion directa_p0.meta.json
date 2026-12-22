@@ -1,0 +1,14 @@
+{
+ "serie": "bp_inversion_directa",
+ "fuente": "indec",
+ "id": "cin_TT_AAAA.xls@3-35-45#Cuadro 1|t#38#3.1 inversion directa",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/cin_II_2026.xls",
+ "consulta": "2026-12-22T13:06:51",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 2134,
+ "bytes": 3156,
+ "sha256": "ffc465d1b726f70bea2584b12c797fe3048689889efc21b792b28b9adcbf428a",
+ "archivo": "20261222T130651_indec_cin_TT_AAAA.xls@3-35-45#Cuadro 1|t#38#3.1 inversion directa_p0.json"
+}

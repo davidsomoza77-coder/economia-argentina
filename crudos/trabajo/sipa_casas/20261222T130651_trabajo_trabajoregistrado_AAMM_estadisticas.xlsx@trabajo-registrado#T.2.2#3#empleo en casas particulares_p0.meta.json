@@ -1,0 +1,14 @@
+{
+ "serie": "sipa_casas",
+ "fuente": "trabajo",
+ "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#T.2.2#3#empleo en casas particulares",
+ "url": "https://www.argentina.gob.ar/sites/default/files/trabajoregistrado_2609_estadisticas.xlsx",
+ "consulta": "2026-12-22T13:06:51",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 96,
+ "bytes": 4683,
+ "sha256": "3c090226a58946f20749b324041d51f339d400a6be035226bf416b4f6a1518a9",
+ "archivo": "20261222T130651_trabajo_trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#T.2.2#3#empleo en casas particulares_p0.json"
+}
