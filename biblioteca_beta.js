@@ -3,7 +3,7 @@
   "use strict";
 
   const destinos = {
-    vigencia: ["#observatorio/cat", "vigTexto", "Ver la vigencia de las series"],
+    vigencia: ["#ayuda", "vigTexto", "Ver la vigencia de las series en Metodología"],
     frecuencias: ["#observatorio/cat", "freqBuscar", "Abrir el comparador de frecuencias"],
     catalogo: ["#observatorio/cat", "masivoQ", "Buscar en el catálogo ampliado"],
     series: ["#econometria/ts", "masivoMetodo", "Ir al selector de estimador"],

@@ -190,7 +190,8 @@ button:disabled,.btn:disabled{opacity:.45;cursor:not-allowed}
 <aside id="lateral" aria-label="Navegación">
   <nav id="nav" aria-label="Módulos">
     <p class="grp">Análisis profesional</p>
-    <a href="#observatorio" title="Panorama, explorador de series y vistas temáticas">Coyuntura</a>
+    <a href="#observatorio" title="Panorama del día y vistas temáticas">Coyuntura</a>
+    <a href="#observatorio/cat" title="Buscar, comparar, transformar y descargar cualquier serie">Explorador de series</a>
     <a href="#finanzas" title="Monitor, renta fija, dólar y expectativas, calculadoras">Mercados y finanzas</a>
     <a href="#empresas" title="Presupuesto, exposición, escenarios y resultados">Empresas</a>
     <p class="grp">Investigación</p>
@@ -285,38 +286,6 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
   </div>
   </div>
   <div id="obsCat" hidden>
-    <details id="vigPanel" class="card">
-      <summary>Vigencia de las series <span id="vigCorte" class="small mute"></span></summary>
-      <p class="note" id="vigExplica"></p>
-      <div id="vigResumen" aria-label="Filtros rápidos de cobertura"></div>
-      <details id="vigCruce" hidden>
-        <summary>Conciliación de fuentes</summary>
-        <p id="vigBalance"></p>
-        <p>El archivo masivo, la API y el CSV son canales del mismo portal. El contraste con el INDEC se indica aparte y se limita a los períodos documentados.</p>
-        <div class="vigTools" id="vigAtajos"></div>
-      </details>
-      <div class="vigBusca">
-        <label>Indicador o fuente<input type="search" id="vigTexto" placeholder="IPC, industria, salarios…" autocomplete="off"></label>
-        <label>Estado o control<select id="vigFiltro"><option value="">Todos los estados</option></select></label>
-        <label>Periodicidad<select id="vigFrecuencia"><option value="">Todas</option></select></label>
-        <label>Catálogo<select id="vigOrigen"><option value="">Todos</option></select></label>
-      </div>
-      <div class="vigTools">
-        <button type="button" class="btn alt" id="vigReset">Quitar filtros</button>
-        <button type="button" class="btn alt" id="vigCsv" disabled>Descargar CSV</button>
-        <button type="button" class="btn alt" id="vigJson" disabled>Descargar JSON</button>
-      </div>
-      <details class="vigAyuda"><summary>Cómo interpretar la vigencia</summary>
-        <p><b>Al día con la fuente consultada.</b> El último período coincide con la referencia de INDEC o con el último cierre de la API. El contraste con la API compara dos canales de la misma fuente. Verificá la fecha de control.</p>
-        <p><b>Hay períodos posteriores.</b> La consulta detectó datos adicionales. Una ampliación solo está disponible si supera los controles de identidad, continuidad y solapamiento. Elegirla conserva la descarga original.</p>
-        <p><b>Reciente e histórica.</b> Son categorías orientativas. Usamos hasta 14 días, 4 meses, 3 trimestres, 3 semestres o 2 años de distancia según la frecuencia. No acreditan el calendario oficial.</p>
-        <p><b>En revisión.</b> Hay diferencias de valor, cobertura o metadatos, un calendario pendiente de validar o un período abierto. <b>Discontinuada</b> requiere una constancia explícita en el catálogo.</p>
-        <p>Las fechas de inicio de trimestre o semestre representan el período completo. El inventario excluye las series personales. Las descargas incluyen todas las páginas de la selección.</p>
-      </details>
-      <p id="vigEstado" role="status" tabindex="-1"></p>
-      <div id="vigLista"></div>
-      <div class="vigTools" id="vigPag"></div>
-    </details>
     <details id="freqPanel" class="card">
       <summary>Comparar series de distintas frecuencias · Crear variables <span id="freqContador" class="small">Mensual · Trimestral · Semestral · Anual</span></summary>
       <div class="freqCuerpo">
@@ -1606,6 +1575,38 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
 <section id="ayuda">
   <div class="head"><div><h2>Metodología y ayuda</h2><p class="mute">Cómo está organizada la plataforma, de dónde salen los datos y cómo leer cada cifra.</p></div></div>
   <div id="ayudaCont"></div>
+  <details id="vigPanel" class="card">
+    <summary>Vigencia de las series <span id="vigCorte" class="small mute"></span></summary>
+    <p class="note" id="vigExplica"></p>
+    <div id="vigResumen" aria-label="Filtros rápidos de cobertura"></div>
+    <details id="vigCruce" hidden>
+      <summary>Conciliación de fuentes</summary>
+      <p id="vigBalance"></p>
+      <p>El archivo masivo, la API y el CSV son canales del mismo portal. El contraste con el INDEC se indica aparte y se limita a los períodos documentados.</p>
+      <div class="vigTools" id="vigAtajos"></div>
+    </details>
+    <div class="vigBusca">
+      <label>Indicador o fuente<input type="search" id="vigTexto" placeholder="IPC, industria, salarios…" autocomplete="off"></label>
+      <label>Estado o control<select id="vigFiltro"><option value="">Todos los estados</option></select></label>
+      <label>Periodicidad<select id="vigFrecuencia"><option value="">Todas</option></select></label>
+      <label>Catálogo<select id="vigOrigen"><option value="">Todos</option></select></label>
+    </div>
+    <div class="vigTools">
+      <button type="button" class="btn alt" id="vigReset">Quitar filtros</button>
+      <button type="button" class="btn alt" id="vigCsv" disabled>Descargar CSV</button>
+      <button type="button" class="btn alt" id="vigJson" disabled>Descargar JSON</button>
+    </div>
+    <details class="vigAyuda"><summary>Cómo interpretar la vigencia</summary>
+      <p><b>Al día con la fuente consultada.</b> El último período coincide con la referencia de INDEC o con el último cierre de la API. El contraste con la API compara dos canales de la misma fuente. Verificá la fecha de control.</p>
+      <p><b>Hay períodos posteriores.</b> La consulta detectó datos adicionales. Una ampliación solo está disponible si supera los controles de identidad, continuidad y solapamiento. Elegirla conserva la descarga original.</p>
+      <p><b>Reciente e histórica.</b> Son categorías orientativas. Usamos hasta 14 días, 4 meses, 3 trimestres, 3 semestres o 2 años de distancia según la frecuencia. No acreditan el calendario oficial.</p>
+      <p><b>En revisión.</b> Hay diferencias de valor, cobertura o metadatos, un calendario pendiente de validar o un período abierto. <b>Discontinuada</b> requiere una constancia explícita en el catálogo.</p>
+      <p>Las fechas de inicio de trimestre o semestre representan el período completo. El inventario excluye las series personales. Las descargas incluyen todas las páginas de la selección.</p>
+    </details>
+    <p id="vigEstado" role="status" tabindex="-1"></p>
+    <div id="vigLista"></div>
+    <div class="vigTools" id="vigPag"></div>
+  </details>
 </section>
 
   <footer><p class="small mute" id="pieDatos">Series oficiales: cuadros del INDEC (IPC, EMAE e IPI, leídos directo del organismo), API de Series de Tiempo de datos.gob.ar (INDEC y BCRA), API de estadísticas del BCRA, ArgentinaDatos y FRED<span id="pieFecha">, según el release de datos indicado en el encabezado</span>. EPH (INDEC): agregados históricos 2T2016–2T2026; bases individuales del constructor 2T2024–2T2026. Los indicadores calculados pueden diferir de las publicaciones oficiales por su universo, ponderación y tratamiento de faltantes. Mercados: DolarApi, ArgentinaDatos, data912 y A3 Mercados. La opción simulada de diferencias en diferencias usa datos generados para practicar el diseño.</p></footer>
@@ -1700,5 +1701,6 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
 <script src="did_escalonado_ui.js"></script>
 <script src="observatorio_beta.js"></script>
 <script src="biblioteca_beta.js"></script>
+<script src="explorador_seccion.js"></script>
 </body>
 </html>

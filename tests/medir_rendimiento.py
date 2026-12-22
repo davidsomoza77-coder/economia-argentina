@@ -29,7 +29,7 @@ def medir(d, port):
             t0 = time.time(); pg.goto(f"http://127.0.0.1:{port}/index.html"); pg.wait_for_selector("#coyTiles .tile", timeout=60000); carga = time.time() - t0
             r = pg.evaluate("""() => { if (window.gc) gc(); const t0 = performance.now(); const SR = ECO.buildSeries(ECO_DATA, ECO_CAT); const t1 = performance.now();
                 return { heap_mb: performance.memory ? performance.memory.usedJSHeapSize / 1048576 : null, series_data: Object.keys(ECO_DATA).length, series_plataforma: Object.keys(SR.S).length, armado_ms: t1 - t0 }; }""")
-            pg.evaluate("location.hash='#observatorio'"); pg.wait_for_timeout(300); pg.click("#obsSub button[data-v=cat]"); pg.wait_for_timeout(500)
+            pg.evaluate("location.hash='#observatorio'"); pg.wait_for_timeout(300); pg.evaluate("location.hash='#observatorio/cat'"); pg.wait_for_timeout(500)
             t1 = time.time(); pg.fill("#xpQ", "préstamos"); pg.wait_for_function("document.querySelectorAll('#xpTab tbody tr').length > 0", timeout=20000); busqueda = time.time() - t1
             b.close()
         return {"carga_s": round(carga, 2), "heap_mb": round(r["heap_mb"], 1) if r["heap_mb"] else None, "series_data_js": r["series_data"], "series_plataforma": r["series_plataforma"],

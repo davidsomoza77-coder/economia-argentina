@@ -152,7 +152,7 @@ async function navegador() {
     await q.fill("ampliación API");
     await q.press("Enter");
     await box.getByRole("link",{name:"Ver la vigencia de las series"}).click();
-    await page.waitForFunction(()=>location.hash==="#observatorio/cat" && document.activeElement.id==="vigTexto" && document.getElementById("vigPanel").open);
+    await page.waitForFunction(()=>location.hash==="#ayuda" && document.activeElement.id==="vigTexto" && document.getElementById("vigPanel").open);
     await page.locator("#vigLista article").first().waitFor();
     assert.deepEqual(errores,[]);
     console.log("Biblioteca · integración con buscador global, teclado, recarga, enlaces y móvil de 360 px OK.");

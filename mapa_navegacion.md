@@ -1,4 +1,5 @@
-- Análisis profesional › Coyuntura: Panorama de 8 indicadores, explorador de series y vistas por tema. Vistas: Panorama, Explorador, Actividad e ingresos, Precios y expectativas, Fiscal, Monetario y externo, Economía regional.
+- Análisis profesional › Coyuntura: Panorama de 8 indicadores y vistas por tema. Vistas: Panorama, Actividad e ingresos, Precios y expectativas, Fiscal, Monetario y externo, Economía regional.
+- Análisis profesional › Explorador de series: Buscar cualquier serie por nombre, fuente o sinónimo, combinar hasta 8, cambiar su frecuencia o descontar la inflación, y descargarlas.
 - Análisis profesional › Mercados y finanzas: Dólar en vivo e histórico, renta fija en pesos y en dólares, acciones, dólar futuro y expectativas, con calculadoras. Vistas: Dólar hoy, Monitor, Renta fija, Acciones, Dólar futuro y expectativas, Estrategias y calculadoras.
 - Análisis profesional › Empresas: Presupuesto mensual bajo escenarios, en 5 pasos. Vistas: Presupuesto, Validación, Exposición, Escenarios, Resultados.
 - Investigación › Econometría: Métodos agrupados por objetivo. Vistas: Regresión, Pronósticos, Dinámica multivariada, Evaluación de impacto, Panel, Respuesta limitada, Diseño de investigación, Modos de trabajo.

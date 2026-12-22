@@ -74,6 +74,13 @@ for k, i in gen.items():
     if aud != pares:
         peor = (9, f"{k}: la auditoría independiente no coincide ({len(aud)} vs {len(pares)})"); break
 T("las series migradas reproducen lo publicado (error ≤ 0,5%) y la auditoría independiente lee lo mismo", peor[0] <= 0.005, peor)
+# trimestres con llamada a nota («3°(1)», «3° (3)», «3°*»): coincidir entre los dos lectores no alcanza, los dos deben leer todos
+_inf = (FIX / "cuadros_eph_informe_12_26.xls").read_bytes(); _id = C["desoc_nea"]["fuentes"][0]["id"]
+_p = dict(FI.pares(_id, FI.leer_archivo("cuadros_eph_informe_12_26.xls", _inf, True)))
+_a = dict(AH.obs_planilla(_inf, "cuadros_eph_informe_12_26.xls", _id.split("#")[1], int(_id.split("#")[2])))
+_q = [f"{y}-{m:02d}-01" for y in range(2016, 2027) for m in (1, 4, 7, 10) if "2016-04" <= f"{y}-{m:02d}" <= "2026-07"]
+T("informe de la EPH: los dos lectores leen los 42 trimestres (2T2016 a 3T2026), incluidos los que llevan llamada a nota",
+  sorted(_p) == _q and _a == _p and _p["2019-07-01"] is not None and _p["2026-07-01"] == 6.3, (len(_p), len(_a), sorted(set(_q) - set(_p))[:5]))
 # una principal que arranca después de lo publicado se rechazaría («no se pierde historia»): tiene que declararse de historia corta
 tarde = []
 for k, c in C.items():

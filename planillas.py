@@ -81,7 +81,7 @@ def _mes(v):
 
 def _trim(v):
     t = norm(v)
-    m = re.search(r"\b([1-4])\s*(?:o|°|º|er|do|to)?\s*trim", t) or re.search(r"\b(i{1,3}|iv)\s*trim", t) or re.fullmatch(r"t?([1-4])", t)
+    m = re.search(r"\b([1-4])\s*(?:o|°|º|er|do|to)?\s*trim", t) or re.search(r"\b(i{1,3}|iv)\s*trim", t) or re.fullmatch(r"t?([1-4])\s*(?:\(\d{1,2}\)|\*{1,3})?", t)  # «3°(1)», «3° (3)», «3°*»: trimestre con llamada a nota
     if not m:
         return None
     g = m.group(1)

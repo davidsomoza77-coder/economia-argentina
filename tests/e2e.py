@@ -64,6 +64,7 @@ def chromium():
             pg.evaluate(f"location.hash='#{h}'"); pg.wait_for_timeout(150)
             if nav == "modSub": pg.select_option("#modSel", v)  # v27: biblioteca de modelos con buscador y selector
             elif nav == "ecoSub": pg.select_option("#ecoMenu", v)  # v26: econometría se elige en un menú desplegable
+            elif nav == "obsSub" and v == "cat": pg.evaluate("location.hash='#observatorio/cat'")  # v33: el Explorador es una entrada propia del menú
             elif nav: pg.click(f"#{nav} button[data-v={v}]")
             pg.wait_for_timeout(300)
             for _ in range(80):
@@ -74,6 +75,22 @@ def chromium():
             check(f"vista {h}/{v or '-'} abre sin errores y con contenido", len(errs) == n0 and (vis["c"] + vis["t"]) > 0, errs[n0:] or vis)
         lentas = sorted(lent, key=lambda z: -z[1])[:3]
         print("  vistas más lentas:", ", ".join(f"{a} {b:.1f}s" for a, b in lentas))
+        # v33 · punto 2: el Explorador es una entrada propia del menú y la vigencia vive en Metodología
+        pg.evaluate("location.hash='#ayuda'"); pg.wait_for_timeout(200)
+        pg.click('#nav a[href="#observatorio/cat"]'); pg.wait_for_timeout(500)
+        xp = pg.evaluate("""(()=>{const t=document.getElementById('obsTitle').textContent, sub=document.getElementById('obsSub'), cur=[...document.querySelectorAll('#nav a[aria-current=page]')].map(a=>a.getAttribute('href'));
+          return {t, sub: !!sub.offsetParent, cur, hash: location.hash, lista: !!document.getElementById('xpTab').offsetParent}})()""")
+        check("v33 · el menú abre el Explorador como sección propia: título propio, sin la barra de Coyuntura y marcado en el menú",
+              xp["t"] == "Explorador de series" and not xp["sub"] and xp["cur"] == ["#observatorio/cat"] and xp["hash"] == "#observatorio/cat" and xp["lista"], xp)
+        pg.click('#nav a[href="#observatorio"]'); pg.wait_for_timeout(500)
+        co = pg.evaluate("""(()=>({t: document.getElementById('obsTitle').textContent, coy: document.querySelector('#obsSub [data-v=coy]').getAttribute('aria-pressed'),
+          gatoVisible: !!document.querySelector('#obsSub [data-v=cat]').offsetParent, cur: [...document.querySelectorAll('#nav a[aria-current=page]')].map(a=>a.getAttribute('href')), tiles: document.querySelectorAll('#coyTiles .tile').length}))()""")
+        check("v33 · «Coyuntura» vuelve siempre al tablero, y su barra ya no repite el Explorador",
+              co["t"] == "Coyuntura" and co["coy"] == "true" and not co["gatoVisible"] and co["cur"] == ["#observatorio"] and co["tiles"] > 0, co)
+        pg.go_back(); pg.wait_for_timeout(500)
+        check("v33 · el botón Atrás del navegador vuelve al Explorador", pg.evaluate("document.getElementById('obsTitle').textContent") == "Explorador de series", pg.evaluate("location.hash"))
+        vg = pg.evaluate("({ayuda: !!document.querySelector('#ayuda #vigPanel'), obs: !!document.querySelector('#observatorio #vigPanel')})")
+        check("v33 · la vigencia y la conciliación de fuentes están en Metodología y ayuda, no en el Explorador", vg["ayuda"] and not vg["obs"], vg)
         # Cambios rápidos de trimestre en pobreza: el resultado final corresponde al último trimestre elegido
         pg.evaluate("location.hash='#microdatos'"); pg.click("#mdSub button[data-v=pob]"); pg.wait_for_timeout(800)
         qs = pg.eval_on_selector_all("#pbQ option", "o=>o.map(x=>x.value)")
@@ -234,7 +251,7 @@ def chromium():
               "aparece dos veces" in dup and spv["version"] == "vecm-spec-v1" and len(spv["variables"]) == 2 and "conectá primero" in sinmotor, (dup, sinmotor))
         check("motor local: el bloque de conexión está en ARIMA y en VECM y solo acepta direcciones de esta computadora", pg.query_selector("#vqSrvU") is not None and pg.query_selector("#apSrv") is not None)
         # Explorador: búsqueda, ficha, comparador con frecuencia común, fórmula propia y su uso en Econometría
-        pg.evaluate("location.hash='#observatorio'"); pg.click("#obsSub button[data-v=cat]"); pg.wait_for_timeout(400)
+        pg.evaluate("location.hash='#observatorio'"); pg.evaluate("location.hash='#observatorio/cat'"); pg.wait_for_timeout(400)
         n_all = int(pg.inner_text("#xpN").split(" de ")[1].split(" ")[0])
         pg.fill("#xpQ", "reservas"); pg.wait_for_timeout(200)
         n_q = pg.eval_on_selector_all("#xpTab tbody tr", "r=>r.length")
@@ -276,7 +293,7 @@ def chromium():
         r = pg.evaluate("p => window.APP.pjRestore(p)", snap)
         check("proyecto con especificación del explorador: se guarda y se restaura igual", snap.get("espec") and snap["espec"]["transformacion"] == "vp" and r["same"] and r["miss"] == 0, [snap.get("espec"), r])
         # Rev. 06 · 69: escala del catálogo con 500, 1.000 y 10.000 registros
-        pg.evaluate("location.hash='#observatorio'"); pg.click("#obsSub button[data-v=cat]"); pg.wait_for_timeout(300)
+        pg.evaluate("location.hash='#observatorio'"); pg.evaluate("location.hash='#observatorio/cat'"); pg.wait_for_timeout(300)
         for n in (500, 1000, 10000):
             m = pg.evaluate(f"window.APP.xpEscala({n})")
             print(f"  escala {n}: índice {m['msIndice']:.0f} ms, lista {m['msLista']:.0f} ms, búsqueda {m['msBusqueda']:.0f} ms, {m['paginas']} páginas, catálogo {m['bytesCatalogo']/1024:.0f} KB")
@@ -337,7 +354,7 @@ def chromium():
         r4 = p3.evaluate("p => window.APP.pjRestore(p)", snap_mal)
         check("una fórmula alterada en el archivo del proyecto no coincide con su huella y no se importa", (not r4.get("same")) and "huella" in p3.inner_text("#pjMsg"), p3.inner_text("#pjMsg")[:160])
         ctx2.close(); ctx3.close()
-        pg.evaluate("location.hash='#observatorio'"); pg.click("#obsSub button[data-v=cat]"); pg.wait_for_timeout(200)
+        pg.evaluate("location.hash='#observatorio'"); pg.evaluate("location.hash='#observatorio/cat'"); pg.wait_for_timeout(200)
         pg.evaluate("localStorage.removeItem('ecoarg.formulas.v1')"); pg.click("#xpTabs button[data-x=fx]")
         pg.fill("#xpFx", "ccl / tc * 100 - 100"); pg.fill("#xpFxN", "Brecha CCL calculada"); pg.fill("#xpFxU", "%"); pg.click("#xpFxAdd"); pg.wait_for_timeout(300)
         ok_fx = pg.evaluate("!!window.APP.SR.S.fx_brecha_ccl_calculada && !!document.querySelector('#tsY option[value=fx_brecha_ccl_calculada]') && JSON.parse(localStorage.getItem('ecoarg.formulas.v1')||'[]').length===1")
@@ -355,7 +372,7 @@ def chromium():
         import zipfile as _zf, io as _io
         z = _zf.ZipFile(_io.BytesIO(open(dl.value.path(), "rb").read()))
         check("informes: el informe de coyuntura se descarga en Excel con sus hojas y gráficos", "xl/worksheets/sheet3.xml" in z.namelist() and any(n.startswith("xl/charts/") for n in z.namelist()), z.namelist()[:6])
-        pg.evaluate("location.hash='#observatorio'"); pg.click("#obsSub button[data-v=cat]"); pg.wait_for_timeout(300)
+        pg.evaluate("location.hash='#observatorio'"); pg.evaluate("location.hash='#observatorio/cat'"); pg.wait_for_timeout(300)
         for k in list(pg.evaluate("[...document.querySelectorAll('#xpSel [data-quitar]')].map(b=>b.dataset.quitar)")):
             pg.click(f"#xpSel [data-quitar='{k}']"); pg.wait_for_timeout(80)
         for k in ("tc", "ccl"):
@@ -475,7 +492,7 @@ wb.save({xl!r})"""], check=True)
         nav = json.load(open(os.path.join(ROOT, "navegacion.json"), encoding="utf-8"))
         vivo = pg.evaluate("""(()=>{const t=e=>e.textContent.trim();const g=[];let cur=null;
           for(const el of document.querySelectorAll('#nav > *')){ if(el.classList.contains('grp')){cur={nombre:t(el),secciones:[]};g.push(cur)} else if(el.tagName==='A'){cur.secciones.push({ruta:el.getAttribute('href'),nombre:t(el)})} }
-          const V={'#observatorio':[...document.querySelectorAll('#obsSub button[data-v]')].map(t),'#finanzas':[...document.querySelectorAll('#finSub button[data-v]')].map(t),'#empresas':[...document.querySelectorAll('#emPasos button')].map(b=>t(b).replace(/^\\d+\\.\\s*/,'')),
+          const V={'#observatorio':[...document.querySelectorAll('#obsSub button[data-v]:not([data-v=cat])')].map(t),'#finanzas':[...document.querySelectorAll('#finSub button[data-v]')].map(t),'#empresas':[...document.querySelectorAll('#emPasos button')].map(b=>t(b).replace(/^\\d+\\.\\s*/,'')),
             '#econometria':[...document.querySelectorAll('#ecoMenu optgroup')].map(o=>o.label),'#microdatos':[...document.querySelectorAll('#mdSub .subl')].map(t),'#modelos':[...document.querySelectorAll('#modGrp button')].map(t)};
           g.forEach(x=>x.secciones.forEach(s=>{s.vistas=V[s.ruta]||[]}));return g})()""")
         esperado = [{"nombre": g["nombre"], "secciones": [{k: v for k, v in x.items() if k != "descripcion"} for x in g["secciones"]]} for g in nav["grupos"]]
@@ -485,7 +502,7 @@ wb.save({xl!r})"""], check=True)
         pies = pg.eval_on_selector_all("#coyTiles .tile .pie", "e=>e.map(x=>x.textContent)")
         check("163 · el encabezado muestra el release de datos y cada indicador su período, frecuencia, fuente y condición", "Release de datos" in pg.inner_text("#barra") and "Datos hasta" not in pg.inner_text("#barra") and len(pies) == 7 and all(any(w in p for w in ("Publicado", "Calculado", "Parcial", "Estimado")) for p in pies) and "trimestral" in pies[5] and not re.search(r"\d\.\d{4,}", " ".join(pies)) and "pb" in pg.inner_text("#coyTiles [data-riesgo-diario]"), pies)
         # P01 · explorador: buscar MEP por sinónimo, transformar cada serie por separado, comparar, exportar y enviar a econometría
-        pg.click("#obsSub button[data-v=cat]"); pg.wait_for_timeout(300)
+        pg.evaluate("location.hash='#observatorio/cat'"); pg.wait_for_timeout(300)
         for k in list(pg.evaluate("[...document.querySelectorAll('#xpSel [data-quitar]')].map(b=>b.dataset.quitar)")):
             pg.click(f"#xpSel [data-quitar='{k}']"); pg.wait_for_timeout(60)
         pg.fill("#xpQ", "dolar bolsa"); pg.wait_for_timeout(200)
@@ -561,7 +578,7 @@ wb.save({xl2!r})"""], check=True)
         check("141 · el escenario REM pide el supuesto fuera de su horizonte y muestra fuente, horizonte, transformación y extensión", pide_ok and all(w in pg.inner_text("#emRefs") for w in ("Fuente:", "Horizonte:", "Transformación:", "Extensión supuesta:")) and pg.is_disabled("#emXls"), pg.inner_text("#emRefs")[:300])
         # ---------- v29 · revisión 15 ----------
         def elegir(ks):
-            pg.evaluate("location.hash='#observatorio'"); pg.click("#obsSub button[data-v=cat]"); pg.wait_for_timeout(250)
+            pg.evaluate("location.hash='#observatorio'"); pg.evaluate("location.hash='#observatorio/cat'"); pg.wait_for_timeout(250)
             for k in list(pg.evaluate("[...document.querySelectorAll('#xpSel [data-quitar]')].map(b=>b.dataset.quitar)")):
                 pg.click(f"#xpSel [data-quitar='{k}']"); pg.wait_for_timeout(40)
             pg.select_option("#xpFq", "M"); pg.click("#xpR button[data-r='0']")
@@ -598,7 +615,7 @@ wb.save({xl2!r})"""], check=True)
         elegir(["tc", "badlar"]); pg.click("#xpEco"); pg.wait_for_timeout(900)
         b_sucesivo = (pg.input_value("#tsXspec"), pg.inner_text("#tsTab tbody"), pg.input_value("#tsL"), pg.evaluate("APP.transferencia && APP.transferencia.origen"))
         pg3 = ctx.new_page(); pg3.goto(BASE); pg3.wait_for_selector("#coyTiles .tile", state="attached", timeout=20000)
-        pg3.evaluate("location.hash='#observatorio'"); pg3.click("#obsSub button[data-v=cat]"); pg3.wait_for_timeout(250)
+        pg3.evaluate("location.hash='#observatorio'"); pg3.evaluate("location.hash='#observatorio/cat'"); pg3.wait_for_timeout(250)
         for k in list(pg3.evaluate("[...document.querySelectorAll('#xpSel [data-quitar]')].map(b=>b.dataset.quitar)")): pg3.click(f"#xpSel [data-quitar='{k}']")
         pg3.select_option("#xpFq", "M"); pg3.click("#xpR button[data-r='0']")
         for k in ["tc", "badlar"]: pg3.fill("#xpQ", k); pg3.wait_for_timeout(150); pg3.check(f"#xpTab input[data-cmp='{k}']")
@@ -606,7 +623,7 @@ wb.save({xl2!r})"""], check=True)
         b_limpio = pg3.inner_text("#tsTab tbody"); pg3.close()
         check("167 · A03: la segunda transferencia no hereda transformación ni rezagos del regresor anterior y da lo mismo que una sesión limpia", "esp2" in heredado and b_sucesivo[0] == "{}" and b_sucesivo[2] == "0" and b_sucesivo[1] == b_limpio and b_sucesivo[3] == ["tc", "badlar"], [heredado, b_sucesivo[0], b_sucesivo[1][:120], b_limpio[:120]])
         # A05 · 168: una fórmula nueva aparece en el buscador global en el momento; la base de otra no se puede borrar
-        pg.evaluate("location.hash='#observatorio'"); pg.click("#obsSub button[data-v=cat]"); pg.wait_for_timeout(200)
+        pg.evaluate("location.hash='#observatorio'"); pg.evaluate("location.hash='#observatorio/cat'"); pg.wait_for_timeout(200)
         pg.click("#xpTabs button[data-x=fx]"); pg.fill("#xpFx", "tc*2"); pg.fill("#xpFxN", "Doble mayorista prueba"); pg.click("#xpFxAdd"); pg.wait_for_timeout(300)
         pg.fill("#xpFx", "fx_doble_mayorista_prueba/2"); pg.fill("#xpFxN", "Mitad del doble prueba"); pg.click("#xpFxAdd"); pg.wait_for_timeout(300)
         pg.fill("#gq", "doble mayorista prueba"); pg.wait_for_timeout(250)

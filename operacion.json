@@ -282,6 +282,7 @@
   "servicio.js",
   "acceso_masivo.js",
   "biblioteca_beta.js",
+  "explorador_seccion.js",
   "chow_lin.js",
   "clasificacion_variables.js",
   "comparador_frecuencias.js",
