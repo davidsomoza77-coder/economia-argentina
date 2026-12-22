@@ -1,6 +1,11 @@
 {
- "corrida": "20261222T043329",
- "alertas": [],
+ "corrida": "20261222T053512",
+ "alertas": [
+  {
+   "serie": "desoc",
+   "detalle": "la fuente empieza en 2017-01, después de lo publicado (2016-04): no se pierde historia"
+  }
+ ],
  "descartes_documentados": [
   {
    "moneda": "BRL",

@@ -1,0 +1,26 @@
+{
+ "serie": "desoc",
+ "corrida": "20261222T053512",
+ "motivo": "la fuente empieza en 2017-01, después de lo publicado (2016-04): no se pierde historia",
+ "cambios": [],
+ "consultas": [
+  {
+   "fuente": "indec",
+   "url": "https://www.indec.gob.ar/ftp/cuadros/sociedad/cuadros_tasas_indicadores_eph_12_26.xls",
+   "consulta": "2026-12-22T05:35:12",
+   "sha256": "6dd646b14ef8941362077c24058f5fb420711032988b9434a55aaab946444568",
+   "intentos": 1,
+   "ms": 1692,
+   "estado_http": 200
+  },
+  {
+   "fuente": "datosgob",
+   "url": "https://apis.datos.gob.ar/series/api/series/?ids=42.3_EPH_PUNTUATAL_0_M_30&start_date=2016-04-01&limit=1000&start=0&format=json&metadata=simple",
+   "consulta": "2026-12-22T05:35:12",
+   "sha256": "edb8fa2cbc26ecaa256b8f2273b78f6bb21b078c4dfa832e90d592bee44c159e",
+   "intentos": 1,
+   "ms": 729,
+   "estado_http": 200
+  }
+ ]
+}

@@ -1,13 +1,13 @@
 {
  "_doc": "Copia congelada al sellar: la entrada de bitacora_corridas.jsonl de la última corrida del release vigente.",
- "release": "20261222T043329",
+ "release": "20261222T053512",
  "corrida": {
   "tipo": "corrida",
-  "corrida": "20261222T043329",
-  "inicio_utc": "2026-12-22T04:46:04",
-  "duracion_s": 754.8,
-  "codigo_salida": 0,
-  "release_vigente": "20261222T043329",
+  "corrida": "20261222T053512",
+  "inicio_utc": "2026-12-22T05:48:57",
+  "duracion_s": 824.5,
+  "codigo_salida": 2,
+  "release_vigente": "20261222T053512",
   "release_publicado": true,
   "series": 510,
   "resultados": {
@@ -21,14 +21,12 @@
     "asal_caba",
     "asal_cat",
     "asal_cba",
-    "asal_cha",
     "asal_chu",
     "asal_ctes",
     "asal_er",
     "asal_for",
     "asal_juj",
     "asal_lp",
-    "asal_lr",
     "asal_mis",
     "asal_mza",
     "asal_nqn",
@@ -50,7 +48,6 @@
     "auto_venta_nac",
     "autoserv_const",
     "autoserv_corr",
-    "autoserv_desest",
     "badlar",
     "base",
     "bcra_adelantos_en_cuenta_corriente",
@@ -192,14 +189,6 @@
     "bcra_variacion_de_reservas_internac_usd_5",
     "bcra_variacion_interanual_del_promedio_movil_",
     "blue",
-    "bp_bienes",
-    "bp_cartera",
-    "bp_cuenta_corriente",
-    "bp_cuenta_financiera",
-    "bp_errores",
-    "bp_inversion_directa",
-    "bp_reservas",
-    "bp_servicios",
     "cba_canasta_basica_alimentaria_desde_2016_pe",
     "cba_canasta_basica_total_desde_2016_pesos_co",
     "cba_indice_de_coeficiente_de_engel_desde_201",
@@ -215,7 +204,6 @@
     "depucc",
     "depuot",
     "depupf",
-    "desoc",
     "desoc_cuyo",
     "desoc_mendoza",
     "desoc_nea",
@@ -401,9 +389,7 @@
     "isac_placas_de_yeso_serie_sin_estacionalidad",
     "isac_resto_serie_sin_estacionalidad",
     "isac_yeso_serie_sin_estacionalidad",
-    "issp",
     "issp_agua",
-    "issp_desest",
     "issp_electricidad",
     "issp_gas",
     "itcrm",
@@ -451,7 +437,6 @@
     "remn12",
     "reservas",
     "rfin",
-    "ripte",
     "rprim",
     "sal",
     "salarios_total",
@@ -461,7 +446,6 @@
     "salpu",
     "shopping_const",
     "shopping_corr",
-    "shopping_desest",
     "sipa",
     "sipa_asal_priv",
     "sipa_asal_pub",
@@ -522,41 +506,55 @@
     "utdt",
     "uva",
     "uvi"
+   ],
+   "rechazada; queda la última versión válida": [
+    "desoc"
+   ],
+   "publicada": [
+    "asal_cha",
+    "asal_lr",
+    "autoserv_desest",
+    "bp_bienes",
+    "bp_cartera",
+    "bp_cuenta_corriente",
+    "bp_cuenta_financiera",
+    "bp_errores",
+    "bp_inversion_directa",
+    "bp_reservas",
+    "bp_servicios",
+    "issp",
+    "issp_desest",
+    "ripte",
+    "shopping_desest"
    ]
   },
-  "consultas": 712,
+  "consultas": 727,
   "estados_http": {
-   "200": 712
+   "200": 727
   },
   "reintentos": 0,
-  "bytes": 29258153,
+  "bytes": 29315853,
   "latencia_ms": {
-   "mediana": 696.0,
-   "p95": 2497,
-   "max": 3271
+   "mediana": 728,
+   "p95": 2926,
+   "max": 7552
   },
-  "alertas": 0,
-  "revisiones": 0,
+  "alertas": 1,
+  "revisiones": 591,
   "auditoria_historica": {
-   "periodos_coinciden": 61362,
+   "periodos_coinciden": 61329,
    "bloqueantes": []
   },
-  "verificacion": "release 20261222T043329 · archivos distintos: ninguno",
+  "verificacion": "release 20261222T053512 · archivos distintos: ninguno",
   "fuentes_fallidas": [],
   "estado_por_fuente": {
-   "bcraplanilla": {
+   "fred": {
     "consultas": 2,
     "ok": 2,
     "fallas": 0,
     "series_fallidas": []
    },
-   "indec": {
-    "consultas": 118,
-    "ok": 118,
-    "fallas": 0,
-    "series_fallidas": []
-   },
-   "fred": {
+   "bcraplanilla": {
     "consultas": 2,
     "ok": 2,
     "fallas": 0,
@@ -568,9 +566,27 @@
     "fallas": 0,
     "series_fallidas": []
    },
+   "trabajo": {
+    "consultas": 32,
+    "ok": 32,
+    "fallas": 0,
+    "series_fallidas": []
+   },
    "argdatos": {
     "consultas": 4,
     "ok": 4,
+    "fallas": 0,
+    "series_fallidas": []
+   },
+   "bcra": {
+    "consultas": 160,
+    "ok": 160,
+    "fallas": 0,
+    "series_fallidas": []
+   },
+   "indec": {
+    "consultas": 131,
+    "ok": 131,
     "fallas": 0,
     "series_fallidas": []
    },
@@ -585,35 +601,23 @@
     "ok": 335,
     "fallas": 0,
     "series_fallidas": []
-   },
-   "bcra": {
-    "consultas": 160,
-    "ok": 160,
-    "fallas": 0,
-    "series_fallidas": []
-   },
-   "trabajo": {
-    "consultas": 30,
-    "ok": 30,
-    "fallas": 0,
-    "series_fallidas": []
    }
   },
   "degradadas": [],
-  "certificadas": 510,
+  "certificadas": 509,
   "denominadores": {
-   "esperados": 61373,
-   "comparados": 61362,
+   "esperados": 61340,
+   "comparados": 61329,
    "omitidos": 0,
    "retenidos": 0,
-   "excluidos": 5434,
+   "excluidos": 6018,
    "sin_explicar": 0
   },
   "universo": {
    "esperadas": 510,
-   "certificadas": 510,
+   "certificadas": 509,
    "degradadas": 0,
-   "rechazadas": 0,
+   "rechazadas": 1,
    "ausentes": 0,
    "fuera_del_catalogo": 0,
    "bloqueadas": 0,
@@ -621,7 +625,9 @@
    "reconcilia": true,
    "listas": {
     "degradadas": [],
-    "rechazadas": [],
+    "rechazadas": [
+     "desoc"
+    ],
     "ausentes": [],
     "fuera_del_catalogo": [],
     "bloqueadas": []
@@ -629,12 +635,12 @@
    "origen": "plan de la corrida"
   },
   "huellas": {
-   "codigo": "355901f8d30acae3",
-   "configuracion": "db705185c8c57c4a",
-   "catalogo": "9ada3e24f433dc28"
+   "codigo": "4e03906d5b26771c",
+   "configuracion": "14a10dc71dfe43f7",
+   "catalogo": "c4cf5a82c377c91e"
   },
   "verificacion_ok": true,
-  "clasificacion": "exitosa",
+  "clasificacion": "degradada",
   "evaluacion": null
  }
 }
