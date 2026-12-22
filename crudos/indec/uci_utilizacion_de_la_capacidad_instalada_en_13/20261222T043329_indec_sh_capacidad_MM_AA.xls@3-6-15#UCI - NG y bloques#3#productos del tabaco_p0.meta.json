@@ -1,0 +1,14 @@
+{
+ "serie": "uci_utilizacion_de_la_capacidad_instalada_en_13",
+ "fuente": "indec",
+ "id": "sh_capacidad_MM_AA.xls@3-6-15#UCI - NG y bloques#3#productos del tabaco",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/sh_capacidad_12_26.xls",
+ "consulta": "2026-12-22T04:33:29",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 1282,
+ "bytes": 3045,
+ "sha256": "3c4c21dbc965b1e31b43ebd96cea674fed90a48d5ef9d0d924b2fe65742e6e15",
+ "archivo": "20261222T043329_indec_sh_capacidad_MM_AA.xls@3-6-15#UCI - NG y bloques#3#productos del tabaco_p0.json"
+}

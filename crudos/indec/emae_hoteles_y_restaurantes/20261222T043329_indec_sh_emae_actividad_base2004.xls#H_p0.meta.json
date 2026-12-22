@@ -1,0 +1,14 @@
+{
+ "serie": "emae_hoteles_y_restaurantes",
+ "fuente": "indec",
+ "id": "sh_emae_actividad_base2004.xls#H",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/sh_emae_actividad_base2004.xls",
+ "consulta": "2026-12-22T04:33:29",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 1585,
+ "bytes": 9977,
+ "sha256": "f305f54155b237627deb59b11ce9acb5b2954458eeff3c5138277d13fb74daba",
+ "archivo": "20261222T043329_indec_sh_emae_actividad_base2004.xls#H_p0.json"
+}
