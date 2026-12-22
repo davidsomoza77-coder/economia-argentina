@@ -1,0 +1,14 @@
+{
+ "serie": "ipc_div_viv",
+ "fuente": "indec",
+ "id": "serie_ipc_divisiones.csv#04#Nacional#indice",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/serie_ipc_divisiones.csv",
+ "consulta": "2026-12-22T05:35:12",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 2926,
+ "bytes": 3343,
+ "sha256": "f65cbf69f79dce03872d6881f533700c89245998210870a9e642c045e78b7a04",
+ "archivo": "20261222T053512_indec_serie_ipc_divisiones.csv#04#Nacional#indice_p0.json"
+}

@@ -1,0 +1,14 @@
+{
+ "serie": "asal_sj",
+ "fuente": "trabajo",
+ "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.2#18#san juan",
+ "url": "https://www.argentina.gob.ar/sites/default/files/trabajoregistrado_2609_estadisticas.xlsx",
+ "consulta": "2026-12-22T05:35:12",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 140,
+ "bytes": 5358,
+ "sha256": "68b5cd1cd6ec2f77f6b3020f3f9e773e04f159c918fce2ccda34c5fc16e8a50c",
+ "archivo": "20261222T053512_trabajo_trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.2#18#san juan_p0.json"
+}

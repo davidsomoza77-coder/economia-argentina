@@ -1,0 +1,14 @@
+{
+ "serie": "shopping_const",
+ "fuente": "indec",
+ "id": "sh_compras_MM_AA.xls@3-1-36#CuadroWEB_7#5#total",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/sh_compras_11_26.xls",
+ "consulta": "2026-12-22T05:35:12",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 1927,
+ "bytes": 4298,
+ "sha256": "a130dfde1ce00ea143a2e7018319d327b18fa1203fcd16094577028ae40b141e",
+ "archivo": "20261222T053512_indec_sh_compras_MM_AA.xls@3-1-36#CuadroWEB_7#5#total_p0.json"
+}

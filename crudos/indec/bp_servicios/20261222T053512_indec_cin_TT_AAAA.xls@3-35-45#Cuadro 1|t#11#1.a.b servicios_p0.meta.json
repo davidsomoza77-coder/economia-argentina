@@ -1,0 +1,14 @@
+{
+ "serie": "bp_servicios",
+ "fuente": "indec",
+ "id": "cin_TT_AAAA.xls@3-35-45#Cuadro 1|t#11#1.a.b servicios",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/cin_II_2026.xls",
+ "consulta": "2026-12-22T05:35:12",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 2569,
+ "bytes": 3159,
+ "sha256": "d6681896f211db88bee69eeef7fbbb9a746288e04b38aa538627daaa554fb618",
+ "archivo": "20261222T053512_indec_cin_TT_AAAA.xls@3-35-45#Cuadro 1|t#11#1.a.b servicios_p0.json"
+}
