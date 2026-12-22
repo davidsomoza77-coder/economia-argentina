@@ -176,6 +176,11 @@ check("v32 · las consultas al BCRA terminan en la fecha de Buenos Aires, nunca 
       _AD.hoy_ar() == _dt.datetime.now(_Z("America/Argentina/Buenos_Aires")).date().isoformat() and ("fechahasta=" + _AD.hoy_ar()) in _u, _u)
 if _viejo is not None:
     os.environ["ECOARG_HOY"] = _viejo
+# v32: crudos y releases viven en la rama datos-crudos: la corrida los trae, los usa y guarda lo nuevo ahí; main no los versiona
+_add = [l for l in wf.split("\n") if "git add -A data.js" in l][0].split()
+check("v32 · crudos y releases: la corrida trae la rama datos-crudos, guarda ahí lo nuevo y la rama principal no los agrega",
+      "ref: datos-crudos" in wf and "git push -q origin HEAD:datos-crudos" in wf and "crudos" not in _add and "releases" not in _add
+      and all(x in open(os.path.join(HERE, ".gitignore"), encoding="utf-8").read().split() for x in ("crudos", "releases")))
 pw = open(os.path.join(HERE, ".github", "workflows", "publicar_sitio.yml"), encoding="utf-8").read()
 check("170 · la publicación verifica el artefacto antes de publicar y compara lo servido después", "empaquetar.py --verificar ." in pw and "verificar_servido.py" in pw)
 shutil.rmtree(tmp, ignore_errors=True); shutil.rmtree(g, ignore_errors=True)

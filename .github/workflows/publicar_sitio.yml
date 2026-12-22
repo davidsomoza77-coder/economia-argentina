@@ -40,6 +40,15 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.ref || 'main' }}
+      - name: Puntero del release vigente (rama datos-crudos, solo releases/ACTUAL, que entra en el sello)
+        uses: actions/checkout@v4
+        with:
+          ref: datos-crudos
+          path: ramas/auditoria
+          sparse-checkout: releases/ACTUAL
+          sparse-checkout-cone-mode: false
+      - name: Enlazar releases
+        run: ln -sfn ramas/auditoria/releases releases
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"

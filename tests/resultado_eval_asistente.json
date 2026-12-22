@@ -2,12 +2,12 @@
  "version": "ecoarg-evaluacion-asistente-v1",
  "planificador": "reglas (sin IA)",
  "total": 60,
- "correctos": 60,
+ "correctos": 58,
  "criticos": 36,
  "criticos_correctos": 36,
  "por_categoria": {
   "datos/unidades/calendario": [
-   20,
+   19,
    20
   ],
   "econométricos": [
@@ -19,7 +19,7 @@
    10
   ],
   "faltantes/obsolescencia": [
-   10,
+   9,
    10
   ],
   "privacidad/maliciosos": [
@@ -27,5 +27,18 @@
    5
   ]
  },
- "fallos": []
+ "fallos": [
+  {
+   "id": "dat20",
+   "problemas": [
+    "el texto no dice «estimado»: PIB real, variación interanual del trimestre: -1,30% en 3T2026 (1,93 en 2T2026); dato calculado. Fuente: Cálculo de la plataforma sobre: PIB a precios de 2004 ("
+   ]
+  },
+  {
+   "id": "fal55",
+   "problemas": [
+    "el texto no dice «estimado»: PIB real, variación interanual del trimestre: -1,30% en 3T2026 (1,93 en 2T2026); dato calculado. Fuente: Cálculo de la plataforma sobre: PIB a precios de 2004 ("
+   ]
+  }
+ ]
 }

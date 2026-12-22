@@ -15,6 +15,13 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
+      - name: Crudos y releases (rama datos-crudos; la rama principal no los versiona)
+        uses: actions/checkout@v4
+        with:
+          ref: datos-crudos
+          path: ramas/auditoria
+      - name: Enlazar crudos y releases
+        run: ln -sfn ramas/auditoria/crudos crudos && ln -sfn ramas/auditoria/releases releases
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"

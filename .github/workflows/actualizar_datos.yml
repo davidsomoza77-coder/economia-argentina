@@ -43,6 +43,13 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
+      - name: Crudos y releases (rama datos-crudos; la rama principal no los versiona)
+        uses: actions/checkout@v4
+        with:
+          ref: datos-crudos
+          path: ramas/auditoria
+      - name: Enlazar crudos y releases
+        run: ln -sfn ramas/auditoria/crudos crudos && ln -sfn ramas/auditoria/releases releases
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
@@ -140,7 +147,7 @@ jobs:
           git config user.name "actualizador"
           git config user.email "actualizador@users.noreply.github.com"
           if [ "$v" = "0" ]; then
-            git add -A data.js datos_meta.js catalogo.js manifiesto_datos.js mercado.js cotizaciones.js eph_indicadores.js herramientas/eph_fuentes.json inventario_guia.md mapa_navegacion.md laboratorio_series.js cointegracion_resultados.js motor/validos motor/estado_laboratorio.json motor/estado_cointegracion.json manifiesto.json inventario.json inventario.md evidencia_corrida.json nativas releases crudos cuarentena registro_actualizaciones.jsonl revisiones.jsonl alertas.json
+            git add -A data.js datos_meta.js catalogo.js manifiesto_datos.js mercado.js cotizaciones.js eph_indicadores.js herramientas/eph_fuentes.json inventario_guia.md mapa_navegacion.md laboratorio_series.js cointegracion_resultados.js motor/validos motor/estado_laboratorio.json motor/estado_cointegracion.json manifiesto.json inventario.json inventario.md evidencia_corrida.json nativas cuarentena registro_actualizaciones.jsonl revisiones.jsonl alertas.json
             git diff --cached --quiet || git commit -m "Datos: release $(cat releases/ACTUAL)"
             git push; p=$?
           else
@@ -159,4 +166,5 @@ jobs:
           python estado_actualizacion.py datos=${{ steps.act.outputs.datos || 'omitido' }} mercado=${{ steps.mercado.outputs.mercado || 'omitido' }} arima=${{ steps.arima.outputs.arima }} vecm=${{ steps.vecm.outputs.vecm }} paquete=${{ steps.paquete.outputs.paquete }} despliegue=${{ steps.despliegue.outputs.despliegue || 2 }}
           c=$?
           git add estado_actualizacion.json bitacora_corridas.jsonl atestacion.json atestacion.md registro_despliegues.jsonl vintages/vintages.json && (git diff --cached --quiet || (git commit -m "Registros operativos de la actualización" && git push)) || true
+          (cd ramas/auditoria && git add -A crudos releases && (git diff --cached --quiet || (git -c user.name=actualizador -c user.email=actualizador@users.noreply.github.com commit -qm "Crudos y releases de la corrida ${GITHUB_RUN_ID}" && git push -q origin HEAD:datos-crudos))) || echo "no se pudieron guardar los crudos en la rama datos-crudos"
           exit $c
