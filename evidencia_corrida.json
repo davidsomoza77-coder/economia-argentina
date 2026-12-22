@@ -1,13 +1,13 @@
 {
  "_doc": "Copia congelada al sellar: la entrada de bitacora_corridas.jsonl de la última corrida del release vigente.",
- "release": "20261222T101444",
+ "release": "20261222T120427",
  "corrida": {
   "tipo": "corrida",
-  "corrida": "20261222T101444",
-  "inicio_utc": "2026-12-22T10:30:35",
-  "duracion_s": 950.7,
+  "corrida": "20261222T120427",
+  "inicio_utc": "2026-12-22T12:26:41",
+  "duracion_s": 1333.9,
   "codigo_salida": 0,
-  "release_vigente": "20261222T101444",
+  "release_vigente": "20261222T120427",
   "release_publicado": true,
   "series": 510,
   "resultados": {
@@ -443,6 +443,7 @@
     "recaud_internos",
     "recaud_iva",
     "recaud_pais",
+    "rem12",
     "rem24",
     "rem_mediana",
     "rem_promedio",
@@ -521,9 +522,6 @@
     "utdt",
     "uva",
     "uvi"
-   ],
-   "publicada": [
-    "rem12"
    ]
   },
   "consultas": 732,
@@ -533,9 +531,9 @@
   "reintentos": 0,
   "bytes": 29321011,
   "latencia_ms": {
-   "mediana": 719.0,
-   "p95": 2456,
-   "max": 4641
+   "mediana": 739.0,
+   "p95": 3200,
+   "max": 51383
   },
   "alertas": 1,
   "revisiones": 1,
@@ -543,7 +541,7 @@
    "periodos_coinciden": 61265,
    "bloqueantes": []
   },
-  "verificacion": "release 20261222T101444 · archivos distintos: ninguno",
+  "verificacion": "release 20261222T120427 · archivos distintos: ninguno",
   "fuentes_fallidas": [],
   "estado_por_fuente": {
    "bcraplanilla": {
@@ -631,8 +629,8 @@
    "origen": "plan de la corrida"
   },
   "huellas": {
-   "codigo": "8f22b88f7a0602f0",
-   "configuracion": "08728439e00a5f5f",
+   "codigo": "d86d6c48fee8822d",
+   "configuracion": "f55b20e3d3b7ad6b",
    "catalogo": "b8ab8a6a0bb91160"
   },
   "verificacion_ok": true,
