@@ -1,0 +1,14 @@
+{
+ "serie": "autoserv_desest",
+ "fuente": "indec",
+ "id": "serie_autoservicios_mayoristas.xlsx#Cuadro 1.#5#indice de ventas totales a precios constantes",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/serie_autoservicios_mayoristas.xlsx",
+ "consulta": "2026-12-22T06:16:08",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 1252,
+ "bytes": 4170,
+ "sha256": "41e3491bf05de90875d859c025be47baadb639569b682ec64c618fa9d059cebb",
+ "archivo": "20261222T061608_indec_serie_autoservicios_mayoristas.xlsx#Cuadro 1.#5#indice de ventas totales a precios constantes_p0.json"
+}

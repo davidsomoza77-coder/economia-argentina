@@ -1,0 +1,14 @@
+{
+ "serie": "salpr",
+ "fuente": "indec",
+ "id": "sociedad/indice_salarios.csv#csv#1#is_sector_privado_registrado",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/sociedad/indice_salarios.csv",
+ "consulta": "2026-12-22T06:16:08",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 584,
+ "bytes": 3402,
+ "sha256": "46e84a77bb5b2d9427aa3ae8be725cc1b1d90f97f1dc64826e6fb58a07984a70",
+ "archivo": "20261222T061608_indec_sociedad-indice_salarios.csv#csv#1#is_sector_privado_registrado_p0.json"
+}

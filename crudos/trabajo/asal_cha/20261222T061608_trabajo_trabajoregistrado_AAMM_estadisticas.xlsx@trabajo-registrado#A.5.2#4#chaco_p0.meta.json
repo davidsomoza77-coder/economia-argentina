@@ -1,0 +1,14 @@
+{
+ "serie": "asal_cha",
+ "fuente": "trabajo",
+ "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.2#4#chaco",
+ "url": "https://www.argentina.gob.ar/sites/default/files/trabajoregistrado_2609_estadisticas.xlsx",
+ "consulta": "2026-12-22T06:16:08",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 126,
+ "bytes": 5367,
+ "sha256": "9c709d7cb18269fc23e39ea17a67ef00f81fd522c168391d1da5b1ff38d511a5",
+ "archivo": "20261222T061608_trabajo_trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.2#4#chaco_p0.json"
+}
