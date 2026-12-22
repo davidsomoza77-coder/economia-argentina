@@ -308,15 +308,20 @@
     const ser = (sp.series || []).map(x => typeof x === "string" ? { k: x, tr: sp.transformacion || "niv" } : { k: x.k || x.serie, tr: x.tr || x.transformacion || sp.transformacion || "niv", eje: x.eje || "auto" });
     return Object.assign({}, sp, { version: 2, series: ser.map(z => Object.assign({ eje: "auto" }, z)), claves: ser.map(z => z.k), trs: ser.map(z => z.tr) });
   };
-  /* v32: deflactación común. Lleva una serie en pesos corrientes a pesos constantes del último período con IPC: en mensual,
-     valor × IPC(último) / IPC(t); en trimestral, con el promedio del IPC de los tres meses del trimestre (trimestre completo).
-     Usa el IPC de la plataforma; si tiene la historia empalmada cargada, deflacta también antes de 2017. */
-  C.deflactar = function (v, fq, SR) {
+  /* Deflactación (v33): la regla de qué se puede deflactar y la cuenta están en nucleo_series.js, las mismas que usan Econometría y la
+     EPH. Lleva una serie en pesos corrientes a pesos constantes del último período con IPC completo: en mensual, valor × IPC(último) /
+     IPC(t); en trimestral, con el promedio del IPC de los tres meses. Los ingresos de la EPH se declaran por el mes anterior a la
+     entrevista: su deflactor se corre un mes (opt.rezago). Usa el IPC de la plataforma, con su historia empalmada si está cargada. */
+  C.deflactable = (u, t) => NU.deflactable(u, t);
+  C.nucleo = NU;
+  C.deflactar = function (v, fq, SR, opt) {
     const ipc = SR.S.ipc && SR.S.ipc.v; if (!ipc) return { v: v.map(() => null), ref: null };
-    const D = v.map((_, i) => fq === "T" ? (i >= 2 && [0, 1, 2].every(j => fin(ipc[i - j])) ? (ipc[i] + ipc[i - 1] + ipc[i - 2]) / 3 : null) : (fin(ipc[i]) ? ipc[i] : null));
-    let r = -1; for (let i = D.length - 1; i >= 0; i--) if (fin(D[i]) && (fq !== "T" || cierre(SR.idx, i))) { r = i; break; }
+    const pos = new Map(SR.idx.map((t, i) => [t, i])), ipcMes = t => { const i = pos.get(t); return i == null ? null : ipc[i]; };
+    const rez = (opt && opt.rezago) || 0, largo = fq === "T" ? 3 : 1;
+    const D = v.map((_, i) => (fq === "T" && !cierre(SR.idx, i)) ? null : NU.nivelPeriodo(ipcMes, NU.mesesDelPeriodo(SR.idx[i] - (largo - 1), largo, rez)));
+    let r = -1; for (let i = D.length - 1; i >= 0; i--) if (fin(D[i])) { r = i; break; }
     if (r < 0) return { v: v.map(() => null), ref: null };
-    return { v: v.map((x, i) => fin(x) && fin(D[i]) && D[i] > 0 ? x * D[r] / D[i] : null), ref: SR.idx[r] };
+    return { v: NU.deflactar(v, D, r), ref: SR.idx[r] };
   };
   C.aplicarEspec = function (spec0, SR, CAT) {
     const spec = C.normalizarEspec(spec0), keys = spec.claves, trs = spec.trs;
@@ -325,9 +330,14 @@
     const reglas = M.map(z => z.etiqueta);
     let I = SR.idx.map((_, i) => i).filter(i => fq !== "T" || cierre(SR.idx, i));
     const tr = trs.every(t => t === trs[0]) ? trs[0] : "mixta";
-    let deflactor = null;
+    let deflactor = null, rezagoEPH = false; const noDeflactables = [];
     let V = M.map((z, j) => {
-      if (trs[j] === "real" || trs[j] === "realvi") { const d = C.deflactar(z.v, fq, SR); deflactor = d.ref; return trs[j] === "real" ? d.v : C.transformar(d.v, "vi", fq); }
+      if (trs[j] === "real" || trs[j] === "realvi") {
+        const S0 = SR.S[keys[j]] || {}, apto = NU.deflactable(S0.u, S0.n);
+        if (!apto.ok) { noDeflactables.push((S0.n || keys[j]) + ": " + apto.motivo); return z.v.map(() => null); }
+        const d = C.deflactar(z.v, fq, SR, { rezago: S0.ephAgregado ? NU.REZAGO_INGRESOS_EPH : 0 }); deflactor = d.ref; if (S0.ephAgregado) rezagoEPH = true;
+        return trs[j] === "real" ? d.v : C.transformar(d.v, "vi", fq);
+      }
       return trs[j] === "b100" ? z.v.slice() : C.transformar(z.v, trs[j], fq);
     });
     // ventana visible primero (revisión 07, punto 74): últimos meses, desde y hasta
@@ -346,7 +356,7 @@
     }
     I = I.filter(i => V.some(a => fin(a[i])));
     const comun = I.filter(i => V.every(a => fin(a[i])));
-    return { fq, V, I, comun, reglas, base, sinBase, trs, claves: keys, tr, deflactor, desde: comun.length ? SR.idx[comun[0]] : null, hasta: comun.length ? SR.idx[comun[comun.length - 1]] : null,
+    return { fq, V, I, comun, reglas, base, sinBase, trs, claves: keys, tr, deflactor, rezagoEPH, noDeflactables, desde: comun.length ? SR.idx[comun[0]] : null, hasta: comun.length ? SR.idx[comun[comun.length - 1]] : null,
       sinComun: !comun.length ? (I.length ? "las series no tienen períodos en común con datos en la ventana elegida" : "no hay datos en la ventana elegida") : null };
   };
 

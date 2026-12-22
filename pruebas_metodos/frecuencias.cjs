@@ -198,14 +198,26 @@ console.log("Adaptador de series originales: calendario, nulos, parciales y proc
  assert.equal(s.meta.n,3);assert.equal(s.meta.estructura,"serie_temporal");
  assert.deepEqual(s.observaciones,[["2025-01-01",100],["2025-04-01",200],["2025-07-01",300]]);
  assert.equal(N.serieEPH(data,"y_f","1").observaciones[0][1],90);
- const ipc={meta:{id:"ipc",frecuencia:"R/P1M",vintage:"ipc-v1"},observaciones:[["2025-01-01",90],["2025-02-01",100],["2025-03-01",110],["2025-04-01",180],["2025-05-01",200],["2025-06-01",220],["2025-07-01",300],["2025-09-01",320]]};
- const z=N.deflactarEPH(s,ipc,"2025T2");
- assert.deepEqual(z.observaciones,[["2025-01-01",200],["2025-04-01",200],["2025-07-01",null]]);
- assert.equal(z.meta.n,2);assert.equal(z.meta.deflactacion.vintage,"ipc-v1");
- assert.deepEqual(z.meta.deflactacion.periodos_sin_ipc,["2025-07-01"]);
- assert.throws(()=>N.deflactarEPH(s,ipc,"2025T3"),/incompleto/);
+ // v33: los ingresos de la EPH se declaran por el mes anterior a la entrevista. El deflactor de cada trimestre es el promedio del IPC
+ // de los 3 meses anteriores a los de entrevista: 1T = dic, ene y feb; 2T = mar, abr y may; 3T = jun, jul y ago.
+ const ipc={meta:{id:"ipc",frecuencia:"R/P1M",vintage:"ipc-v1"},observaciones:[["2024-12-01",80],["2025-01-01",90],["2025-02-01",100],["2025-03-01",110],["2025-04-01",180],["2025-05-01",200],["2025-06-01",220],["2025-07-01",300],["2025-08-01",310],["2025-09-01",320]]};
+ const z=N.deflactarEPH(s,ipc,"2025T2"),cerca=(a,b)=>Math.abs(a-b)<1e-9;
+ const d1=(80+90+100)/3,d2=(110+180+200)/3,d3=(220+300+310)/3;
+ assert.ok(cerca(z.observaciones[0][1],100*d2/d1)&&z.observaciones[1][1]===200&&cerca(z.observaciones[2][1],300*d2/d3),JSON.stringify(z.observaciones));
+ assert.equal(z.meta.n,3);assert.equal(z.meta.deflactacion.vintage,"ipc-v1");assert.equal(z.meta.deflactacion.rezago_meses,1);
+ assert.deepEqual(z.meta.deflactacion.periodos_sin_ipc,[]);
+ const sinDic={...ipc,observaciones:ipc.observaciones.slice(1)};
+ assert.deepEqual(N.deflactarEPH(s,sinDic,"2025T2").meta.deflactacion.periodos_sin_ipc,["2025-01-01"]);
+ assert.throws(()=>N.deflactarEPH(s,ipc,"2025T4"),/incompleto/);
+ // la misma regla para cualquier serie: solo pesos corrientes; mensual sin rezago, anual con el promedio de sus 12 meses
+ const mes=(u,f,o)=>({meta:{id:"x",frecuencia:f,unidad:u},observaciones:o});
+ assert.throws(()=>N.deflactar(mes("Millones de dólares","R/P1M",[["2025-01-01",1]]),ipc),/moneda extranjera/);
+ assert.throws(()=>N.deflactar(mes("Índice 2004=100","R/P1M",[["2025-01-01",1]]),ipc),/índice/);
+ assert.throws(()=>N.deflactar(mes("$ por US$","R/P1M",[["2025-01-01",1]]),ipc),/entre monedas/);
+ const m1=N.deflactar(mes("Millones de pesos","R/P1M",[["2025-08-01",31],["2025-09-01",32]]),ipc);
+ assert.deepEqual(m1.observaciones.map(r=>+r[1].toFixed(9)),[32,32]);assert.equal(m1.meta.deflactacion.rezago_meses,0);
  const m=N.muestra([{serie:z},{serie:N.convertir(ipc,"R/P3M","media"),rol:"X"}]);
- assert.equal(m.estructura.tipo,"serie_temporal");assert.equal(m.filas.length,2);assert.equal(m.variables[0].deflactacion.base,"2025T2");
+ assert.equal(m.estructura.tipo,"serie_temporal");assert.equal(m.filas.length,3);assert.equal(m.variables[0].deflactacion.base,"2025T2");
  console.log("EPH agregada: calendario, regiones, deflactación, faltantes y muestra trimestral OK");
 }
 

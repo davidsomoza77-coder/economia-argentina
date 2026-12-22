@@ -12,7 +12,7 @@ function pintarRegs() {
   const sp = spec(), ch = [...$("tsX").querySelectorAll("input:checked")].map(i => i.value).filter(k => SR.S[k]);
   const defTr = (TRS.find(t => t[0] === $("tsXt").value) || ["", ""])[1], defL = $("tsL").value;
   $("tsRegs").innerHTML = ch.length ? ch.map(k => `<div class="rg" data-k="${esc(k)}"><b>${esc(SR.S[k].n)}</b>${SR.S[k].espec ? ' <span class="small mute">(ya transformada en el explorador: elegir otra transformación la aplica sobre ese resultado)</span>' : ""}<button class="btn alt" data-q aria-label="Quitar ${esc(SR.S[k].n)}">✕</button>
-    <span class="rgc"><select data-tr aria-label="Transformación de ${esc(SR.S[k].n)}"><option value="">${esc(defTr)} (por defecto)</option>${TRS.map(([v, t]) => `<option value="${v}"${sp[k] && sp[k].tr === v ? " selected" : ""}>${esc(t)}</option>`).join("")}</select>
+    <span class="rgc"><select data-tr aria-label="Transformación de ${esc(SR.S[k].n)}"><option value="">${esc(defTr)} (por defecto)</option>${TRS.map(([v, t]) => { const no = (v === "real" || v === "realda") && !E.deflactable(SR.S[k].u, SR.S[k].n).ok; return `<option value="${v}"${sp[k] && sp[k].tr === v ? " selected" : ""}${no ? ` disabled title="${esc(E.deflactable(SR.S[k].u, SR.S[k].n).motivo)}"` : ""}>${esc(t)}${no ? " · no aplica" : ""}</option>`; }).join("")}</select>
     <label class="small" style="display:flex;align-items:center;gap:4px;margin:0">Rezagos<input type="number" min="0" max="12" step="1" data-l value="${sp[k] && Number.isInteger(sp[k].L) ? sp[k].L : ""}" placeholder="${defL}" style="width:64px"></label></span></div>`).join("")
     : '<p class="small mute" style="margin:0">Sin regresores: agregá al menos uno.</p>';
 }

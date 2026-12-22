@@ -73,7 +73,7 @@ const NOTAS = {
   dexr: "Muy volátil: depende del calendario de liquidación de la cosecha y de los cambios de alícuotas.", ganr: "En mayo se concentra el pago del impuesto anual, por eso conviene mirarla en variación interanual.",
   trealx: "Usa la tasa efectiva anual de la BADLAR y la inflación esperada a 12 meses del REM, que es como se calcula la tasa real que decide un ahorrista."
 };
-const UNIT = (k, t) => t === "log" ? "logaritmo" : t === "dm" || t === "da" ? "%" : t === "b100" ? "índice" : SR.S[k].u;
+const UNIT = (k, t) => t === "log" ? "logaritmo" : t === "dm" || t === "da" || t === "realda" ? "%" : t === "b100" ? "índice" : t === "real" ? String(SR.S[k].u || "").replace(/corrientes?/i, "").trim() + ", pesos constantes" : SR.S[k].u;
 const TFN = t => t === "niv" ? "" : ", " + E.TF[t].toLowerCase();
 Object.keys(SR.S).filter(k => SR.S[k].auto && !OBS.includes(k)).forEach(k => OBS.push(k));
 $("obsA").innerHTML = OBS.map(k => `<option value="${k}">${esc(SR.S[k].n)}</option>`).join("");
@@ -176,9 +176,10 @@ function tsRun() {
   const spec = (() => { try { return JSON.parse(($("tsXspec") || {}).value || "{}") || {}; } catch (e) { return {}; } })();
   const trOf = k => (spec[k] && spec[k].tr) || xt0, LOf = k => spec[k] && Number.isInteger(spec[k].L) ? spec[k].L : +$("tsL").value, xt = x.length === 1 ? trOf(x[0]) : xt0;
   const trimestre = $("tsFq").value === "T", reglas=[];
-  function preparar(k,tr){const s=SR.S[k];let v=s.v,f=s.f,n=s.n,u=UNIT(k,tr);if(trimestre){const q=E.aTrimestral(k,SR,window.ECO_CAT);if(q.regla==="sinregla")throw Error("La serie "+s.n+" no tiene regla de agregación trimestral.");v=q.v;f="T";reglas.push(s.n+": "+q.etiqueta);if(q.regla==="comp"){n=n.replace(/mensual/gi,"trimestral");if(n===s.n)n+=" (acumulado trimestral)";if(tr==="niv")u="% trimestral";}}return {n:n+TFN(tr),u,v:E.tfSerie({...s,v,f},tr),f};}
+  function preparar(k,tr){const s=SR.S[k];let v=s.v,f=s.f,n=s.n,u=UNIT(k,tr);if(trimestre){const q=E.aTrimestral(k,SR,window.ECO_CAT);if(q.regla==="sinregla")throw Error("La serie "+s.n+" no tiene regla de agregación trimestral.");v=q.v;f="T";reglas.push(s.n+": "+q.etiqueta);if(q.regla==="comp"){n=n.replace(/mensual/gi,"trimestral");if(n===s.n)n+=" (acumulado trimestral)";if(tr==="niv")u="% trimestral";}}if(tr==="real"||tr==="realda"){/* v33: misma regla y misma cuenta que el Explorador y el resto de Econometría */const apto=E.deflactable(s.u,s.n);if(!apto.ok)throw Error(s.n+": no se puede descontar la inflación. "+apto.motivo);const d=E.deflactar(v,f,SR,{rezago:s.ephAgregado?E.nucleo.REZAGO_INGRESOS_EPH:0});reglas.push(s.n+": descontada la inflación con el IPC, en pesos de "+(f==="T"?E.labQ(d.ref):E.lab(d.ref))+(s.ephAgregado?" (IPC del mes anterior a la entrevista)":""));return {n:n+TFN(tr),u,v:tr==="real"?d.v:E.tfSerie({...s,v:d.v,f},"da"),f};}
+  return {n:n+TFN(tr),u,v:E.tfSerie({...s,v,f},tr),f};}
   try {S2.Y=preparar(yk,yt);x.forEach(k=>S2["X:"+k]=preparar(k,trOf(k)));}catch(e){msg.textContent=e.message;return;}
-  $("tsFqInfo").textContent = trimestre ? "Trimestral. Se agregan antes de transformar. "+reglas.join("; ") : "Frecuencia nativa. Para combinar EPH con series mensuales, elegí trimestral.";
+  $("tsFqInfo").textContent = (trimestre ? "Trimestral. Se agregan antes de transformar. " : "Cada serie en su frecuencia. Para combinar EPH con series mensuales, elegí trimestral. ") + reglas.join("; ");
   const r = E.tsReg({ idx: SR.idx, S: S2 }, { y: "Y", x: x.map(k => "X:" + k), lags: +$("tsL").value, lagsBy: Object.fromEntries(x.map(k => ["X:" + k, LOf(k)])), ylag: $("tsYlag").checked, from: +$("tsFrom").value, to: +$("tsTo").value, se, influence: true });
   const privado = [yk, ...x].some(k => SR.S[k].propia || SR.S[k].csv || SR.S[k].virtual || SR.S[k].fx);
   $("tsLineal").toggleAttribute("data-privado", privado);
@@ -262,6 +263,9 @@ function tsRun() {
   chart("tsSc", { type: "scatter", data: { datasets: [ds(r.step===3?"Trimestres":"Meses", pts, 0, { pointRadius: 3, backgroundColor: "rgba(45,121,192,.45)", borderWidth: 0 }), ...(sr ? [ds("Recta simple (pendiente " + nf(sr.b[1], 3) + ")", [{ x: xmin, y: sr.b[0] + sr.b[1] * xmin }, { x: xmax, y: sr.b[0] + sr.b[1] * xmax }], 1, { showLine: true, pointRadius: 0 })] : [])] }, options: { interaction: { mode: "nearest", intersect: true }, scales: { x: { title: { display: true, text: x0.n + " (" + x0.u + ")" } }, y: { title: { display: true, text: S2.Y.n + " (" + S2.Y.u + ")" } } } } });
 }
 $("tsPreset").addEventListener("change", () => { tsPreset(); tsRun(); });
+// v33: «Real» solo para una dependiente en pesos corrientes, con la misma regla que el resto de la plataforma
+const realY = () => { const k = $("tsY").value, apto = SR.S[k] ? E.deflactable(SR.S[k].u, SR.S[k].n) : { ok: false, motivo: "" }; for (const v of ["real", "realda"]) { const o = $("tsYt").querySelector(`[value="${v}"]`); if (!o) continue; o.disabled = !apto.ok; o.title = apto.ok ? "" : apto.motivo; o.textContent = E.TF[v] + (apto.ok ? "" : " · no aplica"); } if (!apto.ok && /^real/.test($("tsYt").value)) $("tsYt").value = "niv"; };
+$("tsY").addEventListener("change", realY); setTimeout(realY, 0);
 ["tsY", "tsL", "tsYlag", "tsSe", "tsBgOrder", "tsFrom", "tsTo", "tsYt", "tsXt", "tsFq"].forEach(id => $(id).addEventListener(id === "tsL" ? "input" : "change", () => { $("tsPreset").value = "custom"; tsRun(); }));
 $("tsX").addEventListener("change", () => { $("tsPreset").value = "custom"; tsRun(); });
 

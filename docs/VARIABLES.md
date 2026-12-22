@@ -27,6 +27,10 @@ node pruebas_metodos/variables.cjs /tmp/sitio /tmp/evidencia/referencia.json
 node herramientas/inventario_variables.cjs /tmp/sitio /tmp/evidencia --matriz
 ```
 
+## Descontar la inflación
+
+Cualquier serie en pesos corrientes se pasa a pesos constantes con «Real (descontada la inflación)» o «Var. % interanual real». La opción está en el Explorador y en el selector de transformación de cada variable de Econometría, en cualquier frecuencia. Se usa el IPC nacional, con el promedio de los meses de cada período, y la base es el último período con IPC completo. Los ingresos de la EPH usan el IPC del mes anterior a la entrevista. Las series en dólares, los índices, las tasas y las que ya están en pesos constantes muestran la opción desactivada, con el motivo.
+
 ## PIB real histórico
 
 Buscá **PIB real histórico** en el buscador general. La serie trimestral 1980–2005 (base 1993) se abre en su frecuencia original con sus 104 trimestres; la anual sale de convertir la trimestral con el promedio de los niveles anualizados. Desde **Comparar esta serie** se puede guardar una copia, sumar otras variables de la misma frecuencia y enviarlas a MCO.

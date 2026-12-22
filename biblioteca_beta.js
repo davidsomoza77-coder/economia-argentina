@@ -62,8 +62,8 @@
     "motor_nativo.js");
 
   guia("EPH", "Expresar ingresos en pesos constantes", "IPC INDEC deflactación salario real series trimestrales", "real",
-    "Elegí un ingreso, la opción de pesos constantes y un trimestre base. Se multiplica el ingreso nominal por el IPC nacional medio del trimestre base y se divide por el IPC medio del trimestre analizado.",
-    "Cada promedio exige los tres índices mensuales de nivel. La aproximación trimestral puede diferir de ajustar cada ingreso por su mes de referencia. Usar el mismo IPC como regresor introduce una relación mecánica.",
+    "Cualquier serie en pesos corrientes se lleva a pesos constantes con la transformación «Real (descontada la inflación)», en el Explorador y en Econometría. Los ingresos de la EPH se declaran por el mes anterior a la entrevista: su deflactor es el promedio del IPC nacional de los tres meses anteriores a los de entrevista (1T = diciembre, enero y febrero).",
+    "Cada promedio exige los tres índices mensuales de nivel. Las series en dólares, los índices, las tasas y las que ya están en pesos constantes no se deflactan. Usar el mismo IPC como regresor introduce una relación mecánica.",
     "motor_nativo.js", indec);
   guia("EPH", "Combinar microdatos y variables macro", "cortes repetidos trimestre regresión individual logit probit", "micro",
     "En el constructor individual podés combinar hasta tres variables macro nacionales con cortes repetidos. Se exigen al menos dos trimestres más que variables macro, cobertura completa y variación temporal.",

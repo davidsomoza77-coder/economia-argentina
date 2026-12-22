@@ -10,8 +10,8 @@
   const bar = document.createElement("div");
   bar.className = "ecoModo"; bar.setAttribute("role", "group"); bar.setAttribute("aria-label", "Series del modelo");
   bar.innerHTML = '<span class="small mute">Series del modelo</span>' +
-    '<button type="button" data-modo="armadas" aria-pressed="true">Especificaciones armadas y series principales</button>' +
-    '<button type="button" data-modo="catalogo" aria-pressed="false">Cualquier serie del catálogo</button>' +
+    '<button type="button" data-modo="armadas" aria-pressed="true">Especificaciones armadas</button>' +
+    '<button type="button" data-modo="catalogo" aria-pressed="false">Cualquier serie</button>' +
     '<p class="small mute" id="ecoModoNota" style="margin:4px 0 0;flex-basis:100%"></p>';
   host.prepend(bar);
   const NOTA = {

@@ -533,14 +533,30 @@ async function serieEPHPersonalizadaSecuencial(keys,cargar,op={},vintage=null){
  for(const k of [...keys].sort()){fechaEPH(k);const c=corteEPHPersonalizado(k,await cargar(k),spec);obs.push(c.obs);diagnosticos.push(c.diagnostico);}
  return finalizarEPHPersonalizada(obs,diagnosticos,spec,vintage);
 }
+/* Deflactación (v33), común a todas las frecuencias: cada período se divide por el promedio del IPC de sus meses (diaria: el mes
+   del día) y se lleva a pesos del período base. La regla de qué series se pueden deflactar y la cuenta están en nucleo_series.js. */
+function deflactar(s,ipc,opt={}){
+ const apto=NU.deflactable(s.meta.unidad,s.meta.titulo);if(!apto.ok)throw Error(apto.motivo);
+ if(frec(ipc.meta.frecuencia)!=="M"||ipc.meta.conversion?.naturaleza==="estimado")throw Error("Se requiere IPC de nivel mensual observado");
+ if(ipc.observaciones.some(([,v])=>v!==null&&(!Number.isFinite(v)||v<=0)))throw Error("IPC de nivel debe ser positivo");
+ const {f,obs}=preparar(s),largo={D:1,M:1,T:3,S:6,A:12}[f],rez=opt.rezagoMeses||0;
+ const mes=d=>{const x=fecha(d);return x.getUTCFullYear()*12+x.getUTCMonth()};
+ const ipcMes=new Map(ipc.observaciones.map(([d,v])=>[mes(d),v])),nivel=d=>NU.nivelPeriodo(m=>ipcMes.get(m)??null,NU.mesesDelPeriodo(mes(d),largo,rez));
+ const D=obs.map(([d])=>nivel(d)),vals=obs.map(z=>z[1]);
+ let pb=-1;if(opt.base){pb=obs.findIndex(([d])=>d===opt.base);if(pb<0||!(D[pb]>0))throw Error("IPC incompleto en el período base");}
+ else for(let i=D.length-1;i>=0;i--)if(D[i]>0){pb=i;break;}
+ if(pb<0)throw Error("No hay solapamiento con IPC completo");
+ const out=NU.deflactar(vals,D,pb),rows=obs.map(([d],i)=>[d,out[i]]),valid=rows.filter(r=>r[1]!==null);if(!valid.length)throw Error("No hay solapamiento con IPC completo");
+ const etiqueta=opt.etiquetaBase||obs[pb][0].slice(0,7);
+ return {...s,meta:{...s.meta,id:s.meta.id+":real:"+ipc.meta.id+":"+etiqueta,titulo:s.meta.titulo+" · real ("+etiqueta+")",unidad:"ARS de "+etiqueta,inicio:valid[0][0],fin:valid.at(-1)[0],n:valid.length,
+  deflactacion:{ipc:ipc.meta.id,vintage:ipc.meta.vintage||null,base:etiqueta,rezago_meses:rez,regla:(largo>1?"promedio de "+largo+" niveles mensuales completos":"nivel mensual")+(rez?", corrido "+rez+" mes hacia atrás (los ingresos se declaran por el mes anterior a la entrevista)":""),indice_base:D[pb],
+   periodos_sin_ipc:obs.filter(([,v],i)=>v!==null&&!(D[i]>0)).map(([d])=>d)}},observaciones:rows};
+}
 function deflactarEPH(s,ipc,base){
  if(s.meta.derivacion?.tipo!=="estadistico_muestral_trimestral"||s.meta.unidad!=="ARS corrientes"||frec(s.meta.frecuencia)!=="T")throw Error("Se requiere un ingreso nominal trimestral EPH");
- if(frec(ipc.meta.frecuencia)!=="M"||ipc.meta.conversion?.naturaleza==="estimado")throw Error("Se requiere IPC de nivel mensual observado");
  if(!/^\d{4}T[1-4]$/.test(base))throw Error("Trimestre base inválido");
- if(ipc.observaciones.some(([,v])=>v!==null&&(!Number.isFinite(v)||v<=0)))throw Error("IPC de nivel debe ser positivo");
- const a=convertir(ipc,"R/P3M","media"),p=new Map(a.observaciones),b=p.get(fechaEPH(base));if(!(b>0))throw Error("IPC incompleto en trimestre base");
- const obs=s.observaciones.map(([d,v])=>[d,v!==null&&p.get(d)>0?v*b/p.get(d):null]),valid=obs.filter(r=>r[1]!==null);if(!valid.length)throw Error("No hay solapamiento con IPC completo");
- return {...s,meta:{...s.meta,id:s.meta.id+":real:"+ipc.meta.id+":"+base,titulo:s.meta.titulo+" · real ("+base+")",unidad:"ARS de "+base,inicio:valid[0][0],fin:valid.at(-1)[0],n:valid.length,deflactacion:{ipc:ipc.meta.id,vintage:ipc.meta.vintage||null,base,regla:"promedio de tres niveles mensuales completos",indice_base:b,periodos_sin_ipc:s.observaciones.filter(([d,v])=>v!==null&&!(p.get(d)>0)).map(([d])=>d)}},observaciones:obs};
+ try{return deflactar(s,ipc,{base:fechaEPH(base),etiquetaBase:base,rezagoMeses:NU.REZAGO_INGRESOS_EPH});}
+ catch(e){throw Error(/período base/.test(e.message)?"IPC incompleto en trimestre base":e.message);}
 }
-const api={frec,reglas,notaConversion,EPH_VARIABLES,EPH_EDUCACION,anterior:prev,requiereAdvertencia,preparar,transformar,alinear,malla,convertir,desagregar,desdeOriginal,muestra,estimar,estimarIV,estimarVAR,estimarARDL,estimarFGLS,solicitudPython,macroEPH,EPH_INDICADORES,EPH_REGIONES,serieEPH,serieEPHPersonalizada,serieEPHPersonalizadaSecuencial,deflactarEPH};if(typeof module==="object"&&module.exports)module.exports=api;else root.ECO_NATIVO=api;
+const api={frec,reglas,notaConversion,EPH_VARIABLES,EPH_EDUCACION,anterior:prev,requiereAdvertencia,preparar,transformar,alinear,malla,convertir,desagregar,desdeOriginal,muestra,estimar,estimarIV,estimarVAR,estimarARDL,estimarFGLS,solicitudPython,macroEPH,EPH_INDICADORES,EPH_REGIONES,serieEPH,serieEPHPersonalizada,serieEPHPersonalizadaSecuencial,deflactarEPH,deflactar,deflactable:(u,t)=>NU.deflactable(u,t)};if(typeof module==="object"&&module.exports)module.exports=api;else root.ECO_NATIVO=api;
 })(typeof window!=="undefined"?window:globalThis);

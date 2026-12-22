@@ -258,7 +258,7 @@ const unidadTr = (k, tr) => tr === "real" ? uBase(k).replace(/corrientes?/i, "")
 const esTasa = (k, tr) => tr === "vp" || tr === "vi" || tr === "realvi" || (tr !== "b100" && tr !== "log" && /%|pp|pb/.test(S[k].u || ""));
 function pintarSel() {
   $("xpSel").innerHTML = sel.length ? sel.map((k, i) => `<div class="xr" data-k="${esc(k)}"><span class="sw" style="background:${PAL[i % PAL.length]}"></span><b title="${esc(S[k].n)}">${esc(S[k].n)}</b>
-    <select data-tr aria-label="Transformación de ${esc(S[k].n)}">${Object.entries(TRCORTO).map(([v, t]) => `<option value="${v}"${trDe(k) === v ? " selected" : ""}>${t}</option>`).join("")}</select>
+    <select data-tr aria-label="Transformación de ${esc(S[k].n)}">${Object.entries(TRCORTO).map(([v, t]) => { const no = (v === "real" || v === "realvi") && !E.deflactable(S[k].u, S[k].n).ok; return `<option value="${v}"${trDe(k) === v ? " selected" : ""}${no ? ` disabled title="${esc(E.deflactable(S[k].u, S[k].n).motivo)}"` : ""}>${t}${no ? " · no aplica" : ""}</option>`; }).join("")}</select>
     <select data-eje aria-label="Eje de ${esc(S[k].n)}"><option value="auto"${(ejeSel[k] || "auto") === "auto" ? " selected" : ""}>Eje automático</option><option value="izq"${ejeSel[k] === "izq" ? " selected" : ""}>Eje izquierdo</option><option value="der"${ejeSel[k] === "der" ? " selected" : ""}>Eje derecho</option></select>
     <span class="mv"><button data-up aria-label="Subir"${i ? "" : " disabled"}>↑</button><button data-down aria-label="Bajar"${i < sel.length - 1 ? "" : " disabled"}>↓</button><button data-quitar="${esc(k)}" aria-label="Quitar ${esc(S[k].n)}">✕</button></span></div>`).join("")
     : '<p class="note" style="margin:0">Agregá hasta 8 series desde la lista o con el buscador global.</p>';
@@ -301,7 +301,8 @@ function comparar() {
   // v32: aviso breve, a la vista, cuando alguna serie elegida fue convertida de frecuencia
   { const av = sel.filter(k => S[k] && S[k].nota && /^Frecuencia convertida/.test(S[k].nota)).map(k => S[k].n + ": " + S[k].nota)
       .concat(sel.filter(k => S[k] && S[k].hist && S[k].hist.agregados && !S[k].previas).map(k => S[k].n + ": " + S[k].hist.nota))
-      .concat(z.deflactor != null ? ["Series reales: descontada la inflación con el IPC, en pesos de " + (fq === "T" ? E.labQ(z.deflactor) : E.lab(z.deflactor)) + (S.ipc && S.ipc.hist ? " (IPC con historia empalmada)." : ".")] : [])
+      .concat(z.deflactor != null ? ["Series reales: descontada la inflación con el IPC, en pesos de " + (fq === "T" ? E.labQ(z.deflactor) : E.lab(z.deflactor)) + (S.ipc && S.ipc.hist ? " (IPC con historia empalmada)." : ".") + (z.rezagoEPH ? " Los ingresos de la EPH se declaran por el mes anterior a la entrevista: su deflactor es el IPC de ese mes." : "")] : [])
+      .concat((z.noDeflactables || []).map(t => "Sin deflactar · " + t))
       .concat(sel.filter(k => S[k] && S[k].ephN && S[k].ephN.some(n => n > 0 && n < 200)).map(k => S[k].n + ": algún trimestre tiene menos de 200 casos en la muestra; el dato es poco preciso.")), e = $("xpAvisoFrec"); if (e) { e.hidden = !av.length; e.textContent = av.join(" "); } }
   $("xpNota").textContent = (fq === "T" && fqSel === "M" ? "Hay series trimestrales: todo se muestra trimestral (las trimestrales no se desagregan ni se inventan meses intermedios). " : "") + (fq === "T" ? "Cómo se pasa cada serie a trimestral: " + reglas + "Un trimestre con algún mes faltante queda vacío. " : "")
     + "Cada serie se lleva primero a la frecuencia común y después se transforma, una sola vez. "

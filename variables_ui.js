@@ -220,7 +220,7 @@ function resultado({out,vars,op,fit,button,line}){
   fit.opciones=op;
   for(const alerta of informe.advertencias)line(out,"Muestra",alerta);
   for(const [j,col] of informe.series.entries()){
-   line(out,j?"X"+j:"Y",[col.titulo,C.transformaciones[col.transformacion],col.regla,col.unidad].join(" · "));
+   line(out,j?"X"+j:"Y",[col.titulo,C.transformaciones[col.transformacion],col.regla&&col.regla!=="nativa"?col.regla:null,col.unidad].filter(Boolean).join(" · "));
   }
   const tabla=el("details"),scroll=el("div",null,"scroll"),t=el("table");
   tabla.append(el("summary","Ver las "+filas.length+" filas del modelo y las exclusiones"));

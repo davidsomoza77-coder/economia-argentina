@@ -54,7 +54,36 @@ function agregar(valores,regla){
  return v;
 }
 
-const api={TRANSFORMACIONES,REGLAS,baseIndice,transformar,capitalizar,agregar};
+/* ---------- Deflactación: una sola regla y un solo cálculo para toda la plataforma ---------- */
+const sinTildes=s=>String(s??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+/* Se descuenta la inflación solo de series en pesos corrientes. Devuelve {ok, motivo}. */
+function deflactable(unidad,titulo){
+ const u=sinTildes(unidad).replace(/us\$|u\$s/g,"usd");
+ const EXT=/\busd\b|\bdolar(es)?\b|\beuros?\b|\b(eur|brl|clp|uyu|pyg|bob|pen|cop|mxp|mxn|cny|gbp|jpy|chf|cad|aud)\b/, PES=/\$|\bpesos?\b|\bars\b/;
+ if(!u)return {ok:false,motivo:"La serie no declara su unidad."};
+ if(/%|porcentaje|\btasa\b|\bpuntos?\b|\bpp\b|\bpb\b|indice|=\s*100|\bbase\b|coeficiente|ratio|logaritmo|variacion/.test(u))return {ok:false,motivo:"Es un índice, una tasa o un porcentaje: no está en pesos."};
+ const [a,b]=u.split(/\s*(?:\/|\bpor\b)\s*/);
+ if(b!==undefined&&(EXT.test(a)||PES.test(a))&&(EXT.test(b)||PES.test(b)))return {ok:false,motivo:"Es un precio entre monedas: para un tipo de cambio real usá el índice de tipo de cambio real multilateral."};
+ if(EXT.test(u))return {ok:false,motivo:"Está en moneda extranjera: el IPC mide la inflación en pesos."};
+ if(/constantes?|precios de \d{4}|\bde \d{4}\b|\bars de\b|\$ de\b/.test(u))return {ok:false,motivo:"Ya está en pesos constantes."};
+ // Algunas fuentes declaran «pesos» en series que su propio título describe como variación o índice: se tratan como no monetarias.
+ if(PES.test(u)&&/variacion (inter)?anual|variacion porcentual|\(%\)|en porcentaje|^indice|coeficiente de engel/.test(sinTildes(titulo)))return {ok:false,motivo:"La fuente declara pesos, pero el título indica una variación o un índice."};
+ if(PES.test(u))return {ok:true,motivo:null};
+ return {ok:false,motivo:"No es una serie en pesos."};
+}
+/* Los ingresos de la EPH se declaran por el mes anterior a la entrevista: su deflactor se corre un mes hacia atrás. */
+const REZAGO_INGRESOS_EPH=1;
+/* Meses (índice año·12+mes) que cubre un período que empieza en el mes «inicio», con «meses» de largo y el rezago dado. */
+function mesesDelPeriodo(inicio,meses,rezago=0){return Array.from({length:Math.max(1,meses)},(_,k)=>inicio+k-rezago);}
+/* Nivel del IPC del período: promedio de sus meses, solo si están todos y son positivos. */
+function nivelPeriodo(ipcMes,meses){let acc=0;for(const m of meses){const x=ipcMes(m);if(!fin(x)||x<=0)return null;acc+=x;}return acc/meses.length;}
+/* Valor en pesos del período base: x × IPC(base) / IPC(t). */
+function deflactar(valores,deflactor,posBase){
+ const b=deflactor[posBase];if(!fin(b)||b<=0)return valores.map(()=>null);
+ return valores.map((x,i)=>fin(x)&&fin(deflactor[i])&&deflactor[i]>0?x*b/deflactor[i]:null);
+}
+
+const api={TRANSFORMACIONES,REGLAS,baseIndice,transformar,capitalizar,agregar,deflactable,REZAGO_INGRESOS_EPH,mesesDelPeriodo,nivelPeriodo,deflactar};
 if(typeof module==="object"&&module.exports)module.exports=api;
 root.ECO_NUCLEO=api;
 })(typeof window!=="undefined"?window:globalThis);

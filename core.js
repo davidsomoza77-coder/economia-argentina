@@ -817,7 +817,7 @@
   /* ---------- Transformaciones de series ---------- */
   // Revisión 07, punto 72: los nombres viejos de transformación se traducen al motor común de core6.js (C.transformar), que
   // cuenta los rezagos en períodos de la frecuencia de la serie. C.tfVieja queda solo como referencia para las pruebas.
-  C.TF = { niv: "Nivel", log: "Logaritmo", dm: "Variación % contra el período anterior", da: "Variación % interanual", dif: "Diferencia contra el período anterior", b100: "Índice, inicio del período = 100", sm12: "Suma móvil de 12 meses", pm3: "Promedio móvil de 3 meses", pm12: "Promedio móvil de 12 meses" };
+  C.TF = { niv: "Nivel", log: "Logaritmo", dm: "Variación % contra el período anterior", da: "Variación % interanual", dif: "Diferencia contra el período anterior", b100: "Índice, inicio del período = 100", sm12: "Suma móvil de 12 meses", pm3: "Promedio móvil de 3 meses", pm12: "Promedio móvil de 12 meses", real: "Real (descontada la inflación)", realda: "Variación % interanual real" };
   const TFMAP = { niv: "niv", log: "log", dm: "vp", da: "vi", dif: "dif", sm12: "sm12", pm3: "pm3", pm12: "pm12" };
   C.tf = function (v, mode, k0, f) {
     if (mode === "b100") { let b = null; for (let k = (k0 || 0); k < v.length; k++) if (v[k] != null && Number.isFinite(v[k]) && v[k] !== 0) { b = k; break; } return b == null ? v.map(() => null) : C.transformar(v, "b100", f, { base: b }); }
