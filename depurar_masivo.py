@@ -209,6 +209,22 @@ def depurar(origen, destino, utilidad, principales=None, empalmadas=None):
     q.update({"auditadas": len(quedan), "vigencia": dict(vig), "frecuencias": {f: dict(c) for f, c in frec.items()},
               "depuracion": {"borradas": len(motivo), "criterio": "base única: sin series inútiles, copias, derivables ni tramos de empalmes"}})
     archivos["calidad.json"] = escribir(os.path.join(destino, "calidad.json"), q)
+    # v33: las coincidencias se recuentan sobre las series que quedan; si la copia se borró, la ficha ya no la anuncia
+    for tipo in ("coincidencia_valores", "coincidencia_titulo"):
+        n = defaultdict(int)
+        for m in quedan:
+            g = ((m.get("calidad") or {}).get(tipo) or {}).get("grupo")
+            if g:
+                n[g] += 1
+        for m in quedan:
+            c = (m.get("calidad") or {}).get(tipo)
+            if c and c.get("grupo"):
+                if n[c["grupo"]] > 1:
+                    c["cantidad"] = n[c["grupo"]]
+                else:
+                    m["calidad"].pop(tipo)
+                    if isinstance(m["calidad"].get("alertas"), list):
+                        m["calidad"]["alertas"] = [x for x in m["calidad"]["alertas"] if x != tipo]
     archivos["catalogo.json"] = escribir(os.path.join(destino, "catalogo.json"), quedan)
     archivos["alias.json"] = escribir(os.path.join(destino, "alias.json"), alias)
     if os.path.exists(os.path.join(origen, "revisiones.json")) and "revisiones.json" in man0["archivos"]:

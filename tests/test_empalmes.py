@@ -82,7 +82,7 @@ with tempfile.TemporaryDirectory() as t:
                      "calidad": {"vigencia": "reciente"}}, **(extra or {}))
     datos = {"10.1_BASE_M": mens, "10.2_ANUAL_A": [(f"{y}-01-01", v) for y, v in anual], "11.1_REBASE_M": [(d, v * 3.5) for d, v in mens],
              "12.1_COPIA_M": list(mens), "13.1_CORTA_M": mens[:5], "14.1_ALIAS_M": [(d, 50 + (i % 7)) for i, (d, v) in enumerate(mens)]}
-    cat = [ser("10.1_BASE_M", datos["10.1_BASE_M"], extra={"calidad": {"vigencia": "reciente", "coincidencia_valores": {"grupo": "g", "cantidad": 2}}}),
+    cat = [ser("10.1_BASE_M", datos["10.1_BASE_M"], extra={"calidad": {"vigencia": "reciente", "coincidencia_valores": {"grupo": "g", "cantidad": 2}, "alertas": ["coincidencia_valores"]}}),
            ser("10.2_ANUAL_A", datos["10.2_ANUAL_A"], "R/P1Y"), ser("11.1_REBASE_M", datos["11.1_REBASE_M"]),
            ser("12.1_COPIA_M", datos["12.1_COPIA_M"], extra={"calidad": {"vigencia": "reciente", "coincidencia_valores": {"grupo": "g", "cantidad": 2}}}),
            ser("13.1_CORTA_M", datos["13.1_CORTA_M"]), ser("14.1_ALIAS_M", datos["14.1_ALIAS_M"])]
@@ -98,6 +98,8 @@ with tempfile.TemporaryDirectory() as t:
           set(dep) == {"13.1_CORTA_M", "12.1_COPIA_M", "11.1_REBASE_M", "10.2_ANUAL_A"}, dep)
     check("queda una sola serie por concepto y la que es par de una serie principal no se toca", quedan == {"10.1_BASE_M", "14.1_ALIAS_M"}, quedan)
     check("cada borrado dice el motivo y la serie que la reemplaza", dep["12.1_COPIA_M"]["referencia"] == "10.1_BASE_M" and "agregando" in dep["10.2_ANUAL_A"]["motivo"])
+    base = next(m for m in json.load(open(os.path.join(dst, "catalogo.json"), encoding="utf-8")) if m["id"] == "10.1_BASE_M")
+    check("v33 · la ficha de la serie que queda ya no anuncia una copia que se borró (ni como dato ni como alerta)", "coincidencia_valores" not in base["calidad"] and "coincidencia_valores" not in (base["calidad"].get("alertas") or []), base["calidad"])
     arch = man["archivos"]
     check("la base depurada declara cada archivo con su huella y el perfil de calidad coincide con la cantidad de series",
           all(hashlib.sha256(open(os.path.join(dst, f), "rb").read()).hexdigest() == a["sha256"] for f, a in arch.items()) and json.load(open(os.path.join(dst, "calidad.json")))["auditadas"] == man["series"] == 2)

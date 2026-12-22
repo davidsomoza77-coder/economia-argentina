@@ -105,7 +105,7 @@ const root=process.cwd(),origin="http://127.0.0.1:8812";
    await page.locator("#freqResultados button").first().waitFor();
    assert.ok((await $("freqResultados").innerText()).includes("api:"));
    await $("freqBuscar").press("Escape");
-   await page.evaluate(()=>APP.irEconometria("ts"));
+   await page.evaluate(()=>(APP.irEconometria("ts"),APP.ecoModo?.("catalogo")));
    await page.locator("#masivoUniversalPicker>summary").click();
    await $("masivoOrigen").selectOption("api");
    const selected=page.locator('#masivoUniversalResultados [role="group"][aria-label*=" · api:"]').first();

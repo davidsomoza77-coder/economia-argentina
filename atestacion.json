@@ -1,12 +1,12 @@
 {
  "tipo": "atestacion-tecnica-v1",
- "generado": "2026-12-22T13:20:21",
- "paquete_id": "9165e2f2e2dbc741729d",
- "sha256_manifiesto": "b410af9fcb0cc1590084f3bc7291c37a4f48b3496c19046da65757e4f08d85a8",
+ "generado": "2026-12-22T14:51:31",
+ "paquete_id": "710a67178cc704034e24",
+ "sha256_manifiesto": "5e8f0609859371b6e09732f587cc1e09be0b2c6310cb7572745f4db2bbf96498",
  "release_datos": "20261222T130651",
  "id_datos": "499eb671d6364006cdce",
- "sha256_inventario": "0a3d530c4fbe3fba9352de3726b0045adce91098913d3743684c7d4b6bf594d3",
- "alcance": "datos y modelos",
+ "sha256_inventario": "4567c2cd8d6a40ad660c9a6394bcd04d74cb4e7b7a48ac4ca87a7b7bc2777d64",
+ "alcance": "completo",
  "estado": "aprobado",
  "aprobado": true,
  "flujos": {
@@ -323,14 +323,42 @@
    "flujo": "pruebas",
    "control": "batería empalmes por concepto: código 0, sin fallas y completa",
    "ok": true,
-   "detalle": "código 0, 18 pasaron (mínimo 18), 0 fallaron",
+   "detalle": "código 0, 19 pasaron (mínimo 18), 0 fallaron",
+   "degradado": false
+  },
+  {
+   "flujo": "pruebas",
+   "control": "batería navegación (Chromium y WebKit): código 0, sin fallas y completa",
+   "ok": true,
+   "detalle": "código 0, 208 pasaron (mínimo 201), 0 fallaron",
+   "degradado": false
+  },
+  {
+   "flujo": "pruebas",
+   "control": "batería navegación (Chromium y WebKit) · WebKit: código 0, sin fallas y completa",
+   "ok": true,
+   "detalle": "código 0, 81 pasaron (mínimo 80), 0 fallaron",
+   "degradado": false
+  },
+  {
+   "flujo": "pruebas",
+   "control": "batería Rev23 interfaz inline: código 0, sin fallas y completa",
+   "ok": true,
+   "detalle": "código 0, 20 pasaron (mínimo 20), 0 fallaron",
+   "degradado": false
+  },
+  {
+   "flujo": "pruebas",
+   "control": "batería Rev24 interfaz dirigida: código 0, sin fallas y completa",
+   "ok": true,
+   "detalle": "código 0, 28 pasaron (mínimo 28), 0 fallaron",
    "degradado": false
   },
   {
    "flujo": "pruebas",
    "control": "los totales coinciden con las baterías",
    "ok": true,
-   "detalle": "totales 1517/0, baterías 1517/0",
+   "detalle": "totales 1519/0, baterías 1519/0",
    "degradado": false
   },
   {
@@ -339,14 +367,21 @@
    "ok": true,
    "detalle": "",
    "degradado": false
+  },
+  {
+   "flujo": "pruebas",
+   "control": "incluyen la navegación en el navegador",
+   "ok": true,
+   "detalle": "",
+   "degradado": false
   }
  ],
  "huellas_software": {
-  "codigo": "d86d6c48fee8822d",
-  "configuracion": "f55b20e3d3b7ad6b",
-  "catalogo": "b8ab8a6a0bb91160",
+  "codigo": "716ee2366ab06da2",
+  "configuracion": "a07982e35f274e09",
+  "catalogo": "29f8172802200fbf",
   "motor": "134bf337732a6f41",
-  "interfaz": "c01da671b44a5bd1"
+  "interfaz": "c859383c75e607a5"
  },
  "historial": {
   "dias_observados": 4,

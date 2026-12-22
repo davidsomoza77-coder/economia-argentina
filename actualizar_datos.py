@@ -717,7 +717,7 @@ def catalogo_js(cat, estado, rid):
         f0 = c["fuentes"][0]
         pub[k] = {"id": f"{f0['fuente']}:{f0['id']}", "fuente": f0["fuente"], "id_original": f0["id"], "nombre": c.get("nombre"), "unidad": c.get("unidad"),
                   "escala": f0.get("escala", 1), "f": c.get("f", "M"), "fn": c.get("frecuencia_nativa", "M"), "nativa_diaria": any(x.get("frecuencia_nativa") == "D" for x in c["fuentes"]), "tipo": c.get("tipo"), "categoria": c.get("categoria"),
-                  "etiquetas": c.get("etiquetas", []), "licencia": c.get("licencia"), "agregacion": c.get("agregacion") or {"stock": "fin", "flujo": "suma"}.get(c.get("tipo"), "prom"),
+                  "etiquetas": c.get("etiquetas", []), "licencia": c.get("licencia"), **({"cuentas_nacionales": c["cuentas_nacionales"]} if c.get("cuentas_nacionales") else {}), "agregacion": c.get("agregacion") or {"stock": "fin", "flujo": "suma"}.get(c.get("tipo"), "prom"),
                   "politica_na": c.get("politica_na", "na"), "descripcion": c.get("descripcion"), "fuentes": [f"{s['fuente']}:{s['id']}" for s in c["fuentes"]],
                   "ultimo_periodo": e.get("ultimo_periodo"), "incorporado": e.get("incorporado"), "ultima_consulta": (e.get("consultas") or [{}])[-1].get("consulta"),
                   "origen": e.get("origen"), "parcial": e.get("parcial"), "error": e.get("ultimo_error"),

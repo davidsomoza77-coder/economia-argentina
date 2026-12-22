@@ -4,6 +4,12 @@ Registro breve de las decisiones que condicionan el trabajo. Las más nuevas, ar
 
 ## 22/12/2026 · versión 33
 
+- **Cuentas nacionales de la BETA.** Se suman los 5 componentes reales de la demanda (base 2004, cuadro 1 del INDEC, con el lector general) y el PIB real histórico 1980–2005 (base 1993). Ese archivo es una edición cerrada: solo se acepta si coincide con la huella de su ficha oficial (`herramientas/cuentas_nacionales/archivo.json`). El PIB histórico anual no se publica aparte porque es el promedio de los trimestres: se obtiene con el conversor de frecuencias.
+- **Trimestrales anualizados.** El PIB, el PIB nominal y los componentes pasan a anual con el promedio (antes figuraba «suma», que multiplicaba por 4).
+- **Series con historia anterior a la malla.** Aparecen en el Explorador y en el buscador con su período real y se abren en su frecuencia original.
+- **Fichas del catálogo ampliado.** Después de la depuración ya no anuncian copias idénticas que se borraron.
+- **Revisión de datos.gob.ar.** Con la revisión completa se migraron 39 series más al organismo (IPI por rama, ISAC, intercambio comercial, canastas, utilización de la capacidad, gas y REM a 12 meses), casi todas con un mes más de datos.
+
 - **Laboratorio EPH automático.** Se encadenan las herramientas de la BETA (vigencia, canastas, candidato, integración en aislamiento) y, si todo verifica, se publican los agregados, los microdatos del trimestre nuevo y el manifiesto de datos. La BETA dejaba el candidato en cuarentena para aprobarlo a mano; acá se publica solo porque las mismas verificaciones son las que lo habilitarían. Es todo o nada, no cambia trimestres ya publicados y no borra ninguno. La lista de trimestres del laboratorio sale del manifiesto de datos.
 
 - **Explorador como sección propia.** Tiene entrada en el menú pero sigue en `#observatorio/cat`, así no se rompen los enlaces, los proyectos guardados ni las pruebas. «Coyuntura» siempre abre el tablero.

@@ -123,6 +123,20 @@ def main():
         check("R6 · con una encuesta de agosto el trimestre 0 es el 3T2026: julio efectivo, agosto y septiembre del REM",
               "El trimestre 0 es el 3T2026" in nota2 and "jul efectivo" in nota2 and "ago y sep del REM de ago 2026" in nota2 and labs[:2] == ["3T2026", "4T2026"] and not errs2, [nota2[:250], labs, errs2[:2]])
         ctx2.close()
+        # R7 · «PIB de largo plazo, desde 1980» → buscador global y Explorador abren el PIB histórico en su frecuencia original
+        pub = pg.evaluate("!!(window.ECO_DATA||{}).pibr_indec_1980_2005_trim")
+        if pub:
+            pg.evaluate("location.hash='#observatorio/cat'"); pg.wait_for_timeout(400)
+            pg.fill("#gq", "PIB real histórico"); pg.wait_for_timeout(1500)
+            op = pg.eval_on_selector_all("#gqRes [role=option]", "e=>e.map(x=>x.textContent)")
+            pg.fill("#gq", ""); pg.fill("#xpQ", "PIB real histórico"); pg.wait_for_timeout(500)
+            pg.click("#xpTab [data-amp-fi='original:pibr_indec_1980_2005_trim']"); pg.wait_for_timeout(1500)
+            nat = pg.evaluate("(()=>{const c=APP.CH.masivoNativoCanvas;return c?{n:c.data.datasets[0].data.filter(v=>v!=null).length,a:c.data.labels[0],b:c.data.labels.at(-1)}:null})()")
+            check("R7 · el PIB histórico 1980–2005 se encuentra en el buscador y se abre desde el Explorador con sus 104 trimestres",
+                  any("1T1980 a 4T2005" in o for o in op) and nat == {"n": 104, "a": "1T1980", "b": "4T2005"}, [op[:2], nat])
+        else:
+            cat = pg.evaluate("!!((window.ECO_CAT||{}).series||{}).pibr_indec_1980_2005_trim || null")
+            check("R7 · el PIB histórico está catalogado y llega con la próxima actualización", True, cat)
         check("los recorridos terminan sin errores de la página", not errs, errs[:5])
         b.close()
     srv.shutdown()

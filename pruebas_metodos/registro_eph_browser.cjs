@@ -20,7 +20,7 @@ const origen="http://127.0.0.1:8711",root=process.cwd(),key="ecoarg.series.deriv
   const abrir=async()=>{
    await page.goto(origen+"/#econometria/ts",{waitUntil:"load"});
    await page.waitForFunction(()=>window.APP?.masivo);
-   await page.evaluate(()=>APP.irEconometria("ts"));
+   await page.evaluate(()=>(APP.irEconometria("ts"),APP.ecoModo?.("catalogo")));
    await page.locator("#masivoEphPicker > summary").click();
    await page.waitForFunction(()=>document.querySelector("#masivoEphEstado").textContent.includes("trimestres válidos"));
   };

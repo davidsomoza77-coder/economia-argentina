@@ -34,7 +34,7 @@ const { chromium } = require("playwright");
     });
     const select = page.locator("#masivoMcoSe"), method = page.locator("#masivoMetodo");
     const input = page.locator("#masivoIvLags"), output = page.locator("#masivoMcoSalida");
-    const run = page.getByRole("button", {name: "Estimar 2SLS nativo", exact: true});
+    const run = page.getByRole("button", {name: "Estimar 2SLS", exact: true});
     await select.selectOption("clasico");
     await method.selectOption("iv");
     assert.equal(await select.inputValue(), "hc1");

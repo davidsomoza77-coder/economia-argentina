@@ -84,6 +84,20 @@ jobs:
           node pruebas_metodos/buscador.cjs _sitio
           node pruebas_metodos/empalmes_historicos.cjs _sitio .
           node pruebas_metodos/historia_api.cjs _sitio .  # v33 · punto 3: prueba de la BETA que no se ejecutaba
+      # v33 · pruebas de pantalla heredadas de la BETA (Playwright para Node) sobre el sitio armado y servido en 127.0.0.1:8812
+      - name: Pruebas de pantalla de la BETA sobre el sitio armado
+        if: hashFiles('_sitio/armonizacion.json') != ''
+        continue-on-error: true
+        run: |
+          npm install --no-save --prefix "$RUNNER_TEMP/pw" playwright@1.63.0
+          export NODE_PATH="$RUNNER_TEMP/pw/node_modules"
+          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium
+          (cd _sitio && python -m http.server 8812 --bind 127.0.0.1 > /dev/null 2>&1 &)
+          sleep 2; fallas=0
+          for t in observatorio mat_001_ui revision_ui ardl_largo_ui iv_hac_ui var_irf_ui registro_eph_browser vigencia_ui navegacion; do
+            (cd _sitio && timeout 420 node "$GITHUB_WORKSPACE/pruebas_metodos/$t.cjs" chromium) && echo "ok    $t" || { echo "FALLA $t"; fallas=$((fallas+1)); }
+          done
+          echo "pruebas de pantalla de la BETA: $((9-fallas)) de 9"; [ "$fallas" = "0" ]
       # no frena la publicación de datos: las mismas pruebas ya bloquean cada cambio de código en «pruebas»
       - name: Recorridos de investigación sobre el sitio armado (con el catálogo ampliado)
         if: hashFiles('_sitio/armonizacion.json') != ''

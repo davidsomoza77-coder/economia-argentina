@@ -54,9 +54,10 @@ const pintarRes = () => {
   const cuentas=Object.entries(window.ECO_CAT?.series||{}).filter(([k,c])=>c.cuentas_nacionales&&window.ECO_DATA?.[k]?.v?.some(Number.isFinite))
     .map(([key,c])=>({...c,key,desde:window.ECO_DATA[key].start}));
   const oficiales=E.buscar(cuentas,$("gq").value,7);
+  const perCN=(p,f)=>/^\d{4}-\d{2}/.test(p||"")?(f==="T"?E.labQ:E.lab)(E.mi(String(p).slice(0,7))):String(p||"");  // v33: 1T1980, nov 2026
   res = v.map(x => x.ir).concat(oficiales.map(r=>()=>A.masivo.abrir("original:"+r.key)),s.map(r => () => abrirSerie(r.key))); sel = res.length ? 0 : -1;
   $("gqRes").innerHTML = (v.length ? '<div class="gt">Vistas y modelos</div>' + v.map((x, i) => `<button role="option" data-i="${i}">${esc(x.t)}<small>${esc(x.d)}</small></button>`).join("") : "")
-    + (oficiales.length ? '<div class="gt">Cuentas nacionales · INDEC</div>' + oficiales.map((r,i)=>`<button role="option" data-i="${v.length+i}">${esc(r.nombre)}<small>${esc(r.desde)} a ${esc(r.ultimo_periodo||"")} · ${esc(r.unidad)}</small></button>`).join("") : "")
+    + (oficiales.length ? '<div class="gt">Cuentas nacionales · INDEC</div>' + oficiales.map((r,i)=>`<button role="option" data-i="${v.length+i}">${esc(r.nombre)}<small>${esc(perCN(r.desde, r.f))} a ${esc(perCN(r.ultimo_periodo, r.f))} · ${esc(r.unidad)}</small></button>`).join("") : "")
     + (s.length ? '<div class="gt">Series</div>'  + s.map((r, i) => `<button role="option" data-i="${v.length + oficiales.length + i}">${esc(r.nombre)}<small>${esc(r.unidad || "")} · ${esc(r.categoria)}</small></button>`).join("") : "")
     + (!v.length && !s.length && !oficiales.length ? '<p class="small mute" style="margin:8px 10px">Sin resultados.</p>' : "");
   $("gqRes").hidden = false; marcar();
@@ -178,6 +179,7 @@ function pintarEstado() {
     ${parte("Dólar · foto de respaldo", "dolar_hoy", "DolarApi")}
     <tr><td>Mercado · curva CER</td><td>relevamiento manual</td><td>${sello("Carga manual", "supuesto")}</td><td>${esc(f(MK.fechaManual || MK.fechaBonos))}</td><td style="text-align:left">No se actualiza automáticamente.</td></tr>
     <tr><td>Econometría</td><td>motores de la plataforma</td><td>${motor}</td><td>${esc(META.release || "")}</td><td style="text-align:left">${mods}. Las estimaciones propias en Python requieren el servicio local.</td></tr>
+    ${EST && EST.vigencia ? (V => `<tr id="estadoVigenciaIntegrada"><td>Vigencia de las series</td><td>Catálogo integrado</td><td>${(V.total || 0).toLocaleString("es-AR")} series</td><td>${esc(V.fecha || "")}</td><td style="text-align:left">${((V.estados || {}).confirmada || 0).toLocaleString("es-AR")} al día con la fuente consultada · ${(V.ampliables || 0).toLocaleString("es-AR")} con ampliación opcional · ${((V.estados || {}).revision || 0).toLocaleString("es-AR")} en revisión. <a id="irVigencia" href="#ayuda">Ver fechas y fuentes por serie</a></td></tr>`)(EST.vigencia) : ""}
     <tr><td>Microdatos EPH</td><td>INDEC</td><td>${sello("Publicado", "ok")}</td><td>${esc(EPHQ.length ? EPHQ[EPHQ.length - 1] : "2T2026")}</td><td style="text-align:left">${EPHQ.length ? "Bases individuales " + esc(EPHQ[0]) + " a " + esc(EPHQ[EPHQ.length - 1]) + " (" + EPHQ.length + " trimestres); " : ""}31 aglomerados urbanos, que no equivalen a la población nacional.</td></tr>
     <tr><td>Publicación</td><td>GitHub Pages</td><td>${EST ? sello(EST.publicacion.codigo_despliegue === 0 ? "Último despliegue registrado: exitoso" : EST.publicacion.codigo_despliegue == null ? "Sin evidencia de despliegue" : "Último despliegue con falla", EST.publicacion.codigo_despliegue === 0 ? "ok" : "aviso") : sello("Sin registro en esta copia", "supuesto")}</td><td>${EST ? esc(fechaHora(EST.publicacion.despliegue)) : "–"}</td><td style="text-align:left">${EST ? "Candidato: " + esc(EST.publicacion.candidato || EST.publicacion.paquete || "sin identificar") + "; último paquete desplegado: " + esc(EST.publicacion.paquete_desplegado || "sin evidencia") + "; verificación posterior registrada: " + esc(typeof EST.publicacion.verificacion_posterior === "string" ? EST.publicacion.verificacion_posterior : "no disponible") + "; la integridad del paquete no implica que cada mercado tenga una rueda reciente." : ""}</td></tr>
     <tr><td>Incidentes</td><td>registro de corridas</td><td>${inc ? sello(inc.estado, inc.estado === "fallo" ? "aviso" : "supuesto") : sello(EST ? "Sin incidentes registrados" : "Sin registro", EST ? "ok" : "supuesto")}</td><td>${inc ? esc(fechaHora(inc.fecha)) : "–"}</td><td style="text-align:left">${inc ? esc(Object.entries(inc.causas || {}).map(([k, v]) => k + ": " + v).join("; ")) + ". Se conservó el último resultado válido." : ""}</td></tr>
@@ -185,6 +187,13 @@ function pintarEstado() {
   <p class="small mute">${EST && EST.pruebas.total ? "Pruebas archivadas del " + esc(EST.pruebas.fecha) + ": " + EST.pruebas.total + " aprobadas y " + EST.pruebas.fallas + " fallidas. Son las del release, no una ejecución en este navegador." : ""}</p>`;
 }
 A.pintarEstadoPublico = pintarEstado;
+// v33: el enlace de la fila «Vigencia de las series» abre el panel de vigencia, que está en esta misma sección
+document.addEventListener("click", e => {
+  const a = e.target.closest && e.target.closest("#irVigencia"); if (!a || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+  e.preventDefault(); if (location.hash !== "#ayuda") location.hash = "#ayuda";
+  const p = $("vigPanel"); if (!p) return; p.open = true;
+  requestAnimationFrame(() => { p.scrollIntoView({ block: "start" }); $("vigTexto")?.focus({ preventScroll: true }); });
+});
 A.MODS.ayuda = () => pintarEstado();
 
 // ruteo final, con todos los módulos registrados (antes, abrir la página directo en una sección podía correr una vista vieja)

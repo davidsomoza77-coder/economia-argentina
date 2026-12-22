@@ -889,7 +889,7 @@ function aplicarSubruta(h, sub) {
     subrutaPendiente = [h, sub]; return;
   }
   try {
-    const map={observatorio:"obsSub",econometria:"ecoSub",microdatos:"mdSub",modelos:"modSub",finanzas:"finSub"};const aliases={arima:"ari",mco:"ts",constructor:"micro"};const v=aliases[sub]||sub; const root=document.getElementById(map[h]);const b=root&&[...root.querySelectorAll("button[data-v]")].find(x=>x.dataset.v===v);
+    const map={observatorio:"obsSub",econometria:"ecoSub",microdatos:"mdSub",modelos:"modSub",finanzas:"finSub"};const aliases={arima:"ari",mco:"ts",constructor:"micro",catalogo:"ts"};if(h==="econometria"&&sub==="catalogo")setTimeout(()=>window.APP?.ecoModo?.("catalogo"),0);const v=aliases[sub]||sub; const root=document.getElementById(map[h]);const b=root&&[...root.querySelectorAll("button[data-v]")].find(x=>x.dataset.v===v);
     const sec=$(h), nota=sec.querySelector(".ruta-invalida");
     if(b){ if(nota) nota.remove(); if(h==="modelos" && window.APP?.abrirModelo) window.APP.abrirModelo(v,true); else if(b.getAttribute("aria-pressed")!=="true") b.click(); if(h==="econometria"&&$("ecoMenu"))$("ecoMenu").value=v;if(h==="modelos"&&$("modSel"))$("modSel").value=v;}
     else {let note=nota;if(!note){note=document.createElement("p");note.className="msg warn ruta-invalida";sec.prepend(note);}note.textContent="La herramienta del enlace no está disponible; elegí una de esta sección.";}

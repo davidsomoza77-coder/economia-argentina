@@ -33,6 +33,12 @@ def conteo_series():
     return json.loads(subprocess.run(["node", "-e", code], cwd=HERE, capture_output=True, text=True, check=True).stdout)
 
 
+def publicadas_data():
+    """Claves de data.js (sin evaluarlo: alcanza con las claves de primer nivel)."""
+    import re as _re
+    return set(_re.findall(r"^\s{2}([A-Za-z0-9_]+): \{", open(os.path.join(HERE, "data.js"), encoding="utf-8").read(), _re.M))
+
+
 def contenido():
     cat = json.load(open(os.path.join(HERE, "catalogo_series.json"), encoding="utf-8"))["series"]
     rel = open(os.path.join(HERE, "releases", "ACTUAL"), encoding="utf-8").read().strip()
@@ -51,6 +57,8 @@ def contenido():
     mdat = js("manifiesto_datos.js", True)
     return {"generado": dt.datetime.now().isoformat(timespec="seconds"), "release_datos": rel, "id_datos": mdat.get("id"), "corrida_evidencia": ult.get("corrida"),
             "series": {"actualizador": len(cat), "certificadas_ultimo_release": len(aud.get("certificadas") or []), "degradadas_ultimo_release": len(aud.get("degradadas") or []),
+                       # v33: series recién agregadas al catálogo que todavía no tuvieron su primera corrida (no están en el release ni en data.js)
+                       "pendientes_primera_corrida": sorted(k for k in cat if k not in set(aud.get("certificadas") or []) | set(aud.get("degradadas") or []) and k not in publicadas_data()),
                        "universo_reconcilia": (aud.get("universo") or {}).get("reconcilia"), "por_fuente": fuentes, "vigencia_indicador": vig,
                        "data_js": cs["data_js"], "data_js_con_datos": cs["data_js_con_datos"], "plataforma_con_datos": cs["plataforma_con_datos"], "derivadas_con_datos": cs["derivadas"],
                        "nota": "actualizador = series del catálogo que se descargan y auditan; data_js = todas las series publicadas (incluye EPH, cargas manuales y derivadas guardadas); plataforma = lo que ve el navegador, con las derivadas que calcula"},
@@ -178,7 +186,7 @@ def verificar():
         err.append("mapa_navegacion.md no es el bloque de la guía generado desde navegacion.json")
     S = nuevo["series"]
     aud = json.load(open(os.path.join(HERE, "releases", nuevo["release_datos"], "auditoria_historica.json"), encoding="utf-8"))
-    if S["certificadas_ultimo_release"] + S["degradadas_ultimo_release"] != S["actualizador"] - len((aud.get("universo") or {}).get("retiradas") or []):
+    if S["certificadas_ultimo_release"] + S["degradadas_ultimo_release"] + len(S.get("pendientes_primera_corrida") or []) != S["actualizador"] - len((aud.get("universo") or {}).get("retiradas") or []):
         err.append("certificadas más degradadas no suman el universo del catálogo")
     pm = os.path.join(HERE, "manifiesto.json")
     man = json.load(open(pm, encoding="utf-8")) if os.path.exists(pm) else {}

@@ -514,8 +514,14 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "ica_cuadros_DD_MM_AA.xls@3-2-40#c1#2#millones de usd",
+     "historia_corta": true
+    },
+    {
      "fuente": "datosgob",
-     "id": "74.3_IET_0_M_16"
+     "id": "74.3_IET_0_M_16",
+     "respaldo": true
     }
    ],
    "rango": [
@@ -542,8 +548,14 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "ica_cuadros_DD_MM_AA.xls@3-2-40#c1#4#millones de usd",
+     "historia_corta": true
+    },
+    {
      "fuente": "datosgob",
-     "id": "74.3_IIT_0_M_25"
+     "id": "74.3_IIT_0_M_25",
+     "respaldo": true
     }
    ],
    "rango": [
@@ -715,14 +727,20 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "bcraplanilla",
+     "id": "https://www.bcra.gob.ar/archivos/Pdfs/PublicacionesEstadisticas/informes/relevamiento-expectativas-mercado-historico.xlsx#Indicadores Principales|t#4#mediana"
+    },
+    {
      "fuente": "datosgob",
      "id": "430.1_MEDIANA_IP_12_M_0_0_27_96",
-     "escala": 100
+     "escala": 100,
+     "respaldo": true
     },
     {
      "fuente": "bcra",
      "id": "29",
-     "frecuencia_nativa": "M"
+     "frecuencia_nativa": "M",
+     "respaldo": true
     }
    ],
    "rango": [
@@ -1423,7 +1441,9 @@
    "notas_auditoria": [
     "2026-12-14 (revisión 11, punto 111): la unidad del catálogo era «$ miles» y la fuente informa «Millones de pesos»; se corrigió la escala."
    ],
-   "unidad_fuente": "Millones de pesos"
+   "unidad_fuente": "Millones de pesos",
+   "agregacion": "prom",
+   "nota_agregacion": "Valores trimestrales anualizados: el total anual es el promedio de los cuatro trimestres (INDEC)."
   },
   "pibr": {
    "nombre": "PIB a precios de 2004 (millones de pesos de 2004, trimestral anualizado)",
@@ -1456,7 +1476,9 @@
     "tolerancia": 0.01
    },
    "politica_na": "na",
-   "unidad_fuente": "Millones de pesos a precios de 2004"
+   "unidad_fuente": "Millones de pesos a precios de 2004",
+   "agregacion": "prom",
+   "nota_agregacion": "Valores trimestrales anualizados: el total anual es el promedio de los cuatro trimestres (INDEC)."
   },
   "ipcnuc": {
    "nombre": "IPC núcleo, variación mensual (%)",
@@ -1681,8 +1703,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "sh_isac_AAAA.xls#Cuadro 1#6#isac nivel general"
+    },
+    {
      "fuente": "datosgob",
-     "id": "33.2_ISAC_SIN_EDAD_0_M_23_56"
+     "id": "33.2_ISAC_SIN_EDAD_0_M_23_56",
+     "respaldo": true
     }
    ],
    "rango": [
@@ -2694,8 +2721,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "sh_ipi_manufacturero_AAAA.xls#Cuadro 2#80#autopartes"
+    },
+    {
      "fuente": "datosgob",
-     "id": "453.2_AUTOPARTESTES_0_0_10_100"
+     "id": "453.2_AUTOPARTESTES_0_0_10_100",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -2725,8 +2757,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "sh_ipi_manufacturero_AAAA.xls#Cuadro 2#38#asfaltos"
+    },
+    {
      "fuente": "datosgob",
-     "id": "453.2_ASFALTOSTOS_0_0_8_16"
+     "id": "453.2_ASFALTOSTOS_0_0_8_16",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -2756,8 +2793,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "sh_ipi_manufacturero_AAAA.xls#Cuadro 2#37#fueloil"
+    },
+    {
      "fuente": "datosgob",
-     "id": "453.2_FUELOILOIL_0_0_7_2"
+     "id": "453.2_FUELOILOIL_0_0_7_2",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -2787,8 +2829,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "sh_ipi_manufacturero_AAAA.xls#Cuadro 2#20#cigarrillos"
+    },
+    {
      "fuente": "datosgob",
-     "id": "453.2_CIGARRILLOLOS_0_0_11_16"
+     "id": "453.2_CIGARRILLOLOS_0_0_11_16",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -2818,8 +2865,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "sh_ipi_manufacturero_AAAA.xls#Cuadro 2#56#cemento"
+    },
+    {
      "fuente": "datosgob",
-     "id": "453.2_CEMENTONTO_0_0_7_59"
+     "id": "453.2_CEMENTONTO_0_0_7_59",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -2849,8 +2901,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "sh_ipi_manufacturero_AAAA.xls#Cuadro 2#45#pinturas"
+    },
+    {
      "fuente": "datosgob",
-     "id": "453.2_PINTURASRAS_0_0_8_67"
+     "id": "453.2_PINTURASRAS_0_0_8_67",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -2880,8 +2937,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "sh_ipi_manufacturero_AAAA.xls#Cuadro 2#43#agroquimicos"
+    },
+    {
      "fuente": "datosgob",
-     "id": "453.2_AGROQUIMICCOS_0_0_12_6"
+     "id": "453.2_AGROQUIMICCOS_0_0_12_6",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -2911,8 +2973,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "sh_ipi_manufacturero_AAAA.xls#Cuadro 2#36#gasoil"
+    },
+    {
      "fuente": "datosgob",
-     "id": "453.2_GASOILOIL_0_0_6_78"
+     "id": "453.2_GASOILOIL_0_0_6_78",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -2973,8 +3040,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "sh_ipi_manufacturero_AAAA.xls#Cuadro 2#82#motocicletas"
+    },
+    {
      "fuente": "datosgob",
-     "id": "453.2_MOTOCICLETTAS_0_0_12_50"
+     "id": "453.2_MOTOCICLETTAS_0_0_12_50",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -3004,8 +3076,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "sh_ipi_manufacturero_AAAA.xls#Cuadro 2#35#naftas"
+    },
+    {
      "fuente": "datosgob",
-     "id": "453.2_NAFTASTAS_0_0_6_13"
+     "id": "453.2_NAFTASTAS_0_0_6_13",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -3035,8 +3112,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "sh_ipi_manufacturero_AAAA.xls#Cuadro 2#61#industria siderurgica"
+    },
+    {
      "fuente": "datosgob",
-     "id": "453.2_INDUSTRIA_ICA_0_0_21_100"
+     "id": "453.2_INDUSTRIA_ICA_0_0_21_100",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -3066,8 +3148,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "sh_ipi_manufacturero_AAAA.xls#Cuadro 2#46#productos farmaceuticos"
+    },
+    {
      "fuente": "datosgob",
-     "id": "453.2_PRODUCTOS_COS_0_0_23_90"
+     "id": "453.2_PRODUCTOS_COS_0_0_23_90",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -3097,8 +3184,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "sh_ipi_manufacturero_AAAA.xls#Cuadro 2#6#carne aviar"
+    },
+    {
      "fuente": "datosgob",
-     "id": "453.2_CARNE_AVIAIAR_0_0_11_85"
+     "id": "453.2_CARNE_AVIAIAR_0_0_11_85",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -3128,8 +3220,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "sh_ipi_manufacturero_AAAA.xls#Cuadro 2#70#maquinaria agropecuaria"
+    },
+    {
      "fuente": "datosgob",
-     "id": "453.2_MAQUINARIARIA_0_0_23_78"
+     "id": "453.2_MAQUINARIARIA_0_0_23_78",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -3159,8 +3256,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "sh_ipi_manufacturero_AAAA.xls#Cuadro 2#68#maquinaria y equipo"
+    },
+    {
      "fuente": "datosgob",
-     "id": "453.2_MAQUINARIAIPO_0_0_17_14"
+     "id": "453.2_MAQUINARIAIPO_0_0_17_14",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -3190,8 +3292,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "sh_ipi_manufacturero_AAAA.xls#Cuadro 2#64#productos de metal"
+    },
+    {
      "fuente": "datosgob",
-     "id": "453.2_PRODUCTOS_TAL_0_0_15_15"
+     "id": "453.2_PRODUCTOS_TAL_0_0_15_15",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -3252,8 +3359,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "sh_ipi_manufacturero_AAAA.xls#Cuadro 2#17#otros productos alimenticios"
+    },
+    {
      "fuente": "datosgob",
-     "id": "453.2_OTROS_PRODIOS_0_0_28_20"
+     "id": "453.2_OTROS_PRODIOS_0_0_28_20",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -3283,8 +3395,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "sh_ipi_manufacturero_AAAA.xls#Cuadro 2#9#molienda de oleaginosas"
+    },
+    {
      "fuente": "datosgob",
-     "id": "453.2_MOLIENDA_OSAS_0_0_20_8"
+     "id": "453.2_MOLIENDA_OSAS_0_0_20_8",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -3314,8 +3431,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "sh_ipi_manufacturero_AAAA.xls#Cuadro 2#48#otros productos quimicos"
+    },
+    {
      "fuente": "datosgob",
-     "id": "453.2_OTROS_PRODCOS_0_0_24_57"
+     "id": "453.2_OTROS_PRODCOS_0_0_24_57",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -3345,8 +3467,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "sh_ipi_manufacturero_AAAA.xls#Cuadro 2#57#cal y yeso"
+    },
+    {
      "fuente": "datosgob",
-     "id": "453.2_CAL_YESOESO_0_0_8_92"
+     "id": "453.2_CAL_YESOESO_0_0_8_92",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -3520,8 +3647,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "sh_capacidad_MM_AA.xls@3-6-15#UCI - NG y bloques#1#nivel general"
+    },
+    {
      "fuente": "datosgob",
-     "id": "31.3_UNG_2004_M_18"
+     "id": "31.3_UNG_2004_M_18",
+     "respaldo": true
     }
    ],
    "tipo": "tasa",
@@ -4499,8 +4631,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "sh_isac_AAAA.xls#Cuadro 3.1#12#placas de yeso"
+    },
+    {
      "fuente": "datosgob",
-     "id": "33.4_ISAC_PLACAESO_0_0_19_55"
+     "id": "33.4_ISAC_PLACAESO_0_0_19_55",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -4623,8 +4760,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "sociedad/serie_cba_cbt.xls#Hogares#2#hogar 2"
+    },
+    {
      "fuente": "datosgob",
-     "id": "150.1_LA_INDICIA_0_D_16"
+     "id": "150.1_LA_INDICIA_0_D_16",
+     "respaldo": true
     }
    ],
    "tipo": "precio",
@@ -4654,8 +4796,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "sociedad/serie_cba_cbt.xls#Hogares#6#hogar 2"
+    },
+    {
      "fuente": "datosgob",
-     "id": "150.1_LA_POBREZA_0_D_13"
+     "id": "150.1_LA_POBREZA_0_D_13",
+     "respaldo": true
     }
    ],
    "tipo": "precio",
@@ -10226,8 +10373,14 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "serie_ipi_minero.xlsx#Cuadro 6#3#millones de m3",
+     "historia_corta": true
+    },
+    {
      "fuente": "datosgob",
-     "id": "364.3_PRODUCCIoNRAL__25"
+     "id": "364.3_PRODUCCIoNRAL__25",
+     "respaldo": true
     }
    ],
    "tipo": "flujo",
@@ -11616,8 +11769,14 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "ica_cuadros_DD_MM_AA.xls@3-2-40#c3#3#pp",
+     "historia_corta": true
+    },
+    {
      "fuente": "datosgob",
-     "id": "74.3_IEPP_0_M_35"
+     "id": "74.3_IEPP_0_M_35",
+     "respaldo": true
     }
    ],
    "tipo": "flujo",
@@ -11653,8 +11812,14 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "ica_cuadros_DD_MM_AA.xls@3-2-40#c3#4#moa",
+     "historia_corta": true
+    },
+    {
      "fuente": "datosgob",
-     "id": "74.3_IEMOA_0_M_48"
+     "id": "74.3_IEMOA_0_M_48",
+     "respaldo": true
     }
    ],
    "tipo": "flujo",
@@ -11690,8 +11855,14 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "ica_cuadros_DD_MM_AA.xls@3-2-40#c3#5#moi",
+     "historia_corta": true
+    },
+    {
      "fuente": "datosgob",
-     "id": "74.3_IEMOI_0_M_46"
+     "id": "74.3_IEMOI_0_M_46",
+     "respaldo": true
     }
    ],
    "tipo": "flujo",
@@ -11727,8 +11898,14 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "ica_cuadros_DD_MM_AA.xls@3-2-40#c3#6#cye",
+     "historia_corta": true
+    },
+    {
      "fuente": "datosgob",
-     "id": "74.3_IECE_0_M_35"
+     "id": "74.3_IECE_0_M_35",
+     "respaldo": true
     }
    ],
    "tipo": "flujo",
@@ -11764,8 +11941,14 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "ica_cuadros_DD_MM_AA.xls@3-2-40#c4#3#bk",
+     "historia_corta": true
+    },
+    {
      "fuente": "datosgob",
-     "id": "74.3_IIBCA_0_M_32"
+     "id": "74.3_IIBCA_0_M_32",
+     "respaldo": true
     }
    ],
    "tipo": "flujo",
@@ -11801,8 +11984,14 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "ica_cuadros_DD_MM_AA.xls@3-2-40#c4#4#bi",
+     "historia_corta": true
+    },
+    {
      "fuente": "datosgob",
-     "id": "74.3_IIBI_0_M_36"
+     "id": "74.3_IIBI_0_M_36",
+     "respaldo": true
     }
    ],
    "tipo": "flujo",
@@ -11875,8 +12064,14 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "ica_cuadros_DD_MM_AA.xls@3-2-40#c4#6#pya",
+     "historia_corta": true
+    },
+    {
      "fuente": "datosgob",
-     "id": "74.3_IIPABC_0_M_50"
+     "id": "74.3_IIPABC_0_M_50",
+     "respaldo": true
     }
    ],
    "tipo": "flujo",
@@ -11912,8 +12107,14 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "ica_cuadros_DD_MM_AA.xls@3-2-40#c4#7#bc",
+     "historia_corta": true
+    },
+    {
      "fuente": "datosgob",
-     "id": "74.3_IIBCO_0_M_32"
+     "id": "74.3_IIBCO_0_M_32",
+     "respaldo": true
     }
    ],
    "tipo": "flujo",
@@ -11949,8 +12150,14 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "ica_cuadros_DD_MM_AA.xls@3-2-40#c4#8#va",
+     "historia_corta": true
+    },
+    {
      "fuente": "datosgob",
-     "id": "74.3_IIVAP_0_M_49"
+     "id": "74.3_IIVAP_0_M_49",
+     "respaldo": true
     }
    ],
    "tipo": "flujo",
@@ -11986,8 +12193,14 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "ica_cuadros_DD_MM_AA.xls@3-2-40#c1#6#millones de usd",
+     "historia_corta": true
+    },
+    {
      "fuente": "datosgob",
-     "id": "74.3_ISC_0_M_19"
+     "id": "74.3_ISC_0_M_19",
+     "respaldo": true
     }
    ],
    "tipo": "flujo",
@@ -19098,6 +19311,231 @@
     "fuente": "BCRA, estadísticas cambiarias v1.0"
    },
    "nota_regla": "Si la fuente informa para un mismo día cotizaciones distintas de la moneda (pasó el 22/11/2016 y el 6/9/2017), ese día se descarta y queda registrado en alertas.json; el promedio mensual se calcula con los días restantes."
+  },
+  "consumo_privado_real_indec": {
+   "nombre": "Consumo privado real, base 2004 (trimestral anualizado)",
+   "f": "T",
+   "rango": [
+    0,
+    100000000.0
+   ],
+   "tipo": "flujo",
+   "unidad": "$ millones de 2004",
+   "categoria": "Actividad",
+   "etiquetas": [
+    "real",
+    "cuentas nacionales",
+    "oferta y demanda globales"
+   ],
+   "descripcion": "Cuadro 1 del INDEC. Serie original sin ajuste estacional, a precios de 2004. El total anual equivale al promedio de los cuatro trimestres anualizados.",
+   "licencia": "INDEC. El cuadro enlazado no declara licencia específica. Atribuir al organismo y al cuadro original.",
+   "politica_na": "na",
+   "cuentas_nacionales": {
+    "base": 2004,
+    "variante": "Publicación oficial INDEC, cuadro 1",
+    "ajuste": "Sin ajuste estacional",
+    "anualizado": true,
+    "estado": "Serie vigente",
+    "fuente": "https://www.indec.gob.ar/indec/web/Nivel4-Tema-3-9-47"
+   },
+   "fuentes": [
+    {
+     "fuente": "indec",
+     "id": "sh_oferta_demanda_MM_AA.xls@3-9-47#cuadro 1|t#11#consumo privado"
+    }
+   ],
+   "unidad_fuente": "Millones de pesos a precios de 2004",
+   "origen": "incorporada de la BETA (DATA-002) en la v33",
+   "agregacion": "prom",
+   "nota_agregacion": "Valores trimestrales anualizados: el total anual es el promedio de los cuatro trimestres (INDEC)."
+  },
+  "consumo_publico_real_indec": {
+   "nombre": "Consumo público real, base 2004 (trimestral anualizado)",
+   "f": "T",
+   "rango": [
+    0,
+    100000000.0
+   ],
+   "tipo": "flujo",
+   "unidad": "$ millones de 2004",
+   "categoria": "Actividad",
+   "etiquetas": [
+    "real",
+    "cuentas nacionales",
+    "oferta y demanda globales"
+   ],
+   "descripcion": "Cuadro 1 del INDEC. Serie original sin ajuste estacional, a precios de 2004. El total anual equivale al promedio de los cuatro trimestres anualizados.",
+   "licencia": "INDEC. El cuadro enlazado no declara licencia específica. Atribuir al organismo y al cuadro original.",
+   "politica_na": "na",
+   "cuentas_nacionales": {
+    "base": 2004,
+    "variante": "Publicación oficial INDEC, cuadro 1",
+    "ajuste": "Sin ajuste estacional",
+    "anualizado": true,
+    "estado": "Serie vigente",
+    "fuente": "https://www.indec.gob.ar/indec/web/Nivel4-Tema-3-9-47"
+   },
+   "fuentes": [
+    {
+     "fuente": "indec",
+     "id": "sh_oferta_demanda_MM_AA.xls@3-9-47#cuadro 1|t#12#consumo publico"
+    }
+   ],
+   "unidad_fuente": "Millones de pesos a precios de 2004",
+   "origen": "incorporada de la BETA (DATA-002) en la v33",
+   "agregacion": "prom",
+   "nota_agregacion": "Valores trimestrales anualizados: el total anual es el promedio de los cuatro trimestres (INDEC)."
+  },
+  "exportaciones_reales_indec": {
+   "nombre": "Exportaciones reales de bienes y servicios, base 2004 (trimestral anualizado)",
+   "f": "T",
+   "rango": [
+    0,
+    100000000.0
+   ],
+   "tipo": "flujo",
+   "unidad": "$ millones de 2004",
+   "categoria": "Actividad",
+   "etiquetas": [
+    "real",
+    "cuentas nacionales",
+    "oferta y demanda globales"
+   ],
+   "descripcion": "Cuadro 1 del INDEC. Serie original sin ajuste estacional, a precios de 2004. El total anual equivale al promedio de los cuatro trimestres anualizados.",
+   "licencia": "INDEC. El cuadro enlazado no declara licencia específica. Atribuir al organismo y al cuadro original.",
+   "politica_na": "na",
+   "cuentas_nacionales": {
+    "base": 2004,
+    "variante": "Publicación oficial INDEC, cuadro 1",
+    "ajuste": "Sin ajuste estacional",
+    "anualizado": true,
+    "estado": "Serie vigente",
+    "fuente": "https://www.indec.gob.ar/indec/web/Nivel4-Tema-3-9-47"
+   },
+   "fuentes": [
+    {
+     "fuente": "indec",
+     "id": "sh_oferta_demanda_MM_AA.xls@3-9-47#cuadro 1|t#13#exportaciones fob"
+    }
+   ],
+   "unidad_fuente": "Millones de pesos a precios de 2004",
+   "origen": "incorporada de la BETA (DATA-002) en la v33",
+   "agregacion": "prom",
+   "nota_agregacion": "Valores trimestrales anualizados: el total anual es el promedio de los cuatro trimestres (INDEC)."
+  },
+  "capital_fijo_real_indec": {
+   "nombre": "Formación bruta de capital fijo real, base 2004 (trimestral anualizado)",
+   "f": "T",
+   "rango": [
+    0,
+    100000000.0
+   ],
+   "tipo": "flujo",
+   "unidad": "$ millones de 2004",
+   "categoria": "Actividad",
+   "etiquetas": [
+    "real",
+    "cuentas nacionales",
+    "oferta y demanda globales"
+   ],
+   "descripcion": "Cuadro 1 del INDEC. Serie original sin ajuste estacional, a precios de 2004. El total anual equivale al promedio de los cuatro trimestres anualizados.",
+   "licencia": "INDEC. El cuadro enlazado no declara licencia específica. Atribuir al organismo y al cuadro original.",
+   "politica_na": "na",
+   "cuentas_nacionales": {
+    "base": 2004,
+    "variante": "Publicación oficial INDEC, cuadro 1",
+    "ajuste": "Sin ajuste estacional",
+    "anualizado": true,
+    "estado": "Serie vigente",
+    "fuente": "https://www.indec.gob.ar/indec/web/Nivel4-Tema-3-9-47"
+   },
+   "fuentes": [
+    {
+     "fuente": "indec",
+     "id": "sh_oferta_demanda_MM_AA.xls@3-9-47#cuadro 1|t#14#formacion bruta de capital fijo"
+    }
+   ],
+   "unidad_fuente": "Millones de pesos a precios de 2004",
+   "origen": "incorporada de la BETA (DATA-002) en la v33",
+   "agregacion": "prom",
+   "nota_agregacion": "Valores trimestrales anualizados: el total anual es el promedio de los cuatro trimestres (INDEC)."
+  },
+  "importaciones_reales_indec": {
+   "nombre": "Importaciones reales de bienes y servicios, base 2004 (trimestral anualizado)",
+   "f": "T",
+   "rango": [
+    0,
+    100000000.0
+   ],
+   "tipo": "flujo",
+   "unidad": "$ millones de 2004",
+   "categoria": "Actividad",
+   "etiquetas": [
+    "real",
+    "cuentas nacionales",
+    "oferta y demanda globales"
+   ],
+   "descripcion": "Cuadro 1 del INDEC. Serie original sin ajuste estacional, a precios de 2004. El total anual equivale al promedio de los cuatro trimestres anualizados.",
+   "licencia": "INDEC. El cuadro enlazado no declara licencia específica. Atribuir al organismo y al cuadro original.",
+   "politica_na": "na",
+   "cuentas_nacionales": {
+    "base": 2004,
+    "variante": "Publicación oficial INDEC, cuadro 1",
+    "ajuste": "Sin ajuste estacional",
+    "anualizado": true,
+    "estado": "Serie vigente",
+    "fuente": "https://www.indec.gob.ar/indec/web/Nivel4-Tema-3-9-47"
+   },
+   "fuentes": [
+    {
+     "fuente": "indec",
+     "id": "sh_oferta_demanda_MM_AA.xls@3-9-47#cuadro 1|t#7#importaciones fob"
+    }
+   ],
+   "unidad_fuente": "Millones de pesos a precios de 2004",
+   "origen": "incorporada de la BETA (DATA-002) en la v33",
+   "agregacion": "prom",
+   "nota_agregacion": "Valores trimestrales anualizados: el total anual es el promedio de los cuatro trimestres (INDEC)."
+  },
+  "pibr_indec_1980_2005_trim": {
+   "nombre": "PIB real histórico de Argentina, base 1993 (trimestral anualizado)",
+   "f": "T",
+   "rango": [
+    0,
+    10000000.0
+   ],
+   "tipo": "flujo",
+   "unidad": "$ millones de 1993",
+   "categoria": "Actividad",
+   "etiquetas": [
+    "PIB",
+    "real",
+    "histórico",
+    "Producto Interno Bruto",
+    "cuentas nacionales"
+   ],
+   "descripcion": "Empalme oficial del INDEC de las bases 1986 y 1993. Serie sin ajuste estacional, a precios de mercado de 1993. Edición histórica 1980–2005.",
+   "licencia": "INDEC. El cuadro enlazado no declara licencia específica. Atribuir al organismo y al cuadro original.",
+   "politica_na": "na",
+   "cuentas_nacionales": {
+    "base": 1993,
+    "variante": "Empalme oficial INDEC, bases 1986 y 1993",
+    "ajuste": "Sin ajuste estacional",
+    "anualizado": true,
+    "estado": "Archivo histórico cerrado",
+    "fuente": "https://www.indec.gob.ar/ftp/nuevaweb/cuadros/17/pbi_80-05_cuadro1.xls",
+    "metodologia": "https://www.indec.gob.ar/ftp/nuevaweb/cuadros/17/pbi_80-05_Metodologia.doc"
+   },
+   "fuentes": [
+    {
+     "fuente": "indec",
+     "id": "https://www.indec.gob.ar/ftp/nuevaweb/cuadros/17/pbi_80-05_cuadro1.xls#trim"
+    }
+   ],
+   "unidad_fuente": "Millones de pesos a precios de 1993",
+   "origen": "incorporada de la BETA (DATA-003) en la v33; el anual se obtiene con el conversor de frecuencias (promedio de los trimestres)",
+   "agregacion": "prom",
+   "nota_agregacion": "Valores trimestrales anualizados: el total anual es el promedio de los cuatro trimestres (INDEC)."
   }
  }
 }

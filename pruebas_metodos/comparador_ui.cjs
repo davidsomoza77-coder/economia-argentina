@@ -69,7 +69,7 @@ const site=process.cwd(),origin="http://127.0.0.1:8824";
    await $("freqDestino").selectOption("R/P1M");
    assert.ok(await $("freqSalida").isHidden());
    assert.ok(!await page.evaluate(()=>APP.CH.freqGrafico));
-   assert.deepEqual(await page.locator("#freqRegla0 option").evaluateAll(ns=>ns.map(n=>n.value)),["","reparto_uniforme","nivel_constante","tasa_equivalente_pct"]);
+   assert.deepEqual(await page.locator("#freqRegla0 option").evaluateAll(ns=>ns.map(n=>n.value)),["","suave_media","suave_suma","reparto_uniforme","nivel_constante","tasa_equivalente_pct"]); /* v33: la plataforma suma la interpolación suave */
    await $("freqRegla0").selectOption("nivel_constante");await show();
    await $("freqDesde").fill("2022-01-01");await $("freqHasta").fill("2024-12-01");
    const m=JSON.parse(await descargar("freqJson"));
@@ -164,8 +164,9 @@ const site=process.cwd(),origin="http://127.0.0.1:8824";
     await $("freqReset").click();await $("freqEjemplo").click();await show();
     await $("freqDestino").selectOption("R/P1M");await $("freqEscala").selectOption("niv");
     await $("freqRegla0").selectOption("nivel_constante");await show();
-    await $("freqDesde").fill("2019-01-01");await $("freqHasta").fill("2023-12-01");
-    const ids=["64.2_POBLACION_NUA_0_0_38_9","112.1_IP_2004_A_9"];
+    // v33: la base depurada ya no tiene la serie semestral de Concordia (más de 30% de faltantes); se usa una completa de 2004 a 2016
+    await $("freqDesde").fill("2010-01-01");await $("freqHasta").fill("2015-12-01");
+    const ids=["312.1_TOTALTAL_0_S_5","112.1_IP_2004_A_9"];
     for(const [j,id] of ids.entries()){
      await $("freqBuscar").fill(id);
      await page.locator("#freqResultados button").filter({hasText:id}).first().click();

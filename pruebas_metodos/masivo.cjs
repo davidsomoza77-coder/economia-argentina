@@ -8,13 +8,14 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict"),http
  if(await page.locator("#masivoFiltros").count()){
    await page.locator("#masivoFiltros summary").click();await page.waitForFunction(()=>document.querySelector("#masivoResumen").textContent.includes("auditadas"));
    const expected=await page.evaluate(async()=>{const q=await APP.masivo.api.calidad();const r=await APP.masivo.api.buscar("",{frecuencia:"R/P1M",vigencia:"reciente",minObs:120,maxFaltantes:5,sinConstantes:true,calendarioValido:true,limit:200});if(r.items.some(s=>s.n<120||s.calidad.faltantes_pct>5||s.calidad.vigencia!=="reciente"||s.frecuencia!=="R/P1M"||s.calidad.constante))throw Error("filtro incoherente");return {total:r.total,auditadas:q.auditadas}});
-   assert.ok(expected.auditadas>=19000);assert.ok(expected.total>0);
+   assert.ok(expected.auditadas>=12000); /* v33: el catálogo de la plataforma está depurado (12.423 de 19.537 series de la BETA: sin copias ni derivables) */assert.ok(expected.total>0);
    await page.locator("#masivoPreset").click();await page.waitForFunction(n=>document.querySelector("#masivoEstado").textContent.startsWith(n.toLocaleString("es-AR")+" resultados"),expected.total);
    await page.locator("#masivoReset").click();
    if(await page.evaluate(()=>typeof APP.masivo.api.coincidencias==="function")){
-     const sample=await page.evaluate(async()=>{const r=await APP.masivo.api.buscar("",{alerta:"coincidencia_valores",limit:1});return r.items[0]});assert.ok(sample);
+     const sample=await page.evaluate(async()=>{const r=await APP.masivo.api.buscar("",{alerta:"coincidencia_valores",limit:1});return r.items[0]}); /* v33: la base depurada no conserva copias idénticas; si no hay ninguna, se comprueba que ninguna ficha las anuncie */
+     if(!sample){assert.equal(await page.evaluate(async()=>(await APP.masivo.api.buscar("",{alerta:"coincidencia_valores",limit:1})).total),0);}else{
      await page.evaluate(id=>APP.masivo.detalle(id),sample.id);await page.getByText("Perfil estadístico y alertas",{exact:true}).click();await page.getByRole("button",{name:"Ver series con valores coincidentes",exact:true}).click();await page.waitForFunction(()=>document.querySelector("#masivoFicha").textContent.includes("otras series"));
-     const related=await page.evaluate(async id=>{const r=await APP.masivo.api.coincidencias(id,"coincidencia_valores");return r.total},sample.id);assert.equal(related,sample.calidad.coincidencia_valores.cantidad-1);
+     const related=await page.evaluate(async id=>{const r=await APP.masivo.api.coincidencias(id,"coincidencia_valores");return r.total},sample.id);assert.equal(related,sample.calidad.coincidencia_valores.cantidad-1);}
      await page.getByRole("button",{name:"Consultar revisiones de la última descarga",exact:true}).click();await page.waitForFunction(()=>document.querySelector("#masivoFicha").textContent.includes("Descarga anterior")||document.querySelector("#masivoFicha").textContent.includes("Sin comparación entre descargas"));
    }
    console.log("Filtros de calidad en navegador, universo "+expected.auditadas+", mensuales recientes 120+ y <=5% "+expected.total);
@@ -181,10 +182,10 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict"),http
  await page.locator("#masivoUniversalResultados").getByRole("button",{name:"Añadir como X",exact:true}).nth(1).click();
  await page.waitForFunction(()=>APP.masivo.modelo.x.length===2);
  await page.locator('[aria-label="Rol IV X2"]').selectOption("z");
- await page.getByRole("button",{name:"Estimar 2SLS nativo",exact:true}).click();
+ await page.getByRole("button",{name:"Estimar 2SLS",exact:true}).click();
  await page.waitForFunction(()=>document.querySelector("#masivoMcoEstado").textContent.includes("aceptá expresamente"));
  await page.locator("#masivoMcoExploratorio").check();
- await page.getByRole("button",{name:"Estimar 2SLS nativo",exact:true}).click();
+ await page.getByRole("button",{name:"Estimar 2SLS",exact:true}).click();
  await page.waitForFunction(()=>APP.masivo.modelo.fit?.metodo==="2SLS"&&APP.masivo.modelo.fit?.riesgo_metodologico?.inferencia==="omitida");
  assert.equal(await page.evaluate(()=>APP.masivo.modelo.fit.variables[2].rol),"Z1");
  console.log("2SLS universal en navegador: roles, transformación, consentimiento y resultado OK");
@@ -193,27 +194,27 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict"),http
  // Dynamic methods reuse the same selected and transformed series.
  await page.locator("#masivoMetodo").selectOption("var");
  await page.locator("#masivoOrdenP").fill("1");
- await page.getByRole("button",{name:"Estimar VAR nativo",exact:true}).click();
+ await page.getByRole("button",{name:"Estimar VAR",exact:true}).click();
  await page.waitForFunction(()=>document.querySelector("#masivoMcoEstado").textContent.includes("aceptá expresamente"));
  await page.locator("#masivoMcoExploratorio").check();
- await page.getByRole("button",{name:"Estimar VAR nativo",exact:true}).click();
+ await page.getByRole("button",{name:"Estimar VAR",exact:true}).click();
  await page.waitForFunction(()=>APP.masivo.modelo.fit?.metodo==="VAR");
  assert.equal(await page.evaluate(()=>APP.masivo.modelo.fit.resultado.K),3);
  await page.locator("#masivoMetodo").selectOption("ardl");
  await page.locator("#masivoOrdenP").fill("1");
  await page.locator("#masivoOrdenQ").fill("1");
  await page.locator("#masivoMcoExploratorio").check();
- await page.getByRole("button",{name:"Estimar ARDL nativo",exact:true}).click();
+ await page.getByRole("button",{name:"Estimar ARDL",exact:true}).click();
  await page.waitForFunction(()=>APP.masivo.modelo.fit?.metodo==="ARDL");
  assert.equal(await page.evaluate(()=>APP.masivo.modelo.fit.resultado.b.length),6);
  console.log("VAR y ARDL universales en navegador: selección, orden, calendario y consentimiento OK");
 
  // FGLS on the common selected sample, with explicit consent.
  await page.locator("#masivoMetodo").selectOption("fgls");
- await page.getByRole("button",{name:"Estimar FGLS nativo",exact:true}).click();
+ await page.getByRole("button",{name:"Estimar FGLS",exact:true}).click();
  await page.waitForFunction(()=>document.querySelector("#masivoMcoEstado").textContent.includes("aceptá expresamente"));
  await page.locator("#masivoMcoExploratorio").check();
- await page.getByRole("button",{name:"Estimar FGLS nativo",exact:true}).click();
+ await page.getByRole("button",{name:"Estimar FGLS",exact:true}).click();
  await page.waitForFunction(()=>APP.masivo.modelo.fit?.metodo==="FGLS");
  assert.equal(await page.evaluate(()=>APP.masivo.modelo.fit.resultado.se),undefined);
  // Use native quarterly series for a real external Python round trip.
@@ -222,7 +223,7 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict"),http
  await page.waitForFunction(()=>APP.masivo.modelo.y?.s.meta.id==="cl-x0");
  const py=path.resolve(__dirname,"../herramientas/estimar_universal.py");
  async function roundtrip(method){
-  await page.getByRole("button",{name:"Estimar "+method+" (preparar solicitud) nativo",exact:true}).click();
+  await page.getByRole("button",{name:"Estimar "+method+" (preparar solicitud)",exact:true}).click();
   await page.waitForFunction(m=>APP.masivo.modelo.solicitud?.metodo===m,method);
   const solicitud=await page.evaluate(()=>APP.masivo.modelo.solicitud);
   const tmp=fs.mkdtempSync(path.join(require("node:os").tmpdir(),"ecoarg-py-"));
@@ -299,7 +300,7 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict"),http
  console.log("EPH multimacro en navegador: selección múltiple y muestra trimestral OK");
 
  // Real published EPH history, real official IPC; no synthetic EPH rows in this route.
- await page.evaluate(()=>APP.irEconometria("ts"));
+ await page.evaluate(()=>(APP.irEconometria("ts"),APP.ecoModo?.("catalogo")));
  await page.locator("#masivoMco").waitFor({state:"visible"});
  await page.getByRole("button",{name:"Limpiar",exact:true}).click();
  await page.locator("#masivoMetodo").selectOption("mco");

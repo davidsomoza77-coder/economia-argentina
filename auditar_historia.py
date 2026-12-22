@@ -134,6 +134,13 @@ def obs_indec(crudos, id_, extracto):
     import hashlib
     if hashlib.sha256(b).hexdigest() != extracto.get("sha256_archivo"):
         raise ValueError(f"el archivo del INDEC {extracto.get('crudo')} no coincide con su huella")
+    if archivo.rsplit("/", 1)[-1] == "pbi_80-05_cuadro1.xls":  # v33: PIB histórico 1980–2005, edición cerrada con huella oficial
+        import json as _json, xlrd, cuentas_nacionales as cn
+        ficha = _json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "herramientas", "cuentas_nacionales", "archivo.json"), encoding="utf-8"))["archivos"][cn.ARCHIVO]
+        if hashlib.sha256(b).hexdigest() != ficha["sha256"]:
+            raise ValueError("el archivo histórico del PIB no coincide con la huella de su ficha oficial")
+        trim, anual = cn.leer_historico(xlrd.open_workbook(file_contents=b))
+        return [(d[:10], float(v)) for d, v in {"trim": trim, "anual": anual}[resto[0]]]
     if len(resto) == 3 and resto[1].isdigit():  # v32: planilla general HOJA#COLUMNA#ENCABEZADO, con lectura propia
         return obs_planilla(b, archivo, resto[0], int(resto[1]))
     if archivo == "serie_ipc_divisiones.csv":

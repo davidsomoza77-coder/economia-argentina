@@ -24,7 +24,7 @@ Cada fuente del catálogo se escribe {"fuente": "indec", "id": "ARCHIVO#SERIE"}:
 
 Devuelve pares (AAAA-MM-01, valor), el mismo formato que las demás fuentes del actualizador.
 """
-import csv, io, math, re
+import csv, io, json, math, re
 
 URL = "https://www.indec.gob.ar/ftp/cuadros/economia/{archivo}"
 URL_CARPETA = "https://www.indec.gob.ar/ftp/cuadros/{archivo}"
@@ -215,6 +215,21 @@ def nombre_real(archivo, hoy=None):
         y, t = hall[-1]
         _NOMBRES[archivo] = (carpeta + "/" if carpeta else "") + nombre.replace("TT_AAAA", f"{['I', 'II', 'III', 'IV'][t - 1]}_{y}")
         return _NOMBRES[archivo]
+    if "DD_MM_AA" in archivo:  # v33: informes con fecha completa (intercambio comercial: ica_cuadros_18_12_26.xls)
+        if archivo in _NOMBRES:
+            return _NOMBRES[archivo]
+        base, _, tema = archivo.partition("@")
+        if not tema or DESCARGAR is None:
+            raise FormatoIndec(f"{archivo}: falta el tema del INDEC o la función de descarga para resolver el nombre")
+        html = (DESCARGAR(NIVEL4.format(tema=tema.replace("-", "/"))) or b"").decode("utf-8", "replace")
+        carpeta, _, nombre = base.rpartition("/")
+        patron = re.escape(nombre).replace("DD_MM_AA", r"(\d{2})_(\d{2})_(\d{2})")
+        hall = sorted({(int(y), int(m), int(d)) for d, m, y in re.findall(patron, html) if 1 <= int(m) <= 12 and 1 <= int(d) <= 31})
+        if not hall:
+            raise FormatoIndec(f"{archivo}: la página del tema {tema} no lista un archivo con ese nombre")
+        y, m, d = hall[-1]
+        _NOMBRES[archivo] = (carpeta + "/" if carpeta else "") + nombre.replace("DD_MM_AA", f"{d:02d}_{m:02d}_{y:02d}")
+        return _NOMBRES[archivo]
     if "MM_AA" in archivo:
         if archivo in _NOMBRES:
             return _NOMBRES[archivo]
@@ -253,7 +268,21 @@ def _lector(archivo, general=False):
     return None
 
 
-LECTORES = {"serie_ipc_divisiones.csv": leer_ipc, "sh_emae_mensual_base2004.xls": leer_emae, "sh_emae_actividad_base2004.xls": leer_emae_actividad}
+def leer_pib_historico(body):
+    """v33: PIB empalmado 1980–2005 del INDEC (bases 1986 y 1993, edición cerrada). Solo se acepta el archivo cuya huella
+    registró la ficha oficial (herramientas/cuentas_nacionales/archivo.json); lo lee cuentas_nacionales, que además exige
+    que los trimestres promedien el total anual."""
+    import hashlib, os
+    import xlrd
+    import cuentas_nacionales as cn
+    ficha = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "herramientas", "cuentas_nacionales", "archivo.json"), encoding="utf-8"))["archivos"][cn.ARCHIVO]
+    if len(body) != ficha["bytes"] or hashlib.sha256(body).hexdigest() != ficha["sha256"]:
+        raise FormatoIndec("el archivo histórico del PIB (1980–2005) no coincide con la huella de su ficha oficial")
+    trim, anual = cn.leer_historico(xlrd.open_workbook(file_contents=body))
+    return {"__cn__": {"trim": trim, "anual": anual}}
+
+
+LECTORES = {"pbi_80-05_cuadro1.xls": leer_pib_historico, "serie_ipc_divisiones.csv": leer_ipc, "sh_emae_mensual_base2004.xls": leer_emae, "sh_emae_actividad_base2004.xls": leer_emae_actividad}
 
 
 def leer_archivo(archivo, body, general=False):
@@ -276,6 +305,10 @@ def pares(id_, tabla):
     """Pares (AAAA-MM-01, valor) de una serie a partir de la tabla leída del archivo."""
     partes = id_.split("#")
     archivo = partes[0]
+    if "__cn__" in tabla:  # v33: PIB histórico 1980–2005 (#trim o #anual)
+        if len(partes) != 2 or partes[1] not in tabla["__cn__"]:
+            raise FormatoIndec(f"identificador del PIB histórico mal formado: {id_}")
+        return [(d[:7] + "-01", v) for d, v in tabla["__cn__"][partes[1]]]
     if "__columnas__" in tabla:
         import planillas as P
         if len(partes) != 4 or not partes[2].isdigit():

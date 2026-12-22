@@ -28,6 +28,8 @@ FIJ = {"serie_supermercados.xlsx": "serie_supermercados.xlsx", "serie_autoservic
        "sh_compras_MM_AA.xls@3-1-36": "sh_compras_11_26.xls", "sh_capacidad_MM_AA.xls@3-6-15": "sh_capacidad_12_26.xls",
        "sociedad/indice_salarios.csv": "indice_salarios.csv", "sh_issp_AAAA.xls": "sh_issp_2026.xls",
        "sh_oferta_demanda_MM_AA.xls@3-9-47": "sh_oferta_demanda_12_26.xls",
+       "ica_cuadros_DD_MM_AA.xls@3-2-40": "ica_cuadros_18_12_26.xls", "sociedad/serie_cba_cbt.xls": "serie_cba_cbt.xls", "serie_ipi_minero.xlsx": "serie_ipi_minero.xlsx",
+       "sh_isac_AAAA.xls": "sh_isac_2026.xls", "sh_ipi_manufacturero_AAAA.xls": "sh_ipi_manufacturero_2026.xls",
        "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado": "trabajoregistrado_2609_estadisticas.xlsx",
        "https://www.bcra.gob.ar/archivos/Pdfs/PublicacionesEstadisticas/informes/relevamiento-expectativas-mercado-historico.xlsx": "relevamiento-expectativas-mercado-historico.xlsx",
        "sociedad/cuadros_tasas_indicadores_eph_MM_AA.xls@4-31-58": "cuadros_tasas_indicadores_eph_12_26.xls", "cin_TT_AAAA.xls@3-35-45": "cin_II_2026.xls",
@@ -40,7 +42,7 @@ T("cuadro transpuesto con el año en una fila y los trimestres debajo (PIB, «20
 T("las filas de notas y variaciones no se toman como datos", all(re.fullmatch(r"\d{4}-\d{2}", p) for v in cols.values() for c in v for p in c["serie"]))
 # 2. cada serie migrada se lee de su planilla y reproduce lo publicado
 C = json.loads((RAIZ / "catalogo_series.json").read_text(encoding="utf-8"))["series"]
-gen = {k: c["fuentes"][0]["id"] for k, c in C.items() if c["fuentes"][0]["fuente"] in ("indec", "trabajo", "bcraplanilla") and FI.es_general(c["fuentes"][0]["id"]) and not c["fuentes"][0].get("historia_corta")}
+gen = {k: c["fuentes"][0]["id"] for k, c in C.items() if c["fuentes"][0]["fuente"] in ("indec", "trabajo", "bcraplanilla") and FI.es_general(c["fuentes"][0]["id"]) and not c["fuentes"][0].get("historia_corta") and not str(c.get("origen", "")).startswith("incorporada de la BETA")}  # v33: las de la BETA tienen pruebas propias
 T("hay series migradas a lectura directa con el organismo como principal y el respaldo declarado", len(gen) >= 25 and all(any(f.get("respaldo") for f in C[k]["fuentes"][1:]) for k in gen), len(gen))
 peor = (0, "")
 for k, i in gen.items():
@@ -88,7 +90,8 @@ for k, c in C.items():
     if f0["fuente"] in ("indec", "trabajo", "bcraplanilla") and FI.es_general(f0["id"]) and f0["id"].split("#")[0] in FIJ and not f0.get("historia_corta"):
         fx = FIJ[f0["id"].split("#")[0]]
         p0 = FI.pares(f0["id"], FI.leer_archivo(fx, (FIX / fx).read_bytes(), True))[0][0][:7]
-        if p0 > AD.leer_publicado(k, "data.js")[0]["start"][:7]:
+        pub0 = AD.leer_publicado(k, "data.js")[0]
+        if pub0 and p0 > pub0["start"][:7]:  # una serie nueva todavía no publicada no tiene con qué compararse
             tarde.append(k)
 T("ninguna fuente principal arranca después de lo publicado sin estar declarada de historia corta", not tarde, tarde)
 # 3. un cuadro que cambia se rechaza (y entra el respaldo)
@@ -133,5 +136,23 @@ try:
 except FI.FormatoIndec:
     T("si la página no lista el archivo, la lectura falla (entra el respaldo)", True)
 FI.DESCARGAR = None; FI._NOMBRES.clear()
+# v33 · cuentas nacionales de la BETA (DATA-002 y DATA-003): componentes de la demanda y PIB histórico 1980–2005
+_of = (FIX / "sh_oferta_demanda_12_26.xls").read_bytes(); _ofl = FI.leer_archivo("sh_oferta_demanda_12_26.xls", _of, True)
+_comp = {k: C[k]["fuentes"][0]["id"] for k in ("consumo_privado_real_indec", "consumo_publico_real_indec", "exportaciones_reales_indec", "capital_fijo_real_indec", "importaciones_reales_indec")}
+_ok = all(len(FI.pares(i, _ofl)) == 91 and dict(AH.obs_planilla(_of, "sh_oferta_demanda_12_26.xls", i.split("#")[1], int(i.split("#")[2]))) == dict(FI.pares(i, _ofl)) for i in _comp.values())
+T("componentes reales de la demanda (base 2004): 91 trimestres del cuadro 1 y la auditoría independiente lee lo mismo", _ok)
+_ph = (FIX / "pbi_80-05_cuadro1.xls").read_bytes(); _id = C["pibr_indec_1980_2005_trim"]["fuentes"][0]["id"]
+_p = FI.pares(_id, FI.leer_archivo(FI.nombre_real(_id.split("#")[0]), _ph))
+import tempfile as _tf, hashlib as _hl
+_d = _tf.mkdtemp(); os.makedirs(os.path.join(_d, "indec", "_archivos")); open(os.path.join(_d, "indec", "_archivos", "x_pbi.xls"), "wb").write(_ph)
+_a = AH.obs_indec(_d, _id, {"archivo": "pbi_80-05_cuadro1.xls", "crudo": "x_pbi.xls", "sha256_archivo": _hl.sha256(_ph).hexdigest()})
+T("PIB histórico 1980–2005: 104 trimestres del archivo con huella oficial, de 1T1980 a 4T2005, y la auditoría lee lo mismo",
+  len(_p) == 104 and _p[0][0] == "1980-01-01" and _p[-1][0] == "2005-10-01" and dict(_a) == dict(_p), (len(_p), len(_a)))
+try:
+    FI.leer_archivo("pbi_80-05_cuadro1.xls", _ph[:-1] + b"x"); T("un archivo histórico distinto del de la ficha oficial se rechaza", False)
+except FI.FormatoIndec:
+    T("un archivo histórico distinto del de la ficha oficial se rechaza", True)
+T("las series trimestrales anualizadas pasan a anual con el promedio (no con la suma)", all(v.get("agregacion") == "prom" for v in C.values() if "trimestral anualizado" in v.get("nombre", "").lower()))
+
 print(f"{ok} pasaron, {len(mal)} fallaron")
 sys.exit(1 if mal else 0)
