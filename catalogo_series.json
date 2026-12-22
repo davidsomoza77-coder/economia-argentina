@@ -14852,9 +14852,14 @@
    "f": "T",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "sociedad/cuadros_eph_informe_MM_AA.xls@4-31-58#Cuadro 1.8|t#16#noreste"
+    },
+    {
      "fuente": "datosgob",
      "id": "45.2_ECTDTNE_0_T_42",
-     "escala": 100
+     "escala": 100,
+     "respaldo": true
     }
    ],
    "tipo": "tasa",
@@ -14892,9 +14897,14 @@
    "f": "T",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "sociedad/cuadros_eph_informe_MM_AA.xls@4-31-58#Cuadro 1.8|t#12#cuyo"
+    },
+    {
      "fuente": "datosgob",
      "id": "45.2_ECTDTCU_0_T_38",
-     "escala": 100
+     "escala": 100,
+     "respaldo": true
     }
    ],
    "tipo": "tasa",
@@ -14932,9 +14942,14 @@
    "f": "T",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "sociedad/cuadros_eph_informe_MM_AA.xls@4-31-58#Cuadro 1.8|t#40#patagonia"
+    },
+    {
      "fuente": "datosgob",
      "id": "45.2_ECTDTP_0_T_43",
-     "escala": 100
+     "escala": 100,
+     "respaldo": true
     }
    ],
    "tipo": "tasa",
@@ -14972,9 +14987,14 @@
    "f": "T",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "sociedad/cuadros_eph_informe_MM_AA.xls@4-31-58#Cuadro 1.8|t#13#gran mendoza"
+    },
+    {
      "fuente": "datosgob",
      "id": "45.2_ECTDTGM_0_T_46",
-     "escala": 100
+     "escala": 100,
+     "respaldo": true
     }
    ],
    "tipo": "tasa",

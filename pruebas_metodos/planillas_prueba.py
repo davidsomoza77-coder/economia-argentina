@@ -30,7 +30,8 @@ FIJ = {"serie_supermercados.xlsx": "serie_supermercados.xlsx", "serie_autoservic
        "sh_oferta_demanda_MM_AA.xls@3-9-47": "sh_oferta_demanda_12_26.xls",
        "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado": "trabajoregistrado_2609_estadisticas.xlsx",
        "https://www.bcra.gob.ar/archivos/Pdfs/PublicacionesEstadisticas/informes/relevamiento-expectativas-mercado-historico.xlsx": "relevamiento-expectativas-mercado-historico.xlsx",
-       "sociedad/cuadros_tasas_indicadores_eph_MM_AA.xls@4-31-58": "cuadros_tasas_indicadores_eph_12_26.xls", "cin_TT_AAAA.xls@3-35-45": "cin_II_2026.xls"}
+       "sociedad/cuadros_tasas_indicadores_eph_MM_AA.xls@4-31-58": "cuadros_tasas_indicadores_eph_12_26.xls", "cin_TT_AAAA.xls@3-35-45": "cin_II_2026.xls",
+       "sociedad/cuadros_eph_informe_MM_AA.xls@4-31-58": "cuadros_eph_informe_12_26.xls"}
 # 1. formatos de fecha
 cols = {f: P.columnas((FIX / f).read_bytes(), f) for f in set(FIJ.values())}
 T("celdas fecha (supermercados): meses consecutivos desde ene-2017", any(min(c["serie"]) == "2017-01" and c["frecuencia"] == "M" for c in cols["serie_supermercados.xlsx"]))
@@ -60,7 +61,7 @@ for k, i in gen.items():
         if v and f in pares:
             errs.append((abs(pares[f] / v - 1), f"{k} {f}: {pares[f]} vs {v}"))
     ult = set(sorted(f for _, f in [(0, x.split(" ")[1].rstrip(":")) for _, x in errs])[-3:]) if errs else set()
-    tolk = 0.01 if "desest" in k else 0.005
+    tolk = 0.01 if "desest" in k else 0.012 if k.startswith("desoc_") else 0.005  # desestacionalizadas; tasas regionales redondeadas a un decimal
     errs = [(e, x) for e, x in errs if not (x.split(" ")[1].rstrip(":") in ult and e <= 0.03)] if any(e > tolk for e, x in errs) else errs
     errs = [(e / tolk * 0.005, x) for e, x in errs]
     errs.sort(reverse=True)

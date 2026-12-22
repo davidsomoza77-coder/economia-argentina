@@ -94,6 +94,9 @@ def obs_planilla(b, archivo, hoja, col):
             md = _re.fullmatch(r"(\d{1,2})/(\d{1,2})/((?:19|20)\d\d)", c)
             if md:
                 fecha = f"{md.group(3)}-{int(md.group(2)):02d}"; break
+            mo = _re.fullmatch(r"\s*([1-4])\s*[°º]\s*", str(v)) if isinstance(v, str) else None  # trimestre «2°» bajo una fila de año
+            if mo and anio:
+                fecha = f"{anio}-{3 * int(mo.group(1)) - 2:02d}"; break
             mq = _re.search(r"\b([1-4]|i{1,3}|iv)\s*(o|°|º|er|do|to)?\s*trim", c)
             if mq and anio:
                 q = {"i": 1, "ii": 2, "iii": 3, "iv": 4}.get(mq.group(1)) or int(mq.group(1)); fecha = f"{anio}-{3 * q - 2:02d}"; break

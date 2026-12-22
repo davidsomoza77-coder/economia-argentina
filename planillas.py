@@ -141,11 +141,11 @@ def _fechas_hoja(d):
             best = (k, f, c + 1)
     # 2) año y mes / año y trimestre en columnas contiguas (el año puede figurar solo en la primera fila del año).
     #    Un mes numérico solo cuenta si continúa la secuencia (evita confundir valores chicos con meses).
-    for c in range(min(6, d.shape[1] - 1)):
+    for c, sep in [(c, sep) for c in range(min(6, d.shape[1] - 1)) for sep in (1, 2) if c + sep < d.shape[1]]:
         f, anio, k, prev = [], None, 0, None
         for i in range(n):
             a = _anio(d.iat[i, c]); anio = a or anio
-            celda = d.iat[i, c + 1]
+            celda = d.iat[i, c + sep]
             m = _mes(celda) if isinstance(celda, str) else None
             if m is None and isinstance(celda, (int, float)) and not pd.isna(celda) and float(celda).is_integer() and 1 <= celda <= 12 and (a or (prev and prev[1] == "M" and int(celda) == prev[0] % 12 + 1)):
                 m = int(celda)
@@ -157,7 +157,7 @@ def _fechas_hoja(d):
             else:
                 f.append(None)
         if k >= 4 and (best is None or k > best[0]):
-            best = (k, f, c + 2)
+            best = (k, f, c + sep + 1)
     # 2b) año en una fila y los meses (o trimestres) debajo, en la misma columna
     for c in range(min(3, d.shape[1])):
         f, anio, k = [], None, 0
