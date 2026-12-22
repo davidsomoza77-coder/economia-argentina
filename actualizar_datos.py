@@ -279,6 +279,23 @@ def periodos_iniciales(desde, primera, frecuencia):
 INDEC_CACHE = {}  # un archivo del INDEC sirve a muchas series: se descarga y se lee una sola vez por corrida
 
 
+def rem_base_de_crudos(crudos):
+    """v33: el archivo histórico del REM más reciente entre los descargados (crudos/indec/_archivos) → escenario base."""
+    import glob, rem_base
+    cand = []
+    for m in glob.glob(os.path.join(crudos, "indec", "_archivos", "*_relevamiento-expectativas-mercado-historico.xlsx.meta.json")):
+        try:
+            cand.append((json.load(open(m, encoding="utf-8")).get("consulta", ""), m[:-len(".meta.json")]))
+        except (OSError, ValueError):
+            continue
+    if not cand:
+        return None
+    consulta, f = max(cand)
+    rb = rem_base.desde_planilla(open(f, "rb").read())
+    rb["archivo"] = os.path.basename(f); rb["consulta"] = consulta
+    return rb
+
+
 def bajar_indec(clave, src, simular, ahora):
     """Revisión 16, punto 193: series leídas del archivo que publica el INDEC. El archivo completo se guarda una vez por
     contenido en crudos/indec/_archivos (nombre = huella + archivo) y cada serie guarda su extracto con la huella del archivo."""
@@ -833,6 +850,15 @@ def correr(simular=None, offline=False, solo=None):
                     break
             log.append({**linea, "resultado": "publicada" if cambio else "sin cambios", "hasta": fin_nuevo, "antes_hasta": fin_pub, "cambios": len(cambios), "alertas": al, "historia": decisiones or None, "tramo_manual": tramo_manual, "futuros_omitidos": futuros,
                         "parcial": extra["pp"], "faltantes": faltantes or None, "imputados": ik or None, "consultas": consultas})
+        # v33: escenario base del REM (simulador, Empresas y Finanzas) desde la última encuesta descargada; si falla, queda el anterior
+        try:
+            rb = rem_base_de_crudos(CRUDOS)
+            if rb:
+                if (estado.get("rem_base") or {}).get("encuesta") != rb["encuesta"]:
+                    print(f"  REM: escenario base de la encuesta de {rb['etiqueta']}")
+                estado["rem_base"] = rb
+        except Exception as e:  # noqa: BLE001
+            print(f"  REM: se conserva el escenario base anterior ({e})")
         # metadatos y catálogo del release
         estado["generado"] = ahora.isoformat(timespec="seconds"); estado["release"] = rid
         json.dump(estado, open(os.path.join(stg, "datos_meta.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)

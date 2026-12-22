@@ -101,7 +101,29 @@ def main():
         check("R5 · en ese modo se eligen Y y X entre las series principales y el MCO se estima con su tabla de coeficientes",
               coef >= 2, [coef, pg.inner_text("#masivoMcoEstado")[:300]])
         check("R5 · el resultado no muestra fechas con año de 2 dígitos ni la palabra «nativo»", not DOS_DIGITOS.search(salida) and "nativo" not in salida.lower(), [DOS_DIGITOS.findall(salida)[:5]])
-        check("los cinco recorridos terminan sin errores de la página", not errs, errs[:5])
+        # R6 · «Simular una política partiendo de lo que espera el mercado» → simulador con el escenario base del REM vigente
+        pg.evaluate("location.hash='#modelos/sim'"); pg.wait_for_timeout(500)
+        pg.select_option("#siBase", "rem"); pg.wait_for_timeout(800)
+        nota = pg.inner_text("#siBaseNote")
+        check("R6 · el simulador parte del REM publicado: trimestre 0 con nombre de 4 dígitos y la encuesta citada",
+              re.search(r"El trimestre 0 es el [1-4]T20\d\d", nota) and re.search(r"REM de [a-z]{3} 20\d\d", nota) and not DOS_DIGITOS.search(nota), nota[:300])
+        # con una encuesta de agosto inyectada en los metadatos, el trimestre 0 pasa al tercero y julio es efectivo
+        ctx2 = b.new_context(viewport={"width": 1280, "height": 900})
+        def meta(r):
+            if r.request.url.endswith("/datos_meta.js"):
+                txt = open(os.path.join(ROOT, "datos_meta.js"), encoding="utf-8").read()
+                txt += '\nwindow.ECO_META.rem_base={"encuesta":"2026-08","trimestre0":"2026-07","fuente":"REM del BCRA (mediana)","m":[2.0,1.9],"e12":24.1,"tamar":[30.0,26.0],"tc":[1380.0,1760.0]};'
+                return r.fulfill(status=200, content_type="application/javascript", body=txt)
+            return r.continue_() if r.request.url.startswith(f"http://127.0.0.1:{PORT}/") or r.request.url.startswith("data:") else r.abort()
+        ctx2.route("**/*", meta)
+        pg2 = ctx2.new_page(); errs2 = []; pg2.on("pageerror", lambda e: errs2.append(str(e)))
+        pg2.goto(f"http://127.0.0.1:{PORT}/index.html#modelos/sim"); pg2.wait_for_timeout(2500)
+        pg2.select_option("#siBase", "rem"); pg2.wait_for_timeout(800)
+        nota2 = pg2.inner_text("#siBaseNote"); labs = pg2.evaluate("(()=>{const c=Object.entries(window.APP.CH).find(([k,v])=>k.startsWith('si'));return c?c[1].data.labels.slice(0,3):[]})()")
+        check("R6 · con una encuesta de agosto el trimestre 0 es el 3T2026: julio efectivo, agosto y septiembre del REM",
+              "El trimestre 0 es el 3T2026" in nota2 and "jul efectivo" in nota2 and "ago y sep del REM de ago 2026" in nota2 and labs[:2] == ["3T2026", "4T2026"] and not errs2, [nota2[:250], labs, errs2[:2]])
+        ctx2.close()
+        check("los recorridos terminan sin errores de la página", not errs, errs[:5])
         b.close()
     srv.shutdown()
     fall = sum(1 for _, ok in resultados if not ok)

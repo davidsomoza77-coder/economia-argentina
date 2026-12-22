@@ -9,6 +9,8 @@
   const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
   C.mi = mi; C.ms = ms;
   C.lab = i => MESES[i % 12] + " " + Math.floor(i / 12);  // v33: año con 4 dígitos («nov 2026»)
+  // v33: último mes con dato en todas las series indicadas (para que las ventanas por defecto avancen con los datos)
+  C.finDatos = (SR, keys) => { let f = SR.idx[SR.idx.length - 1]; for (const k of keys) { const s = SR.S[k]; if (!s) continue; let i = s.v.length - 1; while (i >= 0 && s.v[i] == null) i--; if (i >= 0) f = Math.min(f, SR.idx[i]); } return f; };
   C.labQ = i => (Math.floor((i % 12) / 3) + 1) + "T" + Math.floor(i / 12);
 
   /* ---------- Series derivadas (mensuales) ---------- */

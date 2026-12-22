@@ -182,7 +182,7 @@ $("emEsc").addEventListener("change", () => { leerEscenarios(); cambio(); });
 /* escenarios de referencia (revisión 14, 141 y 142): REM y futuros con linaje; nunca se extrapola sin un supuesto del usuario */
 const MK = window.ECO_MERC || {};
 const refDatos = tipo => tipo === "rem"
-  ? { enc: "20" + A.REMB.enc.slice(-2) + "-" + String(["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"].indexOf(A.REMB.enc.slice(0, 3)) + 1).padStart(2, "0"), encTexto: A.REMB.enc, m: A.REMB.m, e12: A.REMB.e12,
+  ? { enc: A.REMB.encuesta, encTexto: A.REMB.enc, m: A.REMB.m, e12: A.REMB.e12,
       // Revisión 15 (173): todos los nodos publicados del REM, sin años fijos en el código
       tc: Object.entries(MK.remTC || {}).map(([mes, v]) => ({ mes, v })).sort((a, b) => a.mes < b.mes ? -1 : 1), spot: { mes: (MK.spotFecha || MK.fechaFut).slice(0, 7), fecha: MK.spotFecha, v: MK.spot } }
   : { fecha: MK.fechaFut, spot: { mes: (MK.spotFecha || MK.fechaFut).slice(0, 7), fecha: MK.spotFecha, v: MK.spot }, fut: (MK.fut || []).map(f => ({ mes: f[1].slice(0, 7), v: f[2] })) };

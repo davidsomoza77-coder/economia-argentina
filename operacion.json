@@ -285,6 +285,8 @@
   "biblioteca_beta.js",
   "explorador_seccion.js",
   "econometria_modo.js",
+  "rem_base.py",
+  "pruebas_metodos/rem_base_prueba.py",
   "chow_lin.js",
   "clasificacion_variables.js",
   "comparador_frecuencias.js",
@@ -342,7 +344,7 @@
    "Rev23 seguridad HTTP loopback": 10,
    "Rev24 validación adversaria": 13,
    "Rev24 conciliación EPH": 9,
-   "métodos incorporados de la beta contra referencias independientes": 30,
+   "métodos incorporados de la beta contra referencias independientes": 43,
    "empalmes por concepto": 18
   },
   "suites_navegacion": {

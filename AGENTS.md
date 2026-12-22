@@ -1,0 +1,27 @@
+# Reglas para quien trabaje en este repositorio
+
+Leer primero STATUS.md (qué funciona), DECISIONS.md (por qué) y ROADMAP.md (qué sigue). El Documento Maestro 2.0 prevalece sobre estos archivos.
+
+## Siempre
+
+- Distinguir propuesto, implementado, probado y desplegado. Nada se da por terminado sin una corrida real verificada.
+- Ante una duda sobre un dato o un supuesto, preguntar antes de asumir. Las decisiones estratégicas las toma la dirección.
+- No borrar historia, series ni archivos sin una orden explícita. No regenerar huellas para ocultar una diferencia.
+- El repositorio de la BETA (`economia-argentina-beta`) no se modifica: solo se consulta y se copia.
+- Las claves viven fuera de la página: FRED como secreto de GitHub; las de IA, en el servicio local o en variables de entorno.
+- Los datos de la persona usuaria y de su empresa no salen del navegador sin autorización explícita.
+- El servicio local escucha solo en 127.0.0.1. DolarApi se consulta a pedido, nunca en un bucle.
+
+## Antes de publicar
+
+1. Fusionar `main` y sincronizar crudos y releases desde la rama `datos-crudos`.
+2. Correr la batería completa **después** de fusionar: `python tests/correr_todo.py --e2e`. Cualquier cambio de código o de pruebas invalida las huellas: se vuelve a correr entera.
+3. Sellar y verificar con `set -o pipefail`: `inventario.py`, `empaquetar.py`, `observar_corrida.py --atestar`, `inventario.py --verificar`, `empaquetar.py --verificar .`, `empaquetar.py --registros`.
+4. Publicar en `main` y disparar una corrida de datos para confirmar que la puerta de publicación aprueba.
+
+## Dónde está cada cosa
+
+- Actualizador: `actualizar_datos.py` (fuentes en `catalogo_series.json`), lectores de planillas `planillas.py` y `fuentes_indec.py`, auditoría independiente `auditar_historia.py`.
+- EPH: `motor/eph_indicadores.py` y `herramientas/eph_fuentes.json`.
+- Página: `index.html` y los módulos `app*.js`, `core*.js`, `motor_nativo.js`, `masivo_ui.js`.
+- Pruebas: `tests/` (batería) y `pruebas_metodos/` (contrastes de métodos, muchos heredados de la BETA).

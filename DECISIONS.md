@@ -1,0 +1,28 @@
+# Decisiones
+
+Registro breve de las decisiones que condicionan el trabajo. Las más nuevas, arriba.
+
+## 22/12/2026 · versión 33
+
+- **Explorador como sección propia.** Tiene entrada en el menú pero sigue en `#observatorio/cat`, así no se rompen los enlaces, los proyectos guardados ni las pruebas. «Coyuntura» siempre abre el tablero.
+- **Vigencia y conciliación en Metodología y ayuda.** Sin el catálogo ampliado (una copia local), el panel lo explica en lugar de quedar vacío.
+- **Una sola Econometría de series.** La vista de regresión muestra un estimador por vez: especificaciones armadas o cualquier serie del catálogo. Los dos usan el mismo `E.ols`. No se fusionaron los motores: se eligió consolidar la interfaz y no reescribir código probado.
+- **Fechas.** Meses con año completo («nov 2026»), trimestres «1T2017», hora de los datos en Buenos Aires.
+- **Ventanas por defecto.** Las estimaciones arrancan hasta el último dato común de sus series, no hasta una fecha fija.
+- **REM.** El escenario base sale de la última encuesta (hoja «Base de Datos Completa» del archivo histórico del BCRA). Si el archivo no trae algún valor, se conserva la base anterior; el valor fijo de noviembre de 2026 queda solo como respaldo.
+- **Desocupación regional.** Se toma del informe trimestral de la EPH, que publica con un decimal; se aceptan diferencias de redondeo de hasta 1,2% contra la serie anterior.
+- **Pruebas de la BETA.** Se conectaron las 13 que pasan sobre la plataforma sin cambios y no necesitan navegador. No se conectan:
+  - las de navegador (`*_ui.cjs`, `masivo.cjs`, `navegacion.cjs`…), que usan Playwright para Node, no instalado en CI, y evidencia de la BETA (las cubren `e2e.py` y los recorridos);
+  - `eventos.py`, que espera la tabla fija de la BETA; la plataforma usa `motor/eventos_societarios.json`, con fuente de cada evento;
+  - `integrar_eph.py` y `replay_eph.py`, que rechazan `crudos` como enlace, y aquí lo es desde que los crudos viven en la rama `datos-crudos`;
+  - `cuentas_nacionales_reference.py`, `variables*.py/.cjs` y `vigencia*.cjs`, que dependen de evidencia generada por la BETA.
+- **El repositorio de la BETA no se modifica.** Solo se consulta y se copia.
+
+## 21–22/12/2026 · versión 32
+
+- **Fuente principal en el organismo.** Una serie se lee del INDEC, Trabajo o el BCRA cuando la planilla reproduce lo publicado (al menos 6 períodos, error máximo 0,5%; 3% en los 3 últimos, que pueden ser provisorios). datos.gob.ar queda de respaldo. El encabezado de la columna se verifica en cada corrida.
+- **Historia corta.** Si el organismo cubre menos años que lo publicado, manda donde cubre y la historia anterior se conserva de la otra fuente.
+- **Crudos y releases fuera de `main`.** Viven en la rama `datos-crudos`; el paquete bajó de unos 18.000 archivos a unos 760.
+- **No se borra historia para ocultar una diferencia**, ni se regeneran huellas.
+- **Claves.** La de FRED vive solo como secreto de GitHub. Las de IA, solo en el servicio local o en variables de entorno, nunca en la página.
+- **Datos privados.** Los CSV de la persona usuaria no salen del navegador sin autorización explícita.

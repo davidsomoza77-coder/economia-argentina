@@ -50,6 +50,8 @@ jobs:
         run: python tests/e2e.py
       - name: Recorridos de investigación (Chromium)
         run: python tests/test_recorridos.py
+      - name: Métodos incorporados de la beta contra referencias independientes (43 pruebas)
+        run: python tests/test_metodos.py
       - name: Verificar el contenido contra manifiesto.json
         run: python empaquetar.py --verificar .
 

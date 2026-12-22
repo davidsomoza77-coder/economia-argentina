@@ -10,7 +10,7 @@ const sub = (navId, boxes, runners, getCur, setCur) => $(navId).addEventListener
 
 /* ================= OBSERVATORIO: carry trade y deuda ================= */
 $("caFrom").innerHTML = $("caTo").innerHTML = MON.map(t => `<option value="${t}">${E.lab(t)}</option>`).join("");
-$("caFrom").value = E.mi("2017-01"); $("caTo").value = E.mi("2026-09");
+$("caFrom").value = E.mi("2017-01"); $("caTo").value = Math.max(E.mi("2026-09"), E.finDatos(SR, [$("caFx").value || "tc", "infm"]));
 function carRun() {
   outs([["caRs", 2]]);
   const fx = $("caFx").value, lv = SR.S[fx].v, dep = lv.map((v, k) => k && v != null && lv[k - 1] != null ? (v / lv[k - 1] - 1) * 100 : null);
@@ -52,7 +52,7 @@ function expRun2() {
   chart("exC1", { type: "line", data: { labels: L, datasets: dsets }, options: { scales: { x: { ticks: { maxTicksLimit: 10 } }, y: { title: { display: true, text: H === 12 ? "% en 12 meses" : "% mensual" } } } } });
   chart("exC2", { type: "bar", data: { labels: L, datasets: [{ label: "Error", data: err, backgroundColor: err.map(v => v > 0 ? PAL[1] : PAL[0]) }] }, options: { plugins: { legend: { display: false } }, scales: { x: { ticks: { maxTicksLimit: 10 } }, y: { title: { display: true, text: "puntos porcentuales" } } } } });
   const stat = (a, b) => { const e = ks.map((k, i) => idx[k] >= E.mi(a) && idx[k] <= E.mi(b) ? err[i] : null).filter(v => v != null); if (!e.length) return null; return { n: e.length, me: e.reduce((x, y) => x + y, 0) / e.length, mae: e.reduce((x, y) => x + Math.abs(y), 0) / e.length, sh: e.filter(v => v > 0).length / e.length }; };
-  const P = [["2017 a 2019", "2017-01", "2019-12"], ["2020 a 2023", "2020-01", "2023-12"], ["2024 en adelante", "2024-01", "2026-12"], ["Todo el período", "2017-01", "2026-12"]];
+  const P = [["2017 a 2019", "2017-01", "2019-12"], ["2020 a 2023", "2020-01", "2023-12"], ["2024 en adelante", "2024-01", null], ["Todo el período", "2017-01", null]].map(([n, a, b]) => [n, a, b || ((t => Math.floor(t / 12) + "-" + String(t % 12 + 1).padStart(2, "0"))(SR.idx[SR.idx.length - 1]))]);
   $("exTab2").tBodies[0].innerHTML = P.map(([n, a, b]) => { const z = stat(a, b); return z ? `<tr><td>${n}</td><td>${z.n}</td><td>${sg(z.me, 2)}</td><td>${nf(z.mae, 2)}</td><td>${nf(z.sh * 100, 0)}%</td></tr>` : ""; }).join("");
   const all = stat("2017-01", "2026-12"), rec = stat(H === 12 ? "2024-01" : "2025-11", "2026-12");
   const kE = lastOf(H === 12 ? "rem12" : "remm1"), kU = lastOf("utdt");
@@ -69,7 +69,7 @@ A.OBR = OBR; A.OBB = OBB;
 /* ================= ECONOMETRÍA ================= */
 // --- Monte Carlo de inflación
 $("mcFrom").innerHTML = $("mcTo").innerHTML = MON.map(t => `<option value="${t}">${E.lab(t)}</option>`).join("");
-$("mcFrom").value = E.mi("2017-02"); $("mcTo").value = E.mi("2026-09");
+$("mcFrom").value = E.mi("2017-02"); $("mcTo").value = Math.max(E.mi("2026-09"), E.finDatos(SR, ["infm", "dep"]));
 let mcInit = false;
 const lastOf = k => SR.S[k].v.map((v, i) => v != null ? i : -1).filter(i => i >= 0).pop();
 function mcReg(ex) {

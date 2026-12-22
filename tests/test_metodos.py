@@ -5,6 +5,20 @@ import os, re, subprocess, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PY = sys.executable
 PRUEBAS = [
+    ("escenario base del REM desde la última encuesta", [PY, "pruebas_metodos/rem_base_prueba.py"]),
+    # v33 · punto 3: pruebas de la BETA que estaban copiadas pero no se ejecutaban y pasan sobre la plataforma
+    ("EPH: canastas de pobreza e indigencia por región (beta)", [PY, "pruebas_metodos/canastas_eph.py"]),
+    ("EPH: deciles con acumulación entera y fracciones (beta)", [PY, "pruebas_metodos/orden_deciles.py"]),
+    ("EPH: recuperación de archivos individuales y rechazo de ambigüedad (beta)", [PY, "pruebas_metodos/recuperar_eph.py"]),
+    ("EPH: vigencia de los trimestres publicados (beta)", [PY, "pruebas_metodos/vigencia_eph.py"]),
+    ("EPH: manifiesto de bases históricas (beta)", [PY, "pruebas_metodos/manifiesto_eph.py", "--motor", "."]),
+    ("EPH: trimestre sintético de punta a punta (beta)", [PY, "pruebas_metodos/eph_sintetica.py", "--motor", "."]),
+    ("mercado: cierre de la rueda (beta)", [PY, "pruebas_metodos/cierre_mercado.py"]),
+    ("series: continuidad entre versiones (beta)", [PY, "pruebas_metodos/continuidad.py"]),
+    ("series: contraste con el CSV del portal (beta)", [PY, "pruebas_metodos/contraste_csv.py"]),
+    ("series: relectura de historia, frecuencia, cobertura y escala (beta)", ["node", "pruebas_metodos/contrastar_historia.cjs"]),
+    ("paquete y despliegue (beta)", [PY, "pruebas_metodos/paquete.py"]),
+    ("despliegue: verificación de lo servido (beta)", [PY, "pruebas_metodos/despliegue.py"]),
     ("frecuencias M, T, S y A", ["node", "pruebas_metodos/frecuencias.cjs"]),
     ("comparador de frecuencias sobre datos reales", ["node", "pruebas_metodos/comparador.cjs", "."]),
     ("Denton (fixtures)", ["node", "denton.js"]),

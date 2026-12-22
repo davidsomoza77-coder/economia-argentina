@@ -128,7 +128,7 @@ const NWX = {
   inf: [["lag", "Inflación del mes anterior", "infm", 1, true], ["reme", "Lo que esperaba el REM para el mes", "reme", 0, true], ["ccl1", "Variación del CCL del mes anterior", "cclm", 1, true], ["dep1", "Variación del mayorista del mes anterior", "dep", 1, false], ["br1", "Brecha CCL del mes anterior", "brccl", 1, false]],
   act: [["ipi", "Producción industrial del mes", "ipia", 0, true], ["rec", "Recaudación real del mes", "recra", 0, true], ["imp", "Importaciones del mes", "impoa", 0, true], ["sipa", "Empleo registrado del mes", "sipaa", 0, false], ["lag", "EMAE del mes anterior", "emaea", 1, true]]
 };
-const MONS = SR.idx.filter(t => t >= E.mi("2019-01") && t <= E.mi("2026-06"));
+const MONS = SR.idx.filter(t => t >= E.mi("2019-01") && t <= Math.max(E.mi("2026-06"), SR.idx[SR.idx.length - 1] - 5));  // v33: el inicio puede llegar hasta 6 meses antes del último dato
 $("nwFrom").innerHTML = MONS.map(t => `<option value="${t}">${E.lab(t)}</option>`).join(""); $("nwFrom").value = E.mi("2019-01");
 function nwSetX() { const v = $("nwV").value; $("nwX").innerHTML = NWX[v].map(([k, n, , , on]) => `<label><input type="checkbox" value="${k}" ${on ? "checked" : ""}>${n}</label>`).join(""); }
 nwSetX();

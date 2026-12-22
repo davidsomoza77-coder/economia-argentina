@@ -147,7 +147,7 @@ function tsPreset() {
   if ($("tsXspec")) $("tsXspec").value = "{}"; if($("tsFq")) $("tsFq").value="auto";
   $("tsY").value = p.y; $("tsX").querySelectorAll("input").forEach(i => i.checked = p.x.includes(i.value));
   $("tsL").value = p.L; $("tsYlag").checked = p.yl; $("tsSe").value = "hac"; $("tsYt").value = p.yt || "niv"; $("tsXt").value = p.xt || "niv";
-  $("tsFrom").value = E.mi(p.f); $("tsTo").value = E.mi(p.t);
+  $("tsFrom").value = E.mi(p.f); { const ft = E.finDatos(SR, [p.y, ...p.x]); $("tsTo").value = MON.includes(ft) && ft >= E.mi(p.t) ? ft : E.mi(p.t); }  // v33: hasta el último dato común
 }
 function tsRun() {
   E.invalidarComun?.("ecoTs");
@@ -269,7 +269,7 @@ const vOpts = TSV.map(k => `<option value="${k}">${esc(SR.S[k].n)}</option>`).jo
 ["vV1", "vV2", "vV3", "vV4"].forEach((id, j) => $(id).innerHTML = (j >= 2 ? '<option value="">Ninguna</option>' : "") + vOpts);
 $("vV1").value = "dep"; $("vV2").value = "infm"; $("vV3").value = "emaem"; $("vV4").value = "";
 $("vFrom").innerHTML = $("vTo").innerHTML = MON.map(t => `<option value="${t}">${E.lab(t)}</option>`).join("");
-$("vFrom").value = E.mi("2017-02"); $("vTo").value = E.mi("2026-08");
+$("vFrom").value = E.mi("2017-02"); $("vTo").value = Math.max(E.mi("2026-08"), E.finDatos(SR, ["dep", "infm", "emaem"]));
 function varRun() {
   E.invalidarComun?.("ecoVar");
   $("vLo").textContent = $("vL").value;
@@ -783,21 +783,34 @@ $("siOne").innerHTML = Object.entries(E.ESCUELAS).map(([k, s]) => `<option value
 const CUS = [["lam", "Anclaje de expectativas (λ)", 0, 1, 0.05], ["kap", "Pendiente de la Phillips (κ)", 0, 1, 0.05], ["sig", "Efecto de la tasa real (σ)", 0, 1, 0.05], ["mul", "Multiplicador fiscal (μ)", 0, 2, 0.05], ["chi", "Indexación del tipo de cambio (χ)", 0, 1, 0.05], ["qe", "Efecto del tipo de cambio real (ω)", -0.1, 0.15, 0.005], ["h", "Histéresis (h)", 0, 0.3, 0.01], ["thetaK", "Traspaso, veces el estimado", 0, 3, 0.1]];
 $("siCusBox").innerHTML = CUS.map(([k, n, a, b, st]) => `<label>${n} <output id="cu_${k}o"></output><input type="range" id="cu_${k}" min="${a}" max="${b}" step="${st}" value="${E.ESCUELAS.nk[k]}"></label>`).join("");
 const cusP = () => Object.assign({}, E.ESCUELAS.nk, { n: "Personalizada" }, Object.fromEntries(CUS.map(([k]) => [k, val("cu_" + k)])));
-/* Escenario base del REM de noviembre de 2026 (BCRA): inflación de nov y dic, inflación a 12 meses, TAMAR y tipo de cambio mayorista */
-const REMB = { enc: "nov-26", m: [1.8, 1.9], e12: 23.5, tamar: [24.0, 22.5], tc: [1616, 2028] };
+/* Escenario base del REM (BCRA, mediana): inflación del mes de la encuesta y del siguiente, inflación a 12 meses, TAMAR y
+   tipo de cambio al cierre del trimestre de la encuesta y cuatro trimestres después.
+   v33: sale de la última encuesta publicada (datos_meta.js, rem_base, lo arma el actualizador); el valor fijo de la
+   encuesta de noviembre de 2026 queda solo como respaldo si el release no lo trae. */
+const REMB = (() => {
+  const r = (window.ECO_META || {}).rem_base, ok = r && /^\d{4}-\d{2}$/.test(r.encuesta || "") && [r.e12, ...(r.m || []), ...(r.tamar || []), ...(r.tc || [])].every(Number.isFinite) && r.m.length === 2 && r.tamar.length === 2 && r.tc.length === 2;
+  return ok ? { enc: E.lab(E.mi(r.encuesta)), encuesta: r.encuesta, q0: r.trimestre0, m: r.m, e12: r.e12, tamar: r.tamar, tc: r.tc, fuente: r.fuente, fecha: r.fecha }
+    : { enc: "nov 2026", encuesta: "2026-11", q0: "2026-10", m: [1.8, 1.9], e12: 23.5, tamar: [24.0, 22.5], tc: [1616, 2028], respaldo: true };
+})();
 const QL = ["I", "II", "III", "IV"];
 function remBase(H, anc) {
-  const kO = SR.idx.indexOf(E.mi("2026-10")), oct = SR.S.infm.v[kO] ?? REMB.m[0];
-  const q0 = (Math.pow((1 + oct / 100) * (1 + REMB.m[0] / 100) * (1 + REMB.m[1] / 100), 4) - 1) * 100;
+  // trimestre 0 = el de la encuesta: los meses anteriores a la encuesta con la inflación efectiva, el resto con el REM
+  const t0 = E.mi(REMB.q0), ts = E.mi(REMB.encuesta); let g = 1; const efectivos = [];
+  for (let t = t0; t < t0 + 3; t++) {
+    const k = SR.idx.indexOf(t), obs = t < ts && k >= 0 ? SR.S.infm.v[k] : null;
+    if (obs != null) efectivos.push(t);
+    g *= 1 + (obs ?? REMB.m[Math.max(0, Math.min(1, t - ts))]) / 100;
+  }
+  const q0 = (Math.pow(g, 4) - 1) * 100, oct = efectivos.length ? SR.S.infm.v[SR.idx.indexOf(efectivos[0])] : null;
   const pi = [], i = [], tc = [], lab = [];
   for (let t = 0; t <= H; t++) {
     const p = t === 0 ? q0 : t <= 4 ? REMB.e12 : anc + (REMB.e12 - anc) * Math.pow(0.84, t - 4);
     pi.push(p);
     i.push(t <= 4 ? REMB.tamar[0] + (REMB.tamar[1] - REMB.tamar[0]) * t / 4 : REMB.tamar[1] + (p - REMB.e12));
     tc.push(t === 0 ? REMB.tc[0] : t <= 4 ? REMB.tc[0] * Math.pow(REMB.tc[1] / REMB.tc[0], t / 4) : tc[t - 1] * Math.pow(1 + p / 100, 0.25) * Math.pow(REMB.tc[1] / REMB.tc[0] / (1 + REMB.e12 / 100), 0.25));
-    const qi = 3 + t; lab.push(QL[qi % 4] + "-" + (26 + Math.floor(qi / 4)));
+    lab.push(E.labQ(t0 + 3 * t));
   }
-  return { pi, i, tc, lab, q0, oct };
+  return { pi, i, tc, lab, q0, oct, t0, ts, efectivos };
 }
 const y1 = a => (a.slice(1, 5).reduce((acc, v) => acc * Math.pow(1 + v / 100, 0.25), 1) - 1) * 100;
 function siShock() { const s = SH[$("siK").value]; Object.assign($("siSz"), { min: s.min, max: s.max, step: s.st, value: s.v }); $("siP").value = s.p; $("siP").disabled = !!s.np; $("siSzL").textContent = s.l; }
@@ -822,7 +835,7 @@ function siRun() {
   if (!sc.length) { $("siTab").tBodies[0].innerHTML = '<tr><td colspan="6">Elegí al menos una variante.</td></tr>'; Object.keys(CH).filter(k => k.startsWith("si")).forEach(k => { CH[k].destroy(); delete CH[k]; }); return; }
   const rem = $("siBase").value === "rem", H = sc[0].s.length - 1, B = rem ? remBase(H, val("siAnc")) : null;
   $("siAncL").hidden = !rem; $("siAnco").textContent = nf(val("siAnc"), 1);
-  $("siBaseNote").textContent = rem ? `El trimestre 0 es el IV-26 (octubre efectivo, noviembre y diciembre del REM de ${REMB.enc}). Durante el primer año el escenario base sigue al REM: ${nf(REMB.e12, 1)}% de inflación a 12 meses, TAMAR de ${nf(REMB.tamar[0], 1)}% a ${nf(REMB.tamar[1], 1)}% y dólar mayorista de $${nf(REMB.tc[0], 0)} a $${nf(REMB.tc[1], 0)}. Después la inflación converge al valor que elijas, con la tasa real constante. Los shocks se suman a ese escenario.` : "Todas las variables se miden como desvíos respecto de un equilibrio estable sin shocks.";
+  $("siBaseNote").textContent = rem ? `El trimestre 0 es el ${E.labQ(B.t0)} (${B.efectivos.length ? B.efectivos.map(t => E.lab(t).split(" ")[0]).join(" y ") + (B.efectivos.length > 1 ? " efectivos, " : " efectivo, ") : ""}${[0, 1, 2].map(k => B.t0 + k).filter(t => !B.efectivos.includes(t)).map(t => E.lab(t).split(" ")[0]).join(" y ")} del REM de ${REMB.enc}). Durante el primer año el escenario base sigue al REM: ${nf(REMB.e12, 1)}% de inflación a 12 meses, TAMAR de ${nf(REMB.tamar[0], 1)}% a ${nf(REMB.tamar[1], 1)}% y dólar mayorista de $${nf(REMB.tc[0], 0)} a $${nf(REMB.tc[1], 0)}. Después la inflación converge al valor que elijas, con la tasa real constante. Los shocks se suman a ese escenario.` : "Todas las variables se miden como desvíos respecto de un equilibrio estable sin shocks.";
   const labs = rem ? B.lab : sc[0].s.map(z => z.t);
   const nom = x => { let lv = 1; return x.s.map((z, t) => { if (t > 0) lv *= 1 + z.de / 100; return B.tc[t] * lv; }); };
   const val4 = { pi: x => x.s.map((z, t) => rem ? B.pi[t] + z.pi : z.pi), Y: x => x.s.map(z => z.Y), i: x => x.s.map((z, t) => rem ? B.i[t] + z.i : z.i), q: x => rem ? nom(x) : x.s.map(z => z.q) };
