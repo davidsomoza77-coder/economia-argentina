@@ -3,26 +3,17 @@ on:
   push:
     branches: [muestras-indec]
 permissions:
-  contents: write
+  contents: read
 jobs:
   bajar:
     runs-on: ubuntu-latest
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
-      - name: Probar la descarga como el actualizador
-        run: |
-          mkdir -p m
-          python3 - <<'PY' > m/prueba_ua.txt
-          import urllib.request
-          for a in ["serie_ipc_divisiones.csv","sh_emae_mensual_base2004.xls","sh_emae_actividad_base2004.xls"]:
-              u="https://www.indec.gob.ar/ftp/cuadros/economia/"+a
-              req=urllib.request.Request(u,headers={"User-Agent":"ECONOMIA-Argentina/actualizador","Accept":"*/*"})
-              try:
-                  with urllib.request.urlopen(req,timeout=60) as r: b=r.read(); print(a,r.status,len(b),b[:8])
-              except Exception as e: print(a,"ERROR",e)
-          PY
-          cat m/prueba_ua.txt
-      - name: Guardar
-        run: |
-          git config user.name actualizador; git config user.email actualizador@users.noreply.github.com
-          git add m && git commit -m "muestras INDEC" && git push
+      - name: Explorar la familia BCRA (API v4 y planillas)
+        run: python3 explorar_bcra.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: salida-bcra
+          path: salida_bcra
+          retention-days: 2
