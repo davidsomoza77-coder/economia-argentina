@@ -73,7 +73,7 @@ def obs_planilla(b, archivo, hoja, col):
     anio, out = None, []
     for i in range(len(t)):
         fecha = None
-        for j in range(min(col, 3)):
+        for j in range(min(col, 6)):
             v = t.iat[i, j]
             if isinstance(v, (pd.Timestamp, _dt.datetime)):
                 fecha = f"{v.year}-{v.month:02d}"; break
@@ -89,7 +89,7 @@ def obs_planilla(b, archivo, hoja, col):
             mq = _re.search(r"\b([1-4]|i{1,3}|iv)\s*(o|°|º|er|do|to)?\s*trim", c)
             if mq and anio:
                 q = {"i": 1, "ii": 2, "iii": 3, "iv": 4}.get(mq.group(1)) or int(mq.group(1)); fecha = f"{anio}-{3 * q - 2:02d}"; break
-            mm = _re.match(r"([a-z]{3})[a-z]*\.?\*?(?:[-/ ](\d{2,4}))?$", c)
+            mm = _re.match(r"([a-z]{3})[a-z]*\.?\*?(?:[-/ ](\d{2,4}))?\s*\*?(?:\(\w+\))?$", c)
             if mm and mm.group(1) in meses + ["set"]:
                 y = int(mm.group(2)) + (2000 if len(mm.group(2)) == 2 else 0) if mm.group(2) else anio
                 if y:
@@ -187,7 +187,7 @@ def obs_de_crudos(crudos, rid, clave, src):
         txt = open(f, encoding="utf-8").read()
         if not txt.strip():
             continue
-        if src["fuente"] == "indec":  # se vuelve a leer el archivo completo del INDEC, con pandas y sin el lector del actualizador
+        if src["fuente"] in ("indec", "trabajo", "bcraplanilla"):  # se vuelve a leer el archivo completo del INDEC, con pandas y sin el lector del actualizador
             obs += obs_indec(crudos, src["id"], json.loads(txt))
             continue
         if txt.lstrip().startswith(("{", "[")):

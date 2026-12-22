@@ -475,8 +475,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "trabajo",
+     "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#T.1#2#serie desestacionalizada 1/"
+    },
+    {
      "fuente": "datosgob",
-     "id": "151.1_TL_SIN_TAC_2012_M_15"
+     "id": "151.1_TL_SIN_TAC_2012_M_15",
+     "respaldo": true
     }
    ],
    "rango": [
@@ -758,9 +763,14 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "bcraplanilla",
+     "id": "https://www.bcra.gob.ar/archivos/Pdfs/PublicacionesEstadisticas/informes/relevamiento-expectativas-mercado-historico.xlsx#Indicadores Principales|t#16#mediana"
+    },
+    {
      "fuente": "datosgob",
      "id": "430.1_MEDIANA_IP_24_M_0_0_28_4",
-     "escala": 100
+     "escala": 100,
+     "respaldo": true
     }
    ],
    "rango": [
@@ -807,9 +817,14 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "bcraplanilla",
+     "id": "https://www.bcra.gob.ar/archivos/Pdfs/PublicacionesEstadisticas/informes/relevamiento-expectativas-mercado-historico.xlsx#Indicadores Principales|t#64#mediana"
+    },
+    {
      "fuente": "datosgob",
      "id": "430.1_MEDIANA_IP_12_M_0_0_34_52",
-     "escala": 100
+     "escala": 100,
+     "respaldo": true
     }
    ],
    "rango": [
@@ -1373,8 +1388,13 @@
    "f": "T",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "sh_oferta_demanda_MM_AA.xls@3-9-47#cuadro 8|t#6#producto interno bruto"
+    },
+    {
      "fuente": "datosgob",
-     "id": "4.4_OGP_2004_T_17"
+     "id": "4.4_OGP_2004_T_17",
+     "respaldo": true
     }
    ],
    "rango": [
@@ -1404,8 +1424,13 @@
    "f": "T",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "sh_oferta_demanda_MM_AA.xls@3-9-47#cuadro 1|t#6#producto interno bruto"
+    },
+    {
      "fuente": "datosgob",
-     "id": "4.2_OGP_2004_T_17"
+     "id": "4.2_OGP_2004_T_17",
+     "respaldo": true
     }
    ],
    "rango": [
@@ -12904,8 +12929,13 @@
    "f": "T",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "exportaciones_indices_rubros_trimestral.xlsx#Precios|t#3#nivel general"
+    },
+    {
      "fuente": "datosgob",
-     "id": "80.2_IIPENG_0_T_45"
+     "id": "80.2_IIPENG_0_T_45",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -12942,8 +12972,13 @@
    "f": "T",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "exportaciones_indices_rubros_trimestral.xlsx#Cantidades|t#3#nivel general"
+    },
+    {
      "fuente": "datosgob",
-     "id": "80.2_IICENG_0_T_47"
+     "id": "80.2_IICENG_0_T_47",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -13170,8 +13205,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "trabajo",
+     "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#T.2.2#1#empleo asalariado en el sector privado"
+    },
+    {
      "fuente": "datosgob",
-     "id": "151.1_AARIADOTAC_2012_M_26"
+     "id": "151.1_AARIADOTAC_2012_M_26",
+     "respaldo": true
     }
    ],
    "tipo": "stock",
@@ -13208,8 +13248,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "trabajo",
+     "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#T.2.2#2#empleo asalariado en el sector publico"
+    },
+    {
      "fuente": "datosgob",
-     "id": "151.1_AARIADOTAC_2012_M_25"
+     "id": "151.1_AARIADOTAC_2012_M_25",
+     "respaldo": true
     }
    ],
    "tipo": "stock",
@@ -13246,8 +13291,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "trabajo",
+     "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#T.2.2#3#empleo en casas particulares"
+    },
+    {
      "fuente": "datosgob",
-     "id": "151.1_AARIADOTAC_2012_M_40"
+     "id": "151.1_AARIADOTAC_2012_M_40",
+     "respaldo": true
     }
    ],
    "tipo": "stock",
@@ -13284,8 +13334,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "trabajo",
+     "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#T.2.2#4#trabajo independientes autonomos"
+    },
+    {
      "fuente": "datosgob",
-     "id": "151.1_IPENDIETAC_2012_M_34"
+     "id": "151.1_IPENDIETAC_2012_M_34",
+     "respaldo": true
     }
    ],
    "tipo": "stock",
@@ -13322,8 +13377,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "trabajo",
+     "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#T.2.1#5#trabajo independientes monotributo"
+    },
+    {
      "fuente": "datosgob",
-     "id": "151.1_IPENDIETAC_2012_M_36"
+     "id": "151.1_IPENDIETAC_2012_M_36",
+     "respaldo": true
     }
    ],
    "tipo": "stock",
@@ -13360,8 +13420,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "trabajo",
+     "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#T.2.1#6#trabajo independientes monotributo social"
+    },
+    {
      "fuente": "datosgob",
-     "id": "151.1_IPENDIETAC_2012_M_43"
+     "id": "151.1_IPENDIETAC_2012_M_43",
+     "respaldo": true
     }
    ],
    "tipo": "stock",
@@ -13398,8 +13463,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "trabajo",
+     "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.2#1#buenos aires"
+    },
+    {
      "fuente": "datosgob",
-     "id": "154.2_BOS_AIRRES_S_0_0_12"
+     "id": "154.2_BOS_AIRRES_S_0_0_12",
+     "respaldo": true
     }
    ],
    "tipo": "stock",
@@ -13436,8 +13506,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "trabajo",
+     "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.2#2#cdad. autonoma de buenos aires"
+    },
+    {
      "fuente": "datosgob",
-     "id": "154.2_CABA_S_0_0_4"
+     "id": "154.2_CABA_S_0_0_4",
+     "respaldo": true
     }
    ],
    "tipo": "stock",
@@ -13474,8 +13549,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "trabajo",
+     "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.2#3#catamarca 3/"
+    },
+    {
      "fuente": "datosgob",
-     "id": "154.2_CMARCARCA_S_0_0_9"
+     "id": "154.2_CMARCARCA_S_0_0_9",
+     "respaldo": true
     }
    ],
    "tipo": "stock",
@@ -13588,8 +13668,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "trabajo",
+     "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.2#6#cordoba"
+    },
+    {
      "fuente": "datosgob",
-     "id": "154.2_COBAOBA_S_0_0_7"
+     "id": "154.2_COBAOBA_S_0_0_7",
+     "respaldo": true
     }
    ],
    "tipo": "stock",
@@ -13626,8 +13711,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "trabajo",
+     "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.2#7#corrientes"
+    },
+    {
      "fuente": "datosgob",
-     "id": "154.2_CIENTESTES_S_0_0_10"
+     "id": "154.2_CIENTESTES_S_0_0_10",
+     "respaldo": true
     }
    ],
    "tipo": "stock",
@@ -13664,8 +13754,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "trabajo",
+     "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.2#8#entre rios"
+    },
+    {
      "fuente": "datosgob",
-     "id": "154.2_EE_RIOSIOS_S_0_0_10"
+     "id": "154.2_EE_RIOSIOS_S_0_0_10",
+     "respaldo": true
     }
    ],
    "tipo": "stock",
@@ -13702,8 +13797,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "trabajo",
+     "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.2#9#formosa"
+    },
+    {
      "fuente": "datosgob",
-     "id": "154.2_FOSAOSA_S_0_0_7"
+     "id": "154.2_FOSAOSA_S_0_0_7",
+     "respaldo": true
     }
    ],
    "tipo": "stock",
@@ -13740,8 +13840,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "trabajo",
+     "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.2#10#jujuy"
+    },
+    {
      "fuente": "datosgob",
-     "id": "154.2_JYJUY_S_0_0_5"
+     "id": "154.2_JYJUY_S_0_0_5",
+     "respaldo": true
     }
    ],
    "tipo": "stock",
@@ -13778,8 +13883,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "trabajo",
+     "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.2#11#la pampa"
+    },
+    {
      "fuente": "datosgob",
-     "id": "154.2_LAMPAMPA_S_0_0_8"
+     "id": "154.2_LAMPAMPA_S_0_0_8",
+     "respaldo": true
     }
    ],
    "tipo": "stock",
@@ -13854,8 +13964,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "trabajo",
+     "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.2#13#mendoza"
+    },
+    {
      "fuente": "datosgob",
-     "id": "154.2_MOZAOZA_S_0_0_7"
+     "id": "154.2_MOZAOZA_S_0_0_7",
+     "respaldo": true
     }
    ],
    "tipo": "stock",
@@ -13892,8 +14007,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "trabajo",
+     "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.2#14#misiones"
+    },
+    {
      "fuente": "datosgob",
-     "id": "154.2_MONESNES_S_0_0_8"
+     "id": "154.2_MONESNES_S_0_0_8",
+     "respaldo": true
     }
    ],
    "tipo": "stock",
@@ -13930,8 +14050,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "trabajo",
+     "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.2#15#neuquen"
+    },
+    {
      "fuente": "datosgob",
-     "id": "154.2_NUENUEN_S_0_0_7"
+     "id": "154.2_NUENUEN_S_0_0_7",
+     "respaldo": true
     }
    ],
    "tipo": "stock",
@@ -13968,8 +14093,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "trabajo",
+     "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.2#16#rio negro"
+    },
+    {
      "fuente": "datosgob",
-     "id": "154.2_RNEGROGRO_S_0_0_9"
+     "id": "154.2_RNEGROGRO_S_0_0_9",
+     "respaldo": true
     }
    ],
    "tipo": "stock",
@@ -14006,8 +14136,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "trabajo",
+     "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.2#17#salta"
+    },
+    {
      "fuente": "datosgob",
-     "id": "154.2_SALTA_S_0_0_5"
+     "id": "154.2_SALTA_S_0_0_5",
+     "respaldo": true
     }
    ],
    "tipo": "stock",
@@ -14044,8 +14179,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "trabajo",
+     "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.2#18#san juan"
+    },
+    {
      "fuente": "datosgob",
-     "id": "154.2_SJUANUAN_S_0_0_8"
+     "id": "154.2_SJUANUAN_S_0_0_8",
+     "respaldo": true
     }
    ],
    "tipo": "stock",
@@ -14082,8 +14222,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "trabajo",
+     "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.2#19#san luis"
+    },
+    {
      "fuente": "datosgob",
-     "id": "154.2_SLUISUIS_S_0_0_8"
+     "id": "154.2_SLUISUIS_S_0_0_8",
+     "respaldo": true
     }
    ],
    "tipo": "stock",
@@ -14120,8 +14265,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "trabajo",
+     "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.2#20#santa cruz"
+    },
+    {
      "fuente": "datosgob",
-     "id": "154.2_SA_CRUZRUZ_S_0_0_10"
+     "id": "154.2_SA_CRUZRUZ_S_0_0_10",
+     "respaldo": true
     }
    ],
    "tipo": "stock",
@@ -14158,8 +14308,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "trabajo",
+     "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.2#21#santa fe"
+    },
+    {
      "fuente": "datosgob",
-     "id": "154.2_SA_FE_FE_S_0_0_8"
+     "id": "154.2_SA_FE_FE_S_0_0_8",
+     "respaldo": true
     }
    ],
    "tipo": "stock",
@@ -14196,8 +14351,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "trabajo",
+     "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.2#22#santiago del estero"
+    },
+    {
      "fuente": "datosgob",
-     "id": "154.2_SIAGO_EERO_S_0_0_15"
+     "id": "154.2_SIAGO_EERO_S_0_0_15",
+     "respaldo": true
     }
    ],
    "tipo": "stock",
@@ -14234,8 +14394,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "trabajo",
+     "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.2#23#tierra del fuego"
+    },
+    {
      "fuente": "datosgob",
-     "id": "154.2_TRA_FUEEGO_S_0_0_12"
+     "id": "154.2_TRA_FUEEGO_S_0_0_12",
+     "respaldo": true
     }
    ],
    "tipo": "stock",
@@ -14272,8 +14437,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "trabajo",
+     "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.2#24#tucuman"
+    },
+    {
      "fuente": "datosgob",
-     "id": "154.2_TMANMAN_S_0_0_7"
+     "id": "154.2_TMANMAN_S_0_0_7",
+     "respaldo": true
     }
    ],
    "tipo": "stock",
@@ -14846,8 +15016,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "trabajo",
+     "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.4#1#remuneracion mediana - con estacionalidad"
+    },
+    {
      "fuente": "datosgob",
-     "id": "153.1_RNERACIANA_2009_M_20"
+     "id": "153.1_RNERACIANA_2009_M_20",
+     "respaldo": true
     }
    ],
    "tipo": "precio",
@@ -14884,8 +15059,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "trabajo",
+     "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.4#3#remuneracion promedio - con estacionalidad"
+    },
+    {
      "fuente": "datosgob",
-     "id": "153.1_RNERACIDIO_2009_M_21"
+     "id": "153.1_RNERACIDIO_2009_M_21",
+     "respaldo": true
     }
    ],
    "tipo": "precio",

@@ -29,8 +29,15 @@ import csv, io, math, re
 URL = "https://www.indec.gob.ar/ftp/cuadros/economia/{archivo}"
 URL_CARPETA = "https://www.indec.gob.ar/ftp/cuadros/{archivo}"
 NIVEL4 = "https://www.indec.gob.ar/Nivel4/Tema/{tema}"
+# v32: páginas de otros organismos donde se publican planillas con el período en el nombre (AAMM = año y mes de dos cifras)
+PAGINAS = {"trabajo-registrado": ("https://www.argentina.gob.ar/trabajo/estadisticas/situacion-y-evolucion-del-trabajo-registrado",
+                                  "https://www.argentina.gob.ar/sites/default/files/")}
+
+
 def url(nombre):
-    """URL del archivo; sin carpeta se asume economia/ (IPC, EMAE, IPI)."""
+    """URL del archivo; sin carpeta se asume economia/ (IPC, EMAE, IPI). Un nombre ya resuelto como URL se usa tal cual."""
+    if nombre.startswith("https://"):
+        return nombre
     return URL_CARPETA.format(archivo=nombre) if "/" in nombre else URL.format(archivo=nombre)
 
 
@@ -178,6 +185,20 @@ def leer_ipi(body):
 def nombre_real(archivo, hoy=None):
     """sh_ipi_manufacturero_AAAA.xls → nombre con el año en curso (ECOARG_HOY en las pruebas).
     sh_capacidad_MM_AA.xls@3-6-15 → el archivo más reciente de ese patrón en la página del tema. Sin carpeta: economia/."""
+    if "AAMM" in archivo and "@" in archivo:
+        if archivo in _NOMBRES:
+            return _NOMBRES[archivo]
+        nombre, _, pagina = archivo.partition("@")
+        if pagina not in PAGINAS or DESCARGAR is None:
+            raise FormatoIndec(f"{archivo}: página desconocida o sin función de descarga")
+        html = (DESCARGAR(PAGINAS[pagina][0]) or b"").decode("utf-8", "replace")
+        patron = re.escape(nombre).replace("AAMM", r"(\d{2})(\d{2})")
+        hall = sorted({(int(y), int(m)) for y, m in re.findall(patron, html) if 1 <= int(m) <= 12})
+        if not hall:
+            raise FormatoIndec(f"{archivo}: la página no lista un archivo con ese nombre")
+        y, m = hall[-1]
+        _NOMBRES[archivo] = PAGINAS[pagina][1] + nombre.replace("AAMM", f"{y:02d}{m:02d}")
+        return _NOMBRES[archivo]
     if "MM_AA" in archivo:
         if archivo in _NOMBRES:
             return _NOMBRES[archivo]

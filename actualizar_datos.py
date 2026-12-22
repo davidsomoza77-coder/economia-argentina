@@ -55,7 +55,7 @@ FRED = "https://fred.stlouisfed.org/graph/fredgraph.csv?id={id}"
 FRED_API = "https://api.stlouisfed.org/fred/series/observations?series_id={id}&api_key={key}&file_type=json&observation_start={desde}"
 ocultar = lambda u: re.sub(r"(api_key=)[^&]+", r"\1***", u)
 LIMITE = {"datosgob": 1000, "bcra": 3000, "bcracamb": 1000}
-PAUSA = {"indec": 0.3, "datosgob": 0.3, "bcra": 0.3, "argdatos": 0.3, "fred": 0.5, "bcraxlsx": 0.3, "bcracamb": 0.3}
+PAUSA = {"indec": 0.3, "trabajo": 0.3, "bcraplanilla": 0.3, "datosgob": 0.3, "bcra": 0.3, "argdatos": 0.3, "fred": 0.5, "bcraxlsx": 0.3, "bcracamb": 0.3}
 
 
 def ruta(nombre, base=None):
@@ -152,7 +152,7 @@ def url_de(src, desde, off=0):
         return BCRACAMB.format(moneda=src["id"].split("#")[0], desde=desde + "-01", hasta=os.environ.get("ECOARG_HOY") or hoy_ar(), lim=LIMITE["bcracamb"], off=off)
     if k == "bcraxlsx":
         return BCRAXLSX.format(archivo=src["id"].split("#")[0])
-    if k == "indec":
+    if k in ("indec", "trabajo", "bcraplanilla"):  # v32: planillas de organismos (INDEC y Ministerio de Trabajo), mismo lector
         return FI.url(FI.nombre_real(src["id"].split("#")[0]))
     if k == "fred":
         key = os.environ.get("FRED_API_KEY")
@@ -176,7 +176,7 @@ def leer_pagina(src, body):
     """Interpreta una respuesta y verifica su esquema. Devuelve (pares [(fecha, valor)], total declarado o None, metadatos)."""
     k = src["fuente"]
     try:
-        if k == "indec":  # crudo por serie: extracto del archivo del INDEC (el archivo completo queda en crudos/indec/_archivos)
+        if k in ("indec", "trabajo", "bcraplanilla"):  # crudo por serie: extracto del archivo del INDEC (el archivo completo queda en crudos/indec/_archivos)
             j = json.loads(body)
             if not isinstance(j, dict) or not isinstance(j.get("pares"), list):
                 raise FalloFuente("cambio de esquema: el extracto del INDEC no trae 'pares'")
@@ -323,7 +323,7 @@ def bajar_indec(clave, src, simular, ahora):
 
 def bajar(clave, src, desde, simular, ahora):
     """Descarga todas las páginas de una fuente. Devuelve (pares sin duplicados, metadatos, consultas)."""
-    if src["fuente"] == "indec":
+    if src["fuente"] in ("indec", "trabajo", "bcraplanilla"):
         return bajar_indec(clave, src, simular, ahora)
     pares, metas, consultas, off, pag, repetidas = [], {}, [], 0, 0, 0
     while True:

@@ -47,7 +47,7 @@ def _anio(v):
     try:
         f = float(str(v).replace("*", "").strip())
     except ValueError:
-        m = re.fullmatch(r"(?:ano |anio )?(\d{4})\s*\(?[a-z*]*\)?\.?\*?", norm(v))
+        m = re.fullmatch(r"(?:ano |anio )?(\d{4})\s*\(?[a-z0-9*]*\)?\.?\*?", norm(v))
         return int(m.group(1)) if m else None
     return int(f) if f == int(f) and 1900 <= f <= 2100 else None
 
@@ -114,14 +114,14 @@ def _fechas_hoja(d):
     """Para cada fila, (AAAA-MM, frecuencia) o None, y la cantidad de columnas usadas por la fecha."""
     n, best = len(d), None
     # 1) una columna con fechas completas
-    for c in range(min(4, d.shape[1])):
+    for c in range(min(6, d.shape[1])):
         f = [_fecha_celda(d.iat[i, c]) for i in range(n)]
         k = sum(1 for x in f if x)
         if k >= 4 and (best is None or k > best[0]):
             best = (k, f, c + 1)
     # 2) año y mes / año y trimestre en columnas contiguas (el año puede figurar solo en la primera fila del año).
     #    Un mes numérico solo cuenta si continúa la secuencia (evita confundir valores chicos con meses).
-    for c in range(min(3, d.shape[1] - 1)):
+    for c in range(min(6, d.shape[1] - 1)):
         f, anio, k, prev = [], None, 0, None
         for i in range(n):
             a = _anio(d.iat[i, c]); anio = a or anio
@@ -207,8 +207,10 @@ def extraer(body, nombre, hoja, col, encabezado=None):
     raise FormatoPlanilla(f"{nombre}: no se encontró la columna {col} de «{hoja}»")
 
 
-def emparejar(cols, actuales, minimo=6, tol=0.005):
-    """{clave: (AAAA-MM→valor)} actuales → {clave: mejor columna} si coincide en ≥ minimo períodos con error relativo máximo ≤ tol."""
+def emparejar(cols, actuales, minimo=6, tol=0.005, excepciones=0):
+    """{clave: (AAAA-MM→valor)} actuales → {clave: mejor columna} si coincide en ≥ minimo períodos con error relativo máximo ≤ tol.
+    excepciones: cantidad de períodos sueltos que pueden diferir más (revisiones puntuales), solo con 50 o más períodos comunes;
+    se informan en «excepciones» para que la decisión quede a la vista."""
     res = {}
     for k, s in actuales.items():
         mejor = None
@@ -216,11 +218,15 @@ def emparejar(cols, actuales, minimo=6, tol=0.005):
             comunes = [p for p in s if p in c["serie"] and s[p]]
             if len(comunes) < minimo:
                 continue
-            err = max(abs(c["serie"][p] / s[p] - 1) for p in comunes)
-            if err <= tol and (mejor is None or (len(comunes), -err) > (mejor[1], -mejor[2])):
-                mejor = (c, len(comunes), err)
+            errs = sorted(((abs(c["serie"][p] / s[p] - 1), p) for p in comunes), reverse=True)
+            fuera = [p for e, p in errs if e > tol]
+            if len(fuera) > (excepciones if len(comunes) >= 50 else 0):
+                continue
+            err = max(e for e, p in errs if p not in fuera)
+            if mejor is None or (len(comunes) - len(fuera), -err) > (mejor[1] - len(mejor[3]), -mejor[2]):
+                mejor = (c, len(comunes), err, fuera)
         if mejor:
-            c, n, e = mejor
+            c, n, e, fuera = mejor
             ultimo = max(c["serie"]); res[k] = {"hoja": c["hoja"], "col": c["col"], "encabezado": c["encabezado"], "comunes": n, "error": e,
-                                                "ultimo_fuente": ultimo, "ultimo_actual": max(s)}
+                                                "ultimo_fuente": ultimo, "ultimo_actual": max(s), "excepciones": fuera}
     return res
