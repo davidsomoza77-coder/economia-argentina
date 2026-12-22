@@ -2,7 +2,7 @@
 (function(root){
 "use strict";
 const names={confirmada:"Al día con la fuente consultada",demorada:"Hay períodos posteriores",reciente:"Con datos recientes",
- historica:"Histórica: sin datos recientes",revision:"En revisión",discontinuada:"Discontinuada"};
+ historica:"Histórica: sin datos recientes",terminada:"Terminada: la serie concluyó por diseño",revision:"En revisión",discontinuada:"Discontinuada"};
 const frequencies={"R/P1D":"Diaria","R/P1M":"Mensual","R/P3M":"Trimestral","R/P6M":"Semestral","R/P1Y":"Anual"};
 const source={masiva:"datos.gob.ar",armonizada:"Armonizada",original:"Original",eph:"Agregado EPH"};
 const messages={metadatos:"Cambió la ficha o falta información de la fuente.",revision:"Difieren valores o faltantes. Se mantiene la descarga masiva.",

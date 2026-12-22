@@ -257,8 +257,41 @@ def _general(archivo):
     return lambda body: {"__columnas__": P.columnas(body, archivo)}
 
 
+REM_HISTORICO = "relevamiento-expectativas-mercado-historico.xlsx"
+
+
+def leer_rem_completo(body):
+    """v33: histórico del REM del BCRA. Además de las columnas (lector general) arma la tabla larga de la hoja «Base de Datos
+    Completa»: (variable, referencia, horizonte) → {mes de la encuesta: mediana}. El horizonte es «hK» (K meses después del mes
+    de la encuesta) o el período fijo del pronóstico (por ejemplo, un año)."""
+    import io, datetime as _dt
+    import planillas as P
+    import openpyxl
+    tabla = {"__columnas__": P.columnas(body, REM_HISTORICO), "__rem__": {}}
+    wb = openpyxl.load_workbook(io.BytesIO(body), read_only=True, data_only=True)
+    if "Base de Datos Completa" not in wb.sheetnames:
+        raise FormatoIndec("el histórico del REM ya no trae la hoja «Base de Datos Completa»")
+    filas = wb["Base de Datos Completa"].iter_rows(values_only=True)
+    enc = None
+    for fila in filas:
+        if fila and fila[0] == "Fecha de pronóstico":
+            enc = [str(x or "").strip() for x in fila]; break
+    if not enc or enc[1:5] != ["Variable", "Referencia", "Período", "Mediana"]:
+        raise FormatoIndec("cambió el encabezado de «Base de Datos Completa» del REM")
+    rem = tabla["__rem__"]
+    for fp, var, ref, per, med, *_ in filas:
+        if not isinstance(fp, _dt.datetime) or not isinstance(med, (int, float)):
+            continue
+        mes = f"{fp.year:04d}-{fp.month:02d}"
+        h = f"h{(per.year - fp.year) * 12 + per.month - fp.month}" if isinstance(per, _dt.datetime) else str(per)
+        rem.setdefault((str(var).strip(), str(ref).strip(), h), {})[mes] = float(med)
+    return tabla
+
+
 def _lector(archivo, general=False):
     archivo = archivo.rsplit("/", 1)[-1]
+    if archivo == REM_HISTORICO:
+        return leer_rem_completo
     if general:
         return _general(archivo)
     if archivo in LECTORES:
@@ -309,6 +342,11 @@ def pares(id_, tabla):
         if len(partes) != 2 or partes[1] not in tabla["__cn__"]:
             raise FormatoIndec(f"identificador del PIB histórico mal formado: {id_}")
         return [(d[:7] + "-01", v) for d, v in tabla["__cn__"][partes[1]]]
+    if "__rem__" in tabla and len(partes) == 5 and partes[1] == "Base de Datos Completa|rem":  # v33: REM, tabla larga
+        s = tabla["__rem__"].get((partes[2], partes[3], partes[4]))
+        if not s:
+            raise FormatoIndec(f"el histórico del REM no trae {partes[2]} · {partes[3]} · {partes[4]}")
+        return [(p + "-01", s[p]) for p in sorted(s)]
     if "__columnas__" in tabla:
         import planillas as P
         if len(partes) != 4 or not partes[2].isdigit():

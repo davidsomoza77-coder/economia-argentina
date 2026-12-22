@@ -75,7 +75,7 @@ const pintarRes = () => {
       if(!r.items.length)return;
       $("gqRes").querySelector("p.mute")?.remove();
       if(!s.length){const title=document.createElement("div");title.className="gt";title.textContent="Series";$("gqRes").append(title);}
-      for(const m of r.items){const i=res.length;res.push(()=>A.masivo.abrir(m.id));const b=document.createElement("button");b.setAttribute("role","option");b.dataset.i=i;b.textContent=m.titulo||m.id;const d=document.createElement("small");const c=A.masivo.api.cobertura(m.id);const status=ar.canonicas[m.id]?"":window.ECO_VIGENCIA.texto(m,c);d.textContent=[m.unidad,({"R/P1D":"diaria","R/P1M":"mensual","R/P3M":"trimestral","R/P6M":"semestral","R/P1Y":"anual"})[m.frecuencia]||m.frecuencia,(window.ECO.fuenteCorta(m.fuente||m.catalogo)||"")+" · datos.gob.ar",window.ECO_VIGENCIA.periodo(ar.canonicas[m.id]?c.fin:m.fin,m.frecuencia),status].filter(Boolean).join(" · ");b.append(d);$("gqRes").append(b);}
+      for(const m of r.items){const i=res.length;res.push(()=>A.masivo.abrir(m.id));const b=document.createElement("button");b.setAttribute("role","option");b.dataset.i=i;b.textContent=m.titulo||m.id;const d=document.createElement("small");const c=A.masivo.api.cobertura(m.id);const status=ar.canonicas[m.id]?"":window.ECO_VIGENCIA.texto(m,c);d.textContent=[m.unidad,({"R/P1D":"diaria","R/P1M":"mensual","R/P3M":"trimestral","R/P6M":"semestral","R/P1Y":"anual"})[m.frecuencia]||m.frecuencia,(m.oficial?m.oficial+" ✓":(window.ECO.fuenteCorta(m.fuente||m.catalogo)||"")+" · datos.gob.ar"),window.ECO_VIGENCIA.periodo(ar.canonicas[m.id]?c.fin:m.fin,m.frecuencia),status].filter(Boolean).join(" · ");b.append(d);$("gqRes").append(b);}
       if(sel<0)sel=0;marcar();
     }).catch(()=>{});
   }

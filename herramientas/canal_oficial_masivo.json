@@ -1,0 +1,3595 @@
+{
+ "112.2_IAIEA_2004_T_52": {
+  "fuente": "indec",
+  "id": "sh_VBP_VAB_MM_AA.xls@3-9-47#Cuadro 6|t#60#actividades inmobiliarias, empresariales",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "112.2_IAPDSS_2004_T_51": {
+  "fuente": "indec",
+  "id": "sh_VBP_VAB_MM_AA.xls@3-9-47#Cuadro 6|t#63#administracion publica y defensa; planes",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "mayoritaria",
+  "difieren": [
+   "2023-04",
+   "2023-07",
+   "2024-01",
+   "2024-04",
+   "2024-07",
+   "2024-10",
+   "2025-01",
+   "2025-04"
+  ]
+ },
+ "112.2_ICMMR_2004_T_45": {
+  "fuente": "indec",
+  "id": "sh_oferta_demanda_MM_AA.xls@3-9-47#cuadro 13|t#19#g",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "mayoritaria",
+  "difieren": [
+   "2024-07",
+   "2024-10",
+   "2025-01",
+   "2025-04",
+   "2025-07"
+  ]
+ },
+ "112.2_IC_2004_T_16": {
+  "fuente": "indec",
+  "id": "sh_oferta_demanda_MM_AA.xls@3-9-47#cuadro 13|t#18#f",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "112.2_IDI_2004_T_24": {
+  "fuente": "indec",
+  "id": "sh_oferta_demanda_MM_AA.xls@3-9-47#cuadro 13|t#10#d212",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "112.2_IHPSD_2004_T_39": {
+  "fuente": "indec",
+  "id": "sh_VBP_VAB_MM_AA.xls@3-9-47#Cuadro 6|t#74#hogares privados con servicio domestico",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "112.2_IHR_2004_T_24": {
+  "fuente": "indec",
+  "id": "sh_VBP_VAB_MM_AA.xls@3-9-47#Cuadro 6|t#50#hoteles y restaurantes",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "112.2_IIVA_2004_T_27": {
+  "fuente": "indec",
+  "id": "sh_oferta_demanda_MM_AA.xls@3-9-47#cuadro 13|t#9#d211",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "112.2_IOASCSP_2004_T_45": {
+  "fuente": "indec",
+  "id": "sh_VBP_VAB_MM_AA.xls@3-9-47#Cuadro 6|t#70#otras actividades de servicios comunitar",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "mayoritaria",
+  "difieren": [
+   "2024-04",
+   "2024-07",
+   "2024-10"
+  ]
+ },
+ "112.2_IPIBPM_2004_T_42": {
+  "fuente": "indec",
+  "id": "sh_oferta_demanda_MM_AA.xls@3-9-47#cuadro 9|t#6#b1b",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "mayoritaria",
+  "difieren": [
+   "2023-01",
+   "2023-04",
+   "2023-07",
+   "2023-10",
+   "2024-01",
+   "2024-07",
+   "2025-01",
+   "2025-07"
+  ]
+ },
+ "112.2_ISSS_2004_T_28": {
+  "fuente": "indec",
+  "id": "sh_VBP_VAB_MM_AA.xls@3-9-47#Cuadro 6|t#67#servicios sociales y de salud",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "mayoritaria",
+  "difieren": [
+   "2024-01",
+   "2024-07",
+   "2024-10",
+   "2025-01",
+   "2025-04"
+  ]
+ },
+ "112.2_ITAC_2004_T_44": {
+  "fuente": "indec",
+  "id": "sh_VBP_VAB_MM_AA.xls@3-9-47#Cuadro 6|t#53#transporte, almacenamiento y comunicacio",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "112.2_IVABPB_2004_T_40": {
+  "fuente": "indec",
+  "id": "sh_oferta_demanda_MM_AA.xls@3-9-47#cuadro 13|t#12#b1b",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "mayoritaria",
+  "difieren": [
+   "2023-01",
+   "2023-04",
+   "2023-07",
+   "2023-10",
+   "2024-01",
+   "2024-10",
+   "2025-01",
+   "2025-07"
+  ]
+ },
+ "113.2_IDGCP_2004_T_34": {
+  "fuente": "indec",
+  "id": "sh_oferta_demanda_MM_AA.xls@3-9-47#cuadro 9|t#12#p3_s13",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "mayoritaria",
+  "difieren": [
+   "2024-01",
+   "2024-04",
+   "2024-10",
+   "2025-01",
+   "2025-04",
+   "2025-07"
+  ]
+ },
+ "113.2_IDGE_2004_T_30": {
+  "fuente": "indec",
+  "id": "sh_oferta_demanda_MM_AA.xls@3-9-47#cuadro 9|t#13#p6",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "113.2_IDGIEDPMET_2004_T_55": {
+  "fuente": "indec",
+  "id": "sh_oferta_demanda_MM_AA.xls@3-9-47#cuadro 15|t#11#an113 / an114",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "mayoritaria",
+  "difieren": [
+   "2023-01",
+   "2023-07",
+   "2023-10",
+   "2024-01",
+   "2024-10",
+   "2025-01",
+   "2025-04",
+   "2025-07"
+  ]
+ },
+ "113.2_IDGT_2004_T_24": {
+  "fuente": "indec",
+  "id": "sh_oferta_demanda_MM_AA.xls@3-9-47#cuadro 9|t#10#demanda global",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "mayoritaria",
+  "difieren": [
+   "2023-01",
+   "2023-07",
+   "2024-01",
+   "2024-07",
+   "2024-10",
+   "2025-07"
+  ]
+ },
+ "113.2_IOGT_2004_T_23": {
+  "fuente": "indec",
+  "id": "sh_oferta_demanda_MM_AA.xls@3-9-47#cuadro 9|t#8#oferta global",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "mayoritaria",
+  "difieren": [
+   "2023-01",
+   "2023-07",
+   "2024-01",
+   "2024-07",
+   "2024-10",
+   "2025-07"
+  ]
+ },
+ "116.3_TCRB_0_M_23": {
+  "fuente": "bcraxlsx",
+  "id": "ITCRMSerie.xlsx#ITCRM y bilaterales prom. mens.#ITCRB Brasil",
+  "variante": "directa",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "116.3_TCRCH_0_M_22": {
+  "fuente": "bcraxlsx",
+  "id": "ITCRMSerie.xlsx#ITCRM y bilaterales prom. mens.#ITCRB Chile",
+  "variante": "directa",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "116.3_TCRC_0_M_22": {
+  "fuente": "bcraxlsx",
+  "id": "ITCRMSerie.xlsx#ITCRM y bilaterales prom. mens.#ITCRB China",
+  "variante": "directa",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "116.3_TCRC_0_M_23": {
+  "fuente": "bcraxlsx",
+  "id": "ITCRMSerie.xlsx#ITCRM y bilaterales prom. mens.#ITCRB Canadá",
+  "variante": "directa",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "116.3_TCREU_0_M_31": {
+  "fuente": "bcraxlsx",
+  "id": "ITCRMSerie.xlsx#ITCRM y bilaterales prom. mens.#ITCRB Estados Unidos",
+  "variante": "directa",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "116.3_TCRI_0_M_22": {
+  "fuente": "bcraxlsx",
+  "id": "ITCRMSerie.xlsx#ITCRM y bilaterales prom. mens.#ITCRB India",
+  "variante": "directa",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "116.3_TCRJ_0_M_22": {
+  "fuente": "bcraxlsx",
+  "id": "ITCRMSerie.xlsx#ITCRM y bilaterales prom. mens.#ITCRB Japón",
+  "variante": "directa",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "116.3_TCRMA_0_M_36": {
+  "fuente": "bcraxlsx",
+  "id": "ITCRMSerie.xlsx#ITCRM y bilaterales prom. mens.#ITCRM",
+  "variante": "directa",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "mayoritaria",
+  "difieren": [
+   "2020-04-01",
+   "2020-05-01",
+   "2020-07-01",
+   "2020-08-01",
+   "2020-09-01",
+   "2020-10-01",
+   "2020-11-01",
+   "2021-01-01",
+   "2021-02-01",
+   "2021-03-01",
+   "2021-04-01",
+   "2021-05-01",
+   "2021-11-01"
+  ]
+ },
+ "116.3_TCRM_0_M_23": {
+  "fuente": "bcraxlsx",
+  "id": "ITCRMSerie.xlsx#ITCRM y bilaterales prom. mens.#ITCRB México",
+  "variante": "directa",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "116.3_TCRRU_0_M_28": {
+  "fuente": "bcraxlsx",
+  "id": "ITCRMSerie.xlsx#ITCRM y bilaterales prom. mens.#ITCRB Reino Unido",
+  "variante": "directa",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "116.3_TCRS_0_M_22": {
+  "fuente": "bcraxlsx",
+  "id": "ITCRMSerie.xlsx#ITCRM y bilaterales prom. mens.#ITCRB Suiza",
+  "variante": "directa",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "116.3_TCRU_0_M_24": {
+  "fuente": "bcraxlsx",
+  "id": "ITCRMSerie.xlsx#ITCRM y bilaterales prom. mens.#ITCRB Uruguay",
+  "variante": "directa",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "116.3_TCRZE_0_M_26": {
+  "fuente": "bcraxlsx",
+  "id": "ITCRMSerie.xlsx#ITCRM y bilaterales prom. mens.#ITCRB Zona Euro",
+  "variante": "directa",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "116.3_TIPO_CAMBINAM_2015_M_24_60": {
+  "fuente": "bcraxlsx",
+  "id": "ITCRMSerie.xlsx#ITCRM y bilaterales prom. mens.#ITCRB Vietnam",
+  "variante": "directa",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "149.1_SOR_PRIADO_OCTU_0_25": {
+  "fuente": "indec",
+  "id": "sociedad/indice_salarios.csv#csv#1#is_sector_privado_registrado",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "149.1_SOR_PRIADO_OCTU_0_28": {
+  "fuente": "indec",
+  "id": "sociedad/indice_salarios.csv#csv#4#is_sector_no_registrado",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "149.1_SOR_PUBICO_OCTU_0_14": {
+  "fuente": "indec",
+  "id": "sociedad/indice_salarios.csv#csv#2#is_sector_publico",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "149.1_TL_INDIIOS_OCTU_0_21": {
+  "fuente": "indec",
+  "id": "sociedad/indice_salarios.csv#csv#5#is_indice_total",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "149.1_TL_REGIADO_OCTU_0_16": {
+  "fuente": "indec",
+  "id": "sociedad/indice_salarios.csv#csv#3#is_total_registrado",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "151.1_AARIADODAD_2012_M_30": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#T.2.1#2#empleo asalariado en el sector publico",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "151.1_AARIADODAD_2012_M_31": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#T.2.1#1#empleo asalariado en el sector privado",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "151.1_AARIADODAD_2012_M_45": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#T.2.1#3#empleo en casas particulares",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "151.1_AARIADOTAC_2012_M_25": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#T.2.2#2#empleo asalariado en el sector publico",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "151.1_AARIADOTAC_2012_M_26": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.1#2#serie desestacionalizada 2/",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "151.1_AARIADOTAC_2012_M_40": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#T.2.2#3#empleo en casas particulares",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "151.1_IPENDIEDAD_2012_M_39": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#T.2.1#4#trabajo independientes autonomos",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "mayoritaria",
+  "difieren": [
+   "2025-10",
+   "2025-11",
+   "2025-12",
+   "2026-01",
+   "2026-02",
+   "2026-03",
+   "2026-04",
+   "2026-05",
+   "2026-06"
+  ]
+ },
+ "151.1_IPENDIETAC_2012_M_34": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#T.2.2#4#trabajo independientes autonomos",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "mayoritaria",
+  "difieren": [
+   "2025-10",
+   "2025-11",
+   "2025-12",
+   "2026-01",
+   "2026-02",
+   "2026-03",
+   "2026-04",
+   "2026-05",
+   "2026-06"
+  ]
+ },
+ "151.1_IPENDIETAC_2012_M_36": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#T.2.1#5#trabajo independientes monotributo",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "151.1_IPENDIETAC_2012_M_43": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#T.2.1#6#trabajo independientes monotributo socia",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "151.1_TL_ESTADAD_2012_M_20": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#T.1#1#en miles",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "151.1_TL_SIN_TAC_2012_M_15": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#T.1#2#serie desestacionalizada 1/",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "152.1_ACULTUREST_2009_M_43": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.2.1#1#agricultura, ganaderia, caza y silvicult",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "152.1_ACULTUREST_2009_M_47": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.2.2#1#agricultura, ganaderia, caza y silvicult",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "152.1_AVIDADEEST_2009_M_52": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.2.1#11#actividades inmobiliarias, empresariales",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "152.1_AVIDADEEST_2009_M_56": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.2.2#11#actividades inmobiliarias, empresariales",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "152.1_CRCIO_REST_2009_M_25": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.2.1#7#comercio y reparaciones",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "152.1_CRCIO_REST_2009_M_29": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.2.2#7#comercio y reparaciones",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "152.1_CTRUCCIEST_2009_M_16": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.2.1#6#construccion",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "152.1_CTRUCCIEST_2009_M_20": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.2.2#6#construccion",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "152.1_ENANZA_EST_2009_M_13": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.2.1#12#ensenanza",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "152.1_ENANZA_EST_2009_M_17": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.2.2#12#ensenanza",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "152.1_EOTACIOEST_2009_M_30": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.2.1#3#explotacion de minas y canteras",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "152.1_EOTACIOEST_2009_M_34": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.2.2#3#explotacion de minas y canteras",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "152.1_HLES_REEST_2009_M_24": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.2.1#8#hoteles y restaurantes",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "152.1_HLES_REEST_2009_M_28": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.2.2#8#hoteles y restaurantes",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "152.1_IRMEDIAEST_2009_M_29": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.2.1#10#intermediacion financiera",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "152.1_IRMEDIAEST_2009_M_33": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.2.2#10#intermediacion financiera",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "152.1_ISTRIASEST_2009_M_29": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.2.1#4#industrias manufactureras",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "152.1_ISTRIASEST_2009_M_33": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.2.2#4#industrias manufactureras",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "152.1_PA_ESTEST_2009_M_9": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.2.1#2#pesca",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "152.1_PA_SIN_EST_2009_M_13": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.2.2#2#pesca",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "mayoritaria",
+  "difieren": [
+   "2023-08",
+   "2024-07",
+   "2024-08",
+   "2024-09",
+   "2025-05",
+   "2025-07",
+   "2025-08",
+   "2025-09",
+   "2026-05",
+   "2026-06"
+  ]
+ },
+ "152.1_SICIOS_EST_2009_M_28": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.2.1#13#servicios sociales y de salud",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "152.1_SICIOS_EST_2009_M_32": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.2.2#13#servicios sociales y de salud",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "152.1_SNISTROEST_2009_M_36": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.2.1#5#suministro de electricidad, gas y agua",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "152.1_TL_ESTEST_2009_M_9": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#T.2.1#1#empleo asalariado en el sector privado",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "152.1_TSPORTEEST_2009_M_35": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.2.1#9#transporte, almacenamiento y comunicacio",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "152.1_TSPORTEEST_2009_M_39": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.2.2#9#transporte, almacenamiento y comunicacio",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "153.1_RNERACIANA_2009_M_20": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.4#1#remuneracion mediana - con estacionalida",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "mayoritaria",
+  "difieren": [
+   "2026-06"
+  ]
+ },
+ "153.1_RNERACIDIO_2009_M_21": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.4#3#remuneracion promedio - con estacionalid",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "mayoritaria",
+  "difieren": [
+   "2026-06"
+  ]
+ },
+ "154.1_BOS_AIRRES_C_0_0_12": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.1#1#buenos aires",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "154.1_CABA_C_0_0_4": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.1#2#cdad. autonoma de buenos aires",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "154.1_CIENTESTES_C_0_0_10": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.1#7#corrientes",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "mayoritaria",
+  "difieren": [
+   "2026-03",
+   "2026-04",
+   "2026-05"
+  ]
+ },
+ "154.1_CMARCARCA_C_0_0_9": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.1#3#catamarca 3/",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "154.1_COACO_C_0_0_5": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.1#4#chaco",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "154.1_COBAOBA_C_0_0_7": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.1#6#cordoba",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "154.1_CUTBUT_C_0_0_6": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.1#5#chubut",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "154.1_EE_RIOSIOS_C_0_0_10": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.1#8#entre rios",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "154.1_FOSAOSA_C_0_0_7": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.1#9#formosa",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "154.1_JYJUY_C_0_0_5": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.1#10#jujuy",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "154.1_LAMPAMPA_C_0_0_8": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.1#11#la pampa",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "154.1_LIOJAOJA_C_0_0_8": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.1#12#la rioja",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "154.1_MONESNES_C_0_0_8": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.1#14#misiones",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "154.1_MOZAOZA_C_0_0_7": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.1#13#mendoza",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "154.1_NUENUEN_C_0_0_7": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.1#15#neuquen",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "154.1_RNEGROGRO_C_0_0_9": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.1#16#rio negro",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "154.1_SALTA_C_0_0_5": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.1#17#salta",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "154.1_SA_CRUZRUZ_C_0_0_10": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.1#20#santa cruz",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "154.1_SA_FE_FE_C_0_0_8": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.1#21#santa fe",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "154.1_SIAGO_EERO_C_0_0_15": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.1#22#santiago del estero",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "154.1_SJUANUAN_C_0_0_8": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.1#18#san juan",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "154.1_SLUISUIS_C_0_0_8": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.1#19#san luis",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "154.1_TMANMAN_C_0_0_7": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.1#24#tucuman",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "mayoritaria",
+  "difieren": [
+   "2026-06"
+  ]
+ },
+ "154.1_TRA_FUEEGO_C_0_0_12": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.1#23#tierra del fuego",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "154.2_BOS_AIRRES_S_0_0_12": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.2#1#buenos aires",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "154.2_CABA_S_0_0_4": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.2#2#cdad. autonoma de buenos aires",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "154.2_CIENTESTES_S_0_0_10": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.2#7#corrientes",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "154.2_CMARCARCA_S_0_0_9": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.2#3#catamarca 3/",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "154.2_COACO_S_0_0_5": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.2#4#chaco",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "154.2_COBAOBA_S_0_0_7": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.2#6#cordoba",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "154.2_CUTBUT_S_0_0_6": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.2#5#chubut",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "mayoritaria",
+  "difieren": [
+   "2024-09",
+   "2025-09",
+   "2026-05",
+   "2026-06"
+  ]
+ },
+ "154.2_EE_RIOSIOS_S_0_0_10": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.2#8#entre rios",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "154.2_FOSAOSA_S_0_0_7": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.2#9#formosa",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "154.2_JYJUY_S_0_0_5": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.2#10#jujuy",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "154.2_LAMPAMPA_S_0_0_8": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.2#11#la pampa",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "154.2_LIOJAOJA_S_0_0_8": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.2#12#la rioja",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "154.2_MONESNES_S_0_0_8": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.2#14#misiones",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "154.2_MOZAOZA_S_0_0_7": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.2#13#mendoza",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "154.2_NUENUEN_S_0_0_7": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.2#15#neuquen",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "154.2_RNEGROGRO_S_0_0_9": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.2#16#rio negro",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "154.2_SALTA_S_0_0_5": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.2#17#salta",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "154.2_SA_CRUZRUZ_S_0_0_10": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.2#20#santa cruz",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "154.2_SA_FE_FE_S_0_0_8": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.2#21#santa fe",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "154.2_SIAGO_EERO_S_0_0_15": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.2#22#santiago del estero",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "154.2_SJUANUAN_S_0_0_8": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.2#18#san juan",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "154.2_SLUISUIS_S_0_0_8": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.2#19#san luis",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "154.2_TMANMAN_S_0_0_7": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.2#24#tucuman",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "mayoritaria",
+  "difieren": [
+   "2026-06"
+  ]
+ },
+ "154.2_TRA_FUEEGO_S_0_0_12": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.2#23#tierra del fuego",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "157.1_TLTAL_C_0_0_5": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.4#3#remuneracion promedio - con estacionalid",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "mayoritaria",
+  "difieren": [
+   "2026-03"
+  ]
+ },
+ "157.2_TLTAL_S_0_0_5": {
+  "fuente": "trabajo",
+  "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.4#4#remuneracion promedio - sin estacionalid",
+  "variante": "directa",
+  "organismo": "Secretaría de Trabajo",
+  "escala": 1,
+  "regla": "mayoritaria",
+  "difieren": [
+   "2026-01",
+   "2026-03"
+  ]
+ },
+ "161.1_DA_BANCIRO_0_0_44": {
+  "fuente": "indec",
+  "id": "cin_TT_AAAA.xls@3-35-45#Cuadro 23|t#30#derechos especiales de giro (asignacione",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "161.1_DA_BANCMOS_0_0_29": {
+  "fuente": "indec",
+  "id": "cin_TT_AAAA.xls@3-35-45#Cuadro 24|t#18#prestamos",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "161.1_DA_GOBIMOS_0_0_32": {
+  "fuente": "indec",
+  "id": "cin_TT_AAAA.xls@3-35-45#Cuadro 24|t#10#prestamos",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "161.1_DA_OTRAUDA_0_0_48": {
+  "fuente": "indec",
+  "id": "cin_TT_AAAA.xls@3-35-45#Cuadro 24|t#31#titulos de deuda",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "161.1_DA_SOCITOS_0_0_48": {
+  "fuente": "indec",
+  "id": "cin_TT_AAAA.xls@3-35-45#Cuadro 23|t#65#moneda y depositos",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "161.1_DA_SOCIUDA_0_0_45": {
+  "fuente": "indec",
+  "id": "cin_TT_AAAA.xls@3-35-45#Cuadro 24|t#38#titulos de deuda",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "mayoritaria",
+  "difieren": [
+   "2022-01",
+   "2022-04",
+   "2022-07",
+   "2022-10",
+   "2023-01",
+   "2023-04",
+   "2024-01"
+  ]
+ },
+ "161.1_DA_SOC_COM_0_0_55": {
+  "fuente": "indec",
+  "id": "cin_TT_AAAA.xls@3-35-45#Cuadro 24|t#26#creditos y anticipos comerciales",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "161.1_DA_SOC_LES_0_0_55": {
+  "fuente": "indec",
+  "id": "cin_TT_AAAA.xls@3-35-45#Cuadro 24|t#40#creditos y anticipos comerciales",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "mayoritaria",
+  "difieren": [
+   "2022-01",
+   "2022-10",
+   "2023-01",
+   "2023-04",
+   "2023-07",
+   "2023-10",
+   "2024-01"
+  ]
+ },
+ "161.1_DA_SOC_MOS_0_0_57": {
+  "fuente": "indec",
+  "id": "cin_TT_AAAA.xls@3-35-45#Cuadro 24|t#25#prestamos",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "161.1_DA_SOC_TOS_0_0_47": {
+  "fuente": "indec",
+  "id": "cin_TT_AAAA.xls@3-35-45#Cuadro 24|t#23#moneda y depositos",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "161.1_DA_SOC_UDA_0_0_50": {
+  "fuente": "indec",
+  "id": "cin_TT_AAAA.xls@3-35-45#Cuadro 24|t#24#titulos de deuda",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "161.1_TL_DEUDRAL_0_0_25": {
+  "fuente": "indec",
+  "id": "cin_TT_AAAA.xls@3-35-45#Cuadro 24|t#14#banco central",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "161.1_TL_DEUDRAL_0_0_53": {
+  "fuente": "indec",
+  "id": "cin_TT_AAAA.xls@3-35-45#Cuadro 24|t#22#sociedades captadoras de deposito, excep",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "mayoritaria",
+  "difieren": [
+   "2022-01",
+   "2022-10",
+   "2023-01",
+   "2023-04",
+   "2024-04"
+  ]
+ },
+ "161.1_TL_DEUDRAS_0_0_37": {
+  "fuente": "indec",
+  "id": "cin_TT_AAAA.xls@3-35-45#Cuadro 24|t#36#sociedades no financieras, hogares e isf",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "mayoritaria",
+  "difieren": [
+   "2022-07",
+   "2022-10",
+   "2023-01",
+   "2023-10",
+   "2024-01",
+   "2024-04"
+  ]
+ },
+ "162.3_XTALTAL_0_0_7": {
+  "fuente": "indec",
+  "id": "balanmensual.xls#FOB-CIF#2#exportaciones",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "mayoritaria",
+  "difieren": [
+   "2022-01",
+   "2022-02",
+   "2022-03",
+   "2022-05",
+   "2022-07",
+   "2022-08",
+   "2022-10",
+   "2023-03",
+   "2023-04",
+   "2023-09",
+   "2023-10",
+   "2023-12"
+  ]
+ },
+ "163.3_MTALTAL_0_0_7": {
+  "fuente": "indec",
+  "id": "balanmensual.xls#FOB-CIF#7#importaciones",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "mayoritaria",
+  "difieren": [
+   "2016-09",
+   "2022-08",
+   "2022-12",
+   "2023-11"
+  ]
+ },
+ "166.2_C_NAC_PRIV_0_0_13": {
+  "fuente": "indec",
+  "id": "sh_oferta_demanda_MM_AA.xls@3-9-47#cuadro 8|t#11#p3_s14_s15",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "166.2_C_PUBPUB_0_0_8": {
+  "fuente": "indec",
+  "id": "sh_oferta_demanda_MM_AA.xls@3-9-47#cuadro 8|t#12#p3_s13",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "166.2_DISC_ESTADICA_T_0_0_16_59": {
+  "fuente": "indec",
+  "id": "sh_oferta_demanda_MM_AA.xls@3-9-47#cuadro 8|t#17#discrepancia estadistica (4)",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "166.2_E_BIENEERV_0_0_16": {
+  "fuente": "indec",
+  "id": "sh_oferta_demanda_MM_AA.xls@3-9-47#cuadro 8|t#13#p6",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "166.2_F_BRUTAIJO_0_0_19": {
+  "fuente": "indec",
+  "id": "sh_oferta_demanda_MM_AA.xls@3-9-47#cuadro 8|t#14#p51b",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "166.2_I_BIENEERV_0_0_16": {
+  "fuente": "indec",
+  "id": "sh_oferta_demanda_MM_AA.xls@3-9-47#cuadro 8|t#7#p7",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "166.2_OBJETOS_VASOS_T_0_0_16_70": {
+  "fuente": "indec",
+  "id": "sh_oferta_demanda_MM_AA.xls@3-9-47#cuadro 8|t#16#p53",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "166.2_VEXISTEIAS_0_0_15": {
+  "fuente": "indec",
+  "id": "sh_oferta_demanda_MM_AA.xls@3-9-47#cuadro 8|t#15#p52",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "168.1_T_CAMBI500_D_0_0_17": {
+  "fuente": "bcra",
+  "id": "5",
+  "variante": "directa",
+  "desde": "2016-01",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "168.1_T_CAMBIMAE_D_0_0_15": {
+  "fuente": "bcra",
+  "id": "5",
+  "variante": "directa",
+  "desde": "2016-01",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "mayoritaria",
+  "difieren": [
+   "2018-01-02",
+   "2018-01-09",
+   "2018-01-10",
+   "2018-01-24",
+   "2018-02-06",
+   "2018-02-08",
+   "2018-02-09",
+   "2018-02-14",
+   "2018-02-26",
+   "2018-02-27",
+   "2018-03-06",
+   "2018-03-16",
+   "2018-04-27",
+   "2018-05-02",
+   "2018-05-03",
+   "2018-05-07",
+   "2018-05-08",
+   "2018-05-09",
+   "2018-05-14",
+   "2018-05-15",
+   "2018-05-16",
+   "2018-05-18",
+   "2018-06-08",
+   "2018-06-11",
+   "2018-06-13",
+   "2018-06-14",
+   "2018-06-15",
+   "2018-06-18",
+   "2018-06-22",
+   "2018-06-27",
+   "2018-06-28",
+   "2018-07-02",
+   "2018-07-03",
+   "2018-07-04",
+   "2018-07-06",
+   "2018-07-10",
+   "2018-08-02",
+   "2018-08-14",
+   "2018-08-23",
+   "2018-08-24"
+  ]
+ },
+ "174.1_AGADOS_BM_0_0_28": {
+  "fuente": "bcra",
+  "id": "1248",
+  "variante": "cierre",
+  "desde": "2016-01",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "mayoritaria",
+  "difieren": [
+   "2026-03-01"
+  ]
+ },
+ "174.1_AGADOS_DES_0_0_42": {
+  "fuente": "bcra",
+  "id": "18",
+  "variante": "cierre",
+  "desde": "2016-01",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "mayoritaria",
+  "difieren": [
+   "2025-03-01",
+   "2025-05-01",
+   "2025-08-01",
+   "2025-10-01",
+   "2025-11-01",
+   "2025-12-01",
+   "2026-01-01",
+   "2026-03-01"
+  ]
+ },
+ "174.1_AGADOS_ION_0_0_44": {
+  "fuente": "bcra",
+  "id": "67",
+  "variante": "cierre",
+  "desde": "2016-01",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "174.1_AGADOS_LES_0_0_37": {
+  "fuente": "bcra",
+  "id": "1249",
+  "variante": "cierre",
+  "desde": "2016-01",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "174.1_AGADOS_M1_0_0_28": {
+  "fuente": "bcra",
+  "id": "1232",
+  "variante": "cierre",
+  "desde": "2016-01",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "mayoritaria",
+  "difieren": [
+   "2026-03-01"
+  ]
+ },
+ "174.1_RRVAS_IDOS_0_0_36": {
+  "fuente": "bcra",
+  "id": "75",
+  "variante": "cierre",
+  "desde": "2016-01",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "mayoritaria",
+  "difieren": [
+   "2026-03-01"
+  ]
+ },
+ "174.1_T_DE_CANTO_0_0_37": {
+  "fuente": "bcra",
+  "id": "5",
+  "variante": "cierre",
+  "desde": "2016-01",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "mayoritaria",
+  "difieren": [
+   "2026-03-01"
+  ]
+ },
+ "174.1_T_DE_CATES_0_0_32": {
+  "fuente": "bcra",
+  "id": "5",
+  "variante": "cierre",
+  "desde": "2016-01",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "mayoritaria",
+  "difieren": [
+   "2026-03-01"
+  ]
+ },
+ "175.1_DR_REFE500_0_0_25": {
+  "fuente": "bcra",
+  "id": "5",
+  "variante": "directa",
+  "desde": "2016-01",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "302.3_CORREOS_COS_U_0_S_29": {
+  "fuente": "indec",
+  "id": "sh_issp_AAAA.xls#13#1#correo postal (1)",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "302.3_CORREOS_ENS_U_0_S_33": {
+  "fuente": "indec",
+  "id": "sh_issp_AAAA.xls#13#3#envios monetarios",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "302.3_CORREOS_TES_U_0_S_28": {
+  "fuente": "indec",
+  "id": "sh_issp_AAAA.xls#13#2#telegraficos",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "302.3_ELEC_GAS_A_M3_0_S_30": {
+  "fuente": "indec",
+  "id": "sh_issp_AAAA.xls#7#1#agua de red (1)",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "302.3_ELEC_GAS_A_M3_0_S_33": {
+  "fuente": "indec",
+  "id": "sh_issp_AAAA.xls#6#1#gas natural",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "mayoritaria",
+  "difieren": [
+   "2026-06"
+  ]
+ },
+ "302.3_PEAJES_ACCA_U_0_S_20": {
+  "fuente": "indec",
+  "id": "sh_issp_AAAA.xls#12.2#7#peajes en accesos a cordoba",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "302.3_PEAJES_ACCA_U_0_S_21": {
+  "fuente": "indec",
+  "id": "sh_issp_AAAA.xls#12.2#6#peajes en accesos a la caba",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "302.3_PEAJES_ACCEQS_0_S_24": {
+  "fuente": "indec",
+  "id": "sh_issp_AAAA.xls#12.1#6#peajes en accesos a cordoba",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "302.3_PEAJES_ACCEQS_0_S_25": {
+  "fuente": "indec",
+  "id": "sh_issp_AAAA.xls#12.1#5#peajes en accesos a la caba",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "302.3_PEAJES_AUTA_U_0_S_24": {
+  "fuente": "indec",
+  "id": "sh_issp_AAAA.xls#12.2#8#peajes en autopistas de la caba",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "302.3_PEAJES_AUTEQS_0_S_28": {
+  "fuente": "indec",
+  "id": "sh_issp_AAAA.xls#12.1#7#peajes en autopistas de la caba",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "302.3_PEAJES_RUTA_U_0_S_18": {
+  "fuente": "indec",
+  "id": "sh_issp_AAAA.xls#12.2#3#peajes en rutas provinciales de buenos a",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "302.3_PEAJES_RUTA_U_2_0_S_18": {
+  "fuente": "indec",
+  "id": "sh_issp_AAAA.xls#12.2#4#peajes en rutas provinciales cordoba (3)",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "302.3_PEAJES_RUTC_U_0_S_18": {
+  "fuente": "indec",
+  "id": "sh_issp_AAAA.xls#12.2#2#peajes en rutas nacionales (1)",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "302.3_PEAJES_RUTEQS_0_S_22": {
+  "fuente": "indec",
+  "id": "sh_issp_AAAA.xls#12.1#2#peajes en rutas provinciales de buenos a",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "302.3_PEAJES_RUTEQS_0_S_27": {
+  "fuente": "indec",
+  "id": "sh_issp_AAAA.xls#12.1#3#peajes en rutas provinciales cordoba (3)",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "302.3_PEAJES_RUTEQS_0_S_29": {
+  "fuente": "indec",
+  "id": "sh_issp_AAAA.xls#12.1#1#peajes en rutas nacionales (1)",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "302.3_PEAJES_RUTEQS_II_0_S_29": {
+  "fuente": "indec",
+  "id": "sh_issp_AAAA.xls#12.1#4#peajes en rutas provinciales santa fe (4",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "302.3_PEAJES_RUTE_U_0_S_20": {
+  "fuente": "indec",
+  "id": "sh_issp_AAAA.xls#12.2#5#peajes en rutas provinciales santa fe (4",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "302.3_RESIDUOS_R_TN_0_S_39": {
+  "fuente": "indec",
+  "id": "sh_issp_AAAA.xls#8#1#residuos solidos ingresados (1)",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "302.3_SERV_TELEFS_U_0_S_32": {
+  "fuente": "indec",
+  "id": "sh_issp_AAAA.xls#14.1#2#llamadas",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "302.3_SERV_TELEFS_U_0_S_33": {
+  "fuente": "indec",
+  "id": "sh_issp_AAAA.xls#14.2#2#llamadas",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "302.3_SERV_TELEFS_U_0_S_38": {
+  "fuente": "indec",
+  "id": "sh_issp_AAAA.xls#14.1#1#lineas activas",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "302.3_SERV_TELEFS_U_0_S_39": {
+  "fuente": "indec",
+  "id": "sh_issp_AAAA.xls#14.2#1#lineas activas",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "mayoritaria",
+  "difieren": [
+   "2026-06"
+  ]
+ },
+ "302.3_SERV_TELEFS_U_0_S_40": {
+  "fuente": "indec",
+  "id": "sh_issp_AAAA.xls#14.2#7#mensajes cortos (sms)",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "302.3_SERV_TELEFS_U_0_S_41": {
+  "fuente": "indec",
+  "id": "sh_issp_AAAA.xls#14.1#3#trafico de minutos",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "302.3_SERV_TELEFS_U_0_S_42": {
+  "fuente": "indec",
+  "id": "sh_issp_AAAA.xls#14.1#4#urbanos",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "302.3_SERV_TELEFS_U_0_S_43": {
+  "fuente": "indec",
+  "id": "sh_issp_AAAA.xls#14.2#4#urbanos",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "302.3_SERV_TELEFS_U_0_S_48": {
+  "fuente": "indec",
+  "id": "sh_issp_AAAA.xls#14.1#5#interurbanos",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "302.3_SERV_TELEFS_U_0_S_49": {
+  "fuente": "indec",
+  "id": "sh_issp_AAAA.xls#14.2#5#interurbanos",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "302.3_SERV_TELEFS_U_2_0_S_41": {
+  "fuente": "indec",
+  "id": "sh_issp_AAAA.xls#14.1#6#internacionales",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "302.3_SERV_TELEFS_U_2_0_S_42": {
+  "fuente": "indec",
+  "id": "sh_issp_AAAA.xls#14.2#3#minutos",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "302.3_SERV_TELEFTES_0_S_40": {
+  "fuente": "indec",
+  "id": "sh_issp_AAAA.xls#14.2#8#datos de accesos de bam",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "302.3_SERV_TETLEFS_CU_II_0_S_42": {
+  "fuente": "indec",
+  "id": "sh_issp_AAAA.xls#14.2#6#internacionales",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "302.3_S_DESEST_CTAL_0_S_22": {
+  "fuente": "indec",
+  "id": "sh_issp_AAAA.xls#3#7#servicios de correo",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "302.3_S_DESEST_EGUA_0_S_22": {
+  "fuente": "indec",
+  "id": "sh_issp_AAAA.xls#3#2#electricidad, gas y agua",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "mayoritaria",
+  "difieren": [
+   "2025-07"
+  ]
+ },
+ "302.3_S_DESEST_NRAL_0_S_19": {
+  "fuente": "indec",
+  "id": "sh_issp_AAAA.xls#1#3#indice serie desestacionalizada",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "302.3_S_DESEST_RUOS_0_S_29": {
+  "fuente": "indec",
+  "id": "sh_issp_AAAA.xls#3#3#recoleccion de residuos",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "mayoritaria",
+  "difieren": [
+   "2025-09"
+  ]
+ },
+ "302.3_S_DESEST_TLEF_0_S_14": {
+  "fuente": "indec",
+  "id": "sh_issp_AAAA.xls#3#8#telefonia",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "302.3_S_ORIGINALGUA_0_S_24": {
+  "fuente": "indec",
+  "id": "sh_issp_AAAA.xls#2#2#electricidad, gas y agua",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "302.3_S_ORIGINALJES_0_S_17": {
+  "fuente": "indec",
+  "id": "sh_issp_AAAA.xls#2#6#peajes",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "302.3_S_ORIGINALLEF_0_S_16": {
+  "fuente": "indec",
+  "id": "sh_issp_AAAA.xls#3#8#telefonia",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "302.3_S_ORIGINALRAL_0_S_21": {
+  "fuente": "indec",
+  "id": "sh_issp_AAAA.xls#1#1#indice serie original",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "302.3_S_ORIGINALRGA_0_S_23": {
+  "fuente": "indec",
+  "id": "sh_issp_AAAA.xls#2#5#transporte de carga",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "302.3_S_ORIGINALSAJ_0_S_23": {
+  "fuente": "indec",
+  "id": "sh_issp_AAAA.xls#2#4#transporte de pasajeros",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "302.3_S_ORIGINALTAL_0_S_24": {
+  "fuente": "indec",
+  "id": "sh_issp_AAAA.xls#2#7#servicios de correo",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "302.3_TRANSP_CAR_KM_0_S_36": {
+  "fuente": "indec",
+  "id": "sh_issp_AAAA.xls#10#1#carga transportada",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "302.3_TRANSP_CAR_TN_0_S_44": {
+  "fuente": "indec",
+  "id": "sh_issp_AAAA.xls#11#1#total",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "302.3_TRANSP_CAR_TN_0_S_47": {
+  "fuente": "indec",
+  "id": "sh_issp_AAAA.xls#11#2#cabotaje",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "302.3_TRANSP_CAR_TN_2_0_S_44": {
+  "fuente": "indec",
+  "id": "sh_issp_AAAA.xls#11#3#internacional",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "302.3_TRANSP_PASSAJ_0_S_29": {
+  "fuente": "indec",
+  "id": "sh_issp_AAAA.xls#9#1#total",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "302.3_TRANSP_PASSAJ_0_S_38": {
+  "fuente": "indec",
+  "id": "sh_issp_AAAA.xls#9#3#subterraneos y premetro (2)",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "302.3_TRANSP_PASSAJ_0_S_43": {
+  "fuente": "indec",
+  "id": "sh_issp_AAAA.xls#9#2#transporte de pasajeros",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "302.3_TRANSP_PASSAJ_0_S_45": {
+  "fuente": "indec",
+  "id": "sh_issp_AAAA.xls#9#5#servicio publico automotor urbano (4)",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "302.3_TRANSP_PASSAJ_0_S_49": {
+  "fuente": "indec",
+  "id": "sh_issp_AAAA.xls#9#4#servicio ferroviario interurbano (3)",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "302.3_TRANSP_PASSAJ_0_S_51": {
+  "fuente": "indec",
+  "id": "sh_issp_AAAA.xls#9#7#servicio regular de aeronavegacion inter",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "302.3_TRANSP_PASSAJ_0_S_54": {
+  "fuente": "indec",
+  "id": "sh_issp_AAAA.xls#9#6#servicio regular de aeronavegacion cabot",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "303.1_TASA_ASALATAL_0_T_36": {
+  "fuente": "indec",
+  "id": "sociedad/cuadros_tasas_indicadores_eph_MM_AA.xls@4-31-58#Cuadro 1.5 |t#27#asalariado",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 0.01,
+  "regla": "estricta"
+ },
+ "31.3_UCP_2004_M_20": {
+  "fuente": "indec",
+  "id": "sh_capacidad_MM_AA.xls@3-6-15#UCI - NG y bloques#9#productos de caucho y plastico",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "31.3_UEI_2004_M_22": {
+  "fuente": "indec",
+  "id": "sh_capacidad_MM_AA.xls@3-6-15#UCI - NG y bloques#6#edicion e impresion",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "31.3_UIMB_2004_M_33": {
+  "fuente": "indec",
+  "id": "sh_capacidad_MM_AA.xls@3-6-15#UCI - NG y bloques#11#industrias metalicas basicas",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "31.3_UMNIA_2004_M_42": {
+  "fuente": "indec",
+  "id": "sh_capacidad_MM_AA.xls@3-6-15#UCI - NG y bloques#13#metalmecanica excluida industria automot",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "mayoritaria",
+  "difieren": [
+   "2025-11",
+   "2025-12"
+  ]
+ },
+ "31.3_UMNM_2004_M_27": {
+  "fuente": "indec",
+  "id": "sh_capacidad_MM_AA.xls@3-6-15#UCI - NG y bloques#10#productos minerales no metalicos",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "31.3_UNG_2004_M_18": {
+  "fuente": "indec",
+  "id": "sh_capacidad_MM_AA.xls@3-6-15#UCI - NG y bloques#1#nivel general",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "31.3_UPAB_2004_M_35": {
+  "fuente": "indec",
+  "id": "sh_capacidad_MM_AA.xls@3-6-15#UCI - NG y bloques#2#productos alimenticios y bebidas",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "31.3_UPC_2004_M_17": {
+  "fuente": "indec",
+  "id": "sh_capacidad_MM_AA.xls@3-6-15#UCI - NG y bloques#5#papel y carton",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "31.3_UPT_2004_M_21": {
+  "fuente": "indec",
+  "id": "sh_capacidad_MM_AA.xls@3-6-15#UCI - NG y bloques#3#productos del tabaco",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "31.3_UPT_2004_M_23": {
+  "fuente": "indec",
+  "id": "sh_capacidad_MM_AA.xls@3-6-15#UCI - NG y bloques#4#productos textiles",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "31.3_URP_2004_M_24": {
+  "fuente": "indec",
+  "id": "sh_capacidad_MM_AA.xls@3-6-15#UCI - NG y bloques#7#refinacion del petroleo",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "31.3_USPQ_2004_M_34": {
+  "fuente": "indec",
+  "id": "sh_capacidad_MM_AA.xls@3-6-15#UCI - NG y bloques#8#sustancias y productos quimicos",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "31.3_UV_2004_M_25": {
+  "fuente": "indec",
+  "id": "sh_capacidad_MM_AA.xls@3-6-15#UCI - NG y bloques#12#industria automotriz",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "331.1_COMPRAS_NENAL__39": {
+  "fuente": "bcra",
+  "id": "48",
+  "variante": "suma",
+  "desde": "2016-01",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "331.1_COMPRAS_NEROS__40": {
+  "fuente": "bcra",
+  "id": "47",
+  "variante": "suma",
+  "desde": "2016-01",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "331.1_OPERACIONEEFI_M_MONE_0_20_18": {
+  "fuente": "bcra",
+  "id": "58",
+  "variante": "suma",
+  "desde": "2016-01",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "331.1_OTRAS_OPERDES__39": {
+  "fuente": "bcra",
+  "id": "50",
+  "variante": "suma",
+  "desde": "2016-01",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "331.1_OTRAS_OPERIOS__58": {
+  "fuente": "bcra",
+  "id": "49",
+  "variante": "suma",
+  "desde": "2016-01",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "331.1_OTRAS_OPERSTO__24": {
+  "fuente": "bcra",
+  "id": "51",
+  "variante": "suma",
+  "desde": "2016-01",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "331.1_OTROSROS__13": {
+  "fuente": "bcra",
+  "id": "59",
+  "variante": "suma",
+  "desde": "2016-01",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "331.1_PASES_REDELIQ_M_MONE_0_24_24": {
+  "fuente": "bcra",
+  "id": "53",
+  "variante": "suma",
+  "desde": "2016-01",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "331.1_PASES_REDESES__41": {
+  "fuente": "bcra",
+  "id": "52",
+  "variante": "suma",
+  "desde": "2016-01",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "331.1_PASES_REDETES__16": {
+  "fuente": "bcra",
+  "id": "55",
+  "variante": "suma",
+  "desde": "2016-01",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "331.1_PASES_REDETOS__51": {
+  "fuente": "bcra",
+  "id": "54",
+  "variante": "suma",
+  "desde": "2016-01",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "331.1_SALDO_BASERIA__15": {
+  "fuente": "bcra",
+  "id": "1248",
+  "variante": "cierre",
+  "desde": "2016-01",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "mayoritaria",
+  "difieren": [
+   "2022-04-01",
+   "2022-06-01",
+   "2022-08-01",
+   "2024-04-01"
+  ]
+ },
+ "331.1_TITULOS_DECRA__20": {
+  "fuente": "bcra",
+  "id": "56",
+  "variante": "suma",
+  "desde": "2016-01",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "331.1_TOTAL_VARIION__27": {
+  "fuente": "bcra",
+  "id": "46",
+  "variante": "suma",
+  "desde": "2016-01",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "331.2_COMPRAS_NENAL__39": {
+  "fuente": "bcra",
+  "id": "48",
+  "variante": "directa",
+  "desde": "2016-01",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "331.2_COMPRAS_NEROS__40": {
+  "fuente": "bcra",
+  "id": "47",
+  "variante": "directa",
+  "desde": "2016-01",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "331.2_OPERACIONEEFI_D_MONE_0_20_54": {
+  "fuente": "bcra",
+  "id": "58",
+  "variante": "directa",
+  "desde": "2016-01",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "331.2_OTRAS_OPERDES__39": {
+  "fuente": "bcra",
+  "id": "50",
+  "variante": "directa",
+  "desde": "2016-01",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "331.2_OTRAS_OPERIOS__58": {
+  "fuente": "bcra",
+  "id": "49",
+  "variante": "directa",
+  "desde": "2016-01",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "331.2_OTRAS_OPERSTO__24": {
+  "fuente": "bcra",
+  "id": "51",
+  "variante": "directa",
+  "desde": "2016-01",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "mayoritaria",
+  "difieren": [
+   "2026-03-27",
+   "2026-04-14"
+  ]
+ },
+ "331.2_OTROSROS__13": {
+  "fuente": "bcra",
+  "id": "59",
+  "variante": "directa",
+  "desde": "2016-01",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "331.2_PASES_REDELIQ_D_MONE_0_24_19": {
+  "fuente": "bcra",
+  "id": "53",
+  "variante": "directa",
+  "desde": "2016-01",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "mayoritaria",
+  "difieren": [
+   "2018-06-07",
+   "2018-06-13",
+   "2018-06-14",
+   "2020-06-25",
+   "2023-12-14"
+  ]
+ },
+ "331.2_PASES_REDESES__41": {
+  "fuente": "bcra",
+  "id": "52",
+  "variante": "directa",
+  "desde": "2016-01",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "331.2_PASES_REDETES__16": {
+  "fuente": "bcra",
+  "id": "55",
+  "variante": "directa",
+  "desde": "2016-01",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "331.2_PASES_REDETOS__51": {
+  "fuente": "bcra",
+  "id": "54",
+  "variante": "directa",
+  "desde": "2016-01",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "331.2_SALDO_BASERIA__15": {
+  "fuente": "bcra",
+  "id": "71",
+  "variante": "directa",
+  "desde": "2016-01",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "331.2_TITULOS_DECRA__20": {
+  "fuente": "bcra",
+  "id": "56",
+  "variante": "directa",
+  "desde": "2016-01",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "331.2_TOTAL_VARIION__27": {
+  "fuente": "bcra",
+  "id": "46",
+  "variante": "directa",
+  "desde": "2016-01",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "334.2_SIST_FINANCTE__54": {
+  "fuente": "bcra",
+  "id": "1025",
+  "variante": "cierre",
+  "desde": "2016-01",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "364.3_CAMUZZI_GASUR__19": {
+  "fuente": "bcraplanilla",
+  "id": "https://www.enargas.gob.ar/secciones/transporte-y-distribucion/datos-estadisticos/GETD/GETD.xlsx#AreaLicencia#10#sur",
+  "variante": "directa",
+  "organismo": "ENARGAS",
+  "escala": 0.001,
+  "regla": "estricta"
+ },
+ "364.3_DISTRIB._GGAS__26": {
+  "fuente": "bcraplanilla",
+  "id": "https://www.enargas.gob.ar/secciones/transporte-y-distribucion/datos-estadisticos/GETD/GETD.xlsx#AreaLicencia#3#cuyana",
+  "variante": "directa",
+  "organismo": "ENARGAS",
+  "escala": 0.001,
+  "regla": "mayoritaria",
+  "difieren": [
+   "2026-03",
+   "2026-06"
+  ]
+ },
+ "364.3_DISTRIB._GGAS__30": {
+  "fuente": "bcraplanilla",
+  "id": "https://www.enargas.gob.ar/secciones/transporte-y-distribucion/datos-estadisticos/GETD/GETD.xlsx#AreaLicencia#2#centro",
+  "variante": "directa",
+  "organismo": "ENARGAS",
+  "escala": 0.001,
+  "regla": "mayoritaria",
+  "difieren": [
+   "2026-05",
+   "2026-06"
+  ]
+ },
+ "364.3_ENTES_OFICLES__15": {
+  "fuente": "bcraplanilla",
+  "id": "https://www.enargas.gob.ar/secciones/transporte-y-distribucion/datos-estadisticos/GED/GED.xlsx#STU#4#entes oficiales",
+  "variante": "directa",
+  "organismo": "ENARGAS",
+  "escala": 0.001,
+  "regla": "mayoritaria",
+  "difieren": [
+   "2026-02",
+   "2026-03",
+   "2026-04"
+  ]
+ },
+ "364.3_GASNEANEA__6": {
+  "fuente": "bcraplanilla",
+  "id": "https://www.enargas.gob.ar/secciones/transporte-y-distribucion/datos-estadisticos/GETD/GETD.xlsx#AreaLicencia#4#gasnea",
+  "variante": "directa",
+  "organismo": "ENARGAS",
+  "escala": 0.001,
+  "regla": "mayoritaria",
+  "difieren": [
+   "2026-04"
+  ]
+ },
+ "364.3_GASNORNOR__6": {
+  "fuente": "bcraplanilla",
+  "id": "https://www.enargas.gob.ar/secciones/transporte-y-distribucion/datos-estadisticos/GETD/GETD.xlsx#AreaLicencia#7#noroeste",
+  "variante": "directa",
+  "organismo": "ENARGAS",
+  "escala": 0.001,
+  "regla": "estricta"
+ },
+ "364.3_GNCGNC__3": {
+  "fuente": "bcraplanilla",
+  "id": "https://www.enargas.gob.ar/secciones/transporte-y-distribucion/datos-estadisticos/GETD/GETD.xlsx#TipoUsuario#7#gnc",
+  "variante": "directa",
+  "organismo": "ENARGAS",
+  "escala": 0.001,
+  "regla": "mayoritaria",
+  "difieren": [
+   "2026-05"
+  ]
+ },
+ "364.3_LITORAL_GAGAS__11": {
+  "fuente": "bcraplanilla",
+  "id": "https://www.enargas.gob.ar/secciones/transporte-y-distribucion/datos-estadisticos/GETD/GETD.xlsx#AreaLicencia#5#litoral",
+  "variante": "directa",
+  "organismo": "ENARGAS",
+  "escala": 0.001,
+  "regla": "mayoritaria",
+  "difieren": [
+   "2026-06"
+  ]
+ },
+ "364.3_METROGASGAS__8": {
+  "fuente": "bcraplanilla",
+  "id": "https://www.enargas.gob.ar/secciones/transporte-y-distribucion/datos-estadisticos/GETD/GETD.xlsx#AreaLicencia#6#metrogas",
+  "variante": "directa",
+  "organismo": "ENARGAS",
+  "escala": 0.001,
+  "regla": "mayoritaria",
+  "difieren": [
+   "2026-05"
+  ]
+ },
+ "364.3_PRODUCCIoNRAL__25": {
+  "fuente": "indec",
+  "id": "serie_ipi_minero.xlsx#Cuadro 6#3#06.200",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "364.3_REDENGASGAS__8": {
+  "fuente": "bcraplanilla",
+  "id": "https://www.enargas.gob.ar/secciones/transporte-y-distribucion/datos-estadisticos/GETD/GETD.xlsx#AreaLicencia#9#parana",
+  "variante": "directa",
+  "organismo": "ENARGAS",
+  "escala": 0.001,
+  "regla": "estricta"
+ },
+ "364.3_TOTALTAL__5": {
+  "fuente": "bcraplanilla",
+  "id": "https://www.enargas.gob.ar/secciones/transporte-y-distribucion/datos-estadisticos/GETD/GETD.xlsx#AreaLicencia#12#total general",
+  "variante": "directa",
+  "organismo": "ENARGAS",
+  "escala": 0.001,
+  "regla": "mayoritaria",
+  "difieren": [
+   "2007-11",
+   "2007-12",
+   "2026-03",
+   "2026-06"
+  ]
+ },
+ "430.1_MEDIANA_IPT_1_M_0_0_31_2": {
+  "fuente": "bcraplanilla",
+  "id": "https://www.bcra.gob.ar/archivos/Pdfs/PublicacionesEstadisticas/informes/relevamiento-expectativas-mercado-historico.xlsx#Base de Datos Completa|rem#Tipo de cambio nominal#$/USD#h1",
+  "variante": "directa",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "430.1_MEDIANA_IPT_2_M_0_0_31_11": {
+  "fuente": "bcraplanilla",
+  "id": "https://www.bcra.gob.ar/archivos/Pdfs/PublicacionesEstadisticas/informes/relevamiento-expectativas-mercado-historico.xlsx#Base de Datos Completa|rem#Tipo de cambio nominal#$/USD#h2",
+  "variante": "directa",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "430.1_MEDIANA_IPT_3_M_0_0_31_45": {
+  "fuente": "bcraplanilla",
+  "id": "https://www.bcra.gob.ar/archivos/Pdfs/PublicacionesEstadisticas/informes/relevamiento-expectativas-mercado-historico.xlsx#Base de Datos Completa|rem#Tipo de cambio nominal#$/USD#h3",
+  "variante": "directa",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "430.1_MEDIANA_IPT_4_M_0_0_31_45": {
+  "fuente": "bcraplanilla",
+  "id": "https://www.bcra.gob.ar/archivos/Pdfs/PublicacionesEstadisticas/informes/relevamiento-expectativas-mercado-historico.xlsx#Base de Datos Completa|rem#Tipo de cambio nominal#$/USD#h4",
+  "variante": "directa",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "430.1_MEDIANA_IPT_5_M_0_0_31_0": {
+  "fuente": "bcraplanilla",
+  "id": "https://www.bcra.gob.ar/archivos/Pdfs/PublicacionesEstadisticas/informes/relevamiento-expectativas-mercado-historico.xlsx#Base de Datos Completa|rem#Tipo de cambio nominal#$/USD#h5",
+  "variante": "directa",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "430.1_MEDIANA_IPT_6_M_0_0_31_46": {
+  "fuente": "bcraplanilla",
+  "id": "https://www.bcra.gob.ar/archivos/Pdfs/PublicacionesEstadisticas/informes/relevamiento-expectativas-mercado-historico.xlsx#Base de Datos Completa|rem#Tipo de cambio nominal#$/USD#h6",
+  "variante": "directa",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "430.1_MEDIANA_IP_12_M_0_0_27_96": {
+  "fuente": "bcra",
+  "id": "29",
+  "variante": "cierre",
+  "desde": "2016-01",
+  "organismo": "BCRA",
+  "escala": 0.01,
+  "regla": "estricta"
+ },
+ "430.1_REM_EXPO_ML_T_M_0_0_18_19": {
+  "fuente": "bcraplanilla",
+  "id": "https://www.bcra.gob.ar/archivos/Pdfs/PublicacionesEstadisticas/informes/relevamiento-expectativas-mercado-historico.xlsx#Base de Datos Completa|rem#Exportaciones#millones de USD#h0",
+  "variante": "directa",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "mayoritaria",
+  "difieren": [
+   "2021-06-01"
+  ]
+ },
+ "430.1_REM_EXPO_MT_1_M_0_0_20_82": {
+  "fuente": "bcraplanilla",
+  "id": "https://www.bcra.gob.ar/archivos/Pdfs/PublicacionesEstadisticas/informes/relevamiento-expectativas-mercado-historico.xlsx#Base de Datos Completa|rem#Exportaciones#millones de USD#h1",
+  "variante": "directa",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "mayoritaria",
+  "difieren": [
+   "2021-05-01",
+   "2021-06-01",
+   "2023-05-01"
+  ]
+ },
+ "430.1_REM_EXPO_MT_2_M_0_0_20_60": {
+  "fuente": "bcraplanilla",
+  "id": "https://www.bcra.gob.ar/archivos/Pdfs/PublicacionesEstadisticas/informes/relevamiento-expectativas-mercado-historico.xlsx#Base de Datos Completa|rem#Exportaciones#millones de USD#h2",
+  "variante": "directa",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "mayoritaria",
+  "difieren": [
+   "2021-05-01",
+   "2021-06-01",
+   "2023-05-01"
+  ]
+ },
+ "430.1_REM_EXPO_MT_3_M_0_0_20_15": {
+  "fuente": "bcraplanilla",
+  "id": "https://www.bcra.gob.ar/archivos/Pdfs/PublicacionesEstadisticas/informes/relevamiento-expectativas-mercado-historico.xlsx#Base de Datos Completa|rem#Exportaciones#millones de USD#h3",
+  "variante": "directa",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "mayoritaria",
+  "difieren": [
+   "2021-05-01",
+   "2021-06-01"
+  ]
+ },
+ "430.1_REM_EXPO_MT_4_M_0_0_20_80": {
+  "fuente": "bcraplanilla",
+  "id": "https://www.bcra.gob.ar/archivos/Pdfs/PublicacionesEstadisticas/informes/relevamiento-expectativas-mercado-historico.xlsx#Base de Datos Completa|rem#Exportaciones#millones de USD#h4",
+  "variante": "directa",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "mayoritaria",
+  "difieren": [
+   "2021-05-01",
+   "2021-06-01"
+  ]
+ },
+ "430.1_REM_EXPO_MT_5_M_0_0_20_15": {
+  "fuente": "bcraplanilla",
+  "id": "https://www.bcra.gob.ar/archivos/Pdfs/PublicacionesEstadisticas/informes/relevamiento-expectativas-mercado-historico.xlsx#Base de Datos Completa|rem#Exportaciones#millones de USD#h5",
+  "variante": "directa",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "mayoritaria",
+  "difieren": [
+   "2021-06-01",
+   "2023-05-01"
+  ]
+ },
+ "430.1_REM_EXPO_MT_6_M_0_0_20_84": {
+  "fuente": "bcraplanilla",
+  "id": "https://www.bcra.gob.ar/archivos/Pdfs/PublicacionesEstadisticas/informes/relevamiento-expectativas-mercado-historico.xlsx#Base de Datos Completa|rem#Exportaciones#millones de USD#h6",
+  "variante": "directa",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "mayoritaria",
+  "difieren": [
+   "2021-05-01",
+   "2021-06-01",
+   "2023-05-01"
+  ]
+ },
+ "430.1_REM_IMPO_ML_T_M_0_0_18_29": {
+  "fuente": "bcraplanilla",
+  "id": "https://www.bcra.gob.ar/archivos/Pdfs/PublicacionesEstadisticas/informes/relevamiento-expectativas-mercado-historico.xlsx#Base de Datos Completa|rem#Importaciones#millones de USD#h0",
+  "variante": "directa",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "mayoritaria",
+  "difieren": [
+   "2021-05-01",
+   "2021-06-01",
+   "2023-05-01"
+  ]
+ },
+ "430.1_REM_IMPO_MT_1_M_0_0_20_81": {
+  "fuente": "bcraplanilla",
+  "id": "https://www.bcra.gob.ar/archivos/Pdfs/PublicacionesEstadisticas/informes/relevamiento-expectativas-mercado-historico.xlsx#Base de Datos Completa|rem#Importaciones#millones de USD#h1",
+  "variante": "directa",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "mayoritaria",
+  "difieren": [
+   "2021-05-01",
+   "2021-06-01",
+   "2023-05-01"
+  ]
+ },
+ "430.1_REM_IMPO_MT_2_M_0_0_20_64": {
+  "fuente": "bcraplanilla",
+  "id": "https://www.bcra.gob.ar/archivos/Pdfs/PublicacionesEstadisticas/informes/relevamiento-expectativas-mercado-historico.xlsx#Base de Datos Completa|rem#Importaciones#millones de USD#h2",
+  "variante": "directa",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "mayoritaria",
+  "difieren": [
+   "2021-06-01",
+   "2023-05-01"
+  ]
+ },
+ "430.1_REM_IMPO_MT_3_M_0_0_20_59": {
+  "fuente": "bcraplanilla",
+  "id": "https://www.bcra.gob.ar/archivos/Pdfs/PublicacionesEstadisticas/informes/relevamiento-expectativas-mercado-historico.xlsx#Base de Datos Completa|rem#Importaciones#millones de USD#h3",
+  "variante": "directa",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "mayoritaria",
+  "difieren": [
+   "2021-05-01",
+   "2021-06-01"
+  ]
+ },
+ "430.1_REM_IMPO_MT_4_M_0_0_20_55": {
+  "fuente": "bcraplanilla",
+  "id": "https://www.bcra.gob.ar/archivos/Pdfs/PublicacionesEstadisticas/informes/relevamiento-expectativas-mercado-historico.xlsx#Base de Datos Completa|rem#Importaciones#millones de USD#h4",
+  "variante": "directa",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "mayoritaria",
+  "difieren": [
+   "2021-05-01",
+   "2021-06-01",
+   "2023-05-01"
+  ]
+ },
+ "430.1_REM_IMPO_MT_5_M_0_0_20_56": {
+  "fuente": "bcraplanilla",
+  "id": "https://www.bcra.gob.ar/archivos/Pdfs/PublicacionesEstadisticas/informes/relevamiento-expectativas-mercado-historico.xlsx#Base de Datos Completa|rem#Importaciones#millones de USD#h5",
+  "variante": "directa",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "mayoritaria",
+  "difieren": [
+   "2021-05-01",
+   "2021-06-01",
+   "2023-05-01"
+  ]
+ },
+ "430.1_REM_IMPO_MT_6_M_0_0_20_84": {
+  "fuente": "bcraplanilla",
+  "id": "https://www.bcra.gob.ar/archivos/Pdfs/PublicacionesEstadisticas/informes/relevamiento-expectativas-mercado-historico.xlsx#Base de Datos Completa|rem#Importaciones#millones de USD#h6",
+  "variante": "directa",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "mayoritaria",
+  "difieren": [
+   "2021-05-01",
+   "2021-06-01",
+   "2023-05-01"
+  ]
+ },
+ "430.1_REM_IPC_NAL_T_M_0_0_25_28": {
+  "fuente": "bcraplanilla",
+  "id": "https://www.bcra.gob.ar/archivos/Pdfs/PublicacionesEstadisticas/informes/relevamiento-expectativas-mercado-historico.xlsx#Base de Datos Completa|rem#Precios minoristas (IPC nivel general; INDEC)#var. % mensual#h0",
+  "variante": "directa",
+  "organismo": "BCRA",
+  "escala": 0.01,
+  "regla": "mayoritaria",
+  "difieren": [
+   "2021-01-01",
+   "2021-05-01",
+   "2022-03-01",
+   "2024-08-01",
+   "2024-09-01",
+   "2025-03-01",
+   "2025-04-01",
+   "2025-05-01"
+  ]
+ },
+ "444.1_CANASTA_batotGBA_0_0_26_47": {
+  "fuente": "indec",
+  "id": "sociedad/serie_cba_cbt.xls#CBA-CBT#3#canasta basica total",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "452.1_ESPECTADORABA_0_0_17_84": {
+  "fuente": "indec",
+  "id": "sh_compras_MM_AA.xls@3-1-36#CuadroWEB_6#6#cantidad de espectadores",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "452.1_ESPECTADORABA_0_0_22_72": {
+  "fuente": "indec",
+  "id": "sh_compras_MM_AA.xls@3-1-36#CuadroWEB_6#7#espectadores por sala",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "452.1_SALAS_CABAABA_0_0_10_33": {
+  "fuente": "indec",
+  "id": "sh_compras_MM_AA.xls@3-1-36#CuadroWEB_6#5#ciudad autonoma de buenos aires",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "452.2_ESPECTADORGBA_0_0_16_17": {
+  "fuente": "indec",
+  "id": "sh_compras_MM_AA.xls@3-1-36#CuadroWEB_6#10#cantidad de espectadores",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "mayoritaria",
+  "difieren": [
+   "2017-08",
+   "2018-02"
+  ]
+ },
+ "452.2_ESPECTADORGBA_0_0_21_4": {
+  "fuente": "indec",
+  "id": "sh_compras_MM_AA.xls@3-1-36#CuadroWEB_6#11#espectadores por sala",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "mayoritaria",
+  "difieren": [
+   "2017-08",
+   "2018-02"
+  ]
+ },
+ "452.2_SALAS_GBAGBA_0_0_9_11": {
+  "fuente": "indec",
+  "id": "sh_compras_MM_AA.xls@3-1-36#CuadroWEB_6#9#24 partidos del gran buenos aires",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "mayoritaria",
+  "difieren": [
+   "2019-04"
+  ]
+ },
+ "455.1_ALIMENTOS_RIA_0_M_30_74": {
+  "fuente": "indec",
+  "id": "serie_supermercados.xlsx#Cuadro 5.#8#alimentos preparados y rotiseria",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "455.1_ALMACENCEN_0_M_7_95": {
+  "fuente": "indec",
+  "id": "serie_supermercados.xlsx#Cuadro 5.#3#almacen",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "455.1_ARTICULOS_RIA_0_M_29_41": {
+  "fuente": "indec",
+  "id": "serie_supermercados.xlsx#Cuadro 5.#9#articulos de limpieza y perfumeria",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "455.1_BEBIDASDAS_0_M_7_9": {
+  "fuente": "indec",
+  "id": "serie_supermercados.xlsx#Cuadro 5.#2#bebidas",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "455.1_CANALES_ONINE_0_M_15_84": {
+  "fuente": "indec",
+  "id": "serie_supermercados.xlsx#Cuadro 4.#4#canales online",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "455.1_CARNESNES_0_M_6_38": {
+  "fuente": "indec",
+  "id": "serie_supermercados.xlsx#Cuadro 5.#6#carnes",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "455.1_EFECTIVOIVO_0_M_8_15": {
+  "fuente": "indec",
+  "id": "serie_supermercados.xlsx#Cuadro 4.#6#medio de pago",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "455.1_ELECTRONICGAR_0_M_28_99": {
+  "fuente": "indec",
+  "id": "serie_supermercados.xlsx#Cuadro 5.#11#electronicos y articulos para el hogar",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "455.1_INDUMENTARGAR_0_M_35_24": {
+  "fuente": "indec",
+  "id": "serie_supermercados.xlsx#Cuadro 5.#10#indumentaria, calzado y textiles para el",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "455.1_LACTEOSEOS_0_M_7_27": {
+  "fuente": "indec",
+  "id": "serie_supermercados.xlsx#Cuadro 5.#5#lacteos",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "455.1_OTROSROS_0_M_5_60": {
+  "fuente": "indec",
+  "id": "serie_supermercados.xlsx#Cuadro 5.#12#otros",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "455.1_OTROS_MEDIIOS_0_M_12_32": {
+  "fuente": "indec",
+  "id": "serie_supermercados.xlsx#Cuadro 4.#9#otros medios",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "455.1_PANADERIARIA_0_M_9_14": {
+  "fuente": "indec",
+  "id": "serie_supermercados.xlsx#Cuadro 5.#4#panaderia",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "455.1_SALON_VENTTAS_0_M_12_82": {
+  "fuente": "indec",
+  "id": "serie_supermercados.xlsx#Cuadro 4.#3#canal de venta",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "455.1_TARJETAS_CITO_0_M_16_85": {
+  "fuente": "indec",
+  "id": "serie_supermercados.xlsx#Cuadro 4.#8#tarjetas de credito",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "455.1_TARJETAS_DITO_0_M_15_92": {
+  "fuente": "indec",
+  "id": "serie_supermercados.xlsx#Cuadro 4.#7#tarjetas de debito",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "455.1_VENTAS_PREADA_0_M_44_44": {
+  "fuente": "indec",
+  "id": "serie_supermercados.xlsx#Cuadro 1#5#serie desestacionalizada (1)",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "455.1_VENTAS_PRECLO_0_M_41_19": {
+  "fuente": "indec",
+  "id": "serie_supermercados.xlsx#Cuadro 1#8#serie tendencia-ciclo",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "mayoritaria",
+  "difieren": [
+   "2025-11",
+   "2026-06",
+   "2026-07"
+  ]
+ },
+ "455.1_VENTAS_PRETES_0_M_25_30": {
+  "fuente": "indec",
+  "id": "serie_supermercados.xlsx#Cuadro 3.#1#ventas totales",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "455.1_VENTAS_PRETES_0_M_25_98": {
+  "fuente": "indec",
+  "id": "serie_supermercados.xlsx#Cuadro 3.#2#a precios constantes",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "455.1_VENTAS_TOTLOS_0_M_30_43": {
+  "fuente": "indec",
+  "id": "serie_supermercados.xlsx#Cuadro 4.#1#ventas totales",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "455.1_VERDULERIARIA_0_M_19_68": {
+  "fuente": "indec",
+  "id": "serie_supermercados.xlsx#Cuadro 5.#7#verduleria y fruteria",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "456.1_ALMACENCEN_0_M_7_96": {
+  "fuente": "indec",
+  "id": "serie_autoservicios_mayoristas.xlsx#Cuadro 5.#3#almacen",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "456.1_ARTICULOS_RIA_0_M_29_2": {
+  "fuente": "indec",
+  "id": "serie_autoservicios_mayoristas.xlsx#Cuadro 5.#8#articulos de limpieza y perfumeria",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "456.1_BEBIDASDAS_0_M_7_58": {
+  "fuente": "indec",
+  "id": "serie_autoservicios_mayoristas.xlsx#Cuadro 5.#2#bebidas",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "456.1_CARNESNES_0_M_6_86": {
+  "fuente": "indec",
+  "id": "serie_autoservicios_mayoristas.xlsx#Cuadro 5.#6#carnes",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "456.1_EFECTIVOIVO_0_M_8_13": {
+  "fuente": "indec",
+  "id": "serie_autoservicios_mayoristas.xlsx#Cuadro 4.#4#medio de pago",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "456.1_ELECTRONICGAR_0_M_28_79": {
+  "fuente": "indec",
+  "id": "serie_autoservicios_mayoristas.xlsx#Cuadro 5.#10#electronicos y articulos para el hogar",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "456.1_INDUMENTARGAR_0_M_35_14": {
+  "fuente": "indec",
+  "id": "serie_autoservicios_mayoristas.xlsx#Cuadro 5.#9#indumentaria, calzado y textiles para el",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "456.1_LACTEOSEOS_0_M_7_26": {
+  "fuente": "indec",
+  "id": "serie_autoservicios_mayoristas.xlsx#Cuadro 5.#5#lacteos",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "456.1_OTROSROS_0_M_5_93": {
+  "fuente": "indec",
+  "id": "serie_autoservicios_mayoristas.xlsx#Cuadro 5.#11#otros",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "456.1_OTROS_MEDIIOS_0_M_12_12": {
+  "fuente": "indec",
+  "id": "serie_autoservicios_mayoristas.xlsx#Cuadro 4.#7#otros medios",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "456.1_PANADERIARIA_0_M_9_21": {
+  "fuente": "indec",
+  "id": "serie_autoservicios_mayoristas.xlsx#Cuadro 5.#4#panaderia",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "456.1_TARJETAS_CITO_0_M_16_82": {
+  "fuente": "indec",
+  "id": "serie_autoservicios_mayoristas.xlsx#Cuadro 4.#6#tarjetas de credito",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "456.1_TARJETAS_DITO_0_M_15_84": {
+  "fuente": "indec",
+  "id": "serie_autoservicios_mayoristas.xlsx#Cuadro 4.#5#tarjetas de debito",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "456.1_VENTAS_PREADA_0_M_44_40": {
+  "fuente": "indec",
+  "id": "serie_autoservicios_mayoristas.xlsx#Cuadro 1.#5#serie desestacionalizada (1)",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "mayoritaria",
+  "difieren": [
+   "2023-09",
+   "2024-09",
+   "2025-09"
+  ]
+ },
+ "456.1_VENTAS_PRETES_0_M_25_67": {
+  "fuente": "indec",
+  "id": "serie_autoservicios_mayoristas.xlsx#Cuadro 3.#2#a precios constantes",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "456.1_VENTAS_PRETES_0_M_25_91": {
+  "fuente": "indec",
+  "id": "serie_autoservicios_mayoristas.xlsx#Cuadro 3.#1#ventas totales",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "456.1_VERDULERIARIA_0_M_19_22": {
+  "fuente": "indec",
+  "id": "serie_autoservicios_mayoristas.xlsx#Cuadro 5.#7#verduleria y fruteria",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "458.1_AMOBLAMIENGAR_ABRI_M_39_10": {
+  "fuente": "indec",
+  "id": "sh_compras_MM_AA.xls@3-1-36#CuadroWEB_3#4#amoblamientos, decoracion y textiles par",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1000000.0,
+  "regla": "estricta"
+ },
+ "458.1_DIVERSION_NTO_ABRI_M_23_37": {
+  "fuente": "indec",
+  "id": "sh_compras_MM_AA.xls@3-1-36#CuadroWEB_3#9#diversion y esparcimiento",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1000000.0,
+  "regla": "estricta"
+ },
+ "458.1_ELECTRONICION_ABRI_M_42_47": {
+  "fuente": "indec",
+  "id": "sh_compras_MM_AA.xls@3-1-36#CuadroWEB_3#6#electronicos, cd, electrodomesticos y co",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1000000.0,
+  "regla": "estricta"
+ },
+ "458.1_ESPECTADORRES_ABRI_M_12_46": {
+  "fuente": "indec",
+  "id": "sh_compras_MM_AA.xls@3-1-36#CuadroWEB_6#2#cantidad de espectadores",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "458.1_ESPECTATROALA_ABRI_M_17_59": {
+  "fuente": "indec",
+  "id": "sh_compras_MM_AA.xls@3-1-36#CuadroWEB_6#3#espectadores por sala",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "458.1_INDUMENTARRIA_ABRI_M_34_29": {
+  "fuente": "indec",
+  "id": "sh_compras_MM_AA.xls@3-1-36#CuadroWEB_3#2#indumentaria, calzado y marroquineria",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1000000.0,
+  "regla": "estricta"
+ },
+ "458.1_JUGUETERIARIA_ABRI_M_10_48": {
+  "fuente": "indec",
+  "id": "sh_compras_MM_AA.xls@3-1-36#CuadroWEB_3#7#jugueteria",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1000000.0,
+  "regla": "estricta"
+ },
+ "458.1_LIBRERIA_PRIA_ABRI_M_18_18": {
+  "fuente": "indec",
+  "id": "sh_compras_MM_AA.xls@3-1-36#CuadroWEB_3#8#libreria y papeleria",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1000000.0,
+  "regla": "estricta"
+ },
+ "458.1_OTROSROS_ABRI_M_5_1": {
+  "fuente": "indec",
+  "id": "sh_compras_MM_AA.xls@3-1-36#CuadroWEB_3#11#otros",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1000000.0,
+  "regla": "estricta"
+ },
+ "458.1_PATIO_COMIDAS_ABRI_M_13_59": {
+  "fuente": "indec",
+  "id": "sh_compras_MM_AA.xls@3-1-36#CuadroWEB_3#5#patio de comidas, alimentos y kioscos",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1000000.0,
+  "regla": "estricta"
+ },
+ "458.1_PERFUMERIACIA_ABRI_M_19_16": {
+  "fuente": "indec",
+  "id": "sh_compras_MM_AA.xls@3-1-36#CuadroWEB_3#10#perfumeria y farmacia",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1000000.0,
+  "regla": "estricta"
+ },
+ "458.1_ROPA_ACCESVOS_ABRI_M_26_72": {
+  "fuente": "indec",
+  "id": "sh_compras_MM_AA.xls@3-1-36#CuadroWEB_3#3#ropa y accesorios deportivos",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1000000.0,
+  "regla": "estricta"
+ },
+ "458.1_SALASLAS_ABRI_M_5_17": {
+  "fuente": "indec",
+  "id": "sh_compras_MM_AA.xls@3-1-36#CuadroWEB_6#1#total del pais",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "458.1_VENTAS_GBATES_ABRI_M_29_66": {
+  "fuente": "indec",
+  "id": "sh_compras_MM_AA.xls@3-1-36#CuadroWEB_7#2#gran buenos aires (1)",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "458.1_VENTAS_GBATES_ABRI_M_29_80": {
+  "fuente": "indec",
+  "id": "sh_compras_MM_AA.xls@3-1-36#CuadroWEB_7#6#gran buenos aires (1)",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "458.1_VENTAS_RESTES_ABRI_M_31_4": {
+  "fuente": "indec",
+  "id": "sh_compras_MM_AA.xls@3-1-36#CuadroWEB_7#3#resto del pais (2)",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "458.1_VENTAS_RESTES_ABRI_M_31_8": {
+  "fuente": "indec",
+  "id": "sh_compras_MM_AA.xls@3-1-36#CuadroWEB_7#7#resto del pais (2)",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "458.1_VENTAS_TOTADA_0_M_52_56": {
+  "fuente": "indec",
+  "id": "sh_compras_MM_AA.xls@3-1-36#CuadroWEB_1#5#serie desestacionalizada (1)",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "mayoritaria",
+  "difieren": [
+   "2020-05",
+   "2020-06",
+   "2020-08",
+   "2021-05",
+   "2024-08",
+   "2025-08"
+  ]
+ },
+ "458.1_VENTAS_TOTCLO_0_M_49_19": {
+  "fuente": "indec",
+  "id": "sh_compras_MM_AA.xls@3-1-36#CuadroWEB_1#8#serie tendencia-ciclo",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "mayoritaria",
+  "difieren": [
+   "2026-05",
+   "2026-06",
+   "2026-07"
+  ]
+ },
+ "458.1_VENTAS_TOTTES_ABRI_M_33_26": {
+  "fuente": "indec",
+  "id": "sh_compras_MM_AA.xls@3-1-36#CuadroWEB_7#1#ventas totales",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "458.1_VENTAS_TOTTES_ABRI_M_33_40": {
+  "fuente": "indec",
+  "id": "sh_compras_MM_AA.xls@3-1-36#CuadroWEB_7#5#a precios constantes",
+  "variante": "directa",
+  "organismo": "INDEC",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "89.1_IR_BCRARIA_0_M_34": {
+  "fuente": "bcra",
+  "id": "160",
+  "variante": "promedio",
+  "desde": "2016-01",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "89.2_TS_INTELAR_0_D_20": {
+  "fuente": "bcra",
+  "id": "7",
+  "variante": "directa",
+  "desde": "2016-01",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "92.2_OTROS_DEPORNO_0_0_24_42": {
+  "fuente": "bcra",
+  "id": "1264",
+  "variante": "directa",
+  "desde": "2016-01",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "mayoritaria",
+  "difieren": [
+   "2020-03-06",
+   "2022-10-03",
+   "2022-10-04",
+   "2022-10-05",
+   "2022-10-06",
+   "2024-07-01",
+   "2024-07-02",
+   "2024-07-03"
+  ]
+ },
+ "92.2_PASIVOS_MOIOS_0_0_18_34": {
+  "fuente": "bcra",
+  "id": "1247",
+  "variante": "directa",
+  "desde": "2016-01",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "mayoritaria",
+  "difieren": [
+   "2022-10-03",
+   "2022-10-04",
+   "2022-10-05",
+   "2022-10-06",
+   "2024-06-28",
+   "2024-07-01",
+   "2024-07-02",
+   "2024-07-03"
+  ]
+ },
+ "92.2_PASIVOS_MOSOS_0_0_31_15": {
+  "fuente": "bcra",
+  "id": "1223",
+  "variante": "directa",
+  "desde": "2016-01",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "mayoritaria",
+  "difieren": [
+   "2022-10-03",
+   "2022-10-04",
+   "2022-10-05",
+   "2022-10-06",
+   "2024-06-27",
+   "2024-06-28",
+   "2024-07-01",
+   "2024-07-02",
+   "2024-07-03"
+  ]
+ },
+ "92.2_POSICION_NSES_0_0_19_25": {
+  "fuente": "bcra",
+  "id": "1261",
+  "variante": "directa",
+  "desde": "2016-01",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "mayoritaria",
+  "difieren": [
+   "2022-10-03",
+   "2022-10-04",
+   "2022-10-05",
+   "2022-10-06",
+   "2024-06-27",
+   "2024-06-28",
+   "2024-07-01",
+   "2024-07-02",
+   "2024-07-03",
+   "2024-07-23",
+   "2024-07-24"
+  ]
+ },
+ "92.2_POS_NETA_DVOS_0_0_30_94": {
+  "fuente": "bcra",
+  "id": "154",
+  "variante": "directa",
+  "desde": "2016-01",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "92.2_RESERVAS_IRES_0_0_32_40": {
+  "fuente": "bcra",
+  "id": "75",
+  "variante": "directa",
+  "desde": "2016-01",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "mayoritaria",
+  "difieren": [
+   "2022-10-05",
+   "2022-10-06",
+   "2024-06-28",
+   "2024-07-01",
+   "2024-07-02"
+  ]
+ },
+ "92.2_TIPO_CAMBIION_0_0_21_24": {
+  "fuente": "bcra",
+  "id": "5",
+  "variante": "directa",
+  "desde": "2016-01",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "mayoritaria",
+  "difieren": [
+   "2022-10-03",
+   "2022-10-04",
+   "2022-10-05",
+   "2022-10-06",
+   "2024-07-03"
+  ]
+ },
+ "94.2_CD_D_0_0_10": {
+  "fuente": "bcra",
+  "id": "30",
+  "variante": "directa",
+  "desde": "2016-01",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "94.2_UVAD_D_0_0_10": {
+  "fuente": "bcra",
+  "id": "31",
+  "variante": "directa",
+  "desde": "2016-01",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "94.2_UVID_D_0_0_10": {
+  "fuente": "bcra",
+  "id": "32",
+  "variante": "directa",
+  "desde": "2016-01",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "mayoritaria",
+  "difieren": [
+   "2022-03-03",
+   "2022-07-05",
+   "2022-07-19",
+   "2022-08-02",
+   "2022-08-30",
+   "2022-09-13",
+   "2022-09-27",
+   "2022-10-25",
+   "2022-11-08"
+  ]
+ },
+ "bcra_sml_001": {
+  "fuente": "bcra",
+  "id": "5",
+  "variante": "directa",
+  "desde": "2016-01",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "estricta"
+ },
+ "bcra_sml_005": {
+  "fuente": "bcra",
+  "id": "5",
+  "variante": "directa",
+  "desde": "2016-01",
+  "organismo": "BCRA",
+  "escala": 1,
+  "regla": "estricta"
+ }
+}

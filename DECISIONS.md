@@ -35,6 +35,12 @@ Registro breve de las decisiones que condicionan el trabajo. Las más nuevas, ar
   - `cuentas_nacionales_reference.py`, `variables*.py/.cjs` y `vigencia*.cjs`, que dependen de evidencia generada por la BETA.
 - **El repositorio de la BETA no se modifica.** Solo se consulta y se copia.
 
+- **Pasada final de datos: 377 series del catálogo ampliado se completan desde el organismo** (INDEC 186, BCRA 90, Secretaría de Trabajo 90, ENARGAS 11). Antes de exportar, `motor/completar_oficial.py` lee cada una en su planilla o en la API del BCRA y agrega los períodos que datos.gob.ar todavía no publicó; donde los dos tienen dato, manda el organismo. Si la fuente no responde, se conservan los datos anteriores y la ficha lo indica. El mapa está en `herramientas/canal_oficial_masivo.json`; la pasada en seco contra las fuentes reales trajo datos más nuevos en las 377.
+- **Regla de emparejamiento.** 297 series cumplen la regla estricta (6 períodos comunes, error máximo 0,5%). Las otras 80 entran por mayoría: 24 períodos comunes o más, 90% dentro de 0,5% y error mediano de 0,1% o menos (planillas con revisiones o redondeos viejos). Las dos exigen que coincidan título, descripción y moneda, que la columna tenga un encabezado propio y que el organismo traiga datos más nuevos. Quedaron afuera 15 coincidencias numéricas de otro concepto, 18 columnas sin encabezado propio y 42 sin datos más nuevos.
+- **Vigencia «terminada».** 57 series concluyeron por diseño y dejan de figurar como desactualizadas: 52 pronósticos del REM para años ya cerrados y 5 tasas LIBOR, que dejaron de publicarse (`herramientas/terminadas_masivo.json`).
+- **Lo que queda en datos.gob.ar, con motivo.** 168 series del sistema financiero del BCRA (el organismo las publica en otro formato), el comercio exterior por posición arancelaria, UNCTAD (anual, al día con su última edición), Gasto Público Consolidado (anual, última edición 2023) y fuentes chicas como CAMMESA, ANSES y turismo. 4.851 series terminan antes de 2019: son historia y se marcan como tales.
+- **Con esto se cierra el tema datos.** Una familia nueva se suma solo si el organismo publica una planilla equivalente.
+
 ## 21–22/12/2026 · versión 32
 
 - **Fuente principal en el organismo.** Una serie se lee del INDEC, Trabajo o el BCRA cuando la planilla reproduce lo publicado (al menos 6 períodos, error máximo 0,5%; 3% en los 3 últimos, que pueden ser provisorios). datos.gob.ar queda de respaldo. El encabezado de la columna se verifica en cada corrida.

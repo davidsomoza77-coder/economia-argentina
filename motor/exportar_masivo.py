@@ -2,7 +2,7 @@
 Cada serie se carga por demanda, en su frecuencia y escala nativas.
 """
 import argparse, hashlib, json, pathlib, sqlite3, tempfile
-from collections import defaultdict
+from collections import defaultdict, Counter
 try:
     from motor.calidad_masiva import auditar
 except ModuleNotFoundError:
@@ -23,6 +23,14 @@ def exportar(dbpath,dest,fuentes=None):
             catalog.append(dict(id=id,titulo=titulo,descripcion=desc,fuente=fuente,catalogo=cat,dataset=dataset,unidad=unidad,frecuencia=frec,inicio=ini,fin=fin,n=n,bloque=b,responsable=metadata.get("dataset_responsable"),dataset_titulo=metadata.get("dataset_titulo"),distribucion_titulo=metadata.get("distribucion_titulo"),inicio_declarado=metadata.get("serie_indice_inicio"),fin_declarado=metadata.get("serie_indice_final")))
         calidad,resumen=auditar(db,catalog)
         for m in catalog:m["calidad"]=calidad[m["id"]]
+        # v33: canal oficial y series terminadas por diseño (motor/completar_oficial.py)
+        metas={id:json.loads(raw) for id,raw in db.execute("SELECT id,metadata FROM serie")}
+        for m in catalog:
+            md=metas.get(m["id"],{})
+            if md.get("canal_oficial"):m["canal_oficial"]=md["canal_oficial"]
+            if md.get("terminada"):m["calidad"]=dict(m["calidad"],vigencia="terminada",motivo_terminada=md["terminada"])
+        if isinstance(resumen.get("vigencia"),dict):  # el resumen cuenta los mismos estados que las fichas
+            resumen["vigencia"]=dict(Counter(m["calidad"].get("vigencia") for m in catalog))
         manifest={"version":2,"series":len(catalog),"archivos":{},"fuentes":fuentes or {},"estado":"validacion estructural; no certificacion economica"}
         for b,ids in sorted(groups.items()):
             values={}

@@ -3,7 +3,7 @@ los conteos de este archivo, no de un texto escrito a mano. Uso: python tests/co
 import json, os, platform, re, subprocess, sys, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SUITES = [("cálculo (JavaScript)", ["node", "tests/run_tests.js"]), ("un solo núcleo de cálculo (malla y frecuencia original)", ["node", "tests/test_paridad_motores.cjs"]), ("actualizador", [sys.executable, "tests/test_actualizar.py"]),
+SUITES = [("cálculo (JavaScript)", ["node", "tests/run_tests.js"]), ("un solo núcleo de cálculo (malla y frecuencia original)", ["node", "tests/test_paridad_motores.cjs"]), ("completado desde el organismo oficial", [sys.executable, "tests/test_completar_oficial.py"]), ("actualizador", [sys.executable, "tests/test_actualizar.py"]),
           ("paquete y manifiesto", [sys.executable, "tests/test_paquete.py"]), ("contrastes con SciPy", [sys.executable, "tests/contraste_scipy.py"]),
           ("motor de series temporales", [sys.executable, "-W", "ignore", "tests/test_motor.py"]), ("cointegración y VECM", [sys.executable, "-W", "ignore", "tests/test_cointegracion.py"]),
           ("contratos de resultados", [sys.executable, "-W", "ignore", "tests/test_contrato.py"]), ("informes PDF y Excel", [sys.executable, "-W", "ignore", "tests/test_informes.py"]), ("servicio local y VECM configurable", [sys.executable, "-W", "ignore", "tests/test_servicio.py"]),

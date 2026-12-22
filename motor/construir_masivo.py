@@ -36,13 +36,18 @@ def construir(work,dest,cats=CATS):
         dataset=list(db.execute("SELECT s.catalogo,s.dataset,count(*) FROM serie s JOIN disponibilidad d ON s.id=d.id WHERE d.estado='importada' GROUP BY s.catalogo,s.dataset ORDER BY count(*) DESC"))
         states=dict(db.execute("SELECT estado,count(*) FROM disponibilidad GROUP BY estado"))
         assert db.execute("PRAGMA quick_check").fetchone()[0]=="ok"
+    # v33: las series atrasadas en datos.gob.ar que el organismo sigue publicando se completan con la fuente oficial
+    from motor.completar_oficial import completar
+    oficial=completar(final)
+    print("completado oficial",json.dumps({k:(v if k!="fallas" else len(v)) for k,v in oficial.items()},ensure_ascii=False))
+    for sid,motivo in oficial["fallas"][:20]:print("  falla",sid,motivo)
     fuentes={cat:fu for cat,_,_,fu in bases}
     temp=dest.with_name(dest.name+".staging");shutil.rmtree(temp,ignore_errors=True)
     manifest=exportar(final,temp,fuentes)
     if manifest["series"]!=states.get("importada",0):raise ValueError("Cobertura exportada incompleta")
     revisiones=attach(dest,temp)
     if revisiones:manifest=revisiones[1]
-    report={"revisiones":({k:v for k,v in revisiones[0].items() if k not in ("detalle","series_nuevas","series_ausentes")} if revisiones else None),"calidad":json.loads((temp/"calidad.json").read_text()),"estados":states,"frecuencias":freq,"datasets":dataset,"catalogos":{cat:r for cat,_,r,_ in bases},"id":manifest["id"],"series_exportadas":manifest["series"],"bytes":sum(a["bytes"] for a in manifest["archivos"].values())}
+    report={"completado_oficial":oficial,"revisiones":({k:v for k,v in revisiones[0].items() if k not in ("detalle","series_nuevas","series_ausentes")} if revisiones else None),"calidad":json.loads((temp/"calidad.json").read_text()),"estados":states,"frecuencias":freq,"datasets":dataset,"catalogos":{cat:r for cat,_,r,_ in bases},"id":manifest["id"],"series_exportadas":manifest["series"],"bytes":sum(a["bytes"] for a in manifest["archivos"].values())}
     (work/"reporte.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
     if dest.exists():shutil.rmtree(dest)
     temp.rename(dest)

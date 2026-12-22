@@ -23,5 +23,5 @@ Orden acordado con la dirección del proyecto. Un punto se cierra cuando está p
 
 ## Próximos candidatos (a decidir)
 
-- Leer del organismo las familias que hoy quedan en datos.gob.ar cuando publiquen una planilla equivalente.
+- Datos: cerrado con la pasada final de la versión 33 (377 series completadas desde el organismo). Solo se reabre si un organismo publica una planilla equivalente para una familia que hoy queda en datos.gob.ar (sistema financiero del BCRA, comercio exterior por posición, fuentes chicas).
 - Migración de infraestructura (servidor, almacenamiento por columnas): fuera de alcance hasta nueva decisión.

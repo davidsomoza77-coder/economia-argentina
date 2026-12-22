@@ -47,6 +47,7 @@ jobs:
           node tests/test_motor_nativo.cjs
           python tests/test_calidad_masiva.py
           python tests/test_revisiones_masivas.py
+          python tests/test_completar_oficial.py
       - name: Descargar los catálogos y reconstruir
         run: |
           set -o pipefail

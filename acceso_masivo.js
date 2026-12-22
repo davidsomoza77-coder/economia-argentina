@@ -330,7 +330,7 @@ function crear(base="series-masivas",fetcher=globalThis.fetch){
       const z=canonical[m.id],meta=z?.meta||m,key=meta.clave_original;
       const texto=z?m._texto+" "+norm([meta.titulo,key,keys?.[key]?.nombre,(keys?.[key]?.etiquetas||[]).join(" ")].join(" ")):m._texto;
       return indexar({id:m.id,titulo:meta.titulo||m.id,unidad:meta.unidad,frecuencia:meta.frecuencia,n:meta.n,
-        inicio:meta.inicio,fin:meta.fin,fuente:meta.fuente||m.fuente||m.responsable||m.catalogo,origen:z?"armonizada":"masiva",clave_original:key||null,_texto:texto});
+        inicio:meta.inicio,fin:meta.fin,fuente:meta.fuente||m.fuente||m.responsable||m.catalogo,oficial:m.canal_oficial?.estado==="completada"?m.canal_oficial.organismo:null,origen:z?"armonizada":"masiva",clave_original:key||null,_texto:texto});
     }).sort(order);
     return indiceUniversal={all,report,keys,list,porId,byKey,armonizadas:Object.keys(canonical).length};
   }

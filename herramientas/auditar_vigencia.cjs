@@ -12,8 +12,9 @@ function ord(date,f){
  check(step[f],"Periodicidad desconocida");
  return Math.floor((Number(date.slice(0,4))*12+Number(date.slice(5,7))-1)/step[f]);
 }
-function estado({actual,fin,f,limite,valida=true,baja=false,oficial,via,fallo=false}){
+function estado({actual,fin,f,limite,valida=true,baja=false,oficial,via,fallo=false,terminada=false}){
  if(baja)return "discontinuada";
+ if(terminada)return "terminada";  // v33: terminó por diseño (pronóstico de un año cerrado, tasa que dejó de publicarse)
  if(fallo||!valida)return "revision";
  const lag=ord(actual,f)-ord(fin,f);
  if(lag<0||(lag===0&&f!=="R/P1D"))return "revision";
@@ -53,7 +54,7 @@ function auditar({report,site,motor,readJS,verified,catalog,quality,meta,legacy}
  function add(m,source,fields,options={}){
   const {id,frecuencia:f,fin}=m;
   check(id&&fin&&m.inicio&&m.n>0&&!Object.hasOwn(series,id)&&Number.isInteger(limites[f]),"identidad o frecuencia de "+id);
-  const status=estado({actual,fin,f,limite:limites[f],...options});
+  const status=estado({actual,fin,f,limite:limites[f],...options,terminada:m.calidad?.vigencia==="terminada"});
   series[id]={estado:status,...fields};
   counts[status]=(counts[status]||0)+1;
   sources[source]=(sources[source]||0)+1;summary.total++;

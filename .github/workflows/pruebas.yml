@@ -36,6 +36,8 @@ jobs:
         run: node tests/run_tests.js
       - name: Un solo núcleo de cálculo (malla y frecuencia original)
         run: node tests/test_paridad_motores.cjs
+      - name: Completado desde el organismo oficial
+        run: python tests/test_completar_oficial.py
       - name: Pruebas del actualizador (fuentes simuladas)
         run: python tests/test_actualizar.py
       - name: Pruebas del paquete y del manifiesto

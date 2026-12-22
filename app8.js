@@ -201,7 +201,7 @@ function ampliado(nPlataforma, ultimaPagina, c, f, o, sf) {
     tb.insertAdjacentHTML("beforeend", items.map(x => {
       const mt = x.frecuencia === "R/P1M" || x.frecuencia === "R/P3M", per = [fechaAmp(x.inicio, x.frecuencia), fechaAmp(x.fin, x.frecuencia)].filter(Boolean).join(" a ");
       const extra = (x.origen === "empalmada" ? ` · une ${x.tramos} tramos oficiales${x.clave_original && S[x.clave_original] ? " · historia completa de «" + S[x.clave_original].n + "»" : ""}` : "") + (x.variantes?.length ? ` · también publicada como ${x.variantes.length === 1 ? "otra serie idéntica" : x.variantes.length + " series idénticas"}` : "");
-      return `<tr data-amp="${esc(x.id)}"><td></td><td style="text-align:left;cursor:pointer" ${mt ? `data-amp-ver="${esc(x.id)}"` : `data-amp-fi="${esc(x.id)}"`} tabindex="0"><b>${esc(x.titulo)}</b><br><span class="small mute">${esc([x.unidad, per].filter(Boolean).join(" · "))}${esc(extra)}</span></td><td style="text-align:left" class="small" title="Publicada por ${esc(x.fuente || "el organismo")} en datos.gob.ar">${esc(E.fuenteCorta(x.fuente))} · datos.gob.ar</td><td>${FREC_AMP[x.frecuencia] || ""}</td><td>${mt ? `<input type="checkbox" data-amp-add="${esc(x.id)}" aria-label="Comparar ${esc(x.titulo)}"${sel.length >= 8 ? " disabled" : ""}>` : `<button type="button" class="lnk" data-amp-fi="${esc(x.id)}" aria-label="Ver ficha de ${esc(x.titulo)}">Ficha</button>`}</td></tr>`;
+      return `<tr data-amp="${esc(x.id)}"><td></td><td style="text-align:left;cursor:pointer" ${mt ? `data-amp-ver="${esc(x.id)}"` : `data-amp-fi="${esc(x.id)}"`} tabindex="0"><b>${esc(x.titulo)}</b><br><span class="small mute">${esc([x.unidad, per].filter(Boolean).join(" · "))}${esc(extra)}</span></td><td style="text-align:left" class="small" title="${x.oficial ? `Leída del ${esc(x.oficial)} en cada actualización` : `Publicada por ${esc(x.fuente || "el organismo")} en datos.gob.ar`}">${x.oficial ? esc(x.oficial) + " ✓" : esc(E.fuenteCorta(x.fuente)) + " · datos.gob.ar"}</td><td>${FREC_AMP[x.frecuencia] || ""}</td><td>${mt ? `<input type="checkbox" data-amp-add="${esc(x.id)}" aria-label="Comparar ${esc(x.titulo)}"${sel.length >= 8 ? " disabled" : ""}>` : `<button type="button" class="lnk" data-amp-fi="${esc(x.id)}" aria-label="Ver ficha de ${esc(x.titulo)}">Ficha</button>`}</td></tr>`;
     }).join(""));
   }).catch(() => {});
 }
@@ -244,6 +244,7 @@ function fuenteDe(r) {
   if (r.fx) return "Mi fórmula";
   const cod = metaCat(r).fuente || "", disp = String(r.fuente || "");
   if (disp.startsWith("datos.gob.ar / ")) return E.fuenteCorta(disp.slice(15)) + " · datos.gob.ar";
+  if (disp.startsWith("oficial / ")) return disp.slice(10) + " ✓";
   const org = E.fuenteCorta(ORG[disp] || disp) || ORG[cod] || "";
   if (r.derivada) return "Cálculo propio" + (org ? " sobre " + org : "");
   if (cod === "datosgob") return (org && org !== "datos.gob.ar" ? org + " · " : "") + "datos.gob.ar";

@@ -5,4 +5,8 @@ a.equal(x.excluidas,1);a.deepEqual(x.serie.v.slice(0,4),[5,null,8,null]);a.equal
 let q=preparar({meta:{...m,frecuencia:"R/P3M"},observaciones:[["2026-01-01",7],["2026-04-01",8]]},idx);
 a.equal(q.serie.f,"T");a.deepEqual(q.serie.v.slice(0,6),[null,null,7,null,null,8]);a.throws(()=>preparar({meta:{...m,frecuencia:"R/P1D"},observaciones:[["2026-01-01",7]]},idx),/no compatible/);
 a.throws(()=>preparar({meta:m,observaciones:[["2026-01-02",7]]},idx),/alineadas/);
-console.log("Puente: mensual y trimestral, huecos, historia nativa, sin agregación, rechazo diario: OK");
+// v33: una serie completada desde el organismo declara su fuente oficial; las demás siguen como datos.gob.ar
+let o=preparar({meta:{...m,canal_oficial:{estado:"completada",organismo:"INDEC"}},observaciones:[["2026-01-01",5]]},idx);
+a.equal(o.serie.src.fuente,"oficial / INDEC");a.equal(x.serie.src.fuente,"datos.gob.ar / sspm");
+a.equal(preparar({meta:{...m,canal_oficial:{estado:"falló la última consulta",organismo:"INDEC"}},observaciones:[["2026-01-01",5]]},idx).serie.src.fuente,"datos.gob.ar / sspm");
+console.log("Puente: mensual y trimestral, huecos, historia nativa, sin agregación, rechazo diario, fuente oficial: OK");

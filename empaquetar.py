@@ -45,6 +45,7 @@ REQUERIDOS += ["nucleo_series.js", "motor_nativo.js", "acceso_masivo.js", "masiv
                ".github/workflows/actualizar_masivo.yml", "herramientas/armonizar.cjs", "herramientas/preparar_eph_historica.py", "herramientas/eph_historica_aprobada.json", "empalmes.py", "depurar_masivo.py", "tests/test_empalmes.py"]
 
 REQUERIDOS += ["tests/test_rev24.js", "tests/test_rev24_eph.py", "tests/test_rev24_ui.py", "LEEME_Rev24_experimental.md"]
+REQUERIDOS += ["motor/completar_oficial.py", "herramientas/canal_oficial_masivo.json", "herramientas/terminadas_masivo.json", "tests/test_completar_oficial.py"]
 
 def sha_bytes(b):
     return hashlib.sha256(b).hexdigest()

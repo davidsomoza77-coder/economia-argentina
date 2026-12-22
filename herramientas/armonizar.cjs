@@ -2334,7 +2334,7 @@ function run(motor,site,log=console.log,auditar){
  const vigencia={},historias={};
  for(const m of catalog){
   const status=m.calidad?.vigencia;
-  if(!["reciente","historica","no_evaluable"].includes(status))throw Error("Vigencia no reconocida "+m.id);
+  if(!["reciente","historica","no_evaluable","terminada"].includes(status))throw Error("Vigencia no reconocida "+m.id);
   vigencia[status]=(vigencia[status]||0)+1;
  }
  for(const k of new Set([...Object.keys(vigencia),...Object.keys(quality.vigencia)])){
