@@ -3,12 +3,12 @@
  "release": "20261222T061608",
  "corrida": {
   "tipo": "corrida",
-  "corrida": "20261222T061608",
-  "inicio_utc": "2026-12-22T06:26:28",
-  "duracion_s": 620.4,
-  "codigo_salida": 0,
+  "corrida": "20261222T073217",
+  "inicio_utc": "2026-12-22T07:48:39",
+  "duracion_s": 981.8,
+  "codigo_salida": 2,
   "release_vigente": "20261222T061608",
-  "release_publicado": true,
+  "release_publicado": false,
   "series": 510,
   "resultados": {
    "sin cambios": [
@@ -215,10 +215,7 @@
     "depucc",
     "depuot",
     "depupf",
-    "desoc_cuyo",
-    "desoc_mendoza",
-    "desoc_nea",
-    "desoc_patagonia",
+    "desoc",
     "dex",
     "elec_comercio_ind",
     "elec_demanda",
@@ -450,6 +447,7 @@
     "remn12",
     "reservas",
     "rfin",
+    "ripte",
     "rprim",
     "sal",
     "salarios_total",
@@ -521,38 +519,43 @@
     "uva",
     "uvi"
    ],
-   "publicada": [
-    "desoc",
-    "ripte"
+   "release bloqueado por la auditoría histórica": [
+    "desoc_cuyo",
+    "desoc_mendoza",
+    "desoc_nea",
+    "desoc_patagonia"
    ]
   },
-  "consultas": 728,
+  "consultas": 732,
   "estados_http": {
-   "200": 728
+   "200": 732
   },
   "reintentos": 0,
-  "bytes": 29316643,
+  "bytes": 29320675,
   "latencia_ms": {
-   "mediana": 333.5,
-   "p95": 1914,
-   "max": 2244
+   "mediana": 655.5,
+   "p95": 1782,
+   "max": 2413
   },
-  "alertas": 1,
-  "revisiones": 9,
-  "auditoria_historica": {
-   "periodos_coinciden": 61261,
-   "bloqueantes": []
-  },
+  "alertas": 17,
+  "revisiones": 0,
+  "auditoria_historica": null,
   "verificacion": "release 20261222T061608 · archivos distintos: ninguno",
   "fuentes_fallidas": [],
   "estado_por_fuente": {
-   "fred": {
+   "bcraplanilla": {
     "consultas": 2,
     "ok": 2,
     "fallas": 0,
     "series_fallidas": []
    },
-   "bcraplanilla": {
+   "indec": {
+    "consultas": 135,
+    "ok": 135,
+    "fallas": 0,
+    "series_fallidas": []
+   },
+   "fred": {
     "consultas": 2,
     "ok": 2,
     "fallas": 0,
@@ -564,27 +567,9 @@
     "fallas": 0,
     "series_fallidas": []
    },
-   "trabajo": {
-    "consultas": 33,
-    "ok": 33,
-    "fallas": 0,
-    "series_fallidas": []
-   },
    "argdatos": {
     "consultas": 4,
     "ok": 4,
-    "fallas": 0,
-    "series_fallidas": []
-   },
-   "bcra": {
-    "consultas": 160,
-    "ok": 160,
-    "fallas": 0,
-    "series_fallidas": []
-   },
-   "indec": {
-    "consultas": 131,
-    "ok": 131,
     "fallas": 0,
     "series_fallidas": []
    },
@@ -599,44 +584,31 @@
     "ok": 335,
     "fallas": 0,
     "series_fallidas": []
+   },
+   "bcra": {
+    "consultas": 160,
+    "ok": 160,
+    "fallas": 0,
+    "series_fallidas": []
+   },
+   "trabajo": {
+    "consultas": 33,
+    "ok": 33,
+    "fallas": 0,
+    "series_fallidas": []
    }
   },
-  "degradadas": [],
-  "certificadas": 510,
-  "denominadores": {
-   "esperados": 61384,
-   "comparados": 61261,
-   "omitidos": 0,
-   "retenidos": 1,
-   "excluidos": 6129,
-   "sin_explicar": 0
-  },
-  "universo": {
-   "esperadas": 510,
-   "certificadas": 510,
-   "degradadas": 0,
-   "rechazadas": 0,
-   "ausentes": 0,
-   "fuera_del_catalogo": 0,
-   "bloqueadas": 0,
-   "retiradas": [],
-   "reconcilia": true,
-   "listas": {
-    "degradadas": [],
-    "rechazadas": [],
-    "ausentes": [],
-    "fuera_del_catalogo": [],
-    "bloqueadas": []
-   },
-   "origen": "plan de la corrida"
-  },
+  "degradadas": null,
+  "certificadas": 0,
+  "denominadores": null,
+  "universo": null,
   "huellas": {
-   "codigo": "43c993d2ae619997",
-   "configuracion": "fda595af87353edd",
-   "catalogo": "b81833f163126a21"
+   "codigo": "2fec514022864363",
+   "configuracion": "a36d255d0ae2674e",
+   "catalogo": "b3319b8bcf5e7d37"
   },
   "verificacion_ok": true,
-  "clasificacion": "exitosa",
+  "clasificacion": "degradada",
   "evaluacion": null
  }
 }

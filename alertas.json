@@ -1,272 +1,73 @@
 {
- "corrida": "20261222T061608",
+ "corrida": "20261222T073217",
  "alertas": [
+  {
+   "serie": "desoc_nea",
+   "detalle": "2019-07: la fuente lo dejó sin valor; se conserva el publicado (4.6) hasta que haya un retiro oficial declarado"
+  },
+  {
+   "serie": "desoc_nea",
+   "detalle": "2020-07: la fuente lo dejó sin valor; se conserva el publicado (7.3) hasta que haya un retiro oficial declarado"
+  },
+  {
+   "serie": "desoc_nea",
+   "detalle": "2025-07: la fuente lo dejó sin valor; se conserva el publicado (6.4) hasta que haya un retiro oficial declarado"
+  },
+  {
+   "serie": "desoc_cuyo",
+   "detalle": "2019-07: la fuente lo dejó sin valor; se conserva el publicado (6.5) hasta que haya un retiro oficial declarado"
+  },
+  {
+   "serie": "desoc_cuyo",
+   "detalle": "2020-07: la fuente lo dejó sin valor; se conserva el publicado (7.0) hasta que haya un retiro oficial declarado"
+  },
+  {
+   "serie": "desoc_cuyo",
+   "detalle": "2025-07: la fuente lo dejó sin valor; se conserva el publicado (5.1) hasta que haya un retiro oficial declarado"
+  },
+  {
+   "serie": "desoc_patagonia",
+   "detalle": "2019-07: la fuente lo dejó sin valor; se conserva el publicado (6.6) hasta que haya un retiro oficial declarado"
+  },
+  {
+   "serie": "desoc_patagonia",
+   "detalle": "2020-07: la fuente lo dejó sin valor; se conserva el publicado (6.5) hasta que haya un retiro oficial declarado"
+  },
+  {
+   "serie": "desoc_patagonia",
+   "detalle": "2025-07: la fuente lo dejó sin valor; se conserva el publicado (5.0) hasta que haya un retiro oficial declarado"
+  },
+  {
+   "serie": "desoc_mendoza",
+   "detalle": "2019-07: la fuente lo dejó sin valor; se conserva el publicado (8.6) hasta que haya un retiro oficial declarado"
+  },
+  {
+   "serie": "desoc_mendoza",
+   "detalle": "2020-07: la fuente lo dejó sin valor; se conserva el publicado (8.2) hasta que haya un retiro oficial declarado"
+  },
+  {
+   "serie": "desoc_mendoza",
+   "detalle": "2025-07: la fuente lo dejó sin valor; se conserva el publicado (6.2) hasta que haya un retiro oficial declarado"
+  },
   {
    "serie": "ripte",
    "detalle": "2025-12: la fuente lo dejó sin valor; se conserva el publicado (1633547.0) hasta que haya un retiro oficial declarado"
-  }
- ],
- "descartes_documentados": [
-  {
-   "moneda": "BRL",
-   "fecha": "2017-09-06",
-   "valores": [
-    0.242301,
-    0.321906
-   ],
-   "regla": "cotizaciones contradictorias en la fuente: el día se descarta"
   },
   {
-   "moneda": "BRL",
-   "fecha": "2016-11-22",
-   "valores": [
-    0.297601,
-    0.302902
-   ],
-   "regla": "cotizaciones contradictorias en la fuente: el día se descarta"
+   "serie": "desoc_nea",
+   "detalle": "la auditoría histórica independiente encontró diferencias o períodos sin explicar; el release no se publicó (ver cuarentena)"
   },
   {
-   "moneda": "CLP",
-   "fecha": "2017-09-06",
-   "valores": [
-    0.001451,
-    0.001617
-   ],
-   "regla": "cotizaciones contradictorias en la fuente: el día se descarta"
+   "serie": "desoc_cuyo",
+   "detalle": "la auditoría histórica independiente encontró diferencias o períodos sin explicar; el release no se publicó (ver cuarentena)"
   },
   {
-   "moneda": "CLP",
-   "fecha": "2016-11-22",
-   "valores": [
-    0.001476,
-    0.001479
-   ],
-   "regla": "cotizaciones contradictorias en la fuente: el día se descarta"
+   "serie": "desoc_patagonia",
+   "detalle": "la auditoría histórica independiente encontró diferencias o períodos sin explicar; el release no se publicó (ver cuarentena)"
   },
   {
-   "moneda": "UYU",
-   "fecha": "2017-09-06",
-   "valores": [
-    0.030616,
-    0.034733
-   ],
-   "regla": "cotizaciones contradictorias en la fuente: el día se descarta"
-  },
-  {
-   "moneda": "UYU",
-   "fecha": "2016-11-22",
-   "valores": [
-    0.034518,
-    0.035091
-   ],
-   "regla": "cotizaciones contradictorias en la fuente: el día se descarta"
-  },
-  {
-   "moneda": "PYG",
-   "fecha": "2017-09-06",
-   "valores": [
-    0.000171,
-    0.000177
-   ],
-   "regla": "cotizaciones contradictorias en la fuente: el día se descarta"
-  },
-  {
-   "moneda": "PYG",
-   "fecha": "2016-11-22",
-   "valores": [
-    0.000172,
-    0.000173
-   ],
-   "regla": "cotizaciones contradictorias en la fuente: el día se descarta"
-  },
-  {
-   "moneda": "BOB",
-   "fecha": "2016-11-22",
-   "valores": [
-    0.144196,
-    0.144718
-   ],
-   "regla": "cotizaciones contradictorias en la fuente: el día se descarta"
-  },
-  {
-   "moneda": "PEN",
-   "fecha": "2017-09-06",
-   "valores": [
-    0.301033,
-    0.309052
-   ],
-   "regla": "cotizaciones contradictorias en la fuente: el día se descarta"
-  },
-  {
-   "moneda": "PEN",
-   "fecha": "2016-11-22",
-   "valores": [
-    0.292398,
-    0.29482
-   ],
-   "regla": "cotizaciones contradictorias en la fuente: el día se descarta"
-  },
-  {
-   "moneda": "COP",
-   "fecha": "2017-09-06",
-   "valores": [
-    0.000324,
-    0.000343
-   ],
-   "regla": "cotizaciones contradictorias en la fuente: el día se descarta"
-  },
-  {
-   "moneda": "COP",
-   "fecha": "2016-11-22",
-   "valores": [
-    0.000317,
-    0.000334
-   ],
-   "regla": "cotizaciones contradictorias en la fuente: el día se descarta"
-  },
-  {
-   "moneda": "MXP",
-   "fecha": "2017-09-06",
-   "valores": [
-    0.051743,
-    0.056194
-   ],
-   "regla": "cotizaciones contradictorias en la fuente: el día se descarta"
-  },
-  {
-   "moneda": "MXP",
-   "fecha": "2016-11-22",
-   "valores": [
-    0.048299,
-    0.048536
-   ],
-   "regla": "cotizaciones contradictorias en la fuente: el día se descarta"
-  },
-  {
-   "moneda": "CNY",
-   "fecha": "2017-09-06",
-   "valores": [
-    0.146295,
-    0.153275
-   ],
-   "regla": "cotizaciones contradictorias en la fuente: el día se descarta"
-  },
-  {
-   "moneda": "CNY",
-   "fecha": "2016-11-22",
-   "valores": [
-    0.143918,
-    0.145138
-   ],
-   "regla": "cotizaciones contradictorias en la fuente: el día se descarta"
-  },
-  {
-   "moneda": "EUR",
-   "fecha": "2017-09-06",
-   "valores": [
-    1.162,
-    1.1918
-   ],
-   "regla": "cotizaciones contradictorias en la fuente: el día se descarta"
-  },
-  {
-   "moneda": "EUR",
-   "fecha": "2016-11-22",
-   "valores": [
-    1.0442,
-    1.0624
-   ],
-   "regla": "cotizaciones contradictorias en la fuente: el día se descarta"
-  },
-  {
-   "moneda": "GBP",
-   "fecha": "2017-09-06",
-   "valores": [
-    1.2932,
-    1.3046
-   ],
-   "regla": "cotizaciones contradictorias en la fuente: el día se descarta"
-  },
-  {
-   "moneda": "GBP",
-   "fecha": "2016-11-22",
-   "valores": [
-    1.23,
-    1.2417
-   ],
-   "regla": "cotizaciones contradictorias en la fuente: el día se descarta"
-  },
-  {
-   "moneda": "JPY",
-   "fecha": "2017-09-06",
-   "valores": [
-    0.009025,
-    0.009147
-   ],
-   "regla": "cotizaciones contradictorias en la fuente: el día se descarta"
-  },
-  {
-   "moneda": "JPY",
-   "fecha": "2016-11-22",
-   "valores": [
-    0.008503,
-    0.009009
-   ],
-   "regla": "cotizaciones contradictorias en la fuente: el día se descarta"
-  },
-  {
-   "moneda": "CHF",
-   "fecha": "2017-09-06",
-   "valores": [
-    1.034126,
-    1.044605
-   ],
-   "regla": "cotizaciones contradictorias en la fuente: el día se descarta"
-  },
-  {
-   "moneda": "CHF",
-   "fecha": "2016-11-22",
-   "valores": [
-    0.975515,
-    0.989805
-   ],
-   "regla": "cotizaciones contradictorias en la fuente: el día se descarta"
-  },
-  {
-   "moneda": "CAD",
-   "fecha": "2017-09-06",
-   "valores": [
-    0.757576,
-    0.818264
-   ],
-   "regla": "cotizaciones contradictorias en la fuente: el día se descarta"
-  },
-  {
-   "moneda": "CAD",
-   "fecha": "2016-11-22",
-   "valores": [
-    0.741125,
-    0.742776
-   ],
-   "regla": "cotizaciones contradictorias en la fuente: el día se descarta"
-  },
-  {
-   "moneda": "AUD",
-   "fecha": "2017-09-06",
-   "valores": [
-    0.7196,
-    0.8
-   ],
-   "regla": "cotizaciones contradictorias en la fuente: el día se descarta"
-  },
-  {
-   "moneda": "AUD",
-   "fecha": "2016-11-22",
-   "valores": [
-    0.7207,
-    0.7392
-   ],
-   "regla": "cotizaciones contradictorias en la fuente: el día se descarta"
+   "serie": "desoc_mendoza",
+   "detalle": "la auditoría histórica independiente encontró diferencias o períodos sin explicar; el release no se publicó (ver cuarentena)"
   }
  ]
 }

@@ -1,52 +1,52 @@
 {
- "corrida": "2026-12-22 06:26",
+ "corrida": "2026-12-22 07:49",
  "motor": "2.1.0",
  "statsmodels": "0.15.0",
  "version_soportada": true,
  "especificaciones": {
   "infm": {
    "estado": "éxito",
-   "segundos": 6.3,
+   "segundos": 13.4,
    "huella_insumos": "46420b484760be02c3c860caaa1f310a"
   },
   "infnuc": {
    "estado": "éxito",
-   "segundos": 3.7,
+   "segundos": 8.6,
    "huella_insumos": "666cf9d7ebfc53ecea47287592ef228e"
   },
   "emae": {
    "estado": "éxito",
-   "segundos": 4.9,
+   "segundos": 11.1,
    "huella_insumos": "9e15fe6b86e3a16e95b8786967e39690"
   },
   "ipi": {
    "estado": "éxito",
-   "segundos": 5.4,
+   "segundos": 11.5,
    "huella_insumos": "b02e99ca4bdc89412d60d7e64ee4cd27"
   },
   "expo": {
    "estado": "éxito",
-   "segundos": 8.3,
+   "segundos": 18.1,
    "huella_insumos": "02f00197ef156455d3cd65cb81c128e5"
   },
   "badlar": {
    "estado": "éxito",
-   "segundos": 3.3,
+   "segundos": 6.9,
    "huella_insumos": "1cd44b24c2d16f6be51031753baddf58"
   },
   "pibr": {
    "estado": "éxito",
-   "segundos": 1.9,
+   "segundos": 3.9,
    "huella_insumos": "fed5e0f1f39de54bae64e7ae821b8914"
   },
   "desoc": {
    "estado": "éxito",
-   "segundos": 1.8,
+   "segundos": 3.8,
    "huella_insumos": "cad25e715e3f29b3897cf9dd3e35f5eb"
   }
  },
  "experimental": false,
- "datos": "ea7d3c7fc5778b76c79e",
+ "datos": "bedab0df72c5ab2b6bdc",
  "clasificacion": "éxito",
- "sha256_salida": "127f8faffe264aa8f6bbab12cbca874cc347836706cf270e526a0e76bbb6b184"
+ "sha256_salida": "0fc93d259db69a7c7c5e3cf1500a11c06fdba5d1f78ce3ae81fbd9d24ccc7e5c"
 }
