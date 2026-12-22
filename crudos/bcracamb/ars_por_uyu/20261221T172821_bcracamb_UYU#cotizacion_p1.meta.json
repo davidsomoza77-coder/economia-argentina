@@ -1,0 +1,14 @@
+{
+ "serie": "ars_por_uyu",
+ "fuente": "bcracamb",
+ "id": "UYU#cotizacion",
+ "url": "https://api.bcra.gob.ar/estadisticascambiarias/v1.0/Cotizaciones/UYU?fechadesde=2016-01-01&fechahasta=2026-12-21&limit=1000&offset=1000",
+ "consulta": "2026-12-21T17:28:21",
+ "pagina": 1,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 718,
+ "bytes": 138093,
+ "sha256": "ca0c26d7bd165e5871f45d488a34feed22cd5a771865a60e75e34b4c7877561d",
+ "archivo": "20261221T172821_bcracamb_UYU#cotizacion_p1.json"
+}

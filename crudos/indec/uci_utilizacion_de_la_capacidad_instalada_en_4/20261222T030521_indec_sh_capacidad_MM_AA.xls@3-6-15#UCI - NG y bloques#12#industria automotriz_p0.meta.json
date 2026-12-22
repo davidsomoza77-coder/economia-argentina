@@ -1,0 +1,14 @@
+{
+ "serie": "uci_utilizacion_de_la_capacidad_instalada_en_4",
+ "fuente": "indec",
+ "id": "sh_capacidad_MM_AA.xls@3-6-15#UCI - NG y bloques#12#industria automotriz",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/sh_capacidad_12_26.xls",
+ "consulta": "2026-12-22T03:05:21",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 1225,
+ "bytes": 3044,
+ "sha256": "32b48c6f2a50d56daaa45e175d5625cee1b301a60be7fbfae5ebf9016250a8e3",
+ "archivo": "20261222T030521_indec_sh_capacidad_MM_AA.xls@3-6-15#UCI - NG y bloques#12#industria automotriz_p0.json"
+}

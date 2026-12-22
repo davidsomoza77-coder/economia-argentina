@@ -1,0 +1,14 @@
+{
+ "serie": "bcra_reservas_internacionales_expresadas_en_p",
+ "fuente": "bcra",
+ "id": "1226",
+ "url": "https://api.bcra.gob.ar/estadisticas/v4.0/monetarias/1226?desde=2016-01-01&hasta=2026-12-21&limit=3000&offset=0",
+ "consulta": "2026-12-21T19:13:00",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 856,
+ "bytes": 136228,
+ "sha256": "43110e18afb9319ade312d73d2a73d569c93405eebdbfccfe5483e1aa62fd260",
+ "archivo": "20261221T191300_bcra_1226_p0.json"
+}

@@ -1,0 +1,14 @@
+{
+ "serie": "bcra_total_de_prestamos_otorgados_a_2",
+ "fuente": "bcra",
+ "id": "1313",
+ "url": "https://api.bcra.gob.ar/estadisticas/v4.0/monetarias/1313?desde=2016-01-01&hasta=2026-12-21&limit=3000&offset=0",
+ "consulta": "2026-12-21T17:28:21",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 427,
+ "bytes": 131612,
+ "sha256": "4e28971eb9811b3ad27c78494a7f3ddd547febef984878ae5fddaab975ca6f4d",
+ "archivo": "20261221T172821_bcra_1313_p0.json"
+}
