@@ -1,0 +1,2264 @@
+{
+ "112.2_IAIEA_2004_T_52": {
+  "ok": true,
+  "n": 91,
+  "ultimo": "2026-07-01",
+  "ultimo_valor": 167569.43896958613
+ },
+ "112.2_IAPDSS_2004_T_51": {
+  "ok": true,
+  "n": 91,
+  "ultimo": "2026-07-01",
+  "ultimo_valor": 194815.41516751022
+ },
+ "112.2_ICMMR_2004_T_45": {
+  "ok": true,
+  "n": 91,
+  "ultimo": "2026-07-01",
+  "ultimo_valor": 183620.81803843915
+ },
+ "112.2_IC_2004_T_16": {
+  "ok": true,
+  "n": 91,
+  "ultimo": "2026-07-01",
+  "ultimo_valor": 227002.2758710812
+ },
+ "112.2_IDI_2004_T_24": {
+  "ok": true,
+  "n": 91,
+  "ultimo": "2026-07-01",
+  "ultimo_valor": 86259.2141927187
+ },
+ "112.2_IHPSD_2004_T_39": {
+  "ok": true,
+  "n": 91,
+  "ultimo": "2026-07-01",
+  "ultimo_valor": 139202.83357142768
+ },
+ "112.2_IHR_2004_T_24": {
+  "ok": true,
+  "n": 91,
+  "ultimo": "2026-07-01",
+  "ultimo_valor": 267758.0016825102
+ },
+ "112.2_IIVA_2004_T_27": {
+  "ok": true,
+  "n": 91,
+  "ultimo": "2026-07-01",
+  "ultimo_valor": 137775.37280244997
+ },
+ "112.2_IOASCSP_2004_T_45": {
+  "ok": true,
+  "n": 91,
+  "ultimo": "2026-07-01",
+  "ultimo_valor": 191887.94424633545
+ },
+ "112.2_IPIBPM_2004_T_42": {
+  "ok": true,
+  "n": 91,
+  "ultimo": "2026-07-01",
+  "ultimo_valor": 160044.07480660858
+ },
+ "112.2_ISSS_2004_T_28": {
+  "ok": true,
+  "n": 91,
+  "ultimo": "2026-07-01",
+  "ultimo_valor": 206307.43331112358
+ },
+ "112.2_ITAC_2004_T_44": {
+  "ok": true,
+  "n": 91,
+  "ultimo": "2026-07-01",
+  "ultimo_valor": 98700.75708157847
+ },
+ "112.2_IVABPB_2004_T_40": {
+  "ok": true,
+  "n": 91,
+  "ultimo": "2026-07-01",
+  "ultimo_valor": 166100.516722373
+ },
+ "113.2_IDGCP_2004_T_34": {
+  "ok": true,
+  "n": 91,
+  "ultimo": "2026-07-01",
+  "ultimo_valor": 178814.9994975989
+ },
+ "113.2_IDGE_2004_T_30": {
+  "ok": true,
+  "n": 91,
+  "ultimo": "2026-07-01",
+  "ultimo_valor": 101752.07109068999
+ },
+ "113.2_IDGIEDPMET_2004_T_55": {
+  "ok": true,
+  "n": 91,
+  "ultimo": "2026-07-01",
+  "ultimo_valor": 83545.33942002407
+ },
+ "113.2_IDGT_2004_T_24": {
+  "ok": true,
+  "n": 91,
+  "ultimo": "2026-07-01",
+  "ultimo_valor": 141486.0058942595
+ },
+ "113.2_IOGT_2004_T_23": {
+  "ok": true,
+  "n": 91,
+  "ultimo": "2026-07-01",
+  "ultimo_valor": 141486.00589425952
+ },
+ "116.3_TCRB_0_M_23": {
+  "ok": true,
+  "n": 357,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 86.00625250676326
+ },
+ "116.3_TCRCH_0_M_22": {
+  "ok": true,
+  "n": 357,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 79.48211370598067
+ },
+ "116.3_TCRC_0_M_22": {
+  "ok": true,
+  "n": 357,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 77.11964716372326
+ },
+ "116.3_TCRC_0_M_23": {
+  "ok": true,
+  "n": 357,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 89.01907513143117
+ },
+ "116.3_TCREU_0_M_31": {
+  "ok": true,
+  "n": 357,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 93.25266172945422
+ },
+ "116.3_TCRI_0_M_22": {
+  "ok": true,
+  "n": 357,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 75.41320687383232
+ },
+ "116.3_TCRJ_0_M_22": {
+  "ok": true,
+  "n": 357,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 61.071586176491245
+ },
+ "116.3_TCRMA_0_M_36": {
+  "ok": true,
+  "n": 357,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 85.86599193373178
+ },
+ "116.3_TCRM_0_M_23": {
+  "ok": true,
+  "n": 357,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 107.64560989433781
+ },
+ "116.3_TCRRU_0_M_28": {
+  "ok": true,
+  "n": 357,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 85.46822827682199
+ },
+ "116.3_TCRS_0_M_22": {
+  "ok": true,
+  "n": 357,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 88.16361995306413
+ },
+ "116.3_TCRU_0_M_24": {
+  "ok": true,
+  "n": 357,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 101.23753650620857
+ },
+ "116.3_TCRZE_0_M_26": {
+  "ok": true,
+  "n": 357,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 94.19235763690546
+ },
+ "116.3_TIPO_CAMBINAM_2015_M_24_60": {
+  "ok": true,
+  "n": 357,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 81.07042933032794
+ },
+ "149.1_SOR_PRIADO_OCTU_0_25": {
+  "ok": true,
+  "n": 133,
+  "ultimo": "2026-10-01",
+  "ultimo_valor": 10574.77
+ },
+ "149.1_SOR_PRIADO_OCTU_0_28": {
+  "ok": true,
+  "n": 121,
+  "ultimo": "2026-10-01",
+  "ultimo_valor": 11888.9
+ },
+ "149.1_SOR_PUBICO_OCTU_0_14": {
+  "ok": true,
+  "n": 133,
+  "ultimo": "2026-10-01",
+  "ultimo_valor": 8635.69
+ },
+ "149.1_TL_INDIIOS_OCTU_0_21": {
+  "ok": true,
+  "n": 121,
+  "ultimo": "2026-10-01",
+  "ultimo_valor": 10256.69
+ },
+ "149.1_TL_REGIADO_OCTU_0_16": {
+  "ok": true,
+  "n": 133,
+  "ultimo": "2026-10-01",
+  "ultimo_valor": 9850.43
+ },
+ "151.1_AARIADODAD_2012_M_30": {
+  "ok": true,
+  "n": 177,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 3387.447
+ },
+ "151.1_AARIADODAD_2012_M_31": {
+  "ok": true,
+  "n": 177,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 6068.258
+ },
+ "151.1_AARIADODAD_2012_M_45": {
+  "ok": true,
+  "n": 177,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 441.909
+ },
+ "151.1_AARIADOTAC_2012_M_25": {
+  "ok": true,
+  "n": 177,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 3379.461
+ },
+ "151.1_AARIADOTAC_2012_M_26": {
+  "ok": true,
+  "n": 213,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 6086.814
+ },
+ "151.1_AARIADOTAC_2012_M_40": {
+  "ok": true,
+  "n": 177,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 440.753
+ },
+ "151.1_IPENDIEDAD_2012_M_39": {
+  "ok": true,
+  "n": 177,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 380.891
+ },
+ "151.1_IPENDIETAC_2012_M_34": {
+  "ok": true,
+  "n": 177,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 381.8
+ },
+ "151.1_IPENDIETAC_2012_M_36": {
+  "ok": true,
+  "n": 177,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 2244.563
+ },
+ "151.1_IPENDIETAC_2012_M_43": {
+  "ok": true,
+  "n": 177,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 214.491
+ },
+ "151.1_TL_ESTADAD_2012_M_20": {
+  "ok": true,
+  "n": 177,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 12737.559
+ },
+ "151.1_TL_SIN_TAC_2012_M_15": {
+  "ok": true,
+  "n": 177,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 12747.882
+ },
+ "152.1_ACULTUREST_2009_M_43": {
+  "ok": true,
+  "n": 213,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 313.428
+ },
+ "152.1_ACULTUREST_2009_M_47": {
+  "ok": true,
+  "n": 213,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 318.915
+ },
+ "152.1_AVIDADEEST_2009_M_52": {
+  "ok": true,
+  "n": 213,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 868.164
+ },
+ "152.1_AVIDADEEST_2009_M_56": {
+  "ok": true,
+  "n": 213,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 878.344
+ },
+ "152.1_CRCIO_REST_2009_M_25": {
+  "ok": true,
+  "n": 213,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 1203.159
+ },
+ "152.1_CRCIO_REST_2009_M_29": {
+  "ok": true,
+  "n": 213,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 1207.209
+ },
+ "152.1_CTRUCCIEST_2009_M_16": {
+  "ok": true,
+  "n": 213,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 383.248
+ },
+ "152.1_CTRUCCIEST_2009_M_20": {
+  "ok": true,
+  "n": 213,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 377.858
+ },
+ "152.1_ENANZA_EST_2009_M_13": {
+  "ok": true,
+  "n": 213,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 429.997
+ },
+ "152.1_ENANZA_EST_2009_M_17": {
+  "ok": true,
+  "n": 213,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 424.669
+ },
+ "152.1_EOTACIOEST_2009_M_30": {
+  "ok": true,
+  "n": 213,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 88.436
+ },
+ "152.1_EOTACIOEST_2009_M_34": {
+  "ok": true,
+  "n": 213,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 88.45
+ },
+ "152.1_HLES_REEST_2009_M_24": {
+  "ok": true,
+  "n": 213,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 268.789
+ },
+ "152.1_HLES_REEST_2009_M_28": {
+  "ok": true,
+  "n": 213,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 274.201
+ },
+ "152.1_IRMEDIAEST_2009_M_29": {
+  "ok": true,
+  "n": 213,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 142.967
+ },
+ "152.1_IRMEDIAEST_2009_M_33": {
+  "ok": true,
+  "n": 213,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 142.75
+ },
+ "152.1_ISTRIASEST_2009_M_29": {
+  "ok": true,
+  "n": 213,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 1090.779
+ },
+ "152.1_ISTRIASEST_2009_M_33": {
+  "ok": true,
+  "n": 213,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 1092.166
+ },
+ "152.1_PA_ESTEST_2009_M_9": {
+  "ok": true,
+  "n": 213,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 13.611
+ },
+ "152.1_PA_SIN_EST_2009_M_13": {
+  "ok": true,
+  "n": 213,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 14.054
+ },
+ "152.1_SICIOS_EST_2009_M_28": {
+  "ok": true,
+  "n": 213,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 330.831
+ },
+ "152.1_SICIOS_EST_2009_M_32": {
+  "ok": true,
+  "n": 213,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 331.235
+ },
+ "152.1_SNISTROEST_2009_M_36": {
+  "ok": true,
+  "n": 213,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 76.654
+ },
+ "152.1_TL_ESTEST_2009_M_9": {
+  "ok": true,
+  "n": 177,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 6068.258
+ },
+ "152.1_TSPORTEEST_2009_M_35": {
+  "ok": true,
+  "n": 213,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 500.154
+ },
+ "152.1_TSPORTEEST_2009_M_39": {
+  "ok": true,
+  "n": 213,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 500.235
+ },
+ "153.1_RNERACIANA_2009_M_20": {
+  "ok": true,
+  "n": 213,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 1763828.9963324824
+ },
+ "153.1_RNERACIDIO_2009_M_21": {
+  "ok": true,
+  "n": 213,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 2368158.44
+ },
+ "154.1_BOS_AIRRES_C_0_0_12": {
+  "ok": true,
+  "n": 213,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 1896.518
+ },
+ "154.1_CABA_C_0_0_4": {
+  "ok": true,
+  "n": 213,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 1484.685
+ },
+ "154.1_CIENTESTES_C_0_0_10": {
+  "ok": true,
+  "n": 213,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 76.04
+ },
+ "154.1_CMARCARCA_C_0_0_9": {
+  "ok": true,
+  "n": 213,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 34.429
+ },
+ "154.1_COACO_C_0_0_5": {
+  "ok": true,
+  "n": 213,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 68.656
+ },
+ "154.1_COBAOBA_C_0_0_7": {
+  "ok": true,
+  "n": 213,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 508.55
+ },
+ "154.1_CUTBUT_C_0_0_6": {
+  "ok": true,
+  "n": 213,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 85.592
+ },
+ "154.1_EE_RIOSIOS_C_0_0_10": {
+  "ok": true,
+  "n": 213,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 134.413
+ },
+ "154.1_FOSAOSA_C_0_0_7": {
+  "ok": true,
+  "n": 213,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 22.138
+ },
+ "154.1_JYJUY_C_0_0_5": {
+  "ok": true,
+  "n": 213,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 57.245
+ },
+ "154.1_LAMPAMPA_C_0_0_8": {
+  "ok": true,
+  "n": 213,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 38.5
+ },
+ "154.1_LIOJAOJA_C_0_0_8": {
+  "ok": true,
+  "n": 213,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 25.807
+ },
+ "154.1_MONESNES_C_0_0_8": {
+  "ok": true,
+  "n": 213,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 96.55
+ },
+ "154.1_MOZAOZA_C_0_0_7": {
+  "ok": true,
+  "n": 213,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 229.833
+ },
+ "154.1_NUENUEN_C_0_0_7": {
+  "ok": true,
+  "n": 213,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 157.383
+ },
+ "154.1_RNEGROGRO_C_0_0_9": {
+  "ok": true,
+  "n": 213,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 111.036
+ },
+ "154.1_SALTA_C_0_0_5": {
+  "ok": true,
+  "n": 213,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 118.659
+ },
+ "154.1_SA_CRUZRUZ_C_0_0_10": {
+  "ok": true,
+  "n": 213,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 49.797
+ },
+ "154.1_SA_FE_FE_C_0_0_8": {
+  "ok": true,
+  "n": 213,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 502.255
+ },
+ "154.1_SIAGO_EERO_C_0_0_15": {
+  "ok": true,
+  "n": 213,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 48.498
+ },
+ "154.1_SJUANUAN_C_0_0_8": {
+  "ok": true,
+  "n": 213,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 79.649
+ },
+ "154.1_SLUISUIS_C_0_0_8": {
+  "ok": true,
+  "n": 213,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 49.731
+ },
+ "154.1_TMANMAN_C_0_0_7": {
+  "ok": true,
+  "n": 213,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 163.904
+ },
+ "154.1_TRA_FUEEGO_C_0_0_12": {
+  "ok": true,
+  "n": 213,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 30.413
+ },
+ "154.2_BOS_AIRRES_S_0_0_12": {
+  "ok": true,
+  "n": 213,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 1907.378
+ },
+ "154.2_CABA_S_0_0_4": {
+  "ok": true,
+  "n": 213,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 1486.157
+ },
+ "154.2_CIENTESTES_S_0_0_10": {
+  "ok": true,
+  "n": 213,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 75.6
+ },
+ "154.2_CMARCARCA_S_0_0_9": {
+  "ok": true,
+  "n": 213,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 34.616
+ },
+ "154.2_COACO_S_0_0_5": {
+  "ok": true,
+  "n": 213,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 68.584
+ },
+ "154.2_COBAOBA_S_0_0_7": {
+  "ok": true,
+  "n": 213,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 510.577
+ },
+ "154.2_CUTBUT_S_0_0_6": {
+  "ok": true,
+  "n": 213,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 86.784
+ },
+ "154.2_EE_RIOSIOS_S_0_0_10": {
+  "ok": true,
+  "n": 213,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 133.846
+ },
+ "154.2_FOSAOSA_S_0_0_7": {
+  "ok": true,
+  "n": 213,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 21.901
+ },
+ "154.2_JYJUY_S_0_0_5": {
+  "ok": true,
+  "n": 213,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 56.535
+ },
+ "154.2_LAMPAMPA_S_0_0_8": {
+  "ok": true,
+  "n": 213,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 38.445
+ },
+ "154.2_LIOJAOJA_S_0_0_8": {
+  "ok": true,
+  "n": 213,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 27.641
+ },
+ "154.2_MONESNES_S_0_0_8": {
+  "ok": true,
+  "n": 213,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 95.816
+ },
+ "154.2_MOZAOZA_S_0_0_7": {
+  "ok": true,
+  "n": 213,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 233.88
+ },
+ "154.2_NUENUEN_S_0_0_7": {
+  "ok": true,
+  "n": 213,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 158.237
+ },
+ "154.2_RNEGROGRO_S_0_0_9": {
+  "ok": true,
+  "n": 213,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 114.152
+ },
+ "154.2_SALTA_S_0_0_5": {
+  "ok": true,
+  "n": 213,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 118.353
+ },
+ "154.2_SA_CRUZRUZ_S_0_0_10": {
+  "ok": true,
+  "n": 213,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 50.226
+ },
+ "154.2_SA_FE_FE_S_0_0_8": {
+  "ok": true,
+  "n": 213,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 502.747
+ },
+ "154.2_SIAGO_EERO_S_0_0_15": {
+  "ok": true,
+  "n": 213,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 47.918
+ },
+ "154.2_SJUANUAN_S_0_0_8": {
+  "ok": true,
+  "n": 213,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 80.523
+ },
+ "154.2_SLUISUIS_S_0_0_8": {
+  "ok": true,
+  "n": 213,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 50.096
+ },
+ "154.2_TMANMAN_S_0_0_7": {
+  "ok": true,
+  "n": 213,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 160.797
+ },
+ "154.2_TRA_FUEEGO_S_0_0_12": {
+  "ok": true,
+  "n": 213,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 30.038
+ },
+ "157.1_TLTAL_C_0_0_5": {
+  "ok": true,
+  "n": 213,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 2368158.44
+ },
+ "157.2_TLTAL_S_0_0_5": {
+  "ok": true,
+  "n": 213,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 2379764.1176486164
+ },
+ "161.1_DA_BANCIRO_0_0_44": {
+  "ok": true,
+  "n": 83,
+  "ultimo": "2026-07-01",
+  "ultimo_valor": 6899.618052005618
+ },
+ "161.1_DA_BANCMOS_0_0_29": {
+  "ok": true,
+  "n": 83,
+  "ultimo": "2026-07-01",
+  "ultimo_valor": 25384.468567337688
+ },
+ "161.1_DA_GOBIMOS_0_0_32": {
+  "ok": true,
+  "n": 83,
+  "ultimo": "2026-07-01",
+  "ultimo_valor": 102537.33713177516
+ },
+ "161.1_DA_OTRAUDA_0_0_48": {
+  "ok": true,
+  "n": 83,
+  "ultimo": "2026-07-01",
+  "ultimo_valor": 283.1671476734
+ },
+ "161.1_DA_SOCITOS_0_0_48": {
+  "ok": true,
+  "n": 83,
+  "ultimo": "2026-07-01",
+  "ultimo_valor": 0.0
+ },
+ "161.1_DA_SOCIUDA_0_0_45": {
+  "ok": true,
+  "n": 83,
+  "ultimo": "2026-07-01",
+  "ultimo_valor": 22171.111113125302
+ },
+ "161.1_DA_SOC_COM_0_0_55": {
+  "ok": true,
+  "n": 83,
+  "ultimo": "2026-07-01",
+  "ultimo_valor": 429.4481552115699
+ },
+ "161.1_DA_SOC_LES_0_0_55": {
+  "ok": true,
+  "n": 83,
+  "ultimo": "2026-07-01",
+  "ultimo_valor": 21838.26803200055
+ },
+ "161.1_DA_SOC_MOS_0_0_57": {
+  "ok": true,
+  "n": 83,
+  "ultimo": "2026-07-01",
+  "ultimo_valor": 2835.353580303248
+ },
+ "161.1_DA_SOC_TOS_0_0_47": {
+  "ok": true,
+  "n": 83,
+  "ultimo": "2026-07-01",
+  "ultimo_valor": 363.084600020995
+ },
+ "161.1_DA_SOC_UDA_0_0_50": {
+  "ok": true,
+  "n": 83,
+  "ultimo": "2026-07-01",
+  "ultimo_valor": 1584.5241538353769
+ },
+ "161.1_TL_DEUDRAL_0_0_25": {
+  "ok": true,
+  "n": 83,
+  "ultimo": "2026-07-01",
+  "ultimo_valor": 33459.7396873433
+ },
+ "161.1_TL_DEUDRAL_0_0_53": {
+  "ok": true,
+  "n": 83,
+  "ultimo": "2026-07-01",
+  "ultimo_valor": 5311.598819495672
+ },
+ "161.1_TL_DEUDRAS_0_0_37": {
+  "ok": true,
+  "n": 83,
+  "ultimo": "2026-07-01",
+  "ultimo_valor": 110178.64274939081
+ },
+ "162.3_XTALTAL_0_0_7": {
+  "ok": true,
+  "n": 443,
+  "ultimo": "2026-11-01",
+  "ultimo_valor": 9201.85957584
+ },
+ "163.3_MTALTAL_0_0_7": {
+  "ok": true,
+  "n": 443,
+  "ultimo": "2026-11-01",
+  "ultimo_valor": 5943.01291573
+ },
+ "166.2_C_NAC_PRIV_0_0_13": {
+  "ok": true,
+  "n": 91,
+  "ultimo": "2026-07-01",
+  "ultimo_valor": 803191130.3241266
+ },
+ "166.2_C_PUBPUB_0_0_8": {
+  "ok": true,
+  "n": 91,
+  "ultimo": "2026-07-01",
+  "ultimo_valor": 166383786.97377375
+ },
+ "166.2_DISC_ESTADICA_T_0_0_16_59": {
+  "ok": true,
+  "n": 11,
+  "ultimo": "2026-07-01",
+  "ultimo_valor": -54688149.137513876
+ },
+ "166.2_E_BIENEERV_0_0_16": {
+  "ok": true,
+  "n": 91,
+  "ultimo": "2026-07-01",
+  "ultimo_valor": 195379789.9025806
+ },
+ "166.2_F_BRUTAIJO_0_0_19": {
+  "ok": true,
+  "n": 91,
+  "ultimo": "2026-07-01",
+  "ultimo_valor": 183535373.30929753
+ },
+ "166.2_I_BIENEERV_0_0_16": {
+  "ok": true,
+  "n": 91,
+  "ultimo": "2026-07-01",
+  "ultimo_valor": 162637409.77931476
+ },
+ "166.2_OBJETOS_VASOS_T_0_0_16_70": {
+  "ok": true,
+  "n": 43,
+  "ultimo": "2026-07-01",
+  "ultimo_valor": 51703.986791778145
+ },
+ "166.2_VEXISTEIAS_0_0_15": {
+  "ok": true,
+  "n": 91,
+  "ultimo": "2026-07-01",
+  "ultimo_valor": 33170259.26621869
+ },
+ "168.1_T_CAMBI500_D_0_0_17": {
+  "ok": true,
+  "n": 2667,
+  "ultimo": "2026-12-22",
+  "ultimo_valor": 1627.707
+ },
+ "168.1_T_CAMBIMAE_D_0_0_15": {
+  "ok": true,
+  "n": 2667,
+  "ultimo": "2026-12-22",
+  "ultimo_valor": 1627.707
+ },
+ "174.1_AGADOS_BM_0_0_28": {
+  "ok": true,
+  "n": 2665,
+  "ultimo": "2026-12-18",
+  "ultimo_valor": 51367009.0
+ },
+ "174.1_AGADOS_DES_0_0_42": {
+  "ok": true,
+  "n": 2665,
+  "ultimo": "2026-12-18",
+  "ultimo_valor": 2796439.0
+ },
+ "174.1_AGADOS_ION_0_0_44": {
+  "ok": true,
+  "n": 2664,
+  "ultimo": "2026-12-17",
+  "ultimo_valor": 28997120.0
+ },
+ "174.1_AGADOS_LES_0_0_37": {
+  "ok": true,
+  "n": 2665,
+  "ultimo": "2026-12-18",
+  "ultimo_valor": 32124940.0
+ },
+ "174.1_AGADOS_M1_0_0_28": {
+  "ok": true,
+  "n": 2664,
+  "ultimo": "2026-12-17",
+  "ultimo_valor": 68606880.3998
+ },
+ "174.1_RRVAS_IDOS_0_0_36": {
+  "ok": true,
+  "n": 2664,
+  "ultimo": "2026-12-17",
+  "ultimo_valor": 51577.0
+ },
+ "174.1_T_DE_CANTO_0_0_37": {
+  "ok": true,
+  "n": 2667,
+  "ultimo": "2026-12-22",
+  "ultimo_valor": 1627.707
+ },
+ "174.1_T_DE_CATES_0_0_32": {
+  "ok": true,
+  "n": 2667,
+  "ultimo": "2026-12-22",
+  "ultimo_valor": 1627.707
+ },
+ "175.1_DR_REFE500_0_0_25": {
+  "ok": true,
+  "n": 2667,
+  "ultimo": "2026-12-22",
+  "ultimo_valor": 1627.707
+ },
+ "302.3_CORREOS_COS_U_0_S_29": {
+  "ok": true,
+  "n": 177,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 40934.412
+ },
+ "302.3_CORREOS_ENS_U_0_S_33": {
+  "ok": true,
+  "n": 177,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 3.661
+ },
+ "302.3_CORREOS_TES_U_0_S_28": {
+  "ok": true,
+  "n": 177,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 498.206
+ },
+ "302.3_ELEC_GAS_A_M3_0_S_30": {
+  "ok": true,
+  "n": 177,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 180405.083
+ },
+ "302.3_ELEC_GAS_A_M3_0_S_33": {
+  "ok": true,
+  "n": 177,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 3340402.0
+ },
+ "302.3_PEAJES_ACCA_U_0_S_20": {
+  "ok": true,
+  "n": 177,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 6108151.0
+ },
+ "302.3_PEAJES_ACCA_U_0_S_21": {
+  "ok": true,
+  "n": 177,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 32082798.0
+ },
+ "302.3_PEAJES_ACCEQS_0_S_24": {
+  "ok": true,
+  "n": 177,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 7258959.5
+ },
+ "302.3_PEAJES_ACCEQS_0_S_25": {
+  "ok": true,
+  "n": 177,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 37924293.5
+ },
+ "302.3_PEAJES_AUTA_U_0_S_24": {
+  "ok": true,
+  "n": 177,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 9419860.0
+ },
+ "302.3_PEAJES_AUTEQS_0_S_28": {
+  "ok": true,
+  "n": 177,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 11823856.04
+ },
+ "302.3_PEAJES_RUTA_U_0_S_18": {
+  "ok": true,
+  "n": 177,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 785834.0
+ },
+ "302.3_PEAJES_RUTA_U_2_0_S_18": {
+  "ok": true,
+  "n": 177,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 0.0
+ },
+ "302.3_PEAJES_RUTC_U_0_S_18": {
+  "ok": true,
+  "n": 177,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 7861485.0
+ },
+ "302.3_PEAJES_RUTEQS_0_S_22": {
+  "ok": true,
+  "n": 177,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 980775.0
+ },
+ "302.3_PEAJES_RUTEQS_0_S_27": {
+  "ok": true,
+  "n": 177,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 0.0
+ },
+ "302.3_PEAJES_RUTEQS_0_S_29": {
+  "ok": true,
+  "n": 177,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 13312273.0
+ },
+ "302.3_PEAJES_RUTEQS_II_0_S_29": {
+  "ok": true,
+  "n": 177,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 885460.5
+ },
+ "302.3_PEAJES_RUTE_U_0_S_20": {
+  "ok": true,
+  "n": 177,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 582387.0
+ },
+ "302.3_RESIDUOS_R_TN_0_S_39": {
+  "ok": true,
+  "n": 177,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 578124.61
+ },
+ "302.3_SERV_TELEFS_U_0_S_32": {
+  "ok": true,
+  "n": 141,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 111474.675
+ },
+ "302.3_SERV_TELEFS_U_0_S_33": {
+  "ok": true,
+  "n": 141,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 950802.864
+ },
+ "302.3_SERV_TELEFS_U_0_S_38": {
+  "ok": true,
+  "n": 177,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 8077.189
+ },
+ "302.3_SERV_TELEFS_U_0_S_39": {
+  "ok": true,
+  "n": 177,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 63729.523
+ },
+ "302.3_SERV_TELEFS_U_0_S_40": {
+  "ok": true,
+  "n": 141,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 230389.342
+ },
+ "302.3_SERV_TELEFS_U_0_S_41": {
+  "ok": true,
+  "n": 141,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 159585.333
+ },
+ "302.3_SERV_TELEFS_U_0_S_42": {
+  "ok": true,
+  "n": 141,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 108566.589
+ },
+ "302.3_SERV_TELEFS_U_0_S_43": {
+  "ok": true,
+  "n": 141,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 2687325.132
+ },
+ "302.3_SERV_TELEFS_U_0_S_48": {
+  "ok": true,
+  "n": 141,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 48224.432
+ },
+ "302.3_SERV_TELEFS_U_0_S_49": {
+  "ok": true,
+  "n": 141,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 564326.903
+ },
+ "302.3_SERV_TELEFS_U_2_0_S_41": {
+  "ok": true,
+  "n": 141,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 2794.312
+ },
+ "302.3_SERV_TELEFS_U_2_0_S_42": {
+  "ok": true,
+  "n": 141,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 3254127.2060000002
+ },
+ "302.3_SERV_TELEFTES_0_S_40": {
+  "ok": true,
+  "n": 141,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 3602970.0
+ },
+ "302.3_SERV_TETLEFS_CU_II_0_S_42": {
+  "ok": true,
+  "n": 141,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 2475.171
+ },
+ "302.3_S_DESEST_CTAL_0_S_22": {
+  "ok": true,
+  "n": 177,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 51.8924086638696
+ },
+ "302.3_S_DESEST_EGUA_0_S_22": {
+  "ok": true,
+  "n": 177,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 149.519756329121
+ },
+ "302.3_S_DESEST_NRAL_0_S_19": {
+  "ok": true,
+  "n": 177,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 186.518856862327
+ },
+ "302.3_S_DESEST_RUOS_0_S_29": {
+  "ok": true,
+  "n": 177,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 147.508363552016
+ },
+ "302.3_S_DESEST_TLEF_0_S_14": {
+  "ok": true,
+  "n": 177,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 274.579920130719
+ },
+ "302.3_S_ORIGINALGUA_0_S_24": {
+  "ok": true,
+  "n": 177,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 141.10084624740296
+ },
+ "302.3_S_ORIGINALJES_0_S_17": {
+  "ok": true,
+  "n": 177,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 133.9620338484646
+ },
+ "302.3_S_ORIGINALLEF_0_S_16": {
+  "ok": true,
+  "n": 177,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 274.579920130719
+ },
+ "302.3_S_ORIGINALRAL_0_S_21": {
+  "ok": true,
+  "n": 177,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 184.70825951633276
+ },
+ "302.3_S_ORIGINALRGA_0_S_23": {
+  "ok": true,
+  "n": 177,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 102.01565904871667
+ },
+ "302.3_S_ORIGINALSAJ_0_S_23": {
+  "ok": true,
+  "n": 177,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 142.64323405994267
+ },
+ "302.3_S_ORIGINALTAL_0_S_24": {
+  "ok": true,
+  "n": 177,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 52.10073198280574
+ },
+ "302.3_TRANSP_CAR_KM_0_S_36": {
+  "ok": true,
+  "n": 177,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 974949.806
+ },
+ "302.3_TRANSP_CAR_TN_0_S_44": {
+  "ok": true,
+  "n": 177,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 15965.021999999999
+ },
+ "302.3_TRANSP_CAR_TN_0_S_47": {
+  "ok": true,
+  "n": 177,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 560.945
+ },
+ "302.3_TRANSP_CAR_TN_2_0_S_44": {
+  "ok": true,
+  "n": 177,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 15404.077
+ },
+ "302.3_TRANSP_PASSAJ_0_S_29": {
+  "ok": true,
+  "n": 177,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 149616.883
+ },
+ "302.3_TRANSP_PASSAJ_0_S_38": {
+  "ok": true,
+  "n": 177,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 17010.995
+ },
+ "302.3_TRANSP_PASSAJ_0_S_43": {
+  "ok": true,
+  "n": 177,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 23821.875
+ },
+ "302.3_TRANSP_PASSAJ_0_S_45": {
+  "ok": true,
+  "n": 177,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 105904.054
+ },
+ "302.3_TRANSP_PASSAJ_0_S_49": {
+  "ok": true,
+  "n": 177,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 157.176
+ },
+ "302.3_TRANSP_PASSAJ_0_S_51": {
+  "ok": true,
+  "n": 177,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 1295.897
+ },
+ "302.3_TRANSP_PASSAJ_0_S_54": {
+  "ok": true,
+  "n": 177,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 1426.886
+ },
+ "303.1_TASA_ASALATAL_0_T_36": {
+  "ok": true,
+  "n": 39,
+  "ultimo": "2026-07-01",
+  "ultimo_valor": 70.8
+ },
+ "31.3_UCP_2004_M_20": {
+  "ok": true,
+  "n": 130,
+  "ultimo": "2026-10-01",
+  "ultimo_valor": 45.0
+ },
+ "31.3_UEI_2004_M_22": {
+  "ok": true,
+  "n": 130,
+  "ultimo": "2026-10-01",
+  "ultimo_valor": 55.8
+ },
+ "31.3_UIMB_2004_M_33": {
+  "ok": true,
+  "n": 130,
+  "ultimo": "2026-10-01",
+  "ultimo_valor": 64.1
+ },
+ "31.3_UMNIA_2004_M_42": {
+  "ok": true,
+  "n": 130,
+  "ultimo": "2026-10-01",
+  "ultimo_valor": 43.6
+ },
+ "31.3_UMNM_2004_M_27": {
+  "ok": true,
+  "n": 130,
+  "ultimo": "2026-10-01",
+  "ultimo_valor": 60.5
+ },
+ "31.3_UNG_2004_M_18": {
+  "ok": true,
+  "n": 130,
+  "ultimo": "2026-10-01",
+  "ultimo_valor": 59.3
+ },
+ "31.3_UPAB_2004_M_35": {
+  "ok": true,
+  "n": 130,
+  "ultimo": "2026-10-01",
+  "ultimo_valor": 67.0
+ },
+ "31.3_UPC_2004_M_17": {
+  "ok": true,
+  "n": 130,
+  "ultimo": "2026-10-01",
+  "ultimo_valor": 70.0
+ },
+ "31.3_UPT_2004_M_21": {
+  "ok": true,
+  "n": 130,
+  "ultimo": "2026-10-01",
+  "ultimo_valor": 47.6
+ },
+ "31.3_UPT_2004_M_23": {
+  "ok": true,
+  "n": 130,
+  "ultimo": "2026-10-01",
+  "ultimo_valor": 41.4
+ },
+ "31.3_URP_2004_M_24": {
+  "ok": true,
+  "n": 130,
+  "ultimo": "2026-10-01",
+  "ultimo_valor": 83.8
+ },
+ "31.3_USPQ_2004_M_34": {
+  "ok": true,
+  "n": 130,
+  "ultimo": "2026-10-01",
+  "ultimo_valor": 61.8
+ },
+ "31.3_UV_2004_M_25": {
+  "ok": true,
+  "n": 130,
+  "ultimo": "2026-10-01",
+  "ultimo_valor": 47.2
+ },
+ "331.1_COMPRAS_NENAL__39": {
+  "ok": true,
+  "n": 2664,
+  "ultimo": "2026-12-17",
+  "ultimo_valor": 0.0
+ },
+ "331.1_COMPRAS_NEROS__40": {
+  "ok": true,
+  "n": 2664,
+  "ultimo": "2026-12-17",
+  "ultimo_valor": 58336.925
+ },
+ "331.1_OPERACIONEEFI_M_MONE_0_20_18": {
+  "ok": true,
+  "n": 2664,
+  "ultimo": "2026-12-17",
+  "ultimo_valor": 0.0
+ },
+ "331.1_OTRAS_OPERDES__39": {
+  "ok": true,
+  "n": 2664,
+  "ultimo": "2026-12-17",
+  "ultimo_valor": 0.0
+ },
+ "331.1_OTRAS_OPERIOS__58": {
+  "ok": true,
+  "n": 2664,
+  "ultimo": "2026-12-17",
+  "ultimo_valor": 0.0
+ },
+ "331.1_OTRAS_OPERSTO__24": {
+  "ok": true,
+  "n": 2664,
+  "ultimo": "2026-12-17",
+  "ultimo_valor": -296.1265
+ },
+ "331.1_OTROSROS__13": {
+  "ok": true,
+  "n": 2664,
+  "ultimo": "2026-12-17",
+  "ultimo_valor": -504039.7985
+ },
+ "331.1_PASES_REDELIQ_M_MONE_0_24_24": {
+  "ok": true,
+  "n": 2664,
+  "ultimo": "2026-12-17",
+  "ultimo_valor": 0.0
+ },
+ "331.1_PASES_REDESES__41": {
+  "ok": true,
+  "n": 2664,
+  "ultimo": "2026-12-17",
+  "ultimo_valor": 0.0
+ },
+ "331.1_PASES_REDETES__16": {
+  "ok": true,
+  "n": 2664,
+  "ultimo": "2026-12-17",
+  "ultimo_valor": 0.0
+ },
+ "331.1_PASES_REDETOS__51": {
+  "ok": true,
+  "n": 2664,
+  "ultimo": "2026-12-17",
+  "ultimo_valor": 0.0
+ },
+ "331.1_SALDO_BASERIA__15": {
+  "ok": true,
+  "n": 2665,
+  "ultimo": "2026-12-18",
+  "ultimo_valor": 51367009.0
+ },
+ "331.1_TITULOS_DECRA__20": {
+  "ok": true,
+  "n": 2664,
+  "ultimo": "2026-12-17",
+  "ultimo_valor": 0.0
+ },
+ "331.1_TOTAL_VARIION__27": {
+  "ok": true,
+  "n": 2664,
+  "ultimo": "2026-12-17",
+  "ultimo_valor": -445999.0
+ },
+ "331.2_COMPRAS_NENAL__39": {
+  "ok": true,
+  "n": 2664,
+  "ultimo": "2026-12-17",
+  "ultimo_valor": 0.0
+ },
+ "331.2_COMPRAS_NEROS__40": {
+  "ok": true,
+  "n": 2664,
+  "ultimo": "2026-12-17",
+  "ultimo_valor": 58336.925
+ },
+ "331.2_OPERACIONEEFI_D_MONE_0_20_54": {
+  "ok": true,
+  "n": 2664,
+  "ultimo": "2026-12-17",
+  "ultimo_valor": 0.0
+ },
+ "331.2_OTRAS_OPERDES__39": {
+  "ok": true,
+  "n": 2664,
+  "ultimo": "2026-12-17",
+  "ultimo_valor": 0.0
+ },
+ "331.2_OTRAS_OPERIOS__58": {
+  "ok": true,
+  "n": 2664,
+  "ultimo": "2026-12-17",
+  "ultimo_valor": 0.0
+ },
+ "331.2_OTRAS_OPERSTO__24": {
+  "ok": true,
+  "n": 2664,
+  "ultimo": "2026-12-17",
+  "ultimo_valor": -296.1265
+ },
+ "331.2_OTROSROS__13": {
+  "ok": true,
+  "n": 2664,
+  "ultimo": "2026-12-17",
+  "ultimo_valor": -504039.7985
+ },
+ "331.2_PASES_REDELIQ_D_MONE_0_24_19": {
+  "ok": true,
+  "n": 2664,
+  "ultimo": "2026-12-17",
+  "ultimo_valor": 0.0
+ },
+ "331.2_PASES_REDESES__41": {
+  "ok": true,
+  "n": 2664,
+  "ultimo": "2026-12-17",
+  "ultimo_valor": 0.0
+ },
+ "331.2_PASES_REDETES__16": {
+  "ok": true,
+  "n": 2664,
+  "ultimo": "2026-12-17",
+  "ultimo_valor": 0.0
+ },
+ "331.2_PASES_REDETOS__51": {
+  "ok": true,
+  "n": 2664,
+  "ultimo": "2026-12-17",
+  "ultimo_valor": 0.0
+ },
+ "331.2_SALDO_BASERIA__15": {
+  "ok": true,
+  "n": 2664,
+  "ultimo": "2026-12-17",
+  "ultimo_valor": 51129277.0
+ },
+ "331.2_TITULOS_DECRA__20": {
+  "ok": true,
+  "n": 2664,
+  "ultimo": "2026-12-17",
+  "ultimo_valor": 0.0
+ },
+ "331.2_TOTAL_VARIION__27": {
+  "ok": true,
+  "n": 2664,
+  "ultimo": "2026-12-17",
+  "ultimo_valor": -445999.0
+ },
+ "334.2_SIST_FINANCTE__54": {
+  "ok": true,
+  "n": 130,
+  "ultimo": "2026-10-31",
+  "ultimo_valor": 22148817.0
+ },
+ "364.3_CAMUZZI_GASUR__19": {
+  "ok": true,
+  "n": 406,
+  "ultimo": "2026-10-01",
+  "ultimo_valor": 525831.0
+ },
+ "364.3_DISTRIB._GGAS__26": {
+  "ok": true,
+  "n": 406,
+  "ultimo": "2026-10-01",
+  "ultimo_valor": 208102.0
+ },
+ "364.3_DISTRIB._GGAS__30": {
+  "ok": true,
+  "n": 406,
+  "ultimo": "2026-10-01",
+  "ultimo_valor": 188645.0
+ },
+ "364.3_ENTES_OFICLES__15": {
+  "ok": true,
+  "n": 406,
+  "ultimo": "2026-10-01",
+  "ultimo_valor": 15527.783
+ },
+ "364.3_GASNEANEA__6": {
+  "ok": true,
+  "n": 337,
+  "ultimo": "2026-10-01",
+  "ultimo_valor": 24477.0
+ },
+ "364.3_GASNORNOR__6": {
+  "ok": true,
+  "n": 406,
+  "ultimo": "2026-10-01",
+  "ultimo_valor": 261244.0
+ },
+ "364.3_GNCGNC__3": {
+  "ok": true,
+  "n": 406,
+  "ultimo": "2026-10-01",
+  "ultimo_valor": 161758.0
+ },
+ "364.3_LITORAL_GAGAS__11": {
+  "ok": true,
+  "n": 406,
+  "ultimo": "2026-10-01",
+  "ultimo_valor": 386717.0
+ },
+ "364.3_METROGASGAS__8": {
+  "ok": true,
+  "n": 406,
+  "ultimo": "2026-10-01",
+  "ultimo_valor": 242715.0
+ },
+ "364.3_PRODUCCIoNRAL__25": {
+  "ok": true,
+  "n": 118,
+  "ultimo": "2026-10-01",
+  "ultimo_valor": 4209.997862100357
+ },
+ "364.3_REDENGASGAS__8": {
+  "ok": true,
+  "n": 406,
+  "ultimo": "2026-10-01",
+  "ultimo_valor": 5590.0
+ },
+ "364.3_TOTALTAL__5": {
+  "ok": true,
+  "n": 406,
+  "ultimo": "2026-10-01",
+  "ultimo_valor": 3050642.0
+ },
+ "430.1_MEDIANA_IPT_1_M_0_0_31_2": {
+  "ok": true,
+  "n": 126,
+  "ultimo": "2026-11-01",
+  "ultimo_valor": 1616.0
+ },
+ "430.1_MEDIANA_IPT_2_M_0_0_31_11": {
+  "ok": true,
+  "n": 126,
+  "ultimo": "2026-11-01",
+  "ultimo_valor": 1644.870773626939
+ },
+ "430.1_MEDIANA_IPT_3_M_0_0_31_45": {
+  "ok": true,
+  "n": 126,
+  "ultimo": "2026-11-01",
+  "ultimo_valor": 1674.347374787992
+ },
+ "430.1_MEDIANA_IPT_4_M_0_0_31_45": {
+  "ok": true,
+  "n": 126,
+  "ultimo": "2026-11-01",
+  "ultimo_valor": 1701.48984208
+ },
+ "430.1_MEDIANA_IPT_5_M_0_0_31_0": {
+  "ok": true,
+  "n": 126,
+  "ultimo": "2026-11-01",
+  "ultimo_valor": 1729.786903286338
+ },
+ "430.1_MEDIANA_IPT_6_M_0_0_31_46": {
+  "ok": true,
+  "n": 126,
+  "ultimo": "2026-11-01",
+  "ultimo_valor": 1760.735458646716
+ },
+ "430.1_MEDIANA_IP_12_M_0_0_27_96": {
+  "ok": true,
+  "n": 126,
+  "ultimo": "2026-11-30",
+  "ultimo_valor": 23.5
+ },
+ "430.1_REM_EXPO_ML_T_M_0_0_18_19": {
+  "ok": true,
+  "n": 72,
+  "ultimo": "2026-11-01",
+  "ultimo_valor": 9046.5
+ },
+ "430.1_REM_EXPO_MT_1_M_0_0_20_82": {
+  "ok": true,
+  "n": 72,
+  "ultimo": "2026-11-01",
+  "ultimo_valor": 8777.308614835005
+ },
+ "430.1_REM_EXPO_MT_2_M_0_0_20_60": {
+  "ok": true,
+  "n": 72,
+  "ultimo": "2026-11-01",
+  "ultimo_valor": 7924.795716407627
+ },
+ "430.1_REM_EXPO_MT_3_M_0_0_20_15": {
+  "ok": true,
+  "n": 72,
+  "ultimo": "2026-11-01",
+  "ultimo_valor": 7784.676823827489
+ },
+ "430.1_REM_EXPO_MT_4_M_0_0_20_80": {
+  "ok": true,
+  "n": 72,
+  "ultimo": "2026-11-01",
+  "ultimo_valor": 9021.082123141885
+ },
+ "430.1_REM_EXPO_MT_5_M_0_0_20_15": {
+  "ok": true,
+  "n": 72,
+  "ultimo": "2026-11-01",
+  "ultimo_valor": 9386.71510969253
+ },
+ "430.1_REM_EXPO_MT_6_M_0_0_20_84": {
+  "ok": true,
+  "n": 72,
+  "ultimo": "2026-11-01",
+  "ultimo_valor": 10028.3557003085
+ },
+ "430.1_REM_IMPO_ML_T_M_0_0_18_29": {
+  "ok": true,
+  "n": 72,
+  "ultimo": "2026-11-01",
+  "ultimo_valor": 6202.287724751128
+ },
+ "430.1_REM_IMPO_MT_1_M_0_0_20_81": {
+  "ok": true,
+  "n": 72,
+  "ultimo": "2026-11-01",
+  "ultimo_valor": 6058.7
+ },
+ "430.1_REM_IMPO_MT_2_M_0_0_20_64": {
+  "ok": true,
+  "n": 72,
+  "ultimo": "2026-11-01",
+  "ultimo_valor": 5989.89800418893
+ },
+ "430.1_REM_IMPO_MT_3_M_0_0_20_59": {
+  "ok": true,
+  "n": 72,
+  "ultimo": "2026-11-01",
+  "ultimo_valor": 5715.629481903265
+ },
+ "430.1_REM_IMPO_MT_4_M_0_0_20_55": {
+  "ok": true,
+  "n": 72,
+  "ultimo": "2026-11-01",
+  "ultimo_valor": 6566.411890531135
+ },
+ "430.1_REM_IMPO_MT_5_M_0_0_20_56": {
+  "ok": true,
+  "n": 72,
+  "ultimo": "2026-11-01",
+  "ultimo_valor": 6618.135
+ },
+ "430.1_REM_IMPO_MT_6_M_0_0_20_84": {
+  "ok": true,
+  "n": 72,
+  "ultimo": "2026-11-01",
+  "ultimo_valor": 6841.005461740309
+ },
+ "430.1_REM_IPC_NAL_T_M_0_0_25_28": {
+  "ok": true,
+  "n": 95,
+  "ultimo": "2026-11-01",
+  "ultimo_valor": 1.8
+ },
+ "444.1_CANASTA_batotGBA_0_0_26_47": {
+  "ok": true,
+  "n": 128,
+  "ultimo": "2026-11-01",
+  "ultimo_valor": 549232.52
+ },
+ "452.1_ESPECTADORABA_0_0_17_84": {
+  "ok": true,
+  "n": 105,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 321362.0
+ },
+ "452.1_ESPECTADORABA_0_0_22_72": {
+  "ok": true,
+  "n": 95,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 5021.0
+ },
+ "452.1_SALAS_CABAABA_0_0_10_33": {
+  "ok": true,
+  "n": 117,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 64.0
+ },
+ "452.2_ESPECTADORGBA_0_0_16_17": {
+  "ok": true,
+  "n": 106,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 590630.0
+ },
+ "452.2_ESPECTADORGBA_0_0_21_4": {
+  "ok": true,
+  "n": 95,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 4441.0
+ },
+ "452.2_SALAS_GBAGBA_0_0_9_11": {
+  "ok": true,
+  "n": 117,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 133.0
+ },
+ "455.1_ALIMENTOS_RIA_0_M_30_74": {
+  "ok": true,
+  "n": 117,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 28105743.25581967
+ },
+ "455.1_ALMACENCEN_0_M_7_95": {
+  "ok": true,
+  "n": 117,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 687706966.0767082
+ },
+ "455.1_ARTICULOS_RIA_0_M_29_41": {
+  "ok": true,
+  "n": 117,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 327921168.4496476
+ },
+ "455.1_BEBIDASDAS_0_M_7_9": {
+  "ok": true,
+  "n": 117,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 242633758.39251232
+ },
+ "455.1_CANALES_ONINE_0_M_15_84": {
+  "ok": true,
+  "n": 117,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 81303473.04832001
+ },
+ "455.1_CARNESNES_0_M_6_38": {
+  "ok": true,
+  "n": 117,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 346172012.3763491
+ },
+ "455.1_EFECTIVOIVO_0_M_8_15": {
+  "ok": true,
+  "n": 117,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 430720082.5359602
+ },
+ "455.1_ELECTRONICGAR_0_M_28_99": {
+  "ok": true,
+  "n": 117,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 82271867.88886051
+ },
+ "455.1_INDUMENTARGAR_0_M_35_24": {
+  "ok": true,
+  "n": 117,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 50394125.64459473
+ },
+ "455.1_LACTEOSEOS_0_M_7_27": {
+  "ok": true,
+  "n": 117,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 296171718.51666903
+ },
+ "455.1_OTROSROS_0_M_5_60": {
+  "ok": true,
+  "n": 117,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 169637977.97015032
+ },
+ "455.1_OTROS_MEDIIOS_0_M_12_32": {
+  "ok": true,
+  "n": 117,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 432251482.0860899
+ },
+ "455.1_PANADERIARIA_0_M_9_14": {
+  "ok": true,
+  "n": 117,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 102200435.63398035
+ },
+ "455.1_SALON_VENTTAS_0_M_12_82": {
+  "ok": true,
+  "n": 117,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 2372446944.3633904
+ },
+ "455.1_TARJETAS_CITO_0_M_16_85": {
+  "ok": true,
+  "n": 117,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 997566034.2496102
+ },
+ "455.1_TARJETAS_DITO_0_M_15_92": {
+  "ok": true,
+  "n": 117,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 593212818.54005
+ },
+ "455.1_VENTAS_PREADA_0_M_44_44": {
+  "ok": true,
+  "n": 117,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 79.5528489389123
+ },
+ "455.1_VENTAS_PRECLO_0_M_41_19": {
+  "ok": true,
+  "n": 117,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 80.181778518367
+ },
+ "455.1_VENTAS_PRETES_0_M_25_30": {
+  "ok": true,
+  "n": 117,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 2453750.417411711
+ },
+ "455.1_VENTAS_PRETES_0_M_25_98": {
+  "ok": true,
+  "n": 117,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 20143.441786899075
+ },
+ "455.1_VENTAS_TOTLOS_0_M_30_43": {
+  "ok": true,
+  "n": 117,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 2453750417.4117103
+ },
+ "455.1_VERDULERIARIA_0_M_19_68": {
+  "ok": true,
+  "n": 117,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 120534643.20641825
+ },
+ "456.1_ALMACENCEN_0_M_7_96": {
+  "ok": true,
+  "n": 117,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 173876734.40919
+ },
+ "456.1_ARTICULOS_RIA_0_M_29_2": {
+  "ok": true,
+  "n": 117,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 93085986.18604001
+ },
+ "456.1_BEBIDASDAS_0_M_7_58": {
+  "ok": true,
+  "n": 117,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 40322878.25050999
+ },
+ "456.1_CARNESNES_0_M_6_86": {
+  "ok": true,
+  "n": 117,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 12097294.61623
+ },
+ "456.1_EFECTIVOIVO_0_M_8_13": {
+  "ok": true,
+  "n": 117,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 93397734.67777
+ },
+ "456.1_ELECTRONICGAR_0_M_28_79": {
+  "ok": true,
+  "n": 117,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 6912331.865180001
+ },
+ "456.1_INDUMENTARGAR_0_M_35_14": {
+  "ok": true,
+  "n": 117,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 633812.4550900001
+ },
+ "456.1_LACTEOSEOS_0_M_7_26": {
+  "ok": true,
+  "n": 117,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 20235858.40884
+ },
+ "456.1_OTROSROS_0_M_5_93": {
+  "ok": true,
+  "n": 117,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 22551782.255640004
+ },
+ "456.1_OTROS_MEDIIOS_0_M_12_12": {
+  "ok": true,
+  "n": 117,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 124993132.68624
+ },
+ "456.1_PANADERIARIA_0_M_9_21": {
+  "ok": true,
+  "n": 117,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 1267861.66345
+ },
+ "456.1_TARJETAS_CITO_0_M_16_82": {
+  "ok": true,
+  "n": 117,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 94825492.2986
+ },
+ "456.1_TARJETAS_DITO_0_M_15_84": {
+  "ok": true,
+  "n": 117,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 58717931.715509996
+ },
+ "456.1_VENTAS_PREADA_0_M_44_40": {
+  "ok": true,
+  "n": 117,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 79.4457641898921
+ },
+ "456.1_VENTAS_PRETES_0_M_25_67": {
+  "ok": true,
+  "n": 117,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 3125.857631306507
+ },
+ "456.1_VENTAS_PRETES_0_M_25_91": {
+  "ok": true,
+  "n": 117,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 371934.29137812
+ },
+ "456.1_VERDULERIARIA_0_M_19_22": {
+  "ok": true,
+  "n": 117,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 949751.26795
+ },
+ "458.1_AMOBLAMIENGAR_ABRI_M_39_10": {
+  "ok": true,
+  "n": 117,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 33725.26631476
+ },
+ "458.1_DIVERSION_NTO_ABRI_M_23_37": {
+  "ok": true,
+  "n": 110,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 22224.06874951
+ },
+ "458.1_ELECTRONICION_ABRI_M_42_47": {
+  "ok": true,
+  "n": 117,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 46488.47568592
+ },
+ "458.1_ESPECTADORRES_ABRI_M_12_46": {
+  "ok": true,
+  "n": 108,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 1438168.0
+ },
+ "458.1_ESPECTATROALA_ABRI_M_17_59": {
+  "ok": true,
+  "n": 95,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 3726.0
+ },
+ "458.1_INDUMENTARRIA_ABRI_M_34_29": {
+  "ok": true,
+  "n": 117,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 197924.10354793997
+ },
+ "458.1_JUGUETERIARIA_ABRI_M_10_48": {
+  "ok": true,
+  "n": 117,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 4942.93639589
+ },
+ "458.1_LIBRERIA_PRIA_ABRI_M_18_18": {
+  "ok": true,
+  "n": 117,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 6356.92751273
+ },
+ "458.1_OTROSROS_ABRI_M_5_1": {
+  "ok": true,
+  "n": 117,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 38298.97565501
+ },
+ "458.1_PATIO_COMIDAS_ABRI_M_13_59": {
+  "ok": true,
+  "n": 117,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 108628.79030846
+ },
+ "458.1_PERFUMERIACIA_ABRI_M_19_16": {
+  "ok": true,
+  "n": 117,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 34195.0194036
+ },
+ "458.1_ROPA_ACCESVOS_ABRI_M_26_72": {
+  "ok": true,
+  "n": 117,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 89429.17732136001
+ },
+ "458.1_SALASLAS_ABRI_M_5_17": {
+  "ok": true,
+  "n": 117,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 386.0
+ },
+ "458.1_VENTAS_GBATES_ABRI_M_29_66": {
+  "ok": true,
+  "n": 117,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 361757.39298893
+ },
+ "458.1_VENTAS_GBATES_ABRI_M_29_80": {
+  "ok": true,
+  "n": 117,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 3589.911710936549
+ },
+ "458.1_VENTAS_RESTES_ABRI_M_31_4": {
+  "ok": true,
+  "n": 117,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 220456.3479062499
+ },
+ "458.1_VENTAS_RESTES_ABRI_M_31_8": {
+  "ok": true,
+  "n": 117,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 2208.9577126053227
+ },
+ "458.1_VENTAS_TOTADA_0_M_52_56": {
+  "ok": true,
+  "n": 117,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 90.2474482631555
+ },
+ "458.1_VENTAS_TOTCLO_0_M_49_19": {
+  "ok": true,
+  "n": 117,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 90.3300972054838
+ },
+ "458.1_VENTAS_TOTTES_ABRI_M_33_26": {
+  "ok": true,
+  "n": 117,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 582213.7408951799
+ },
+ "458.1_VENTAS_TOTTES_ABRI_M_33_40": {
+  "ok": true,
+  "n": 117,
+  "ultimo": "2026-09-01",
+  "ultimo_valor": 5798.869423541872
+ },
+ "89.1_IR_BCRARIA_0_M_34": {
+  "ok": true,
+  "n": 2318,
+  "ultimo": "2025-07-10",
+  "ultimo_valor": 29.0
+ },
+ "89.2_TS_INTELAR_0_D_20": {
+  "ok": true,
+  "n": 2666,
+  "ultimo": "2026-12-21",
+  "ultimo_valor": 23.25
+ },
+ "92.2_OTROS_DEPORNO_0_0_24_42": {
+  "ok": true,
+  "n": 2665,
+  "ultimo": "2026-12-18",
+  "ultimo_valor": 6281977.0
+ },
+ "92.2_PASIVOS_MOIOS_0_0_18_34": {
+  "ok": true,
+  "n": 2665,
+  "ultimo": "2026-12-18",
+  "ultimo_valor": 79924961.0
+ },
+ "92.2_PASIVOS_MOSOS_0_0_31_15": {
+  "ok": true,
+  "n": 1422,
+  "ultimo": "2026-12-18",
+  "ultimo_valor": 237347.2471
+ },
+ "92.2_POSICION_NSES_0_0_19_25": {
+  "ok": true,
+  "n": 2665,
+  "ultimo": "2026-12-18",
+  "ultimo_valor": 0.0
+ },
+ "92.2_POS_NETA_DVOS_0_0_30_94": {
+  "ok": true,
+  "n": 2666,
+  "ultimo": "2026-12-21",
+  "ultimo_valor": 0.0
+ },
+ "92.2_RESERVAS_IRES_0_0_32_40": {
+  "ok": true,
+  "n": 2664,
+  "ultimo": "2026-12-17",
+  "ultimo_valor": 51577.0
+ },
+ "92.2_TIPO_CAMBIION_0_0_21_24": {
+  "ok": true,
+  "n": 2667,
+  "ultimo": "2026-12-22",
+  "ultimo_valor": 1627.707
+ },
+ "94.2_CD_D_0_0_10": {
+  "ok": true,
+  "n": 4009,
+  "ultimo": "2026-12-22",
+  "ultimo_valor": 892.8452385913
+ },
+ "94.2_UVAD_D_0_0_10": {
+  "ok": true,
+  "n": 3919,
+  "ultimo": "2026-12-22",
+  "ultimo_valor": 2253.64
+ },
+ "94.2_UVID_D_0_0_10": {
+  "ok": true,
+  "n": 3919,
+  "ultimo": "2026-12-22",
+  "ultimo_valor": 1641.45
+ },
+ "bcra_sml_001": {
+  "ok": true,
+  "n": 2667,
+  "ultimo": "2026-12-22",
+  "ultimo_valor": 1627.707
+ },
+ "bcra_sml_005": {
+  "ok": true,
+  "n": 2667,
+  "ultimo": "2026-12-22",
+  "ultimo_valor": 1627.707
+ }
+}
