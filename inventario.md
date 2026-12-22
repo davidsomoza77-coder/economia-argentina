@@ -1,5 +1,5 @@
-Inventario de contenido generado el 2026-12-22 03:13 para el release de datos 20261222T053512 (datos 28ff9667c008f930fa1f). La decisión técnica está en la atestación separada.
-- Series del actualizador: 510 (datosgob 169, bcra 149, indec 131, trabajo 33, bcracamb 20, argdatos 4, bcraplanilla 2, fred 2); certificadas en el último release: 509; el universo esperado reconcilia.
+Inventario de contenido generado el 2026-12-22 06:27 para el release de datos 20261222T061608 (datos ea7d3c7fc5778b76c79e). La decisión técnica está en la atestación separada.
+- Series del actualizador: 510 (datosgob 169, bcra 149, indec 131, trabajo 33, bcracamb 20, argdatos 4, bcraplanilla 2, fred 2); certificadas en el último release: 510; el universo esperado reconcilia.
 - Series publicadas en data.js: 512 (512 con datos). Con las derivadas que calcula la página, el navegador muestra 1227 series con datos.
 - Indicadores por vigencia: vigente 509, indicador discontinuado 1.
 - FRED en la corrida del release: 2 de 2 consultas con respuesta 200.
