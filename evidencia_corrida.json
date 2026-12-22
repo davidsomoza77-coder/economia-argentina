@@ -1,13 +1,13 @@
 {
  "_doc": "Copia congelada al sellar: la entrada de bitacora_corridas.jsonl de la última corrida del release vigente.",
- "release": "20261222T120427",
+ "release": "20261222T130651",
  "corrida": {
   "tipo": "corrida",
-  "corrida": "20261222T120427",
-  "inicio_utc": "2026-12-22T12:26:41",
-  "duracion_s": 1333.9,
+  "corrida": "20261222T130651",
+  "inicio_utc": "2026-12-22T13:18:29",
+  "duracion_s": 697.0,
   "codigo_salida": 0,
-  "release_vigente": "20261222T120427",
+  "release_vigente": "20261222T130651",
   "release_publicado": true,
   "series": 510,
   "resultados": {
@@ -531,9 +531,9 @@
   "reintentos": 0,
   "bytes": 29321011,
   "latencia_ms": {
-   "mediana": 739.0,
-   "p95": 3200,
-   "max": 51383
+   "mediana": 245.5,
+   "p95": 1841,
+   "max": 3002
   },
   "alertas": 1,
   "revisiones": 1,
@@ -541,7 +541,7 @@
    "periodos_coinciden": 61265,
    "bloqueantes": []
   },
-  "verificacion": "release 20261222T120427 · archivos distintos: ninguno",
+  "verificacion": "release 20261222T130651 · archivos distintos: ninguno",
   "fuentes_fallidas": [],
   "estado_por_fuente": {
    "bcraplanilla": {
