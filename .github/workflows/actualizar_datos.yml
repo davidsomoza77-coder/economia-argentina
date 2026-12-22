@@ -155,6 +155,7 @@ jobs:
       - name: Estado integral y registros operativos (fuera del artefacto sellado)
         if: always()
         run: |
+          set +e  # una corrida degradada (código 1) igual guarda su bitácora antes de informar el código
           python estado_actualizacion.py datos=${{ steps.act.outputs.datos || 'omitido' }} mercado=${{ steps.mercado.outputs.mercado || 'omitido' }} arima=${{ steps.arima.outputs.arima }} vecm=${{ steps.vecm.outputs.vecm }} paquete=${{ steps.paquete.outputs.paquete }} despliegue=${{ steps.despliegue.outputs.despliegue || 2 }}
           c=$?
           git add estado_actualizacion.json bitacora_corridas.jsonl atestacion.json atestacion.md registro_despliegues.jsonl vintages/vintages.json && (git diff --cached --quiet || (git commit -m "Registros operativos de la actualización" && git push)) || true

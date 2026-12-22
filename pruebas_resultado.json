@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-21 22:23",
+ "fecha": "2026-12-21 23:06",
  "python": "3.13.18",
  "suites": [
   {
@@ -7,70 +7,70 @@
    "pasaron": 301,
    "fallaron": 0,
    "codigo": 0,
-   "segundos": 11.5
+   "segundos": 19.1
   },
   {
    "suite": "actualizador",
    "pasaron": 69,
    "fallaron": 0,
    "codigo": 0,
-   "segundos": 19.7
+   "segundos": 23.8
   },
   {
    "suite": "paquete y manifiesto",
    "pasaron": 22,
    "fallaron": 0,
    "codigo": 0,
-   "segundos": 60.5
+   "segundos": 99.5
   },
   {
    "suite": "contrastes con SciPy",
    "pasaron": 4,
    "fallaron": 0,
    "codigo": 0,
-   "segundos": 2.0
+   "segundos": 2.8
   },
   {
    "suite": "motor de series temporales",
    "pasaron": 68,
    "fallaron": 0,
    "codigo": 0,
-   "segundos": 32.7
+   "segundos": 42.7
   },
   {
    "suite": "cointegración y VECM",
    "pasaron": 31,
    "fallaron": 0,
    "codigo": 0,
-   "segundos": 9.7
+   "segundos": 11.6
   },
   {
    "suite": "contratos de resultados",
    "pasaron": 65,
    "fallaron": 0,
    "codigo": 0,
-   "segundos": 21.2
+   "segundos": 25.5
   },
   {
    "suite": "informes PDF y Excel",
    "pasaron": 21,
    "fallaron": 0,
    "codigo": 0,
-   "segundos": 3.7
+   "segundos": 4.5
   },
   {
    "suite": "servicio local y VECM configurable",
    "pasaron": 45,
    "fallaron": 0,
    "codigo": 0,
-   "segundos": 42.7
+   "segundos": 51.4
   },
   {
    "suite": "asistente y evaluación de 60 casos",
    "pasaron": 17,
    "fallaron": 0,
    "codigo": 0,
-   "segundos": 1.4
+   "segundos": 1.8
   },
   {
    "suite": "proveedor del asistente",
@@ -84,7 +84,7 @@
    "pasaron": 47,
    "fallaron": 0,
    "codigo": 0,
-   "segundos": 0.9
+   "segundos": 1.0
   },
   {
    "suite": "vintages",
@@ -98,14 +98,14 @@
    "pasaron": 29,
    "fallaron": 0,
    "codigo": 0,
-   "segundos": 0.9
+   "segundos": 1.1
   },
   {
    "suite": "aprobación técnica y publicación",
    "pasaron": 52,
    "fallaron": 0,
    "codigo": 0,
-   "segundos": 1.0
+   "segundos": 1.2
   },
   {
    "suite": "cotizaciones: dólar, soberanos y acciones (JavaScript)",
@@ -119,14 +119,14 @@
    "pasaron": 28,
    "fallaron": 0,
    "codigo": 0,
-   "segundos": 0.3
+   "segundos": 0.4
   },
   {
    "suite": "métodos incorporados de la beta contra referencias independientes",
-   "pasaron": 28,
+   "pasaron": 29,
    "fallaron": 0,
    "codigo": 0,
-   "segundos": 15.1
+   "segundos": 19.6
   },
   {
    "suite": "empalmes por concepto",
@@ -140,21 +140,21 @@
    "pasaron": 26,
    "fallaron": 0,
    "codigo": 0,
-   "segundos": 2.5
+   "segundos": 3.5
   },
   {
    "suite": "Rev17 experimental: búsqueda, EPH, controles",
    "pasaron": 21,
    "fallaron": 0,
    "codigo": 0,
-   "segundos": 0.3
+   "segundos": 0.5
   },
   {
    "suite": "Rev18 experimental: constructor EPH y asistente",
    "pasaron": 20,
    "fallaron": 0,
    "codigo": 0,
-   "segundos": 0.6
+   "segundos": 0.7
   },
   {
    "suite": "Rev18 contraste NumPy EPH",
@@ -168,21 +168,21 @@
    "pasaron": 22,
    "fallaron": 0,
    "codigo": 0,
-   "segundos": 7.2
+   "segundos": 10.1
   },
   {
    "suite": "Rev19 contraste independiente EPH",
    "pasaron": 8,
    "fallaron": 0,
    "codigo": 0,
-   "segundos": 8.1
+   "segundos": 13.2
   },
   {
    "suite": "Rev21 aceptación científica y registro",
    "pasaron": 20,
    "fallaron": 0,
    "codigo": 0,
-   "segundos": 0.6
+   "segundos": 0.9
   },
   {
    "suite": "Rev22 mercados y publicación",
@@ -203,35 +203,35 @@
    "pasaron": 10,
    "fallaron": 0,
    "codigo": 0,
-   "segundos": 0.1
+   "segundos": 0.2
   },
   {
    "suite": "Rev23 seguridad HTTP loopback",
    "pasaron": 10,
    "fallaron": 0,
    "codigo": 0,
-   "segundos": 1.4
+   "segundos": 2.0
   },
   {
    "suite": "navegación (Chromium y WebKit) · WebKit",
    "pasaron": 81,
    "fallaron": 0,
    "codigo": 0,
-   "segundos": 364.8
+   "segundos": 392.4
   },
   {
    "suite": "navegación (Chromium y WebKit)",
    "pasaron": 203,
    "fallaron": 0,
    "codigo": 0,
-   "segundos": 364.8
+   "segundos": 392.4
   },
   {
    "suite": "Rev24 validación adversaria",
    "pasaron": 13,
    "fallaron": 0,
    "codigo": 0,
-   "segundos": 0.2
+   "segundos": 0.1
   },
   {
    "suite": "Rev24 conciliación EPH",
@@ -252,53 +252,53 @@
    "pasaron": 15,
    "fallaron": 0,
    "codigo": 0,
-   "segundos": 4.7
+   "segundos": 4.8
   },
   {
    "suite": "Rev23 interfaz inline",
    "pasaron": 20,
    "fallaron": 0,
    "codigo": 0,
-   "segundos": 7.8
+   "segundos": 7.9
   },
   {
    "suite": "Rev24 interfaz dirigida",
    "pasaron": 28,
    "fallaron": 0,
    "codigo": 0,
-   "segundos": 14.7
+   "segundos": 15.0
   },
   {
    "suite": "Rev18 constructor EPH en navegador",
    "pasaron": 17,
    "fallaron": 0,
    "codigo": 0,
-   "segundos": 12.2
+   "segundos": 12.6
   },
   {
    "suite": "Rev19 constructor EPH no lineal en navegador",
    "pasaron": 20,
    "fallaron": 0,
    "codigo": 0,
-   "segundos": 8.4
+   "segundos": 9.9
   },
   {
    "suite": "Rev21 registro en navegador",
    "pasaron": 9,
    "fallaron": 0,
    "codigo": 0,
-   "segundos": 5.0
+   "segundos": 5.2
   }
  ],
  "statsmodels": "0.15.0",
- "total_pasaron": 1478,
+ "total_pasaron": 1479,
  "total_fallaron": 0,
  "completo": true,
  "huellas": {
-  "codigo": "b0c4c462f93d8ed6",
-  "configuracion": "16c85eb9792c90ed",
+  "codigo": "3cf5711ee31745ec",
+  "configuracion": "5611cd0a27738b26",
   "catalogo": "e09a82c52246b435",
   "motor": "134bf337732a6f41",
-  "interfaz": "e70039cec7ccf1ef"
+  "interfaz": "e038e693c54cf0bd"
  }
 }

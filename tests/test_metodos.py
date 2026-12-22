@@ -33,6 +33,7 @@ PRUEBAS = [
     ("cambio de frecuencia: interpolación suave, agregación exacta y nota", ["node", "pruebas_metodos/conversion_frecuencias.cjs"]),
     ("malla única: extensión hacia atrás e historia empalmada sin pisar datos", ["node", "pruebas_metodos/malla_larga.cjs"]),
     ("indicadores trimestrales de la EPH: estimadores, estructura y contraste independiente", [sys.executable, "pruebas_metodos/eph_indicadores_prueba.py"]),
+    ("constructor EPH del navegador contra el catálogo en Python", ["node", "pruebas_metodos/eph_constructor.cjs"]),
 ]
 
 ok = mal = 0

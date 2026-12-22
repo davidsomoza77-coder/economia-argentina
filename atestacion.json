@@ -1,16 +1,16 @@
 {
  "tipo": "atestacion-tecnica-v1",
- "generado": "2026-12-22T01:42:08",
- "paquete_id": "93cb57b52197c21b26cc",
- "sha256_manifiesto": "c77756f1d283469b2576efeccce22a5c2ce0cc9e387ddbcc30f062df343615b4",
- "release_datos": "20261221T191300",
- "id_datos": "5a02aae83433e4e6c61e",
- "sha256_inventario": "1e559a4dad69d2ce6c8b406c8a01cc6aad25718948aa00022f37c58e0a17efbe",
+ "generado": "2026-12-22T02:26:37",
+ "paquete_id": "2537c54815ca91702d1c",
+ "sha256_manifiesto": "a65b294617120eb8831c7875b02cc6a7fcd9ef309c56b21bcf224fc96eb3e6d4",
+ "release_datos": "20261222T015301",
+ "id_datos": "266fbdf5735678733823",
+ "sha256_inventario": "68b1c1fe01e739a1bf564dff175b5aa70e236a1a3e8c0e1a3e5e61143fef19ae",
  "alcance": "completo",
- "estado": "aprobado",
- "aprobado": true,
+ "estado": "no aprobado",
+ "aprobado": false,
  "flujos": {
-  "datos": "ok",
+  "datos": "falla",
   "paquete": "ok",
   "arima": "ok",
   "vecm": "ok",
@@ -21,8 +21,8 @@
   {
    "flujo": "datos",
    "control": "hay una corrida registrada para el release evaluado",
-   "ok": true,
-   "detalle": "la corrida es del release 20261221T191300, el evaluado es 20261221T191300",
+   "ok": false,
+   "detalle": "la corrida es del release 20261221T191300, el evaluado es 20261222T015301",
    "degradado": false
   },
   {
@@ -57,7 +57,7 @@
    "flujo": "datos",
    "control": "el universo esperado reconcilia",
    "ok": true,
-   "detalle": "510 certificadas de 510 esperadas",
+   "detalle": "490 certificadas de 510 esperadas",
    "degradado": false
   },
   {
@@ -92,7 +92,7 @@
    "flujo": "arima",
    "control": "el estado corresponde a los datos del release evaluado",
    "ok": true,
-   "detalle": "estado de los datos 5a02aae83433e4e6c61e, release 5a02aae83433e4e6c61e",
+   "detalle": "estado de los datos 266fbdf5735678733823, release 266fbdf5735678733823",
    "degradado": false
   },
   {
@@ -134,7 +134,7 @@
    "flujo": "vecm",
    "control": "el estado corresponde a los datos del release evaluado",
    "ok": true,
-   "detalle": "estado de los datos 5a02aae83433e4e6c61e, release 5a02aae83433e4e6c61e",
+   "detalle": "estado de los datos 266fbdf5735678733823, release 266fbdf5735678733823",
    "degradado": false
   },
   {
@@ -316,7 +316,7 @@
    "flujo": "pruebas",
    "control": "batería métodos incorporados de la beta contra referencias independientes: código 0, sin fallas y completa",
    "ok": true,
-   "detalle": "código 0, 28 pasaron (mínimo 28), 0 fallaron",
+   "detalle": "código 0, 29 pasaron (mínimo 29), 0 fallaron",
    "degradado": false
   },
   {
@@ -358,7 +358,7 @@
    "flujo": "pruebas",
    "control": "los totales coinciden con las baterías",
    "ok": true,
-   "detalle": "totales 1478/0, baterías 1478/0",
+   "detalle": "totales 1479/0, baterías 1479/0",
    "degradado": false
   },
   {
@@ -377,11 +377,11 @@
   }
  ],
  "huellas_software": {
-  "codigo": "b0c4c462f93d8ed6",
-  "configuracion": "16c85eb9792c90ed",
+  "codigo": "3cf5711ee31745ec",
+  "configuracion": "5611cd0a27738b26",
   "catalogo": "e09a82c52246b435",
   "motor": "134bf337732a6f41",
-  "interfaz": "e70039cec7ccf1ef"
+  "interfaz": "e038e693c54cf0bd"
  },
  "historial": {
   "dias_observados": 3,

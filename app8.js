@@ -309,8 +309,8 @@ A.registrarMasiva = z => {
   if(S[k] && S[k].src?.id!==s.src.id)throw Error("Identificador ocupado");
   S[k]=s;
   const c=window.ECO_CAT.series;
-  c[k]={nombre:s.n,unidad:s.u,id:"datosgob:"+m.id,fuente:"datos.gob.ar / "+(m.fuente||m.catalogo),f:s.f,fn:s.f,tipo:"sin clasificar",categoria:"Fuentes oficiales (catálogo ampliado)",licencia:"Ver fuente original",descripcion:s.nota};
-  registrar(k,"Fuentes oficiales (catálogo ampliado)");
+  c[k]={nombre:s.n,unidad:s.u,id:"datosgob:"+m.id,fuente:m.catalogo?"datos.gob.ar / "+(m.fuente||m.catalogo):(s.src&&s.src.fuente)||m.fuente||"",f:s.f,fn:s.f,tipo:"sin clasificar",categoria:s.categoria||"Fuentes oficiales (catálogo ampliado)",licencia:"Ver fuente original",descripcion:s.nota};
+  registrar(k,s.categoria||"Fuentes oficiales (catálogo ampliado)");
   REG=regs();const filtro=$("xpCat").value;initFiltros();$("xpCat").value=filtro;
   A.catalogo.notificar("alta",k);lista();
   return k;

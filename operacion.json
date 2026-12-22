@@ -197,7 +197,8 @@
   "pruebas_metodos/malla_larga.cjs",
   "motor/eph_indicadores.py",
   "herramientas/eph_nuevo.py",
-  "pruebas_metodos/eph_indicadores_prueba.py"
+  "pruebas_metodos/eph_indicadores_prueba.py",
+  "pruebas_metodos/eph_constructor.cjs"
  ],
  "archivos_configuracion": [
   ".github/workflows/actualizar_datos.yml",
@@ -335,7 +336,7 @@
    "Rev23 seguridad HTTP loopback": 10,
    "Rev24 validación adversaria": 13,
    "Rev24 conciliación EPH": 9,
-   "métodos incorporados de la beta contra referencias independientes": 28,
+   "métodos incorporados de la beta contra referencias independientes": 29,
    "empalmes por concepto": 18
   },
   "suites_navegacion": {
