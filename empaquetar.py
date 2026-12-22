@@ -64,8 +64,14 @@ def excluido(rel):
 
 def archivos(base=HERE):
     out = []
-    for d, sub, fs in os.walk(base):
+    # v32: releases puede ser un enlace a la rama datos-crudos (ramas/auditoria): se sigue el enlace, pero sin bajar a las
+    # carpetas de cada release ni a crudos/ramas, que no entran en el sello
+    for d, sub, fs in os.walk(base, followlinks=True):
         sub[:] = sorted(s for s in sub if s not in ("__pycache__", "staging", "eph_raw", ".git", "_sitio", ".venv"))
+        if os.path.samefile(d, base):
+            sub[:] = [s for s in sub if s not in ("ramas", "crudos", "series-masivas", "eph-historica", "node_modules")]
+        elif os.path.relpath(d, base).replace(os.sep, "/") == "releases":
+            sub[:] = []
         for f in sorted(fs):
             rel = os.path.relpath(os.path.join(d, f), base).replace(os.sep, "/")
             if not excluido(rel):

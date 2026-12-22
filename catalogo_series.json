@@ -178,7 +178,8 @@
    "fuentes": [
     {
      "fuente": "indec",
-     "id": "sociedad/cuadros_tasas_indicadores_eph_MM_AA.xls@4-31-58#Cuadro 1.1|t#10#desocupacion abierta"
+     "id": "sociedad/cuadros_tasas_indicadores_eph_MM_AA.xls@4-31-58#Cuadro 1.1|t#10#desocupacion abierta",
+     "historia_corta": true
     },
     {
      "fuente": "datosgob",

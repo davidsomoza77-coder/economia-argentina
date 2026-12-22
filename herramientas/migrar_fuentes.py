@@ -61,6 +61,8 @@ def main():
         if r["ultimo_fuente"] < r["ultimo_actual"] or (extension and r["ultimo_fuente"] == r["ultimo_actual"]):  # una hoja vieja o discontinuada no reemplaza a la fuente vigente
             print(f"{k}: se descarta {r['hoja']}#{r['col']} porque termina en {r['ultimo_fuente']} (publicada hasta {r['ultimo_actual']})" + (f"; difieren más de {tol:.1%} en: {', '.join(r['excepciones'])}" if r["excepciones"] else "") + (f"; provisorios revisados: {', '.join(r['revisados'])}" if r["revisados"] else "")); continue
         nueva = {"fuente": fuente, "id": f"{archivo}#{r['hoja']}#{r['col']}#{etiqueta(r['encabezado'])}"}
+        if r.get("primero_fuente", "") > min(act[k]):  # la fuente arranca después de lo publicado: manda en lo que cubre, la historia sale del respaldo
+            nueva["historia_corta"] = True
         if extension:  # fuente con historia corta: la principal sigue igual y esta solo agrega los períodos recientes (con control de empalme)
             c["fuentes"] = [f for f in c["fuentes"] if f.get("id") != nueva["id"]] + [nueva]
         else:

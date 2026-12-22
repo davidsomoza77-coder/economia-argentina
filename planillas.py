@@ -253,5 +253,5 @@ def emparejar(cols, actuales, minimo=6, tol=0.005, excepciones=0, provisorios=0,
         if mejor:
             c, n, e, fuera, revisados = mejor
             ultimo = max(c["serie"]); res[k] = {"hoja": c["hoja"], "col": c["col"], "encabezado": c["encabezado"], "comunes": n, "error": e,
-                                                "ultimo_fuente": ultimo, "ultimo_actual": max(s), "excepciones": fuera, "revisados": revisados}
+                                                "ultimo_fuente": ultimo, "ultimo_actual": max(s), "primero_fuente": min(c["serie"]), "excepciones": fuera, "revisados": revisados}
     return res

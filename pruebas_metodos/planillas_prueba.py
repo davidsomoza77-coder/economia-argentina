@@ -73,6 +73,16 @@ for k, i in gen.items():
     if aud != pares:
         peor = (9, f"{k}: la auditoría independiente no coincide ({len(aud)} vs {len(pares)})"); break
 T("las series migradas reproducen lo publicado (error ≤ 0,5%) y la auditoría independiente lee lo mismo", peor[0] <= 0.005, peor)
+# una principal que arranca después de lo publicado se rechazaría («no se pierde historia»): tiene que declararse de historia corta
+tarde = []
+for k, c in C.items():
+    f0 = c["fuentes"][0]
+    if f0["fuente"] in ("indec", "trabajo", "bcraplanilla") and FI.es_general(f0["id"]) and f0["id"].split("#")[0] in FIJ and not f0.get("historia_corta"):
+        fx = FIJ[f0["id"].split("#")[0]]
+        p0 = FI.pares(f0["id"], FI.leer_archivo(fx, (FIX / fx).read_bytes(), True))[0][0][:7]
+        if p0 > AD.leer_publicado(k, "data.js")[0]["start"][:7]:
+            tarde.append(k)
+T("ninguna fuente principal arranca después de lo publicado sin estar declarada de historia corta", not tarde, tarde)
 # 3. un cuadro que cambia se rechaza (y entra el respaldo)
 k0 = next(k for k, i in gen.items() if i.startswith("serie_supermercados"))
 malo = re.sub(r"#[^#]*$", "#otro encabezado", gen[k0])

@@ -154,6 +154,16 @@ r = py("estado_actualizacion.py", "datos=0", "mercado=0", "arima=0", "vecm=0", "
 c4, e4b, t4 = errores_vinculo()
 check("117 · una vuelta atrás posterior al sello hace fallar la verificación posterior del estado integral y el vínculo de la atestación",
       r.returncode == 2 and "verificación posterior" in e4["componentes"]["paquete"]["causa"] and c4 == 1 and any("la atestación es del release" in x or "otro manifiesto" in x for x in e4b), (e4["componentes"]["paquete"], t4[-300:]))
+# v32: en GitHub, releases es un enlace a la rama datos-crudos: el sello ve releases/ACTUAL pero no las carpetas de cada release
+enl = os.path.join(tmp, "enlace"); os.makedirs(os.path.join(enl, "ramas", "auditoria", "releases", "20260101T000000"))
+open(os.path.join(enl, "ramas", "auditoria", "releases", "ACTUAL"), "w").write("20260101T000000")
+open(os.path.join(enl, "ramas", "auditoria", "releases", "20260101T000000", "data.js"), "w").write("x")
+open(os.path.join(enl, "index.html"), "w").write("x")
+os.symlink(os.path.join("ramas", "auditoria", "releases"), os.path.join(enl, "releases"))
+import empaquetar as _EMP
+_ls = _EMP.archivos(enl)
+check("v32 · con releases enlazado a la rama datos-crudos, el sello incluye releases/ACTUAL y no las carpetas de cada release ni ramas/",
+      "releases/ACTUAL" in _ls and not any(x.startswith(("releases/2", "ramas/")) for x in _ls), _ls)
 shutil.rmtree(tmp, ignore_errors=True)
 print(f"\n{len(OK)} pasaron, {len(FAIL)} fallaron.")
 sys.exit(1 if FAIL else 0)
