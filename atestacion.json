@@ -1,11 +1,11 @@
 {
  "tipo": "atestacion-tecnica-v1",
- "generado": "2026-12-22T18:59:08",
- "paquete_id": "14ba8bd32db8cd681525",
- "sha256_manifiesto": "ffbb051580ce7f8240df75fdf990fe7ecfcf321d44b9d548ee6173dd58995392",
+ "generado": "2026-12-22T19:39:58",
+ "paquete_id": "b645f20eee8a9a63e4e6",
+ "sha256_manifiesto": "31613285930f94fef10668e7b5e984a971df39afa9fef049c4ad6fbd723740db",
  "release_datos": "20261222T145434",
  "id_datos": "b18ade93840d4d2c0897",
- "sha256_inventario": "e252e6795804b6d2805a0bcbff7a235cdf118208618c04d3e5fbcb4bddc2128b",
+ "sha256_inventario": "291beb2e09ece9fbfafc0978adedac2f20b36c9d75b6677fc1e636242c6264bf",
  "alcance": "completo",
  "estado": "aprobado",
  "aprobado": true,
@@ -378,7 +378,7 @@
  ],
  "huellas_software": {
   "codigo": "a9cbecff0eeeff27",
-  "configuracion": "bc397541f41a9d64",
+  "configuracion": "32b1444b1afa7409",
   "catalogo": "29f8172802200fbf",
   "motor": "a6fd0136b346bd12",
   "interfaz": "fed2dd60d8f27c2a"
