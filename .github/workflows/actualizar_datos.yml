@@ -165,6 +165,7 @@ jobs:
           set +e  # una corrida degradada (código 1) igual guarda su bitácora antes de informar el código
           python estado_actualizacion.py datos=${{ steps.act.outputs.datos || 'omitido' }} mercado=${{ steps.mercado.outputs.mercado || 'omitido' }} arima=${{ steps.arima.outputs.arima }} vecm=${{ steps.vecm.outputs.vecm }} paquete=${{ steps.paquete.outputs.paquete }} despliegue=${{ steps.despliegue.outputs.despliegue || 2 }}
           c=$?
+          git config user.name "actualizador"; git config user.email "actualizador@users.noreply.github.com"  # también cuando el candidato no llegó a guardarse
           git add estado_actualizacion.json bitacora_corridas.jsonl atestacion.json atestacion.md registro_despliegues.jsonl vintages/vintages.json && (git diff --cached --quiet || (git commit -m "Registros operativos de la actualización" && git push)) || true
           (cd ramas/auditoria && git add -A crudos releases && (git diff --cached --quiet || (git -c user.name=actualizador -c user.email=actualizador@users.noreply.github.com commit -qm "Crudos y releases de la corrida ${GITHUB_RUN_ID}" && git push -q origin HEAD:datos-crudos))) || echo "no se pudieron guardar los crudos en la rama datos-crudos"
           exit $c

@@ -95,7 +95,9 @@ except FI.FormatoIndec:
 cat = C["ripte"]; body = (FIX / "ripte.html").read_bytes()
 pag = {AD.mi(f[:7]): v for f, v in FI.pares(cat["fuentes"][0]["id"], FI.leer_archivo("ripte", body, True))}
 o, _ = AD.leer_publicado("ripte", "data.js"); t0 = AD.mi(o["start"])
-hist = {t0 + i: v for i, v in enumerate(o["v"]) if v is not None}
+ago = AD.mi("2026-08")
+hist = {t0 + i: v for i, v in enumerate(o["v"]) if v is not None and t0 + i <= ago}
+hist[ago] = hist[AD.mi("2026-06")]  # el error real del portal: agosto de 2026 repetía junio (1.915.878,76)
 k0 = f"{cat['fuentes'][0]['fuente']}:{cat['fuentes'][0]['id']}"; k1 = f"{cat['fuentes'][1]['fuente']}:{cat['fuentes'][1]['id']}"
 per, origen = AD.combinar(cat, [(k0, pag), (k1, hist)])
 ago = AD.mi("2026-08")

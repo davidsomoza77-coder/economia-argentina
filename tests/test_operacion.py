@@ -167,6 +167,8 @@ check("169 · el mercado corre después del cierre en su propio horario y regist
 _paso = wf[wf.index("Estado integral y registros operativos"):]
 check("v32 · el paso de registros usa set +e antes de calcular el estado, así una corrida degradada guarda su bitácora",
       "set +e" in _paso[:_paso.index("python estado_actualizacion.py")] and "c=$?" in _paso and "exit $c" in _paso)
+check("v32 · el paso de registros configura la identidad de git antes de guardar, aunque el candidato no se haya guardado",
+      _paso.index('git config user.name "actualizador"') < _paso.index("git add estado_actualizacion.json"))
 # v32: el «hasta» de las consultas al BCRA usa la fecha de Buenos Aires (después de las 21 la fecha UTC ya es mañana y la API responde 400)
 import actualizar_datos as _AD, datetime as _dt
 from zoneinfo import ZoneInfo as _Z
