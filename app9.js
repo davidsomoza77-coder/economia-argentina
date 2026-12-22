@@ -152,9 +152,9 @@ $("apLoc").addEventListener("click", async () => {
   try {
     const { resultado: r, vigencia: vg } = await E.motorLocal.estimar("arima", sp, { senal: apCtl.signal, progreso: t => msgAp("Motor local: " + esc(t) + "…") });
     const k = "propio:" + (r.id || r.serie); PROPIOS[k] = r; VAL[k] = []; arInit(); $("arS").value = k; await arRun();
-    const rg = A.guardarEnRegistro ? await A.guardarEnRegistro("arima", r, "motor local") : null;
-    msgAp("Estimado con el motor local" + (r.desde_cache ? " (desde la caché)" : "") + ". " + esc(vg.texto) + (rg ? " Guardado en el registro (Observatorio → Informes)." : ""));
-  } catch (e) { msgAp((e.message === "cancelado" ? "Estimación cancelada." : "No se pudo estimar con el motor local: " + esc(e.message) + ".") + " Si había un resultado válido, se conserva. También podés usar la línea de comandos.", "warn"); }
+    const rg = A.guardarEnRegistro ? await A.guardarEnRegistro("arima", r, "Python en tu computadora") : null;
+    msgAp("Estimado con Python en tu computadora" + (r.desde_cache ? " (desde la caché)" : "") + ". " + esc(vg.texto) + (rg ? " Guardado en el registro (Observatorio → Informes)." : ""));
+  } catch (e) { msgAp((e.message === "cancelado" ? "Estimación cancelada." : "No se pudo estimar con Python en tu computadora: " + esc(e.message) + ".") + " Si había un resultado válido, se conserva. También podés usar la línea de comandos.", "warn"); }
   finally { $("apCan").hidden = true; $("apLoc").disabled = false; apCtl = null; }
 });
 $("apCan").addEventListener("click", () => { if (apCtl) apCtl.abort(); });

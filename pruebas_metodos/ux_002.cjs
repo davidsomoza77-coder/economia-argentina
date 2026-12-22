@@ -127,7 +127,7 @@ function verificarCSV(csv,informe,fechas){
    if(c.frecuencia==='R/P1M'){
     await $('masivoMcoExploratorio').check();await $('masivoMcoInferencia').check();
    }
-   await button('Estimar MCO nativo').click();await $('varProyectoNombre').waitFor();
+   await button('Estimar MCO').click();await $('varProyectoNombre').waitFor();
    const fit=await json(button('Exportar resultado JSON')),sample=await descargar(button('Exportar muestra CSV'));
    assert.deepEqual(fit.fechas,before.comunes);assert.deepEqual(fit.variables.map(v=>v.id),before.series.map(s=>s.id));
    assert.deepEqual(fit.muestra.detalle,before);
@@ -224,7 +224,7 @@ function verificarCSV(csv,informe,fechas){
    await page.screenshot({path:path.join(evidence,'base-100.png')});
   }
   await $('freqModelo').click();
-  await button('Estimar MCO nativo').click();
+  await button('Estimar MCO').click();
   const nuevoModelo=await json(button('Exportar resultado JSON'));
   assert.equal(nuevoModelo.muestra.detalle.base_comun,nuevaBase.base_comun);
   assert.deepEqual(nuevoModelo.muestra.detalle,nuevaBase);

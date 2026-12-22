@@ -226,7 +226,7 @@ function estado() {
   $("emCalc").disabled = edicionInvalida(); $("emCalc").textContent = calculando ? "Calculando… (volver a calcular)" : "Calcular escenarios";
   $("emEstado").className = "msg " + (ok ? "ok" : "aviso");
   $("emEstado").textContent = calculando ? "Calculando con los insumos del momento en que tocaste «Calcular». Si cambiás algo mientras tanto, ese resultado no se publica como vigente."
-    : ok ? `Resultado vigente: calculado el ${new Date(calc.fecha).toLocaleString("es-AR")} con el presupuesto y los escenarios actuales (release de datos ${calc.release}, huella ${calc.huella}).`
+    : ok ? `Resultado vigente: calculado el ${new Date(calc.fecha).toLocaleString("es-AR")} con el presupuesto y los escenarios actuales (versión de datos ${calc.release}, verificación ${calc.huella}).`
     : resultados.length ? "Cambios pendientes: el presupuesto o los escenarios cambiaron después del cálculo. Los resultados de abajo corresponden al cálculo anterior; volvé a calcular para actualizarlos y poder exportar."
     : "Todavía no se calcularon los escenarios: andá al paso 4 y tocá «Calcular escenarios».";
 }
@@ -287,7 +287,7 @@ $("emXls").addEventListener("click", () => { if (exigir()) bajar("escenarios_emp
 $("emPdf").addEventListener("click", () => { if (exigir()) bajar("escenarios_empresa.pdf", E.pdfEmpresa(calc.snap.presupuesto, resultados, sens), "application/pdf"); });
 $("emReg").addEventListener("click", async () => {
   if (!exigir() || !E.registro) return;
-  try { for (const r of resultados) await E.registro.guardar("escenario", r, { origen: "Empresas", etiqueta: calc.snap.presupuesto.nombre + " · " + r.nombre + " (huella " + calc.huella + ")" }); if (A.pintarRegistro) A.pintarRegistro(); msg("Se guardaron " + resultados.length + " escenarios en Proyectos (registro de resultados de este navegador)."); }
+  try { for (const r of resultados) await E.registro.guardar("escenario", r, { origen: "Empresas", etiqueta: calc.snap.presupuesto.nombre + " · " + r.nombre + " (verificación " + calc.huella + ")" }); if (A.pintarRegistro) A.pintarRegistro(); msg("Se guardaron " + resultados.length + " escenarios en Proyectos (registro de resultados de este navegador)."); }
   catch (e) { msg("No se guardaron: " + e.message, true); }
 });
 $("emJson").addEventListener("click", () => bajar("presupuesto.json", JSON.stringify(st.presupuesto, null, 1), "application/json"));

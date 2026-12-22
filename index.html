@@ -399,7 +399,7 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
       </aside>
       <div class="xpm">
         <div class="card" id="masivoNativo" hidden>
-          <h3 id="masivoNativoTitulo">Serie en frecuencia nativa</h3>
+          <h3 id="masivoNativoTitulo">Serie en su frecuencia original</h3>
           <div class="exbar"><label>Transformación<select id="masivoNativoTr"><option value="niv">Nivel publicado</option><option value="vp">Variación % contra período anterior</option><option value="vi">Variación % interanual</option><option value="dif">Diferencia contra período anterior</option><option value="log">Logaritmo</option><option value="b100">Base 100 (primer valor)</option></select></label><label>Ventana<select id="masivoNativoRango"><option value="0">Toda la historia</option><option value="120">Últimos 120 períodos</option><option value="36">Últimos 36 períodos</option></select></label></div>
           <p class="note" id="masivoNativoInfo"></p><div class="cv"><canvas id="masivoNativoCanvas"></canvas></div>
         </div>
@@ -520,7 +520,7 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
         <span class="pk" style="position:relative;display:block"><input type="search" id="tsAdd" placeholder="Agregar regresor: buscar serie" aria-label="Agregar regresor" autocomplete="off"><span class="gqres" id="tsAddRes" hidden style="top:44px"></span></span>
         <input type="hidden" id="tsXspec" value="{}">
         <div hidden><input type="search" id="tsXf"><div class="chk" id="tsX"></div></div></div>
-      <label>Frecuencia de estimación<select id="tsFq"><option value="auto">Nativa (misma frecuencia)</option><option value="T">Trimestral · agregar mensuales</option></select></label><p class="note" id="tsFqInfo">Para combinar EPH e inflación, elegí trimestral. Los rezagos se cuentan en trimestres.</p><label>Transformación por defecto de los regresores<select id="tsXt"><option value="niv">Nivel</option><option value="log">Logaritmo</option><option value="dm">Variación % contra el período anterior</option><option value="da">Variación % interanual</option><option value="dif">Diferencia contra el período anterior</option><option value="sm12">Suma móvil de 12 meses</option><option value="pm3">Promedio móvil de 3 meses</option><option value="pm12">Promedio móvil de 12 meses</option></select></label>
+      <label>Frecuencia de estimación<select id="tsFq"><option value="auto">La de las series, sin convertir</option><option value="T">Trimestral · agregar mensuales</option></select></label><p class="note" id="tsFqInfo">Para combinar EPH e inflación, elegí trimestral. Los rezagos se cuentan en trimestres.</p><label>Transformación por defecto de los regresores<select id="tsXt"><option value="niv">Nivel</option><option value="log">Logaritmo</option><option value="dm">Variación % contra el período anterior</option><option value="da">Variación % interanual</option><option value="dif">Diferencia contra el período anterior</option><option value="sm12">Suma móvil de 12 meses</option><option value="pm3">Promedio móvil de 3 meses</option><option value="pm12">Promedio móvil de 12 meses</option></select></label>
       <label>Rezagos por defecto de los regresores <output id="tsLo">3</output><input type="range" id="tsL" aria-label="Rezagos de regresores" min="0" max="6" value="3"></label>
       <div class="chk"><label><input type="checkbox" id="tsYlag" checked>Incluir la dependiente rezagada</label></div>
       <label>Errores estándar<select id="tsSe"><option value="hac">HAC (Newey-West)</option><option value="hc1">Robustos (HC1)</option><option value="hc2">Robustos (HC2)</option><option value="hc3">Robustos (HC3)</option><option value="clasico">Clásicos</option><option value="mcpf">Mínimos cuadrados ponderados factibles</option></select></label>
@@ -693,7 +693,7 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
         <label>Selección<select id="apSel"><option value="auto">Automática (AIC con d y D fijados por pruebas)</option><option value="manual">Manual</option></select></label>
         <div class="two"><label>p, d, q<input id="apPdq" type="text" value="1,0,0"></label><label>P, D, Q<input id="apPdqE" type="text" placeholder="vacío: sin estacional"></label></div>
         <div class="two"><label>Tendencia<select id="apTend"><option value="auto">Automática</option><option value="n">Sin constante</option><option value="c">Constante</option><option value="t">Tendencia lineal</option><option value="ct">Constante y tendencia</option></select></label><label>Horizonte<input id="apH" type="number" min="1" max="36" value="12"></label></div>
-        <p style="margin:6px 0 0"><button class="btn" id="apVal">Validar y descargar la especificación</button> <button class="btn alt" id="apLoc">Estimar con el motor local</button> <button class="btn alt" id="apCan" hidden>Cancelar</button></p>
+        <p style="margin:6px 0 0"><button class="btn" id="apVal">Validar y descargar la especificación</button> <button class="btn alt" id="apLoc">Estimar con Python en tu computadora</button> <button class="btn alt" id="apCan" hidden>Cancelar</button></p>
         <div id="apSrv"></div>
         <label style="margin-top:6px">Cargar un resultado del motor<input id="apRes" type="file" accept=".json,application/json"></label>
         <div id="apMsg"></div>
@@ -736,7 +736,7 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
         <div class="two"><label>Rezagos (vacío: AIC)<input id="vqRez" type="number" min="0" max="12"></label><label>Rango (vacío: traza al 5%)<input id="vqRan" type="number" min="0" max="4"></label></div>
         <label>Horizonte<input id="vqH" type="number" min="1" max="36" value="12"></label>
         <label>Justificación del supuesto I(1) común (opcional)<textarea id="vqJus" rows="2" maxlength="600"></textarea></label>
-        <p style="margin:6px 0 0"><button class="btn" id="vqLoc">Estimar con el motor local</button> <button class="btn alt" id="vqCan" hidden>Cancelar</button> <button class="btn alt" id="vqVal">Descargar la especificación</button></p>
+        <p style="margin:6px 0 0"><button class="btn" id="vqLoc">Estimar con Python en tu computadora</button> <button class="btn alt" id="vqCan" hidden>Cancelar</button> <button class="btn alt" id="vqVal">Descargar la especificación</button></p>
         <label style="margin-top:6px">Cargar un resultado del motor<input id="vqRes" type="file" accept=".json,application/json"></label>
         <div id="vqSrv"></div><div id="vqMsg"></div>
       </details>
@@ -1563,7 +1563,7 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
     <button type="button" class="btn alt" id="varProyectosAbrir">Abrir proyectos MCO locales</button>
   </div>
   <details class="card" id="rgCard" open style="margin-top:16px"><summary><b>2. Estimaciones registradas</b> <span class="small mute">(resultados numéricos con especificación e integridad)</span></summary>
-      <p class="note" style="margin:2px 0 6px">Las estimaciones del motor local y los resultados importados se guardan en este navegador con su especificación, insumos y huella. El contenido no se edita (solo la etiqueta y las notas); la vigencia se verifica contra los datos publicados cada vez. Marcá los que quieras sumar al informe personalizado.</p>
+      <p class="note" style="margin:2px 0 6px">Las estimaciones del motor local y los resultados importados se guardan en este navegador con su especificación, sus datos de entrada y un código de verificación. El contenido no se edita (solo la etiqueta y las notas); la vigencia se verifica contra los datos publicados cada vez. Marcá los que quieras sumar al informe personalizado.</p>
       <div class="scroll"><table class="stack inf-tab" id="rgTab"><thead><tr><th></th><th style="text-align:left">Etiqueta</th><th>Tipo</th><th>Guardado</th><th>Estado</th><th></th></tr></thead><tbody></tbody></table></div>
       <p style="margin:8px 0;display:flex;gap:8px;flex-wrap:wrap"><button class="btn alt" id="rgExp">Exportar selección de estimaciones</button><label class="btn alt" style="cursor:pointer">Importar paquete de estimaciones<input id="rgImp" type="file" accept=".json,application/json" hidden></label><label class="chkl small"><input type="checkbox" id="rgPriv">Incluir análisis con datos propios</label></p>
       <p class="msg" id="rgMsg" hidden></p>
@@ -1702,5 +1702,6 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
 <script src="observatorio_beta.js"></script>
 <script src="biblioteca_beta.js"></script>
 <script src="explorador_seccion.js"></script>
+<script src="econometria_modo.js"></script>
 </body>
 </html>

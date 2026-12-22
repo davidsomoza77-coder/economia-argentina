@@ -13,21 +13,21 @@
   if(!DIRECCION.test(estado.url)){estado.url="http://127.0.0.1:8765";estado.token="";}
 
   async function pedir(ruta, opciones, ms) {
-    if(!DIRECCION.test(estado.url))throw Error("Dirección del motor local inválida");
+    if(!DIRECCION.test(estado.url))throw Error("Dirección de Python en tu computadora inválida");
     const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), ms || 10000);
     try {
       const r = await fetch(estado.url + ruta, Object.assign({ signal: ctl.signal, mode: "cors", credentials: "omit", cache: "no-store", redirect:"error", referrerPolicy:"no-referrer" }, opciones || {}, {
         headers: Object.assign({ Authorization: "Bearer " + estado.token }, (opciones && opciones.body) ? { "Content-Type": "application/json" } : {}) }));
       const txt = await r.text(); let j = null;
-      try { j = txt ? JSON.parse(txt) : {}; } catch (e) { throw new Error("el motor local respondió algo que no es JSON"); }
+      try { j = txt ? JSON.parse(txt) : {}; } catch (e) { throw new Error("Python en tu computadora respondió algo que no es JSON"); }
       if (!r.ok) {
         const det = j && Array.isArray(j.detalle) ? ": " + j.detalle.slice(0, 4).map(d => (d.ruta ? d.ruta + ": " : "") + d.motivo).join("; ") : j && j.motivo ? ": " + j.motivo : "";
         const e = new Error(((j && j.error) || "error " + r.status) + det); e.status = r.status; e.detalle = j && j.detalle; e.cuerpo = j; throw e;
       }
       return j;
     } catch (e) {
-      if (e.name === "AbortError") throw new Error("el motor local no respondió a tiempo");
-      if (e instanceof TypeError) throw new Error("no se pudo conectar con el motor local en " + estado.url + ": ¿está corriendo python motor/servicio.py?");
+      if (e.name === "AbortError") throw new Error("Python en tu computadora no respondió a tiempo");
+      if (e instanceof TypeError) throw new Error("no se pudo conectar con Python en tu computadora en " + estado.url + ": ¿está corriendo python motor/servicio.py?");
       throw e;
     } finally { clearTimeout(t); }
   }
@@ -67,14 +67,14 @@
     },
     /* Revisión 13, punto 137: pide un plan al proveedor de IA configurado en el motor local (la clave no pasa por la página). */
     async planificar(consulta, herramientas) {
-      if (!estado.conectado) throw new Error("conectá primero el motor local");
+      if (!estado.conectado) throw new Error("conectá primero Python en tu computadora");
       const j = await pedir("/v1/asistente/plan", { method: "POST", body: JSON.stringify({ consulta, herramientas }) }, 60000);
       return { pasos: j.pasos, uso: j.uso };
     },
     /* Envía un trabajo y espera el resultado. opciones.progreso(texto) informa; opciones.senal (AbortSignal) cancela. */
     async estimar(tipo, especificacion, opciones) {
       opciones = opciones || {};
-      if (!estado.conectado) throw new Error("conectá primero el motor local");
+      if (!estado.conectado) throw new Error("conectá primero Python en tu computadora");
       const avisar = t => { if (opciones.progreso) opciones.progreso(t); };
       const ev = C.validarSolicitud(tipo, especificacion);
       if (ev.length) throw new Error("la especificación no es válida: " + ev.slice(0, 4).join("; "));
@@ -110,14 +110,14 @@
     const origen = typeof location !== "undefined" ? location.origin : "", local = /^(http:\/\/(localhost|127\.0\.0\.1)(:\d+)?|null|file:\/\/.*)?$/.test(origen || "");
     const ua = typeof navigator !== "undefined" ? navigator.userAgent : "", safari = /Safari\//.test(ua) && !/Chrome|Chromium|Edg\//.test(ua);
     const cmd = local ? "python motor/servicio.py" : "python motor/servicio.py --origen " + origen;
-    return `<details class="small" style="margin:6px 0"><summary>Cómo conectar el motor local${local ? "" : " desde este sitio"}</summary>
+    return `<details class="small" style="margin:6px 0"><summary>Cómo conectar Python en tu computadora${local ? "" : " desde este sitio"}</summary>
       <ol style="margin:6px 0 6px 18px;padding:0">
         <li>Descargá el paquete del proyecto y descomprimilo en tu computadora.</li>
         <li>En Windows, abrí <code>motor\\iniciar_motor_windows.bat</code>: instala las dependencias fijadas la primera vez y arranca el motor${local ? "" : " autorizando este sitio"}. En otro sistema, corré <code>${cmd}</code>.</li>
         <li>Copiá el token que muestra la consola y pegalo arriba, con la dirección <code>http://127.0.0.1:8765</code>; después, «Conectar».</li>
         <li>Si el navegador pide permiso para acceder a dispositivos de la red local, aceptalo: el motor corre solo en esta computadora.</li>
       </ol>
-      <p class="mute" style="margin:0">Probado con Chromium (Chrome y Edge) y Firefox. ${safari ? "<b>Safari bloquea la conexión de un sitio https con el motor local:</b> usá otro navegador o trabajá con la página guardada en tu computadora." : "Safari bloquea la conexión de un sitio https con el motor local."} Si no se puede conectar, las estimaciones del navegador siguen disponibles y los resultados se pueden exportar e importar como JSON.</p></details>`;
+      <p class="mute" style="margin:0">Probado con Chromium (Chrome y Edge) y Firefox. ${safari ? "<b>Safari bloquea la conexión de un sitio https con Python en tu computadora:</b> usá otro navegador o trabajá con la página guardada en tu computadora." : "Safari bloquea la conexión de un sitio https con Python en tu computadora."} Si no se puede conectar, las estimaciones del navegador siguen disponibles y los resultados se pueden exportar e importar como JSON.</p></details>`;
   };
 
   /* Bloque de conexión reutilizable: dirección, token, botón y estado. */

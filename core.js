@@ -8,7 +8,7 @@
   const ms = i => Math.floor(i / 12) + "-" + String(i % 12 + 1).padStart(2, "0");
   const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
   C.mi = mi; C.ms = ms;
-  C.lab = i => MESES[i % 12] + "-" + String(Math.floor(i / 12)).slice(2);
+  C.lab = i => MESES[i % 12] + " " + Math.floor(i / 12);  // v33: año con 4 dígitos («nov 2026»)
   C.labQ = i => (Math.floor((i % 12) / 3) + 1) + "T" + Math.floor(i / 12);
 
   /* ---------- Series derivadas (mensuales) ---------- */
@@ -38,12 +38,12 @@
       ipc: { n: "IPC nivel general", u: "índice", v: ipc, src: D.ipc },
       tc: { n: "Tipo de cambio mayorista", u: "$/US$", v: tcAll, src: D.tc },
       dep: { n: "Tipo de cambio mayorista, variación mensual", u: "%", v: dep, src: D.tc },
-      tcr: { n: "TC mayorista descontada la inflación local", u: "índice ene-17=100", v: tcrI, src: D.tc },
+      tcr: { n: "TC mayorista descontada la inflación local", u: "índice ene 2017=100", v: tcrI, src: D.tc },
       emae: { n: "Actividad (EMAE desestacionalizado)", u: "índice", v: emae, src: D.emae },
       emaea: { n: "Actividad (EMAE desestacionalizado), variación interanual", u: "%", v: pct(emae, 12), src: D.emae },
       emaem: { n: "Actividad, variación mensual", u: "%", v: pct(emae, 1), src: D.emae },
       sal: { n: "Salarios registrados (nominal)", u: "índice", v: sal, src: D.sal },
-      salr: { n: "Salario real registrado", u: "índice ene-17=100", v: salrI, src: D.sal },
+      salr: { n: "Salario real registrado", u: "índice ene 2017=100", v: salrI, src: D.sal },
       salra: { n: "Salario real registrado, variación interanual", u: "%", v: pct(salrI, 12), src: D.sal },
       badlar: { n: "Tasa BADLAR (TNA)", u: "% TNA", v: bad, src: D.badlar },
       treal: { n: "Tasa BADLAR real ex post (anualizada)", u: "%", v: treal, src: D.badlar },
@@ -60,11 +60,11 @@
       add("basera", "Base monetaria descontada la inflación, variación interanual", "%", pct(realI(bas), 12), D.base);
       add("recra", "Recaudación descontada la inflación, variación interanual", "%", pct(realI(rec), 12), D.recaud);
       const rnr = realI(snr), rpr = realI(spr), rpu = realI(spu);
-      add("salnrr", "Salario real privado no registrado", "índice ene-17=100", rnr, D.salnr);
+      add("salnrr", "Salario real privado no registrado", "índice ene 2017=100", rnr, D.salnr);
       add("salnra", "Salario real privado no registrado, variación interanual", "%", pct(rnr, 12), D.salnr);
       add("salpra", "Salario real privado registrado, variación interanual", "%", pct(rpr, 12), D.salpr);
       add("salpua", "Salario real del sector público, variación interanual", "%", pct(rpu, 12), D.salpu);
-      add("brecha", "Salario no registrado relativo al registrado privado", "índice ene-17=100", snr.map((v, k) => v != null && spr[k] != null ? v / spr[k] / (snr[0] / spr[0]) * 100 : null), D.salnr);
+      add("brecha", "Salario no registrado relativo al registrado privado", "índice ene 2017=100", snr.map((v, k) => v != null && spr[k] != null ? v / spr[k] / (snr[0] / spr[0]) * 100 : null), D.salnr);
       add("ipi", "Producción industrial (IPI manufacturero, desestacionalizado)", "índice", ipi, D.ipi);
       add("ipia", "Producción industrial (IPI desestacionalizado), variación interanual", "%", pct(ipi, 12), D.ipi);
       add("sipa", "Trabajadores registrados (SIPA)", "miles", sipa, D.sipa);
@@ -86,7 +86,7 @@
       add("brccl", "Brecha cambiaria CCL", "% sobre el mayorista", br(ccl), D.ccl);
       add("brmep", "Brecha cambiaria MEP", "% sobre el mayorista", br(mep), D.mep);
       add("brblue", "Brecha cambiaria blue", "% sobre el mayorista", br(blu), D.blue);
-      add("itcrm", "Tipo de cambio real multilateral (BCRA)", "índice 17-dic-15=100", it, D.itcrm);
+      add("itcrm", "Tipo de cambio real multilateral (BCRA)", "índice 17 dic 2015=100", it, D.itcrm);
     }
     if (D.ipcnuc) {
       // Inflación por categorías (INDEC publica variaciones mensuales); la interanual se compone con 12 meses
@@ -95,7 +95,7 @@
       add("infnuc", "Inflación núcleo, mensual", "% mensual", nuc, D.ipcnuc); add("infreg", "Inflación de regulados, mensual", "% mensual", reg, D.ipcreg); add("infest", "Inflación de estacionales, mensual", "% mensual", est, D.ipcest);
       add("infnuca", "Inflación núcleo, interanual", "%", comp12(nuc), D.ipcnuc); add("infrega", "Inflación de regulados, interanual", "%", comp12(reg), D.ipcreg); add("infesta", "Inflación de estacionales, interanual", "%", comp12(est), D.ipcest);
     }
-    if (D.tpm) add("tpm", "Tasa de política monetaria del BCRA (hasta jun-25)", "% TNA", lvl(D.tpm), D.tpm);
+    if (D.tpm) add("tpm", "Tasa de política monetaria del BCRA (hasta jun 2025)", "% TNA", lvl(D.tpm), D.tpm);
     if (D.pf30) {
       const pf = lvl(D.pf30), r12 = D.rem12 ? lvl(D.rem12) : pf.map(() => null);
       add("pf30", "Tasa de plazo fijo de 30 a 59 días", "% TNA", pf, D.pf30);
@@ -103,9 +103,9 @@
     }
     if (D.smvm) {
       const sm = lvl(D.smvm), hm = lvl(D.hmin), b = (a, k0) => { const z = a[k0] != null && ipc[k0] != null ? a[k0] / ipc[k0] : null; return a.map((v, k) => v != null && ipc[k] != null && z ? v / ipc[k] / z * 100 : null); };
-      add("smvm", "Salario mínimo, vital y móvil", "$ por mes", sm, D.smvm); add("smvmr", "Salario mínimo real", "índice ene-17=100", b(sm, 0), D.smvm);
+      add("smvm", "Salario mínimo, vital y móvil", "$ por mes", sm, D.smvm); add("smvmr", "Salario mínimo real", "índice ene 2017=100", b(sm, 0), D.smvm);
       add("smvmusd", "Salario mínimo en dólares (mayorista)", "US$ por mes", sm.map((v, k) => v != null && tcAll[k] ? v / tcAll[k] : null), D.smvm);
-      add("hmin", "Haber mínimo jubilatorio", "$ por mes", hm, D.hmin); add("hminr", "Haber mínimo jubilatorio real", "índice ene-17=100", b(hm, 0), D.hmin);
+      add("hmin", "Haber mínimo jubilatorio", "$ por mes", hm, D.hmin); add("hminr", "Haber mínimo jubilatorio real", "índice ene 2017=100", b(hm, 0), D.hmin);
     }
     if (D.isac) { const is = lvl(D.isac); add("isac", "Actividad de la construcción (ISAC), desestacionalizado", "2004=100", is, D.isac); add("isaca", "Actividad de la construcción, variación interanual", "%", pct(is, 12), D.isac); }
     if (D.iti) add("iti", "Términos del intercambio", "2004=100", idx.map(t => (t % 3 === 2) ? get(D.iti, t - 2) : null), D.iti, { f: "T" });
@@ -207,9 +207,9 @@
       add("prestr", "Préstamos en pesos al sector privado descontada la inflación, variación interanual", "%", pct(pr, 12), D.prestp);
       add("deppr", "Depósitos privados en pesos descontada la inflación, variación interanual", "%", pct(dp, 12), D.depp);
       add("circr", "Circulante descontada la inflación, variación interanual", "%", pct(ci, 12), D.circ);
-      add("m2pi", "M2 privado descontada la inflación", "índice ene-17=100", m2.map(v => v == null ? null : v / m2[0] * 100), D.m2p);
-      add("presti", "Préstamos en pesos descontada la inflación", "índice ene-17=100", pr.map(v => v == null ? null : v / pr[0] * 100), D.prestp);
-      add("deppi", "Depósitos en pesos descontada la inflación", "índice ene-17=100", dp.map(v => v == null ? null : v / dp[0] * 100), D.depp);
+      add("m2pi", "M2 privado descontada la inflación", "índice ene 2017=100", m2.map(v => v == null ? null : v / m2[0] * 100), D.m2p);
+      add("presti", "Préstamos en pesos descontada la inflación", "índice ene 2017=100", pr.map(v => v == null ? null : v / pr[0] * 100), D.prestp);
+      add("deppi", "Depósitos en pesos descontada la inflación", "índice ene 2017=100", dp.map(v => v == null ? null : v / dp[0] * 100), D.depp);
       // Revisión 10, punto 103: depu es la serie observada en millones de pesos (dólares valuados al tipo de cambio de cada mes);
       // los depósitos en dólares son la suma de los cuatro componentes que la misma fuente publica en millones de dólares.
       add("depu", "Depósitos privados en dólares valuados en pesos", "$ millones", lvl(D.depu), D.depu);

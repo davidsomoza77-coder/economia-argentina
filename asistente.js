@@ -4,7 +4,7 @@
    que escribe, ejecuta con los motores de la plataforma y guarda cada salida como evidencia con su fuente y su huella; la
    respuesta se compone solo con esas evidencias (cada cifra cita su evidencia) y un verificador comprueba que no haya números
    sin respaldo. Planificadores: «reglas» (sin IA, determinístico, siempre disponible) y «proveedor» (un modelo de lenguaje
-   configurado en el motor local, que solo devuelve el plan: nunca ve los datos, las claves no están en la página y el
+   configurado en Python en tu computadora, que solo devuelve el plan: nunca ve los datos, las claves no están en la página y el
    presupuesto lo controla el servicio). Sin eval, sin ejecutar código, sin acceso a archivos ni envío de datos propios. */
 (function (C) {
   "use strict";
@@ -35,9 +35,9 @@
       esquema: { t: "obj", c: { ids: { t: "lista", min: 2, max: 4, i: idRe }, transformacion: { t: "str", enum: ["niv", "vp", "vi", "b100"] }, desde: mesRe, hasta: mesRe }, opc: ["transformacion", "desde", "hasta"] } },
     estimar_mco: { descripcion: "Estima una regresión MCO de series de la plataforma (errores HAC por defecto) y la guarda en el registro. infm sobre dep con 3 rezagos e inercia es el traspaso del tipo de cambio.", costosa: true,
       esquema: { t: "obj", c: { y: idRe, x: { t: "lista", min: 1, max: 6, i: idRe }, rezagos: { t: "ent", min: 0, max: 12 }, rezago_y: { t: "bool" }, desde: mesRe, hasta: mesRe, errores: { t: "str", enum: ["hac", "robusto", "clasico"] } }, opc: ["rezagos", "rezago_y", "desde", "hasta", "errores"] } },
-    estimar_arima: { descripcion: "Estima un ARIMA/SARIMA con el motor local de Python (hace falta tenerlo conectado) y lo guarda en el registro.", costosa: true,
+    estimar_arima: { descripcion: "Estima un ARIMA/SARIMA con Python en tu computadora (hace falta tenerlo conectado) y lo guarda en el registro.", costosa: true,
       esquema: { t: "obj", c: { id: idRe, transformacion: { t: "str", enum: ["niv", "log"] }, desde: mesRe, horizonte: { t: "ent", min: 1, max: 36 } }, opc: ["transformacion", "desde", "horizonte"] } },
-    estimar_vecm: { descripcion: "Contraste de Johansen y VECM con el motor local (de 2 a 4 series) y lo guarda en el registro.", costosa: true,
+    estimar_vecm: { descripcion: "Contraste de Johansen y VECM con Python en tu computadora (de 2 a 4 series) y lo guarda en el registro.", costosa: true,
       esquema: { t: "obj", c: { ids: { t: "lista", min: 2, max: 4, i: idRe }, desde: mesRe }, opc: ["desde"] } },
     generar_informe: { descripcion: "Arma un informe (PDF y Excel) con series y, si se indican, resultados del registro.", costosa: true,
       esquema: { t: "obj", c: { titulo: { t: "str", min: 1, max: 120 }, coyuntura: { t: "bool" }, series: { t: "lista", max: 12, i: idRe }, transformacion: { t: "str", enum: ["niv", "vp", "vi"] }, desde: mesRe, hasta: mesRe, registros: { t: "lista", max: 5, i: { t: "str", re: "[A-Za-z0-9_-]{1,80}|@ultimo|@registro" } } }, opc: ["coyuntura", "series", "transformacion", "desde", "hasta", "registros"] } },
@@ -146,12 +146,12 @@
     }
     if (nombre === "estimar_arima" || nombre === "estimar_vecm") {
       const ML = X.motorLocal;
-      if (!ML || !ML.estado || !ML.estado.conectado) throw new Error("hace falta el motor local de Python conectado (python motor/servicio.py y «Conectar» en la pestaña ARIMA o VECM); no se reemplaza la estimación por texto");
+      if (!ML || !ML.estado || !ML.estado.conectado) throw new Error("hace falta Python en tu computadora conectado (python motor/servicio.py y «Conectar» en la pestaña ARIMA o VECM); no se reemplaza la estimación por texto");
       const tipo = nombre === "estimar_arima" ? "arima" : "vecm";
       const sp = tipo === "arima" ? Object.assign({ version: "arima-spec-v1", serie: a.id, transformacion: a.transformacion || "niv", horizonte: a.horizonte || 12 }, a.desde ? { desde: a.desde } : {})
                                   : Object.assign({ version: "vecm-spec-v1", variables: a.ids.map(k => ({ serie: k, transformacion: "log" })) }, a.desde ? { desde: a.desde } : {});
       const { resultado: r } = await ML.estimar(tipo, sp, {});
-      const rec = X.registro ? await X.registro.guardar(tipo, r, { origen: "asistente (motor local)" }) : null;
+      const rec = X.registro ? await X.registro.guardar(tipo, r, { origen: "asistente (Python en tu computadora)" }) : null;
       if (rec) estado.registros.push(rec.id);
       return tipo === "arima" ? { analysis_id: rec && rec.id, nombre: r.nombre, orden: r.seleccion.modelo.orden, aic: r.modelo.aic, pronostico: r.pronostico.periodos.slice(0, 3).map((p, i) => ({ periodo: p, media: r.pronostico.media[i], inf95: r.pronostico.inf95[i], sup95: r.pronostico.sup95[i] })), huella_resultado: r.huella_resultado }
                               : { analysis_id: rec && rec.id, nombre: r.nombre, orientacion: r.orientacion.tipo, rango: r.rango.elegido, huella_resultado: r.huella_resultado };
@@ -361,7 +361,7 @@
   };
   C.planificarProveedor = async function (consulta, X, opciones) {
     const ML = X.motorLocal;
-    if (!ML || !ML.estado || !ML.estado.conectado) throw new Error("el proveedor de IA se configura en el motor local, que no está conectado: se usa el modo local");
+    if (!ML || !ML.estado || !ML.estado.conectado) throw new Error("el proveedor de IA se configura en Python en tu computadora, que no está conectado: se usa el modo local");
     if (!(opciones && opciones.consentimiento === true)) throw new Error("no hay consentimiento para enviar la consulta al proveedor: se usa el modo local");
     const privados = Object.entries(X.SR.S).filter(([, s]) => s && (s.propia || s.csv)).flatMap(([k, s]) => [k, s.n]);
     const r = C.redactarConsulta(consulta, privados);

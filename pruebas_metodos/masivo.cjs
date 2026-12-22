@@ -36,12 +36,12 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict"),http
   const native=await page.evaluate(()=>({labels:APP.CH.masivoNativoCanvas.data.labels,info:document.querySelector("#masivoNativoInfo").textContent}));
   assert.ok(native.labels.length>=3&&native.info.includes("R/P1Y"));console.log("Búsqueda global y gráfico anual con transformación nativa: OK");
   await page.getByText("Cambiar periodicidad",{exact:true}).click();await page.locator("#masivoConvertF").selectOption("R/P3M");await page.locator("#masivoConvertRegla").selectOption("reparto_uniforme");await page.getByRole("button",{name:"Graficar periodicidad elegida",exact:true}).click();await page.waitForFunction(()=>document.querySelector("#masivoNativoInfo").textContent.includes("estimado")&&document.querySelector("#masivoNativoInfo").textContent.includes("R/P3M"));await page.getByRole("button",{name:"Restaurar frecuencia original",exact:true}).click();await page.waitForFunction(()=>document.querySelector("#masivoNativoInfo").textContent.includes("R/P1Y"));console.log("Selector anual a trimestral estimado y restauración: OK");
-  if(await page.getByRole("button",{name:"Usar como Y en MCO nativo",exact:true}).count()){
+  if(await page.getByRole("button",{name:"Usar como Y en Econometría",exact:true}).count()){
    const pair=await page.evaluate(async()=>{const list=await APP.masivo.api.buscar("",{frecuencia:"R/P1Y",limit:120});const pool=[];for(const m of list.items){try{const s=await APP.masivo.api.serie(m.id);if(s.observaciones.length>=12)pool.push(s);if(pool.length>=12)break;}catch{}}for(const y of pool)for(const x of pool){if(y===x)continue;try{const f=ECO_NATIVO.estimar(ECO,[y,x],["niv","niv"],{se:"hc1"});if(f.fechas.length>=10&&Number.isFinite(f.resultado.r2))return [y.meta.id,x.meta.id];}catch{}}return null});
    assert.ok(pair,"par anual estimable");
-   await page.evaluate(id=>APP.masivo.abrir(id),pair[0]);await page.getByRole("button",{name:"Usar como Y en MCO nativo",exact:true}).click();
-   await page.evaluate(id=>APP.masivo.abrir(id),pair[1]);await page.getByRole("button",{name:"Añadir como X en MCO nativo",exact:true}).click();
-   await page.getByRole("button",{name:"Abrir MCO nativo",exact:true}).click();await page.locator("#masivoMcoSe").selectOption("hc1");await page.getByRole("button",{name:"Estimar MCO nativo",exact:true}).click();
+   await page.evaluate(id=>APP.masivo.abrir(id),pair[0]);await page.getByRole("button",{name:"Usar como Y en Econometría",exact:true}).click();
+   await page.evaluate(id=>APP.masivo.abrir(id),pair[1]);await page.getByRole("button",{name:"Añadir como X en Econometría",exact:true}).click();
+   await page.getByRole("button",{name:"Abrir el modelo en Econometría",exact:true}).click();await page.locator("#masivoMcoSe").selectOption("hc1");await page.getByRole("button",{name:"Estimar MCO",exact:true}).click();
    await page.waitForFunction(()=>APP.masivo.modelo.fit?.frecuencia==="A");
    assert.equal(await page.locator("#masivoMcoSalida #masivoCoeficientes tbody tr").count(),2);
    const filasAnuales=await page.evaluate(()=>APP.masivo.modelo.fit.fechas.length);
@@ -50,11 +50,11 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict"),http
    await page.evaluate(id=>APP.masivo.abrir(id),pair[0]);await page.getByText("Cambiar periodicidad",{exact:true}).click();await page.locator("#masivoConvertF").selectOption("R/P3M");await page.locator("#masivoConvertRegla").selectOption("reparto_uniforme");await page.getByRole("button",{name:"Usar conversión como Y",exact:true}).click();
    await page.evaluate(id=>APP.masivo.abrir(id),pair[1]);await page.getByText("Cambiar periodicidad",{exact:true}).click();await page.locator("#masivoConvertF").selectOption("R/P3M");await page.locator("#masivoConvertRegla").selectOption("reparto_uniforme");
    // El regresor anual sigue registrado: quitarlo antes de seleccionar su representación trimestral.
-   await page.getByRole("button",{name:"Abrir MCO nativo",exact:true}).click();await page.getByRole("button",{name:"Quitar X1",exact:true}).click();
-   await page.evaluate(id=>APP.masivo.abrir(id),pair[1]);await page.getByText("Cambiar periodicidad",{exact:true}).click();await page.locator("#masivoConvertF").selectOption("R/P3M");await page.locator("#masivoConvertRegla").selectOption("reparto_uniforme");await page.getByRole("button",{name:"Añadir conversión como X",exact:true}).click();await page.getByRole("button",{name:"Abrir MCO nativo",exact:true}).click();
-   await page.getByRole("button",{name:"Estimar MCO nativo",exact:true}).click();await page.waitForFunction(()=>document.querySelector("#masivoMcoEstado").textContent.includes("aceptá expresamente"));assert.equal(await page.locator("#masivoMcoInferencia").isDisabled(),true);
-   await page.locator("#masivoMcoExploratorio").check();await page.getByRole("button",{name:"Estimar MCO nativo",exact:true}).click();await page.waitForFunction(()=>APP.masivo.modelo.fit?.riesgo_metodologico?.inferencia==="omitida");
-   await page.locator("#masivoMcoInferencia").check();await page.getByRole("button",{name:"Estimar MCO nativo",exact:true}).click();await page.waitForFunction(()=>APP.masivo.modelo.fit?.riesgo_metodologico?.inferencia==="convencional_condicional_no_validada");assert.ok(await page.getByText("p condicional",{exact:true}).count());
+   await page.getByRole("button",{name:"Abrir el modelo en Econometría",exact:true}).click();await page.getByRole("button",{name:"Quitar X1",exact:true}).click();
+   await page.evaluate(id=>APP.masivo.abrir(id),pair[1]);await page.getByText("Cambiar periodicidad",{exact:true}).click();await page.locator("#masivoConvertF").selectOption("R/P3M");await page.locator("#masivoConvertRegla").selectOption("reparto_uniforme");await page.getByRole("button",{name:"Añadir conversión como X",exact:true}).click();await page.getByRole("button",{name:"Abrir el modelo en Econometría",exact:true}).click();
+   await page.getByRole("button",{name:"Estimar MCO",exact:true}).click();await page.waitForFunction(()=>document.querySelector("#masivoMcoEstado").textContent.includes("aceptá expresamente"));assert.equal(await page.locator("#masivoMcoInferencia").isDisabled(),true);
+   await page.locator("#masivoMcoExploratorio").check();await page.getByRole("button",{name:"Estimar MCO",exact:true}).click();await page.waitForFunction(()=>APP.masivo.modelo.fit?.riesgo_metodologico?.inferencia==="omitida");
+   await page.locator("#masivoMcoInferencia").check();await page.getByRole("button",{name:"Estimar MCO",exact:true}).click();await page.waitForFunction(()=>APP.masivo.modelo.fit?.riesgo_metodologico?.inferencia==="convencional_condicional_no_validada");assert.ok(await page.getByText("p condicional",{exact:true}).count());
    await page.locator("#masivoMcoSe").selectOption("hac");assert.equal(await page.locator("#masivoMcoExploratorio").isChecked(),false);console.log("Consentimiento explícito y advertencia de inferencia condicional: OK");
   }
  }
@@ -67,7 +67,7 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict"),http
    console.log("Auditoría real de "+report.alias_registrados+" correspondencias y "+pilots.length+" pilotos canónicos: OK");
  }
  const mixed=await page.evaluate(async()=>{const y=await APP.masivo.originalNativo("ipc",false),x=await APP.masivo.originalNativo("tc");const f=ECO_NATIVO.estimar(ECO,[y,x],["vi","vi"],{se:"hc1"});return {n:f.fechas.length,ids:f.variables.map(z=>z.id),freq:f.frecuencia,canonical:x.meta.canonico===true}});assert.ok(mixed.n>24);assert.equal(mixed.freq,"M");assert.equal(mixed.ids[0],"original:ipc");assert.ok(mixed.canonical);
- await page.getByRole("button",{name:"Abrir MCO nativo",exact:true}).click();await page.getByRole("button",{name:"Limpiar",exact:true}).click();await page.getByText("Agregar indicadores del catálogo original",{exact:true}).click();await page.locator("#masivoOriginalQ").fill("ipc");await page.locator("#masivoOriginalResultados button").first().click();await page.waitForFunction(()=>APP.masivo.modelo.y?.s?.meta?.id==="original:ipc");await page.locator('[aria-label="Periodicidad Y"]').selectOption("R/P3M");await page.locator('[aria-label="Regla temporal Y"]').selectOption("media");await page.getByRole("button",{name:"Aplicar frecuencia Y",exact:true}).click();await page.waitForFunction(()=>APP.masivo.modelo.y?.s?.meta?.frecuencia==="R/P3M");console.log("MCO mixto original/canónico y selector temporal dentro del modelo: OK");
+ await page.getByRole("button",{name:"Abrir el modelo en Econometría",exact:true}).click();await page.getByRole("button",{name:"Limpiar",exact:true}).click();await page.getByText("Agregar indicadores del catálogo original",{exact:true}).click();await page.locator("#masivoOriginalQ").fill("ipc");await page.locator("#masivoOriginalResultados button").first().click();await page.waitForFunction(()=>APP.masivo.modelo.y?.s?.meta?.id==="original:ipc");await page.locator('[aria-label="Periodicidad Y"]').selectOption("R/P3M");await page.locator('[aria-label="Regla temporal Y"]').selectOption("media");await page.getByRole("button",{name:"Aplicar frecuencia Y",exact:true}).click();await page.waitForFunction(()=>APP.masivo.modelo.y?.s?.meta?.frecuencia==="R/P3M");console.log("MCO mixto original/canónico y selector temporal dentro del modelo: OK");
  const unified=await page.evaluate(async()=>{const a=APP.masivo.api,r=await a.buscarUniversal("recaud_iva"),tc=await a.buscarUniversal("tc"),o=await a.buscarUniversal("",{origen:"original",limit:1}),m=await a.buscarUniversal("",{origen:"masiva",frecuencia:"R/P1Y",limit:1});const s=await a.serieUniversal(tc.items[0].id);return {universe:tc.universo,canonical:s.meta.canonico===true,tc:tc.items[0],fiscal:r.items[0],orig:o.total,annual:m.total}});assert.ok(unified.universe>=19537&&unified.canonical&&unified.tc.clave_original==="tc"&&unified.orig>0&&unified.annual>0);
  await page.getByText("Buscar en todos los catálogos",{exact:true}).click();
  const source=page.locator("#masivoOrigen"),search=page.locator("#masivoUniversalQ"),rows=page.locator("#masivoUniversalResultados > [role=group]");
@@ -129,10 +129,10 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict"),http
  await page.locator("#masivoUniversalF").selectOption("R/P3M");
  await page.waitForFunction(()=>document.querySelector("#masivoUniversalResultados")?.textContent.includes("Fixture Denton auxiliar"));
  await page.locator("#masivoUniversalResultados").getByRole("button",{name:"Añadir como X",exact:true}).click();
- await page.getByRole("button",{name:"Estimar MCO nativo",exact:true}).click();
+ await page.getByRole("button",{name:"Estimar MCO",exact:true}).click();
  await page.waitForFunction(()=>document.querySelector("#masivoMcoEstado").textContent.includes("aceptá expresamente"));
  await page.locator("#masivoMcoExploratorio").check();
- await page.getByRole("button",{name:"Estimar MCO nativo",exact:true}).click();
+ await page.getByRole("button",{name:"Estimar MCO",exact:true}).click();
  await page.waitForFunction(()=>APP.masivo.modelo.fit?.riesgo_metodologico?.inferencia==="omitida");
  console.log("Denton en navegador (fixture sintético): búsqueda filtrada, conservación y consentimiento OK");
 
@@ -168,10 +168,10 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict"),http
  await page.locator("#masivoUniversalF").selectOption("R/P3M");
  await page.waitForFunction(()=>document.querySelector("#masivoUniversalResultados")?.textContent.includes("Fixture Chow auxiliar 0"));
  await page.locator("#masivoUniversalResultados").getByRole("button",{name:"Añadir como X",exact:true}).first().click();
- await page.getByRole("button",{name:"Estimar MCO nativo",exact:true}).click();
+ await page.getByRole("button",{name:"Estimar MCO",exact:true}).click();
  await page.waitForFunction(()=>document.querySelector("#masivoMcoEstado").textContent.includes("aceptá expresamente"));
  await page.locator("#masivoMcoExploratorio").check();
- await page.getByRole("button",{name:"Estimar MCO nativo",exact:true}).click();
+ await page.getByRole("button",{name:"Estimar MCO",exact:true}).click();
  await page.waitForFunction(()=>APP.masivo.modelo.fit?.riesgo_metodologico?.inferencia==="omitida");
  console.log("Chow-Lin multivariado en navegador: selección, GLS, restricciones y consentimiento OK");
 
@@ -316,7 +316,7 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict"),http
  await page.locator("#masivoEphIndicador").selectOption("des");
  await page.waitForFunction(()=>document.querySelector("#masivoEphEstado").textContent.includes("41 trimestres válidos"));
  await page.getByRole("button",{name:"Añadir EPH como X",exact:true}).click();
- await page.getByRole("button",{name:"Estimar MCO nativo",exact:true}).click();
+ await page.getByRole("button",{name:"Estimar MCO",exact:true}).click();
  await page.waitForFunction(()=>APP.masivo.modelo.fit?.estructura?.tipo==="serie_temporal");
  assert.ok(await page.evaluate(()=>APP.masivo.modelo.fit.fechas.length>=30));
  assert.equal(await page.evaluate(()=>APP.masivo.modelo.fit.variables[0].deflactacion.base),"2026T2");
@@ -371,18 +371,18 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict"),http
 
  await page.evaluate(()=>APP.irEconometria("pan"));
  await page.locator("#puOrigen").waitFor({state:"visible"});
- await page.getByRole("button",{name:"Estimar panel universal",exact:true}).click();
+ await page.getByRole("button",{name:"Estimar el panel",exact:true}).click();
  await page.waitForFunction(()=>APP.panelUniversal.resultado?.estructura?.unidad==="aglomerado-periodo");
  const geographic=await page.evaluate(()=>APP.panelUniversal.resultado);
  assert.ok(geographic.g>=20&&geographic.t>=30&&geographic.b.every(Number.isFinite));assert.equal(geographic.inferencia,"CR1_por_unidad");
  await page.locator("#puOrigen").selectOption("propio");
  const data=["unidad\tperiodo\tY\tX1",...Array.from({length:24},(_,i)=>{const g=Math.floor(i/6),t=i%6,x=t*t+g*t;return [g,t,3*x+2*g+t,x].join("\t");})].join("\n");
  await page.locator("#puDatos").fill(data);
- await page.getByRole("button",{name:"Estimar panel universal",exact:true}).click();
+ await page.getByRole("button",{name:"Estimar el panel",exact:true}).click();
  assert.match(await page.locator("#puEstado").textContent(),/identidad/);
  await page.locator("#puFuente").fill("Datos sintéticos de prueba");
  await page.locator("#puIdentidad").check();await page.locator("#puTiempo").check();
- await page.getByRole("button",{name:"Estimar panel universal",exact:true}).click();
+ await page.getByRole("button",{name:"Estimar el panel",exact:true}).click();
  await page.waitForFunction(()=>APP.panelUniversal.resultado?.efectos==="unidad_y_tiempo");
  const panel=await page.evaluate(()=>APP.panelUniversal.resultado);assert.ok(Math.abs(panel.b[0]-3)<1e-9);assert.equal(panel.se,null);
  console.log("Panel universal navegador: EPH geográfica real, identidad propia, FE doble y pocos clusters OK");
@@ -390,7 +390,7 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict"),http
  assert.equal(await page.locator("#puTiempo").isDisabled(),true);
  const reData=["unidad\tperiodo\tY\tX1",...Array.from({length:120},(_,i)=>{const g=Math.floor(i/5),t=i%5,x=Math.sin(i*1.7)+g*.1;return [g,t,2+1.4*x+Math.cos(g)+Math.sin(i*.7)*.3,x].join("\t");})].join("\n");
  await page.locator("#puDatos").fill(reData);
- await page.getByRole("button",{name:"Estimar panel universal",exact:true}).click();
+ await page.getByRole("button",{name:"Estimar el panel",exact:true}).click();
  await page.waitForFunction(()=>APP.panelUniversal.resultado?.metodo==="PANEL_RE");
  const re=await page.evaluate(()=>APP.panelUniversal.resultado);assert.equal(re.b.length,2);assert.equal(re.variables[0],"Constante");assert.ok(re.se.every(Number.isFinite)&&re.theta>=0&&re.theta<1);
  const didData=["unidad\tperiodo\ttratado\tY",...Array.from({length:24},(_,i)=>{const g=i>=12?1:0;return [[i,"pre",g,10+i],[i,"post",g,11+i+3*g+Math.sin(i)]].map(r=>r.join("\t")).join("\n");})].join("\n");

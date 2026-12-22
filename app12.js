@@ -21,12 +21,12 @@ async function preguntar() {
     let consentimiento = false;
     if ($("asModo").value === "proveedor") {  // 157: aviso y consentimiento antes de cada envío, con el texto que va a salir
       const priv = Object.entries(X.SR.S).filter(([, s]) => s && (s.propia || s.csv)).flatMap(([k, s]) => [k, s.n]), red = E.redactarConsulta(q, priv);
-      consentimiento = window.confirm("Modo conectado: este texto se va a enviar al proveedor de IA configurado en el motor local de tu computadora. No se envían series, resultados ni archivos." + (red.omitidos ? " Se omitieron " + red.omitidos + " datos (correos, números, montos o nombres de tus series)." : "") + "\n\n«" + red.texto + "»\n\n¿Enviar?");
+      consentimiento = window.confirm("Modo conectado: este texto se va a enviar al proveedor de IA configurado en Python en tu computadora de tu computadora. No se envían series, resultados ni archivos." + (red.omitidos ? " Se omitieron " + red.omitidos + " datos (correos, números, montos o nombres de tus series)." : "") + "\n\n«" + red.texto + "»\n\n¿Enviar?");
       if (!consentimiento) { salida("No se envió nada. Podés usar el modo local.", true); return; }
     }
     const r = await E.asistente(q, X, { modo: $("asModo").value, consentimiento, confirmar: async p => {
       if (cancelado) return false;
-      const desc = { estimar_mco: "estimar una regresión y guardarla en el registro", estimar_arima: "estimar un ARIMA con el motor local y guardarlo", estimar_vecm: "estimar un VECM con el motor local y guardarlo",
+      const desc = { estimar_mco: "estimar una regresión y guardarla en el registro", estimar_arima: "estimar un ARIMA con Python en tu computadora y guardarlo", estimar_vecm: "estimar un VECM con Python en tu computadora y guardarlo",
                      generar_informe: "armar un informe", guardar_proyecto: "guardar un proyecto en este navegador" }[p.herramienta] || p.herramienta;
       return window.confirm("El asistente va a " + desc + " con estos argumentos:\n\n" + JSON.stringify(p.argumentos, null, 1) + "\n\n¿Confirmás?");
     } });

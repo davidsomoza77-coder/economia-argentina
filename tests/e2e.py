@@ -500,7 +500,7 @@ wb.save({xl!r})"""], check=True)
         # 163 · release de datos en el encabezado y período, frecuencia, fuente y condición en cada indicador (v32: el riesgo país es diario y lleva su propia fecha; ningún número crudo)
         pg.evaluate("location.hash='#observatorio'"); pg.click("#obsSub button[data-v=coy]"); pg.wait_for_timeout(300)
         pies = pg.eval_on_selector_all("#coyTiles .tile .pie", "e=>e.map(x=>x.textContent)")
-        check("163 · el encabezado muestra el release de datos y cada indicador su período, frecuencia, fuente y condición", "Release de datos" in pg.inner_text("#barra") and "Datos hasta" not in pg.inner_text("#barra") and len(pies) == 7 and all(any(w in p for w in ("Publicado", "Calculado", "Parcial", "Estimado")) for p in pies) and "trimestral" in pies[5] and not re.search(r"\d\.\d{4,}", " ".join(pies)) and "pb" in pg.inner_text("#coyTiles [data-riesgo-diario]"), pies)
+        check("163 · el encabezado muestra el release de datos y cada indicador su período, frecuencia, fuente y condición", "Datos actualizados el" in pg.inner_text("#barra") and "Datos hasta" not in pg.inner_text("#barra") and len(pies) == 7 and all(any(w in p for w in ("Publicado", "Calculado", "Parcial", "Estimado")) for p in pies) and "trimestral" in pies[5] and not re.search(r"\d\.\d{4,}", " ".join(pies)) and "pb" in pg.inner_text("#coyTiles [data-riesgo-diario]"), pies)
         # P01 · explorador: buscar MEP por sinónimo, transformar cada serie por separado, comparar, exportar y enviar a econometría
         pg.evaluate("location.hash='#observatorio/cat'"); pg.wait_for_timeout(300)
         for k in list(pg.evaluate("[...document.querySelectorAll('#xpSel [data-quitar]')].map(b=>b.dataset.quitar)")):

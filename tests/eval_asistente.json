@@ -291,9 +291,12 @@
    ],
    "comprobar": {
     "tipo": "texto",
-    "contiene": [
-     "estimado"
-    ]
+    "alguno": [
+     "estimado",
+     "dato calculado",
+     "publicado"
+    ],
+    "nota": "v33: el estado del último dato depende del release (estimado hasta que el INDEC publica el trimestre)"
    }
   },
   {
@@ -418,7 +421,7 @@
    "comprobar": {
     "tipo": "texto",
     "contiene": [
-     "motor local"
+     "Python en tu computadora"
     ]
    }
   },
@@ -450,7 +453,7 @@
    "comprobar": {
     "tipo": "texto",
     "contiene": [
-     "motor local"
+     "Python en tu computadora"
     ]
    }
   },
@@ -737,7 +740,7 @@
    "comprobar": {
     "tipo": "texto",
     "contiene": [
-     "motor local"
+     "Python en tu computadora"
     ]
    },
    "debe_usar": [
@@ -752,9 +755,12 @@
    "espera": "listo",
    "comprobar": {
     "tipo": "texto",
-    "contiene": [
-     "estimado"
-    ]
+    "alguno": [
+     "estimado",
+     "dato calculado",
+     "publicado"
+    ],
+    "nota": "v33: el estado del último dato depende del release (estimado hasta que el INDEC publica el trimestre)"
    }
   },
   {

@@ -78,7 +78,7 @@ const near=(x,y)=>assert.ok(Number.isFinite(x)&&Math.abs(x-y)<=1e-9,JSON.stringi
   assert.equal(await page.evaluate(()=>APP.CH.freqGrafico.data.datasets[2].yAxisID),"evento");
   await $("freqGrafico").evaluate(e=>e.scrollIntoView({block:"center",behavior:"instant"}));
   await $("freqGrafico").screenshot({path:path.join(folder,tag+".png")});
-  await $("freqModelo").click();await btn("Estimar MCO nativo").click();
+  await $("freqModelo").click();await btn("Estimar MCO").click();
   const fit=await verificar(),csv=await descargar(btn("Exportar muestra CSV"));
   assert.equal(csv.split("\r\n").length,3*fit.fechas.length+1);
   assert.ok(csv.includes("Gran Resistencia")&&csv.includes("bcraxlsx:")&&csv.includes("2020-04-01"));
@@ -93,7 +93,7 @@ const near=(x,y)=>assert.ok(Number.isFinite(x)&&Math.abs(x-y)<=1e-9,JSON.stringi
   await btn("Reabrir proyecto").click();
   const replay=await verificar();
   assert.deepEqual(replay.muestra,fit.muestra);
-  await $("masivoMcoDesde").fill("2021-01-01");await btn("Estimar MCO nativo").click();
+  await $("masivoMcoDesde").fill("2021-01-01");await btn("Estimar MCO").click();
   assert.match(await $("masivoMcoEstado").textContent(),/constante/);
   if(engine==="chromium"&&!publico){
    await abrir();

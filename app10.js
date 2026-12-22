@@ -40,7 +40,7 @@ async function ciRun() {
   $("ciV").innerHTML = m.variables.map(v => `<option value="${esc(v.serie)}">${esc(v.nombre)}</option>`).join(""); if (V.includes(vv)) $("ciV").value = vv;
   $("ciI").innerHTML = m.variables.map(v => `<option value="${esc(v.serie)}">${esc(v.nombre)}</option>`).join(""); if (V.includes(vi)) $("ciI").value = vi;
   const pub = m.estado_publicacion === "último válido" ? ` Se muestra el último resultado válido: la corrida del ${m.fallo.fecha} falló (${m.fallo.motivos.join("; ")}).` : "";
-  $("ciMeta").textContent = (PROPIOS[k] ? "Resultado propio (motor local o importado: íntegro, no autenticado). " + (m.justificacion ? "Justificación declarada: " + m.justificacion + ". " : "") : "") + `Cointegración ${CO.version} · statsmodels ${m.versiones.statsmodels} · Python ${m.versiones.python} · calculado el ${m.calculado}.${pub} Muestra común continua ${m.muestra.desde} a ${m.muestra.hasta} (${m.muestra.n} períodos). ${m.deterministico.charAt(0).toUpperCase() + m.deterministico.slice(1)}.`;
+  $("ciMeta").textContent = (PROPIOS[k] ? "Resultado propio (Python en tu computadora o importado: íntegro, no autenticado). " + (m.justificacion ? "Justificación declarada: " + m.justificacion + ". " : "") : "") + `Cointegración ${CO.version} · statsmodels ${m.versiones.statsmodels} · Python ${m.versiones.python} · calculado el ${m.calculado}.${pub} Muestra común continua ${m.muestra.desde} a ${m.muestra.hasta} (${m.muestra.n} períodos). ${m.deterministico.charAt(0).toUpperCase() + m.deterministico.slice(1)}.`;
   $("ciVig").textContent = "Verificando los insumos…"; verificar(k, m).then(v => { if ($("ciS").value === k) $("ciVig").textContent = v.texto; });
   const R = m.rango, sens = R.sensibilidad_rezagos || {};
   $("ciTiles").innerHTML = [tile("Rango (traza al 5%)", String(R.traza_5), R.coinciden ? "El máximo autovalor da el mismo" : "El máximo autovalor da " + R.max_autovalor_5, true),
@@ -108,8 +108,8 @@ $("vqLoc").addEventListener("click", async () => {
   cvCtl = new AbortController(); $("vqCan").hidden = false; $("vqLoc").disabled = true;
   try {
     const { resultado: r, vigencia: vg } = await E.motorLocal.estimar("vecm", sp, { senal: cvCtl.signal, progreso: t => cvMsg("Motor local: " + esc(t) + "…") });
-    await cvMostrar(r); if (A.guardarEnRegistro) await A.guardarEnRegistro("vecm", r, "motor local"); cvMsg("Estimado con el motor local" + (r.desde_cache ? " (desde la caché)" : "") + ". Orientación: " + esc(r.orientacion.tipo) + ". " + esc(vg.texto));
-  } catch (e) { cvMsg((e.message === "cancelado" ? "Estimación cancelada." : "No se pudo estimar con el motor local: " + esc(e.message) + ".") + " Si había un resultado válido, se conserva.", true); }
+    await cvMostrar(r); if (A.guardarEnRegistro) await A.guardarEnRegistro("vecm", r, "Python en tu computadora"); cvMsg("Estimado con Python en tu computadora" + (r.desde_cache ? " (desde la caché)" : "") + ". Orientación: " + esc(r.orientacion.tipo) + ". " + esc(vg.texto));
+  } catch (e) { cvMsg((e.message === "cancelado" ? "Estimación cancelada." : "No se pudo estimar con Python en tu computadora: " + esc(e.message) + ".") + " Si había un resultado válido, se conserva.", true); }
   finally { $("vqCan").hidden = true; $("vqLoc").disabled = false; cvCtl = null; }
 });
 $("vqCan").addEventListener("click", () => { if (cvCtl) cvCtl.abort(); });

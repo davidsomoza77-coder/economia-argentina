@@ -106,7 +106,10 @@ function cruce(detail,m,refs){
 function montar({api,button,comparador,descargarJSON}){
  const $=suffix=>document.getElementById("vig"+suffix);
  const panel=$("Panel"),s=root.ECO_ESTADO?.vigencia;
- if(!panel||!s)return;
+ // v33: sin el catálogo ampliado (una copia local del repositorio) el panel lo explica en lugar de quedar inerte
+ if(panel&&!s){const m="La vigencia de cada serie se arma con el catálogo ampliado, que no está disponible en esta copia de la plataforma. En el sitio publicado se consulta acá mismo.";
+  for(const x of panel.querySelectorAll(".vigBusca,.vigTools,#vigResumen"))x.hidden=true;$("Explica").textContent=m;$("Estado").textContent=m;$("Corte").textContent="no disponible en esta copia";return;}
+ if(!panel)return;
  const input=$("Texto"),filter=$("Filtro"),freq=$("Frecuencia"),origin=$("Origen");
  const list=$("Lista"),nav=$("Pag"),result=$("Estado"),csv=$("Csv"),json=$("Json");
  $("Corte").textContent=number(s.total)+" series · "+s.fecha;

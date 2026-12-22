@@ -8,4 +8,4 @@
 - Espacio de trabajo › Informes: Informe de coyuntura e informes personalizados.
 - Espacio de trabajo › Proyectos: Análisis guardados, presupuestos y registro de resultados.
 - Espacio de trabajo › Metodología y ayuda: Organización, lectura de cifras, estado de datos, fuentes y glosario.
-- Barra superior: Menú, Buscador global de series, vistas y modelos, Release de datos, Guardar análisis, Asistente.
+- Barra superior: Menú, Buscador global de series, vistas y modelos, Datos actualizados, Guardar análisis, Asistente.

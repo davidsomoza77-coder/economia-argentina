@@ -176,7 +176,7 @@ async function run() {
     assert.equal(csv3.especificacion.covarianza, "hc3");
     assert.equal(csv3.privado, true);
     assert.equal(csv3.diagnosticos.influence.rows, undefined);
-    const exportedCsv = JSON.parse(await download(page.getByRole("button", { name: "JSON común", exact: true }))).comun;
+    const exportedCsv = JSON.parse(await download(page.getByRole("button", { name: "Descargar resultado (JSON)", exact: true }))).comun;
     assert.equal(exportedCsv.privado, true);
     assert.deepEqual(exportedCsv.diagnosticos, csv3.diagnosticos);
     assert.equal(exportedCsv.diagnosticos.influence.rows, undefined);
@@ -219,7 +219,7 @@ async function run() {
     assert.equal(clustered.especificacion.ponderador, "PONDERA");
     assert.equal(clustered.especificacion.covarianza, "cluster");
     assert.deepEqual(clustered.diagnosticos.vif, mincer.diagnosticos.vif);
-    const downloadedMincer = JSON.parse(await download(page.getByRole("button", { name: "JSON común", exact: true }))).comun;
+    const downloadedMincer = JSON.parse(await download(page.getByRole("button", { name: "Descargar resultado (JSON)", exact: true }))).comun;
     assert.deepEqual(downloadedMincer.diagnosticos, clustered.diagnosticos);
     const pyMincer = reproduce(await download("mdMinRepro"));
     pyMincer.vif.forEach((r, i) => close(r.vif, clustered.diagnosticos.vif.rows[i].vif, 1e-9, 1e-7));

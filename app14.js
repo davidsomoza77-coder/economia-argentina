@@ -41,7 +41,7 @@ const ECO_G = [
   ["Modos de trabajo", ["csv", "ej"]]];
 const ECO_D = {
   fc: "Proyecta una serie con un modelo autorregresivo simple y muestra el rango probable de valores (intervalos de 80% y 95%). Es la forma más rápida de ver hacia dónde va una variable si sigue su propia dinámica.",
-  ari: "Pronósticos estadísticos más completos (ARIMA y SARIMA, con estacionalidad), comparados contra un pronóstico ingenuo y contra el REM. Los modelos publicados se recalculan en cada actualización; con el motor local podés estimar cualquier serie.",
+  ari: "Pronósticos estadísticos más completos (ARIMA y SARIMA, con estacionalidad), comparados contra un pronóstico ingenuo y contra el REM. Los modelos publicados se recalculan en cada actualización; con Python en tu computadora podés estimar cualquier serie.",
   ts: "Regresión entre series mensuales con rezagos, por ejemplo cuánto del aumento del dólar pasa a la inflación y en cuántos meses. Muestra los coeficientes, su precisión y si los residuos cumplen los supuestos.",
   var: "Analiza la dinámica conjunta de varias series: cómo responde cada una a lo largo del tiempo cuando otra recibe un shock (funciones de impulso-respuesta con identificación de Cholesky).",
   coi: "Prueba si dos o más series se mueven juntas en el largo plazo, como el CCL y el MEP, y cómo corrigen los desvíos (contraste de Johansen y VECM).",

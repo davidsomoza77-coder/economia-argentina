@@ -51,7 +51,7 @@
       const sp = r.especificacion, L = sp.rezagos || 0, se = sp.errores || "hac";
       const textos = [sp.y].concat(sp.x).map(k => { const q = { serie: k, desde: sp.desde || null, hasta: sp.hasta || null }, z = C.insumoModelo(q, SR, CAT); return C.textoInsumos(z.id, z.s, SR.idx, q, "core-js"); });
       const h = await C.sha32(textos.join("\n") + "\nmco:" + JSON.stringify([sp.x, L, !!sp.rezago_y, se]));
-      return h === r.huella_insumos ? { estado: "vigente", texto: "Los insumos coinciden con los datos publicados (huella " + h.slice(0, 12) + ")." } : { estado: "obsoleto", texto: "Los datos de alguna serie cambiaron desde la estimación." };
+      return h === r.huella_insumos ? { estado: "vigente", texto: "Los insumos coinciden con los datos publicados (código de verificación " + h.slice(0, 12) + ")." } : { estado: "obsoleto", texto: "Los datos de alguna serie cambiaron desde la estimación." };
     } catch (e) { return { estado: "no verificable", texto: "No se pudo verificar: " + e.message }; }
   };
   C.vigenciaResultado = function (tipo, r, SR, CAT, extra) {

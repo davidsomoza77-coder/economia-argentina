@@ -191,6 +191,7 @@
   // del destino y movemos el foco, sin sustituir variables ni estimaciones.
   function enfocar(n) {
     if (!n) return;
+    if (n.closest && n.closest("#masivoMco")) window.APP?.ecoModo?.("catalogo");  // v33: el estimador del catálogo es un modo de la vista
     const padres=[];
     for (let p=n.parentElement; p; p=p.parentElement) if (p.tagName==="DETAILS") padres.unshift(p);
     // El constructor EPH contiene otro desplegable para el cálculo personalizado.

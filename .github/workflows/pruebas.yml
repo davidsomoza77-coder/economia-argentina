@@ -48,6 +48,8 @@ jobs:
         run: python tests/test_operacion.py
       - name: Pruebas de navegación (Chromium)
         run: python tests/e2e.py
+      - name: Recorridos de investigación (Chromium)
+        run: python tests/test_recorridos.py
       - name: Verificar el contenido contra manifiesto.json
         run: python empaquetar.py --verificar .
 

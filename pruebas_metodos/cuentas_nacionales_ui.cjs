@@ -49,7 +49,7 @@ async function run() {
   async function fit(name) {
     await $("freqModelo").click();
     await $("masivoMcoSe").selectOption("hac");
-    await button("Estimar MCO nativo").click();
+    await button("Estimar MCO").click();
     const data = JSON.parse(await download(button("Exportar resultado JSON")));
     const csv = await download(button("Exportar muestra CSV"));
     fs.writeFileSync(path.join(output,name+".json"),JSON.stringify(data,null,2));

@@ -745,7 +745,7 @@
    "notas_auditoria": [
     "2026-12-13: la serie 430.1 de datos.gob.ar termina en diciembre de 2025; desde ahí se empalma con la variable 29 de la API del BCRA (mediana del REM a 12 meses)."
    ],
-   "fuente_texto": "BCRA, Relevamiento de Expectativas de Mercado (datos.gob.ar hasta dic-25; API del BCRA, variable 29, desde ene-26)",
+   "fuente_texto": "BCRA, Relevamiento de Expectativas de Mercado (datos.gob.ar hasta dic 2025; API del BCRA, variable 29, desde ene 2026)",
    "vigencia": {
     "indicador": "vigente",
     "revisado": "2026-12-13",

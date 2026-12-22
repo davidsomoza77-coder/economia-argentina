@@ -456,8 +456,8 @@
       const { id, s } = C.insumoModelo(sp, SR, CAT), t = C.textoInsumos(id, s, SR.idx, sp, version);
       if (!t) return { estado: "no verificable", texto: "No hay datos de la serie en el release publicado." };
       const h = await C.sha32(t);
-      return h === r.huella_insumos ? { estado: "vigente", texto: "Los insumos coinciden con los datos publicados (huella " + h.slice(0, 12) + ")." }
-        : { estado: "obsoleto", texto: "Los datos de esta serie cambiaron desde el cálculo (huella publicada " + String(r.huella_insumos).slice(0, 12) + ", actual " + h.slice(0, 12) + "): el modelo es anterior a los datos y se recalcula en la próxima actualización." };
+      return h === r.huella_insumos ? { estado: "vigente", texto: "Los insumos coinciden con los datos publicados (código de verificación " + h.slice(0, 12) + ")." }
+        : { estado: "obsoleto", texto: "Los datos de esta serie cambiaron desde el cálculo (código de verificación publicado " + String(r.huella_insumos).slice(0, 12) + ", actual " + h.slice(0, 12) + "): el modelo es anterior a los datos y se recalcula en la próxima actualización." };
     } catch (e) { return { estado: "no verificable", texto: "No se pudo rearmar la serie: " + e.message }; }
   };
   const espV = v => v == null ? "" : typeof v === "boolean" ? (v ? 1 : 0) : Array.isArray(v) ? v.join(",") : v;
@@ -468,7 +468,7 @@
       if (partes.some(p => !p)) return { estado: "no verificable", texto: "Falta alguna serie en el release publicado." };
       const txt = partes.join("\n") + "\ncoint:" + ["rezagos", "rango", "senal", "deterministico"].map(c => c + "=" + espV(e[c])).join(",") + "|version=" + CO.version;
       const h = await C.sha32(txt);
-      return h === m.huella_insumos ? { estado: "vigente", texto: "Vigente: los insumos coinciden con los datos publicados (huella " + h.slice(0, 12) + ")." }
+      return h === m.huella_insumos ? { estado: "vigente", texto: "Vigente: los insumos coinciden con los datos publicados (código de verificación " + h.slice(0, 12) + ")." }
         : { estado: "obsoleto", texto: "Desactualizado: los datos de alguna de estas series cambiaron desde el cálculo; se recalcula en la próxima actualización." };
     } catch (e) { return { estado: "no verificable", texto: "No se pudo verificar: " + e.message }; }
   };
