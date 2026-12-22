@@ -1,0 +1,14 @@
+{
+ "serie": "sipa_asal_pub",
+ "fuente": "trabajo",
+ "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#T.2.2#2#empleo asalariado en el sector publico",
+ "url": "https://www.argentina.gob.ar/sites/default/files/trabajoregistrado_2609_estadisticas.xlsx",
+ "consulta": "2026-12-22T03:53:54",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 140,
+ "bytes": 4851,
+ "sha256": "a1cc9527955c53a5876f0dc219760ad91d3db2e77b52badb72f5c3d131876019",
+ "archivo": "20261222T035354_trabajo_trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#T.2.2#2#empleo asalariado en el sector publico_p0.json"
+}

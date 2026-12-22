@@ -1,4 +1,4 @@
-- Release de datos 20261222T030521 (identificador de datos 87570a2ef246cee77073).
+- Release de datos 20261222T035354 (identificador de datos 3db82b574c49720b2910).
 - Series de fuente que descarga y audita el actualizador: 510 (datos.gob.ar 185, BCRA 149, INDEC (archivos directos) 118, trabajo 30, BCRA cambiario 20, ArgentinaDatos 4, bcraplanilla 2, FRED 2); certificadas en el release: 510, degradadas: 0; el universo esperado reconcilia.
 - Series publicadas en data.js: 512, 512 con datos. Con las 721 derivadas que calcula la página, el navegador muestra 1.227 series con datos.
 - Indicadores: 509 vigentes y 1 con estado «indicador discontinuado».

@@ -1,0 +1,14 @@
+{
+ "serie": "uci_utilizacion_de_la_capacidad_instalada_en_9",
+ "fuente": "indec",
+ "id": "sh_capacidad_MM_AA.xls@3-6-15#UCI - NG y bloques#9#productos de caucho y plastico",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/sh_capacidad_12_26.xls",
+ "consulta": "2026-12-22T03:53:54",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 1304,
+ "bytes": 3046,
+ "sha256": "d1420aa388f03d93923c59475eae6d20f390641bbd71dda6693441954f4d4051",
+ "archivo": "20261222T035354_indec_sh_capacidad_MM_AA.xls@3-6-15#UCI - NG y bloques#9#productos de caucho y plastico_p0.json"
+}
