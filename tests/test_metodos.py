@@ -34,6 +34,7 @@ PRUEBAS = [
     ("malla única: extensión hacia atrás e historia empalmada sin pisar datos", ["node", "pruebas_metodos/malla_larga.cjs"]),
     ("indicadores trimestrales de la EPH: estimadores, estructura y contraste independiente", [sys.executable, "pruebas_metodos/eph_indicadores_prueba.py"]),
     ("constructor EPH del navegador contra el catálogo en Python", ["node", "pruebas_metodos/eph_constructor.cjs"]),
+    ("lectura directa de planillas del INDEC: lector, emparejamiento, auditoría independiente y nombres por informe", [sys.executable, "pruebas_metodos/planillas_prueba.py"]),
 ]
 
 ok = mal = 0

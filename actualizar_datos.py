@@ -133,20 +133,27 @@ def guardar_crudo(clave, src, url, estado, body, ahora, pagina, intentos, ms=Non
     return meta
 
 
+def hoy_ar():
+    """Fecha de hoy en Buenos Aires: las APIs del BCRA rechazan (HTTP 400) un «hasta» posterior a su día, y después de las
+    21 de Argentina la fecha UTC ya es la del día siguiente."""
+    from zoneinfo import ZoneInfo
+    return dt.datetime.now(ZoneInfo("America/Argentina/Buenos_Aires")).date().isoformat()
+
+
 def url_de(src, desde, off=0):
     k = src["fuente"]
     if k == "datosgob":
         return DATOSGOB.format(id=src["id"], desde=desde + "-01", lim=LIMITE["datosgob"], off=off)
     if k == "bcra":
-        return BCRA.format(id=src["id"], desde=desde + "-01", hasta=os.environ.get("ECOARG_HOY", dt.date.today().isoformat()), lim=LIMITE["bcra"], off=off)
+        return BCRA.format(id=src["id"], desde=desde + "-01", hasta=os.environ.get("ECOARG_HOY") or hoy_ar(), lim=LIMITE["bcra"], off=off)
     if k == "argdatos":
         return ARGDATOS.format(id=src["id"])
     if k == "bcracamb":
-        return BCRACAMB.format(moneda=src["id"].split("#")[0], desde=desde + "-01", hasta=os.environ.get("ECOARG_HOY", dt.date.today().isoformat()), lim=LIMITE["bcracamb"], off=off)
+        return BCRACAMB.format(moneda=src["id"].split("#")[0], desde=desde + "-01", hasta=os.environ.get("ECOARG_HOY") or hoy_ar(), lim=LIMITE["bcracamb"], off=off)
     if k == "bcraxlsx":
         return BCRAXLSX.format(archivo=src["id"].split("#")[0])
     if k == "indec":
-        return FI.URL.format(archivo=FI.nombre_real(src["id"].split("#")[0]))
+        return FI.url(FI.nombre_real(src["id"].split("#")[0]))
     if k == "fred":
         key = os.environ.get("FRED_API_KEY")
         return FRED_API.format(id=src["id"], key=key, desde=desde + "-01") if key else FRED.format(id=src["id"])
@@ -275,20 +282,22 @@ INDEC_CACHE = {}  # un archivo del INDEC sirve a muchas series: se descarga y se
 def bajar_indec(clave, src, simular, ahora):
     """Revisión 16, punto 193: series leídas del archivo que publica el INDEC. El archivo completo se guarda una vez por
     contenido en crudos/indec/_archivos (nombre = huella + archivo) y cada serie guarda su extracto con la huella del archivo."""
+    FI.DESCARGAR = lambda u: (lambda r: r[1] if r[0] == 200 else None)(descargar(u, simular, aceptar="*/*"))
     archivo = FI.nombre_real(src["id"].split("#")[0])
     url = url_de(src, "")
+    general = FI.es_general(src["id"])
     if url not in INDEC_CACHE:
         t0 = time.time(); est, body, nint = descargar(url, simular, aceptar="*/*"); ms = round((time.time() - t0) * 1000)  # el INDEC responde 406 si se pide solo JSON o CSV
         tabla = err = nombre = h = None
         if est == 200 and body:
-            h = sha(body); nombre = f"{h[:16]}_{archivo}"
+            h = sha(body); nombre = f"{h[:16]}_{archivo.rsplit('/', 1)[-1]}"
             d = os.path.join(CRUDOS, "indec", "_archivos"); os.makedirs(d, exist_ok=True)
             if not os.path.exists(os.path.join(d, nombre)):
                 open(os.path.join(d, nombre), "wb").write(body)
                 json.dump({"archivo": archivo, "url": url, "consulta": ahora.isoformat(timespec="seconds"), "bytes": len(body), "sha256": h},
                           open(os.path.join(d, nombre + ".meta.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
             try:
-                tabla = FI.leer_archivo(archivo, body)
+                tabla = FI.leer_archivo(archivo, body, general)
             except FI.FormatoIndec as e:
                 err = str(e)
             except Exception as e:  # noqa: BLE001

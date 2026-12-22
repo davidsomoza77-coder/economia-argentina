@@ -1,0 +1,69 @@
+"""Pasa familias de series a lectura directa del organismo, verificando por valores (v32).
+
+Uso: python herramientas/migrar_fuentes.py ARCHIVO_ID MUESTRA PREFIJO[,PREFIJO...] [--escribir]
+  ARCHIVO_ID  nombre para el catálogo: serie_supermercados.xlsx, sociedad/indice_salarios.csv, sh_capacidad_MM_AA.xls@3-6-15
+  MUESTRA     archivo descargado del organismo con el que se empareja
+  PREFIJO     claves del catálogo candidatas (las que empiezan así)
+Solo se migra una serie si una columna de la planilla reproduce sus valores publicados en al menos 6 períodos con error
+relativo máximo de 0,5%. La fuente anterior queda como respaldo. Sin --escribir, solo informa.
+"""
+import json, os, re, sys
+from pathlib import Path
+
+RAIZ = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(RAIZ))
+os.chdir(RAIZ)
+import planillas as P  # noqa: E402
+import actualizar_datos as AD  # noqa: E402
+
+
+def publicadas(prefijos):
+    t = open("data.js", encoding="utf-8").read(); out = {}
+    for k in re.findall(r"\n\s*([A-Za-z0-9_]+): \{", t):
+        if not k.startswith(tuple(prefijos)):
+            continue
+        o, cuerpo = AD.leer_publicado(k, "data.js")
+        if not o:
+            continue
+        paso = 3 if re.search(r'\bf: "T"', cuerpo) else 1
+        y, m = map(int, o["start"][:7].split("-")); s = {}
+        for i, v in enumerate(o["v"]):
+            if v is not None:
+                tt = y * 12 + m - 1 + i * paso; s[f"{tt // 12}-{tt % 12 + 1:02d}"] = v
+        out[k] = s
+    return out
+
+
+def etiqueta(enc):
+    """El tramo más específico del encabezado (el último), recortado: es lo que se verifica en cada corrida."""
+    partes = [p for p in enc.split(" | ") if p and not re.fullmatch(r"[\d\s().,%*-]+", p) and not re.search(r"(miles|millones) de (pesos|dolares)|^porcentaje$|^numeros? indice|^en %$", p)]
+    return (partes[-1] if partes else "")[:60]
+
+
+def main():
+    a = sys.argv[1:]
+    escribir = "--escribir" in a; a = [x for x in a if x != "--escribir"]
+    archivo, muestra, prefijos = a[0], a[1], a[2].split(",")
+    cols = P.columnas(Path(muestra).read_bytes(), Path(muestra).name.split("__")[-1])
+    act = publicadas(prefijos)
+    E = P.emparejar(cols, act)
+    C = json.loads(Path("catalogo_series.json").read_text(encoding="utf-8"))
+    hechas = []
+    for k, r in sorted(E.items()):
+        c = C["series"].get(k)
+        if not c or c["fuentes"][0]["fuente"] == "indec":
+            continue
+        if r["ultimo_fuente"] < r["ultimo_actual"]:  # una hoja vieja o discontinuada no reemplaza a la fuente vigente
+            print(f"{k}: se descarta {r['hoja']}#{r['col']} porque termina en {r['ultimo_fuente']} (publicada hasta {r['ultimo_actual']})"); continue
+        nueva = {"fuente": "indec", "id": f"{archivo}#{r['hoja']}#{r['col']}#{etiqueta(r['encabezado'])}"}
+        c["fuentes"] = [nueva] + [dict(f, respaldo=True) for f in c["fuentes"] if f.get("fuente") != "indec"]
+        hechas.append(k)
+        print(f"{k}: {nueva['id']}  ({r['comunes']} períodos, error {r['error']:.3%}; fuente hasta {r['ultimo_fuente']}, publicada hasta {r['ultimo_actual']})")
+    print("sin pareja:", [k for k in act if k not in E])
+    if escribir and hechas:
+        Path("catalogo_series.json").write_text(json.dumps(C, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        print(f"catálogo actualizado: {len(hechas)} series")
+
+
+if __name__ == "__main__":
+    main()

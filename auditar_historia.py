@@ -47,6 +47,65 @@ def habiles(t):
 MESES_ES = {m: i + 1 for i, m in enumerate(["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"])}
 
 
+def obs_planilla(b, archivo, hoja, col):
+    """Lectura independiente de planillas.py: arrastra el año visto en las primeras columnas y reconoce el mes o el
+    trimestre por su nombre (o una celda fecha). Los trimestres van al primer mes del trimestre."""
+    import datetime as _dt, re as _re, unicodedata as _u
+    nombre = archivo.rsplit("/", 1)[-1].lower()
+    if nombre.endswith(".csv"):
+        t = None
+        for enc in ("utf-8-sig", "latin1"):
+            for sep in (";", ","):
+                try:
+                    x = pd.read_csv(io.BytesIO(b), sep=sep, header=None, dtype=str, encoding=enc)
+                    if x.shape[1] > col:
+                        t = x; break
+                except Exception:  # noqa: BLE001
+                    pass
+            if t is not None:
+                break
+    else:
+        t = pd.read_excel(io.BytesIO(b), sheet_name=hoja[:-2] if hoja.endswith("|t") else hoja, header=None, engine="xlrd" if nombre.endswith(".xls") else "openpyxl")
+    if hoja.endswith("|t"):  # cuadro transpuesto: las fechas van en una fila
+        t = t.T.reset_index(drop=True); t.columns = range(t.shape[1])
+    limpio = lambda v: _re.sub(r"\s+", " ", _u.normalize("NFD", str(v)).encode("ascii", "ignore").decode().lower()).strip()
+    meses = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"]
+    anio, out = None, []
+    for i in range(len(t)):
+        fecha = None
+        for j in range(min(col, 3)):
+            v = t.iat[i, j]
+            if isinstance(v, (pd.Timestamp, _dt.datetime)):
+                fecha = f"{v.year}-{v.month:02d}"; break
+            c = limpio(v)
+            m4 = _re.search(r"(19|20)\d\d", c)
+            if m4 and not _re.search(r"[a-z]{3}", c.replace("ano", "")) or (m4 and "trim" in c):
+                anio = int(m4.group(0))
+            if _re.fullmatch(r"(19|20)\d\d-\d\d(-\d\d.*)?", c):
+                fecha = c[:7]; break
+            md = _re.fullmatch(r"(\d{1,2})/(\d{1,2})/((?:19|20)\d\d)", c)
+            if md:
+                fecha = f"{md.group(3)}-{int(md.group(2)):02d}"; break
+            mq = _re.search(r"\b([1-4]|i{1,3}|iv)\s*(o|°|º|er|do|to)?\s*trim", c)
+            if mq and anio:
+                q = {"i": 1, "ii": 2, "iii": 3, "iv": 4}.get(mq.group(1)) or int(mq.group(1)); fecha = f"{anio}-{3 * q - 2:02d}"; break
+            mm = _re.match(r"([a-z]{3})[a-z]*\.?\*?(?:[-/ ](\d{2,4}))?$", c)
+            if mm and mm.group(1) in meses + ["set"]:
+                y = int(mm.group(2)) + (2000 if len(mm.group(2)) == 2 else 0) if mm.group(2) else anio
+                if y:
+                    fecha = f"{y}-{(meses.index(mm.group(1)) if mm.group(1) != 'set' else 8) + 1:02d}"; break
+        if not fecha:
+            continue
+        v = t.iat[i, col]
+        try:
+            x = float(str(v).replace(",", ".")) if not isinstance(v, (int, float)) else float(v)
+        except ValueError:
+            continue
+        if x == x:
+            out.append((fecha + "-01", x))
+    return out
+
+
 def obs_indec(crudos, id_, extracto):
     """Observaciones de un archivo del INDEC guardado en crudos/indec/_archivos, leído de forma independiente del actualizador.
     Verifica la huella del archivo contra la que anotó el extracto de la serie."""
@@ -59,6 +118,8 @@ def obs_indec(crudos, id_, extracto):
     import hashlib
     if hashlib.sha256(b).hexdigest() != extracto.get("sha256_archivo"):
         raise ValueError(f"el archivo del INDEC {extracto.get('crudo')} no coincide con su huella")
+    if len(resto) == 3 and resto[1].isdigit():  # v32: planilla general HOJA#COLUMNA#ENCABEZADO, con lectura propia
+        return obs_planilla(b, archivo, resto[0], int(resto[1]))
     if archivo == "serie_ipc_divisiones.csv":
         codigo, region, campo = resto
         t = pd.read_csv(io.BytesIO(b), sep=";", decimal=",", encoding="latin1", dtype={"Codigo": str, "Periodo": str})

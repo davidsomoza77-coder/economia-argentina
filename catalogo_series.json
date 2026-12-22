@@ -111,8 +111,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "sociedad/indice_salarios.csv#csv#3#is_total_registrado"
+    },
+    {
      "fuente": "datosgob",
-     "id": "149.1_TL_REGIADO_OCTU_0_16"
+     "id": "149.1_TL_REGIADO_OCTU_0_16",
+     "respaldo": true
     }
    ],
    "rango": [
@@ -339,8 +344,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "sociedad/indice_salarios.csv#csv#4#is_sector_no_registrado"
+    },
+    {
      "fuente": "datosgob",
-     "id": "149.1_SOR_PRIADO_OCTU_0_28"
+     "id": "149.1_SOR_PRIADO_OCTU_0_28",
+     "respaldo": true
     }
    ],
    "rango": [
@@ -367,8 +377,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "sociedad/indice_salarios.csv#csv#1#is_sector_privado_registrado"
+    },
+    {
      "fuente": "datosgob",
-     "id": "149.1_SOR_PRIADO_OCTU_0_25"
+     "id": "149.1_SOR_PRIADO_OCTU_0_25",
+     "respaldo": true
     }
    ],
    "rango": [
@@ -395,8 +410,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "sociedad/indice_salarios.csv#csv#2#is_sector_publico"
+    },
+    {
      "fuente": "datosgob",
-     "id": "149.1_SOR_PUBICO_OCTU_0_14"
+     "id": "149.1_SOR_PUBICO_OCTU_0_14",
+     "respaldo": true
     }
    ],
    "rango": [
@@ -3325,8 +3345,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "sh_capacidad_MM_AA.xls@3-6-15#UCI - NG y bloques#11#industrias metalicas basicas"
+    },
+    {
      "fuente": "datosgob",
-     "id": "31.3_UIMB_2004_M_33"
+     "id": "31.3_UIMB_2004_M_33",
+     "respaldo": true
     }
    ],
    "tipo": "tasa",
@@ -3356,8 +3381,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "sh_capacidad_MM_AA.xls@3-6-15#UCI - NG y bloques#4#productos textiles"
+    },
+    {
      "fuente": "datosgob",
-     "id": "31.3_UPT_2004_M_23"
+     "id": "31.3_UPT_2004_M_23",
+     "respaldo": true
     }
    ],
    "tipo": "tasa",
@@ -3387,8 +3417,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "sh_capacidad_MM_AA.xls@3-6-15#UCI - NG y bloques#8#sustancias y productos quimicos"
+    },
+    {
      "fuente": "datosgob",
-     "id": "31.3_USPQ_2004_M_34"
+     "id": "31.3_USPQ_2004_M_34",
+     "respaldo": true
     }
    ],
    "tipo": "tasa",
@@ -3418,8 +3453,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "sh_capacidad_MM_AA.xls@3-6-15#UCI - NG y bloques#12#industria automotriz"
+    },
+    {
      "fuente": "datosgob",
-     "id": "31.3_UV_2004_M_25"
+     "id": "31.3_UV_2004_M_25",
+     "respaldo": true
     }
    ],
    "tipo": "tasa",
@@ -3480,8 +3520,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "sh_capacidad_MM_AA.xls@3-6-15#UCI - NG y bloques#6#edicion e impresion"
+    },
+    {
      "fuente": "datosgob",
-     "id": "31.3_UEI_2004_M_22"
+     "id": "31.3_UEI_2004_M_22",
+     "respaldo": true
     }
    ],
    "tipo": "tasa",
@@ -3542,8 +3587,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "sh_capacidad_MM_AA.xls@3-6-15#UCI - NG y bloques#5#papel y carton"
+    },
+    {
      "fuente": "datosgob",
-     "id": "31.3_UPC_2004_M_17"
+     "id": "31.3_UPC_2004_M_17",
+     "respaldo": true
     }
    ],
    "tipo": "tasa",
@@ -3573,8 +3623,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "sh_capacidad_MM_AA.xls@3-6-15#UCI - NG y bloques#9#productos de caucho y plastico"
+    },
+    {
      "fuente": "datosgob",
-     "id": "31.3_UCP_2004_M_20"
+     "id": "31.3_UCP_2004_M_20",
+     "respaldo": true
     }
    ],
    "tipo": "tasa",
@@ -3604,8 +3659,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "sh_capacidad_MM_AA.xls@3-6-15#UCI - NG y bloques#10#productos minerales no metalicos"
+    },
+    {
      "fuente": "datosgob",
-     "id": "31.3_UMNM_2004_M_27"
+     "id": "31.3_UMNM_2004_M_27",
+     "respaldo": true
     }
    ],
    "tipo": "tasa",
@@ -3635,8 +3695,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "sh_capacidad_MM_AA.xls@3-6-15#UCI - NG y bloques#2#productos alimenticios y bebidas"
+    },
+    {
      "fuente": "datosgob",
-     "id": "31.3_UPAB_2004_M_35"
+     "id": "31.3_UPAB_2004_M_35",
+     "respaldo": true
     }
    ],
    "tipo": "tasa",
@@ -3666,8 +3731,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "sh_capacidad_MM_AA.xls@3-6-15#UCI - NG y bloques#7#refinacion del petroleo"
+    },
+    {
      "fuente": "datosgob",
-     "id": "31.3_URP_2004_M_24"
+     "id": "31.3_URP_2004_M_24",
+     "respaldo": true
     }
    ],
    "tipo": "tasa",
@@ -3697,8 +3767,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "sh_capacidad_MM_AA.xls@3-6-15#UCI - NG y bloques#3#productos del tabaco"
+    },
+    {
      "fuente": "datosgob",
-     "id": "31.3_UPT_2004_M_21"
+     "id": "31.3_UPT_2004_M_21",
+     "respaldo": true
     }
    ],
    "tipo": "tasa",
@@ -3728,8 +3803,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "serie_supermercados.xlsx#Cuadro 5.#12#otros"
+    },
+    {
      "fuente": "datosgob",
-     "id": "455.1_OTROSROS_0_M_5_60"
+     "id": "455.1_OTROSROS_0_M_5_60",
+     "respaldo": true
     }
    ],
    "tipo": "flujo",
@@ -3759,8 +3839,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "serie_supermercados.xlsx#Cuadro 5.#5#lacteos"
+    },
+    {
      "fuente": "datosgob",
-     "id": "455.1_LACTEOSEOS_0_M_7_27"
+     "id": "455.1_LACTEOSEOS_0_M_7_27",
+     "respaldo": true
     }
    ],
    "tipo": "flujo",
@@ -3790,8 +3875,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "serie_supermercados.xlsx#Cuadro 4.#3#salon de ventas"
+    },
+    {
      "fuente": "datosgob",
-     "id": "455.1_SALON_VENTTAS_0_M_12_82"
+     "id": "455.1_SALON_VENTTAS_0_M_12_82",
+     "respaldo": true
     }
    ],
    "tipo": "flujo",
@@ -3821,8 +3911,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "serie_supermercados.xlsx#Cuadro 4.#8#tarjetas de credito"
+    },
+    {
      "fuente": "datosgob",
-     "id": "455.1_TARJETAS_CITO_0_M_16_85"
+     "id": "455.1_TARJETAS_CITO_0_M_16_85",
+     "respaldo": true
     }
    ],
    "tipo": "flujo",
@@ -3852,8 +3947,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "serie_supermercados.xlsx#Cuadro 5.#6#carnes"
+    },
+    {
      "fuente": "datosgob",
-     "id": "455.1_CARNESNES_0_M_6_38"
+     "id": "455.1_CARNESNES_0_M_6_38",
+     "respaldo": true
     }
    ],
    "tipo": "flujo",
@@ -3883,8 +3983,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "serie_supermercados.xlsx#Cuadro 4.#4#canales online"
+    },
+    {
      "fuente": "datosgob",
-     "id": "455.1_CANALES_ONINE_0_M_15_84"
+     "id": "455.1_CANALES_ONINE_0_M_15_84",
+     "respaldo": true
     }
    ],
    "tipo": "flujo",
@@ -3914,8 +4019,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "serie_supermercados.xlsx#Cuadro 5.#2#bebidas"
+    },
+    {
      "fuente": "datosgob",
-     "id": "455.1_BEBIDASDAS_0_M_7_9"
+     "id": "455.1_BEBIDASDAS_0_M_7_9",
+     "respaldo": true
     }
    ],
    "tipo": "flujo",
@@ -3945,8 +4055,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "serie_supermercados.xlsx#Cuadro 5.#3#almacen"
+    },
+    {
      "fuente": "datosgob",
-     "id": "455.1_ALMACENCEN_0_M_7_95"
+     "id": "455.1_ALMACENCEN_0_M_7_95",
+     "respaldo": true
     }
    ],
    "tipo": "flujo",
@@ -3976,8 +4091,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "serie_supermercados.xlsx#Cuadro 5.#1#total"
+    },
+    {
      "fuente": "datosgob",
-     "id": "455.1_VENTAS_TOTLOS_0_M_30_43"
+     "id": "455.1_VENTAS_TOTLOS_0_M_30_43",
+     "respaldo": true
     }
    ],
    "tipo": "flujo",
@@ -9038,8 +9158,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "serie_supermercados.xlsx#Cuadro 1#5#indice de ventas totales a precios constantes"
+    },
+    {
      "fuente": "datosgob",
-     "id": "455.1_VENTAS_PREADA_0_M_44_44"
+     "id": "455.1_VENTAS_PREADA_0_M_44_44",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -9075,8 +9200,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "serie_supermercados.xlsx#Cuadro 3.#2#a precios constantes"
+    },
+    {
      "fuente": "datosgob",
-     "id": "455.1_VENTAS_PRETES_0_M_25_98"
+     "id": "455.1_VENTAS_PRETES_0_M_25_98",
+     "respaldo": true
     }
    ],
    "tipo": "flujo",
@@ -9112,8 +9242,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "serie_supermercados.xlsx#Cuadro 3.#1#a precios corrientes"
+    },
+    {
      "fuente": "datosgob",
-     "id": "455.1_VENTAS_PRETES_0_M_25_30"
+     "id": "455.1_VENTAS_PRETES_0_M_25_30",
+     "respaldo": true
     }
    ],
    "tipo": "flujo",
@@ -9149,8 +9284,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "serie_supermercados.xlsx#Cuadro 4.#6#efectivo"
+    },
+    {
      "fuente": "datosgob",
-     "id": "455.1_EFECTIVOIVO_0_M_8_15"
+     "id": "455.1_EFECTIVOIVO_0_M_8_15",
+     "respaldo": true
     }
    ],
    "tipo": "flujo",
@@ -9186,8 +9326,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "serie_supermercados.xlsx#Cuadro 4.#7#tarjetas de debito"
+    },
+    {
      "fuente": "datosgob",
-     "id": "455.1_TARJETAS_DITO_0_M_15_92"
+     "id": "455.1_TARJETAS_DITO_0_M_15_92",
+     "respaldo": true
     }
    ],
    "tipo": "flujo",
@@ -9260,8 +9405,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "serie_autoservicios_mayoristas.xlsx#Cuadro 3.#2#a precios constantes"
+    },
+    {
      "fuente": "datosgob",
-     "id": "456.1_VENTAS_PRETES_0_M_25_67"
+     "id": "456.1_VENTAS_PRETES_0_M_25_67",
+     "respaldo": true
     }
    ],
    "tipo": "flujo",
@@ -9297,8 +9447,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "serie_autoservicios_mayoristas.xlsx#Cuadro 3.#1#a precios corrientes"
+    },
+    {
      "fuente": "datosgob",
-     "id": "456.1_VENTAS_PRETES_0_M_25_91"
+     "id": "456.1_VENTAS_PRETES_0_M_25_91",
+     "respaldo": true
     }
    ],
    "tipo": "flujo",
@@ -9371,8 +9526,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "sh_compras_MM_AA.xls@3-1-36#CuadroWEB_7#5#total"
+    },
+    {
      "fuente": "datosgob",
-     "id": "458.1_VENTAS_TOTTES_ABRI_M_33_40"
+     "id": "458.1_VENTAS_TOTTES_ABRI_M_33_40",
+     "respaldo": true
     }
    ],
    "tipo": "flujo",
@@ -9408,8 +9568,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "sh_compras_MM_AA.xls@3-1-36#CuadroWEB_3#1#total"
+    },
+    {
      "fuente": "datosgob",
-     "id": "458.1_VENTAS_TOTTES_ABRI_M_33_26"
+     "id": "458.1_VENTAS_TOTTES_ABRI_M_33_26",
+     "respaldo": true
     }
    ],
    "tipo": "flujo",
@@ -9556,8 +9721,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "sh_issp_AAAA.xls#6#1#miles de m3"
+    },
+    {
      "fuente": "datosgob",
-     "id": "302.3_ELEC_GAS_A_M3_0_S_33"
+     "id": "302.3_ELEC_GAS_A_M3_0_S_33",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -9593,8 +9763,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "sh_issp_AAAA.xls#7#1#miles de m3"
+    },
+    {
      "fuente": "datosgob",
-     "id": "302.3_ELEC_GAS_A_M3_0_S_30"
+     "id": "302.3_ELEC_GAS_A_M3_0_S_30",
+     "respaldo": true
     }
    ],
    "tipo": "indice",
@@ -14629,8 +14804,13 @@
    "f": "M",
    "fuentes": [
     {
+     "fuente": "indec",
+     "id": "sociedad/indice_salarios.csv#csv#5#is_indice_total"
+    },
+    {
      "fuente": "datosgob",
-     "id": "149.1_TL_INDIIOS_OCTU_0_21"
+     "id": "149.1_TL_INDIIOS_OCTU_0_21",
+     "respaldo": true
     }
    ],
    "tipo": "indice",

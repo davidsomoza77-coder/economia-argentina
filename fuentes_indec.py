@@ -16,11 +16,26 @@ Cada fuente del catálogo se escribe {"fuente": "indec", "id": "ARCHIVO#SERIE"}:
 - sh_ipi_manufacturero_AAAA.xls#original | #desestacionalizada | #tendencia   IPI manufacturero, índice 2016=100 (v32).
   El INDEC nombra el archivo con el año en curso: AAAA se reemplaza por el año de la corrida.
 
+- Planillas generales (v32): CARPETA/ARCHIVO#HOJA#COLUMNA#ENCABEZADO. Lee cualquier planilla o CSV con planillas.columnas;
+  la columna se identifica por hoja y posición, y el texto del encabezado se verifica en cada corrida (si el INDEC cambia
+  el cuadro, la lectura falla y entra el respaldo). CARPETA es economia (por omisión) o sociedad.
+  Si el nombre lleva MM_AA (por ejemplo sh_capacidad_MM_AA.xls@3-6-15), se busca en la página del tema 3-6-15 el archivo
+  más reciente con ese patrón: el INDEC renombra estos cuadros en cada informe.
+
 Devuelve pares (AAAA-MM-01, valor), el mismo formato que las demás fuentes del actualizador.
 """
 import csv, io, math, re
 
 URL = "https://www.indec.gob.ar/ftp/cuadros/economia/{archivo}"
+URL_CARPETA = "https://www.indec.gob.ar/ftp/cuadros/{archivo}"
+NIVEL4 = "https://www.indec.gob.ar/Nivel4/Tema/{tema}"
+def url(nombre):
+    """URL del archivo; sin carpeta se asume economia/ (IPC, EMAE, IPI)."""
+    return URL_CARPETA.format(archivo=nombre) if "/" in nombre else URL.format(archivo=nombre)
+
+
+DESCARGAR = None  # el actualizador asigna su función de descarga (con simulación en las pruebas)
+_NOMBRES = {}
 MESES = {m: i + 1 for i, m in enumerate(["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre",
                                           "octubre", "noviembre", "diciembre"])}
 REGIONES = {"Nacional", "GBA", "Pampeana", "Noreste", "Noroeste", "Cuyo", "Patagonia"}
@@ -161,7 +176,23 @@ def leer_ipi(body):
 
 
 def nombre_real(archivo, hoy=None):
-    """sh_ipi_manufacturero_AAAA.xls → nombre con el año en curso (ECOARG_HOY en las pruebas)."""
+    """sh_ipi_manufacturero_AAAA.xls → nombre con el año en curso (ECOARG_HOY en las pruebas).
+    sh_capacidad_MM_AA.xls@3-6-15 → el archivo más reciente de ese patrón en la página del tema. Sin carpeta: economia/."""
+    if "MM_AA" in archivo:
+        if archivo in _NOMBRES:
+            return _NOMBRES[archivo]
+        base, _, tema = archivo.partition("@")
+        if not tema or DESCARGAR is None:
+            raise FormatoIndec(f"{archivo}: falta el tema del INDEC o la función de descarga para resolver el nombre")
+        html = (DESCARGAR(NIVEL4.format(tema=tema.replace("-", "/"))) or b"").decode("utf-8", "replace")
+        carpeta, _, nombre = base.rpartition("/")
+        patron = re.escape(nombre).replace("MM_AA", r"(\d{2})_(\d{2})")
+        hall = sorted({(int(y), int(m)) for m, y in re.findall(patron, html)})
+        if not hall:
+            raise FormatoIndec(f"{archivo}: la página del tema {tema} no lista un archivo con ese nombre")
+        y, m = hall[-1]
+        _NOMBRES[archivo] = (carpeta + "/" if carpeta else "") + nombre.replace("MM_AA", f"{m:02d}_{y:02d}")
+        return _NOMBRES[archivo]
     if "AAAA" not in archivo:
         return archivo
     import datetime as _dt, os as _os
@@ -169,7 +200,15 @@ def nombre_real(archivo, hoy=None):
     return archivo.replace("AAAA", anio)
 
 
-def _lector(archivo):
+def _general(archivo):
+    import planillas as P
+    return lambda body: {"__columnas__": P.columnas(body, archivo)}
+
+
+def _lector(archivo, general=False):
+    archivo = archivo.rsplit("/", 1)[-1]
+    if general:
+        return _general(archivo)
     if archivo in LECTORES:
         return LECTORES[archivo]
     if re.fullmatch(r"sh_ipi_manufacturero_(\d{4}|AAAA)\.xls", archivo):
@@ -180,8 +219,9 @@ def _lector(archivo):
 LECTORES = {"serie_ipc_divisiones.csv": leer_ipc, "sh_emae_mensual_base2004.xls": leer_emae, "sh_emae_actividad_base2004.xls": leer_emae_actividad}
 
 
-def leer_archivo(archivo, body):
-    lector = _lector(archivo)
+def leer_archivo(archivo, body, general=False):
+    """general=True: lectura con planillas.columnas (identificadores CARPETA/ARCHIVO#HOJA#COLUMNA#ENCABEZADO)."""
+    lector = _lector(archivo, general)
     if lector is None:
         raise FormatoIndec(f"archivo del INDEC sin lector: {archivo}")
     if archivo.endswith(".xls") and not body.startswith(b"\xd0\xcf\x11\xe0"):
@@ -189,10 +229,26 @@ def leer_archivo(archivo, body):
     return lector(body)
 
 
+def es_general(id_):
+    """CARPETA/ARCHIVO#HOJA#COLUMNA#ENCABEZADO (la columna es un número; el IPC usa #CODIGO#REGION#indice)."""
+    p = id_.split("#")
+    return len(p) == 4 and p[2].isdigit() and not p[0].startswith("serie_ipc_divisiones")
+
+
 def pares(id_, tabla):
     """Pares (AAAA-MM-01, valor) de una serie a partir de la tabla leída del archivo."""
     partes = id_.split("#")
     archivo = partes[0]
+    if "__columnas__" in tabla:
+        import planillas as P
+        if len(partes) != 4 or not partes[2].isdigit():
+            raise FormatoIndec(f"identificador de planilla mal formado: {id_}")
+        for c in tabla["__columnas__"]:
+            if c["hoja"] == partes[1] and c["col"] == int(partes[2]):
+                if partes[3] and P.norm(partes[3]) not in c["encabezado"]:
+                    raise FormatoIndec(f"{archivo}: la columna {partes[2]} de «{partes[1]}» ya no dice «{partes[3]}»")
+                return [(p + "-01", c["serie"][p]) for p in sorted(c["serie"])]
+        raise FormatoIndec(f"{archivo}: no se encontró la columna {partes[2]} de «{partes[1]}»")
     if archivo == "serie_ipc_divisiones.csv":
         if len(partes) != 4 or partes[3] not in ("indice", "vm"):
             raise FormatoIndec(f"identificador del IPC mal formado: {id_}")

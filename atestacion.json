@@ -1,20 +1,20 @@
 {
  "tipo": "atestacion-tecnica-v1",
- "generado": "2026-12-22T02:35:05",
- "paquete_id": "b068a961f812eb2550fd",
- "sha256_manifiesto": "a1a69de5ca26dded64427a113a75b42fb06c4ba77a81f4c257a853b9bae5019e",
+ "generado": "2026-12-22T03:01:01",
+ "paquete_id": "dc0804c248c407635fb3",
+ "sha256_manifiesto": "e9f626d44c91326d8165a48e1295ca3f03e2109d23f54c5e47abc292cd7e8a64",
  "release_datos": "20261222T023112",
  "id_datos": "e09ce42c171ebf4b0e23",
- "sha256_inventario": "8163e068db2d0ca3197243167a87e2aa32d4b9c8c96f0ee829188e8a04525e34",
- "alcance": "datos y modelos",
- "estado": "no aprobado",
- "aprobado": false,
+ "sha256_inventario": "193ba1311d4a3e0846792a70ea35d4429574d076f4919d43fa6917638ca95d7f",
+ "alcance": "completo",
+ "estado": "aprobado con degradaciones",
+ "aprobado": true,
  "flujos": {
   "datos": "degradado",
   "paquete": "ok",
   "arima": "ok",
   "vecm": "ok",
-  "pruebas": "falla"
+  "pruebas": "ok"
  },
  "degradaciones": [
   {
@@ -223,7 +223,7 @@
    "flujo": "pruebas",
    "control": "batería aprobación técnica y publicación: código 0, sin fallas y completa",
    "ok": true,
-   "detalle": "código 0, 52 pasaron (mínimo 52), 0 fallaron",
+   "detalle": "código 0, 54 pasaron (mínimo 52), 0 fallaron",
    "degradado": false
   },
   {
@@ -328,7 +328,7 @@
    "flujo": "pruebas",
    "control": "batería métodos incorporados de la beta contra referencias independientes: código 0, sin fallas y completa",
    "ok": true,
-   "detalle": "código 0, 29 pasaron (mínimo 29), 0 fallaron",
+   "detalle": "código 0, 30 pasaron (mínimo 30), 0 fallaron",
    "degradado": false
   },
   {
@@ -340,23 +340,58 @@
   },
   {
    "flujo": "pruebas",
+   "control": "batería navegación (Chromium y WebKit): código 0, sin fallas y completa",
+   "ok": true,
+   "detalle": "código 0, 203 pasaron (mínimo 201), 0 fallaron",
+   "degradado": false
+  },
+  {
+   "flujo": "pruebas",
+   "control": "batería navegación (Chromium y WebKit) · WebKit: código 0, sin fallas y completa",
+   "ok": true,
+   "detalle": "código 0, 81 pasaron (mínimo 80), 0 fallaron",
+   "degradado": false
+  },
+  {
+   "flujo": "pruebas",
+   "control": "batería Rev23 interfaz inline: código 0, sin fallas y completa",
+   "ok": true,
+   "detalle": "código 0, 20 pasaron (mínimo 20), 0 fallaron",
+   "degradado": false
+  },
+  {
+   "flujo": "pruebas",
+   "control": "batería Rev24 interfaz dirigida: código 0, sin fallas y completa",
+   "ok": true,
+   "detalle": "código 0, 28 pasaron (mínimo 28), 0 fallaron",
+   "degradado": false
+  },
+  {
+   "flujo": "pruebas",
    "control": "los totales coinciden con las baterías",
    "ok": true,
-   "detalle": "totales 1479/0, baterías 1479/0",
+   "detalle": "totales 1482/0, baterías 1482/0",
    "degradado": false
   },
   {
    "flujo": "pruebas",
    "control": "las pruebas corresponden al código evaluado (si cambió, hay que repetirlas)",
-   "ok": false,
-   "detalle": "cambió: codigo, configuracion",
+   "ok": true,
+   "detalle": "",
+   "degradado": false
+  },
+  {
+   "flujo": "pruebas",
+   "control": "incluyen la navegación en el navegador",
+   "ok": true,
+   "detalle": "",
    "degradado": false
   }
  ],
  "huellas_software": {
-  "codigo": "cbc6f8a87513428d",
-  "configuracion": "6afcaf1ac7a61c4b",
-  "catalogo": "e09a82c52246b435",
+  "codigo": "a49ce533209bb708",
+  "configuracion": "3636bef2ddaf5373",
+  "catalogo": "843bf6d952d9e9df",
   "motor": "134bf337732a6f41",
   "interfaz": "e038e693c54cf0bd"
  },

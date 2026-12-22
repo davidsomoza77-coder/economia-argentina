@@ -167,6 +167,15 @@ check("169 · el mercado corre después del cierre en su propio horario y regist
 _paso = wf[wf.index("Estado integral y registros operativos"):]
 check("v32 · el paso de registros usa set +e antes de calcular el estado, así una corrida degradada guarda su bitácora",
       "set +e" in _paso[:_paso.index("python estado_actualizacion.py")] and "c=$?" in _paso and "exit $c" in _paso)
+# v32: el «hasta» de las consultas al BCRA usa la fecha de Buenos Aires (después de las 21 la fecha UTC ya es mañana y la API responde 400)
+import actualizar_datos as _AD, datetime as _dt
+from zoneinfo import ZoneInfo as _Z
+_viejo = os.environ.pop("ECOARG_HOY", None)
+_u = _AD.url_de({"fuente": "bcracamb", "id": "BRL#cotizacion"}, "2016-01")
+check("v32 · las consultas al BCRA terminan en la fecha de Buenos Aires, nunca en el día siguiente",
+      _AD.hoy_ar() == _dt.datetime.now(_Z("America/Argentina/Buenos_Aires")).date().isoformat() and ("fechahasta=" + _AD.hoy_ar()) in _u, _u)
+if _viejo is not None:
+    os.environ["ECOARG_HOY"] = _viejo
 pw = open(os.path.join(HERE, ".github", "workflows", "publicar_sitio.yml"), encoding="utf-8").read()
 check("170 · la publicación verifica el artefacto antes de publicar y compara lo servido después", "empaquetar.py --verificar ." in pw and "verificar_servido.py" in pw)
 shutil.rmtree(tmp, ignore_errors=True); shutil.rmtree(g, ignore_errors=True)
