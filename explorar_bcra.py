@@ -1,81 +1,56 @@
-"""Exploración de la familia BCRA (corre en GitHub Actions): baja el listado y la historia completa de la API de estadísticas
-monetarias v4.0 y las planillas públicas del BCRA, para emparejarlas por valores con las series de datos.gob.ar."""
-import json, os, time, urllib.request, urllib.error, gzip, datetime as dt
+"""Exploración de la familia BCRA (GitHub Actions, en tandas paralelas): listado y historia desde 2018 de la API de estadísticas
+monetarias v4.0, para emparejar por valores con las series de datos.gob.ar. Uso: explorar_bcra.py <tanda> <total_tandas>."""
+import json, os, sys, time, urllib.request, urllib.error, gzip, datetime as dt
 
-OUT = "salida_bcra"
-os.makedirs(OUT, exist_ok=True)
+TANDA, TOTAL = int(sys.argv[1]), int(sys.argv[2])
+OUT = "salida_bcra"; os.makedirs(OUT, exist_ok=True)
 UA = {"User-Agent": "ECONOMIA-Argentina/actualizador", "Accept": "*/*"}
-registro = []
+t0 = time.time(); log = open(f"{OUT}/avance_{TANDA}.txt", "w")
 
 
-def bajar(url, intentos=4, timeout=90):
+def bajar(url, intentos=3, timeout=30):
     for k in range(intentos):
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=timeout) as r:
                 return r.status, r.read()
         except urllib.error.HTTPError as e:
-            if e.code in (400, 404):
-                return e.code, e.read()
-            time.sleep(2 * (k + 1))
+            if e.code in (400, 404): return e.code, b""
+            if e.code == 429: time.sleep(10)
+            else: time.sleep(1 + k)
         except Exception:
-            time.sleep(2 * (k + 1))
+            time.sleep(1 + k)
     return None, b""
 
 
-# 1. Listado de variables de la API v4
 lista, off = [], 0
-while True:  # el listado se pagina de a 1000
+while True:
     st, body = bajar(f"https://api.bcra.gob.ar/estadisticas/v4.0/monetarias?limit=1000&offset={off}")
-    registro.append(["listado", off, st, len(body)])
     pag = json.loads(body).get("results", []) if st == 200 else []
     vistos = {v.get("idVariable") for v in lista}
     nuevos = [v for v in pag if v.get("idVariable") not in vistos]
     lista += nuevos
-    if len(pag) < 1000 or not nuevos or off >= 5000: break  # sin variables nuevas: la API no pagina el listado
+    print("listado", off, st, len(pag), len(nuevos), file=log, flush=True)
+    if len(pag) < 1000 or not nuevos or off >= 5000: break
     off += 1000
-json.dump(lista, open(f"{OUT}/listado.json", "w"), ensure_ascii=False)
+if TANDA == 0:
+    json.dump(lista, open(f"{OUT}/listado.json", "w"), ensure_ascii=False)
 
-# 2. Historia completa de cada variable (paginada)
-hoy = dt.date.today().isoformat()
-series = {}
-for v in lista:
-    vid = v.get("idVariable")
-    filas, off = [], 0
+hoy = dt.date.today().isoformat(); series = {}; fallas = []
+mias = [v for i, v in enumerate(sorted(lista, key=lambda v: v.get("idVariable"))) if i % TOTAL == TANDA]
+for j, v in enumerate(mias):
+    vid = v.get("idVariable"); filas, off = [], 0
     while True:
-        st, b = bajar(f"https://api.bcra.gob.ar/estadisticas/v4.0/monetarias/{vid}?desde=1990-01-01&hasta={hoy}&limit=3000&offset={off}")
-        if st != 200:
-            registro.append([vid, st, len(b)]); break
-        j = json.loads(b)
-        res = j.get("results") or []
+        st, b = bajar(f"https://api.bcra.gob.ar/estadisticas/v4.0/monetarias/{vid}?desde=2018-01-01&hasta={hoy}&limit=3000&offset={off}")
+        if st != 200: fallas.append([vid, st]); break
+        jj = json.loads(b); res = jj.get("results") or []
         det = res[0].get("detalle", []) if res and isinstance(res[0], dict) and "detalle" in res[0] else res
         filas += [[d.get("fecha"), d.get("valor")] for d in det]
-        tot = (j.get("metadata") or {}).get("resultset", {}).get("count")
         off += 3000
-        if not det or (tot is not None and off >= tot) or len(det) < 3000:
-            break
-        time.sleep(0.2)
+        if len(det) < 3000 or off > 12000: break
     series[str(vid)] = filas
-    time.sleep(0.2)
-with gzip.open(f"{OUT}/series_api.json.gz", "wt", encoding="utf-8") as f:
+    if j % 25 == 0: print(j, len(mias), vid, len(filas), round(time.time() - t0), file=log, flush=True)
+    time.sleep(0.15)
+with gzip.open(f"{OUT}/series_api_{TANDA}.json.gz", "wt", encoding="utf-8") as f:
     json.dump(series, f)
-
-# 3. Planillas públicas del BCRA
-PLANILLAS = {
-    "series.xlsm": "https://www.bcra.gob.ar/Pdfs/PublicacionesEstadisticas/series.xlsm",
-    "ITCRMSerie.xlsx": "https://www.bcra.gob.ar/Pdfs/PublicacionesEstadisticas/ITCRMSerie.xlsx",
-    "historicorem.xlsx": "https://www.bcra.gob.ar/Pdfs/PublicacionesEstadisticas/historico-relevamiento-expectativas-mercado.xlsx",
-    "Infsist.htm": "https://www.bcra.gob.ar/SistemasFinancierosYdePagos/Entidades_financieras_informacion_general.asp",
-    "pagina_estadisticas.htm": "https://www.bcra.gob.ar/PublicacionesEstadisticas/Principales_variables.asp",
-    "planillas.htm": "https://www.bcra.gob.ar/PublicacionesEstadisticas/Planillas_estadisticas.asp",
-    "boletin_estadistico.htm": "https://www.bcra.gob.ar/PublicacionesEstadisticas/Boletin_estadistico.asp",
-}
-os.makedirs(f"{OUT}/planillas", exist_ok=True)
-for n, u in PLANILLAS.items():
-    st, b = bajar(u)
-    registro.append([n, st, len(b)])
-    if st == 200:
-        open(f"{OUT}/planillas/{n}", "wb").write(b)
-
-json.dump({"fecha": hoy, "variables": len(lista), "con_datos": sum(1 for x in series.values() if x), "registro": registro},
-          open(f"{OUT}/registro.json", "w"), ensure_ascii=False, indent=1)
-print("variables", len(lista), "con datos", sum(1 for x in series.values() if x))
+json.dump({"tanda": TANDA, "variables": len(mias), "listado": len(lista), "fallas": fallas, "segundos": round(time.time() - t0)}, open(f"{OUT}/registro_{TANDA}.json", "w"))
+print("tanda", TANDA, "variables", len(mias), "fallas", len(fallas), "segundos", round(time.time() - t0))

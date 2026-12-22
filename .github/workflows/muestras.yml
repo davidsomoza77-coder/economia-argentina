@@ -8,12 +8,18 @@ permissions:
 jobs:
   bajar:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        tanda: [0, 1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@v4
-      - name: Explorar la familia BCRA (API v4 y planillas)
-        run: python3 explorar_bcra.py
+      - name: Explorar la familia BCRA (tanda ${{ matrix.tanda }})
+        run: timeout 50m python3 explorar_bcra.py ${{ matrix.tanda }} 6 || true
       - name: Guardar en la rama
         run: |
           git config user.name actualizador; git config user.email actualizador@users.noreply.github.com
-          git add salida_bcra && git commit -m "salida de la exploración BCRA" && git push
+          git add salida_bcra && git commit -m "salida BCRA tanda ${{ matrix.tanda }}" || exit 0
+          for i in 1 2 3 4 5 6; do git pull --rebase -q origin muestras-indec && git push -q && break; sleep $((RANDOM % 10 + 5)); done
