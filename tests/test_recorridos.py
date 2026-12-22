@@ -83,7 +83,7 @@ def main():
         if AMPLIADO:
             check("R4 · la vigencia de una serie se consulta desde Metodología y ayuda", viv["n"] >= 1 and re.search("ripte|remuneraci", viv["t"], re.I), viv)
         else:
-            check("R4 · sin el catálogo ampliado, la vigencia lo dice en lugar de quedar vacía", re.search("catálogo ampliado", viv["estado"], re.I) and not pg.is_visible("#vigTexto"), viv)
+            check("R4 · sin las series de datos.gob.ar, la vigencia lo dice en lugar de quedar vacía", re.search("datos.gob.ar", viv["estado"], re.I) and not pg.is_visible("#vigTexto"), viv)
 
         # R5 · «Regresión con cualquier serie del catálogo» → la misma vista de Econometría, en el otro modo
         pg.evaluate("location.hash='#econometria/ts'"); pg.wait_for_timeout(400)
@@ -91,14 +91,17 @@ def main():
         m2 = pg.evaluate("({catalogo: !!document.getElementById('masivoMco').offsetParent, tabla: !!document.getElementById('tsTab').offsetParent, titulo: document.querySelector('#masivoMco h3').textContent})")
         check("R5 · el modo «Cualquier serie del catálogo» muestra su estimador y oculta el otro, sin jerga en el título",
               m2["catalogo"] and not m2["tabla"] and "nativ" not in m2["titulo"].lower(), m2)
-        pg.click("#masivoOriginalPicker > summary"); pg.fill("#masivoOriginalQ", "emae"); pg.wait_for_timeout(500)
-        pg.locator("#masivoOriginalResultados .exbar").filter(has_text=": emae · M").first.get_by_role("button", name="Usar como Y", exact=True).click(); pg.wait_for_timeout(400)
-        pg.fill("#masivoOriginalQ", "inflación mensual"); pg.wait_for_timeout(500)
-        pg.locator("#masivoOriginalResultados .exbar").filter(has_text=": infm · M").first.get_by_role("button", name="Añadir como X", exact=True).click(); pg.wait_for_timeout(400)
+        pg.click("#masivoUniversalPicker > summary"); pg.fill("#masivoUniversalQ", "emae"); pg.wait_for_timeout(1500)
+        pg.locator("#masivoUniversalResultados [role=group][aria-label$=':emae']").first.get_by_role("button", name="Usar como Y", exact=True).click(); pg.wait_for_timeout(600)
+        pg.fill("#masivoUniversalQ", "inflación mensual"); pg.wait_for_timeout(1500)
+        pg.locator("#masivoUniversalResultados [role=group][aria-label$='propia:infm']").first.get_by_role("button", name="Añadir como X", exact=True).click(); pg.wait_for_timeout(600)
+        filas = pg.evaluate("[...document.querySelectorAll('#masivoUniversalResultados [role=group]')].map(x=>x.textContent).join(' | ')")
+        check("R5 · una sola búsqueda trae las series oficiales y las calculadas por la plataforma, con su fuente y sin rótulos de catálogo",
+              "Cálculo propio" in filas and not re.search("catálogo ampliado|masiva|armonizada", filas, re.I), filas[:400])
         pg.get_by_role("button", name="Estimar MCO", exact=True).click(); pg.wait_for_timeout(1500)
         coef = pg.evaluate("document.querySelectorAll('#masivoMcoSalida #masivoCoeficientes tbody tr').length")
         salida = pg.inner_text("#masivoMco")
-        check("R5 · en ese modo se eligen Y y X entre las series principales y el MCO se estima con su tabla de coeficientes",
+        check("R5 · en ese modo se eligen Y y X en una sola búsqueda y el MCO se estima con su tabla de coeficientes",
               coef >= 2, [coef, pg.inner_text("#masivoMcoEstado")[:300]])
         check("R5 · el resultado no muestra fechas con año de 2 dígitos ni la palabra «nativo»", not DOS_DIGITOS.search(salida) and "nativo" not in salida.lower(), [DOS_DIGITOS.findall(salida)[:5]])
         # R6 · «Simular una política partiendo de lo que espera el mercado» → simulador con el escenario base del REM vigente
@@ -137,6 +140,21 @@ def main():
         else:
             cat = pg.evaluate("!!((window.ECO_CAT||{}).series||{}).pibr_indec_1980_2005_trim || null")
             check("R7 · el PIB histórico está catalogado y llega con la próxima actualización", True, cat)
+        # R8 · «Exportaciones de soja» → una sola lista: ninguna sección rotula catálogos, cada fila dice quién publica la serie
+        pg.evaluate("location.hash='#observatorio/cat'"); pg.wait_for_timeout(400)
+        pg.fill("#xpQ", "exportaciones"); pg.wait_for_timeout(3000)
+        ex = pg.evaluate("""(()=>({tab:document.getElementById('xpTab').innerText,n:document.getElementById('xpN').innerText,
+          ver:document.querySelectorAll('#xpTab [data-amp-ver]').length,origen:[...document.querySelectorAll('#xpO option')].map(o=>o.textContent)}))()""")
+        pg.fill("#gq", "exportaciones"); pg.wait_for_timeout(2500); gq = pg.inner_text("#gqRes"); pg.fill("#gq", "")
+        limpio = lambda t: not re.search("catálogo ampliado|catalogo ampliado|base ampliada|archivo masivo|masiva", t, re.I)
+        check("R8 · Explorador y buscador global sin rótulos de catálogo; el conteo es uno solo y explica la marca de verificación",
+              limpio(ex["tab"]) and limpio(ex["n"]) and limpio(gq) and "✓" in ex["n"] and not any("ampliado" in o for o in ex["origen"]), [ex["n"][:200], ex["origen"]])
+        if AMPLIADO:
+            check("R8 · las series de datos.gob.ar aparecen en la misma lista con su organismo y las verificadas llevan ✓",
+                  ex["ver"] > 0 and "· datos.gob.ar" in ex["tab"] and "INDEC ✓" in ex["tab"], [ex["ver"], ex["tab"][:300]])
+            pg.locator("#xpTab [data-amp-ver]").first.click(); pg.wait_for_timeout(2500)
+            fi = pg.evaluate("(()=>{const k=document.querySelector('#xpTab tr.on')?.dataset.k;return {k, reg:!!(k&&APP.SR.S[k]), cat:k?APP.SR.S[k]?.categoria:null}})()")
+            check("R8 · una serie de datos.gob.ar se abre con un clic en la misma ficha que las demás", fi["k"] and fi["reg"] and fi["cat"] != "Fuentes oficiales (catálogo ampliado)", fi)
         check("los recorridos terminan sin errores de la página", not errs, errs[:5])
         b.close()
     srv.shutdown()

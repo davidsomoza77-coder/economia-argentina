@@ -15,7 +15,7 @@ const { chromium } = require("playwright");
       body: '<!doctype html><meta charset="utf-8"><details id="masivoPanel"><input id="masivoQ"></details><div id="ecoTs"></div>'
     }));
     await page.goto("http://127.0.0.1/");
-    for (const file of ["core.js", "core2.js", "estructura_datos.js", "motor_nativo.js", "acceso_masivo.js", "eph_series.js"])
+    for (const file of ["nucleo_series.js", "core.js", "core2.js", "estructura_datos.js", "motor_nativo.js", "acceso_masivo.js", "eph_series.js"])
       await page.addScriptTag({ path: file });
     await page.evaluate(() => { window.APP = { MQ: [] }; });
     await page.addScriptTag({ path: "masivo_ui.js" });

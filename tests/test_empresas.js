@@ -3,7 +3,7 @@ const fs = require("fs"), path = require("path"), vm = require("vm"), cp = requi
 const R = path.join(__dirname, "..");
 const ctx = { console, Math, Date, JSON, Number, String, Array, Object, Map, Set, isFinite, isNaN, parseFloat, parseInt, TextEncoder, TextDecoder, crypto: require("crypto").webcrypto, Uint8Array, Uint32Array, DataView, ArrayBuffer, RegExp, Promise, Error, TypeError, Blob, Response, DecompressionStream, ReadableStream };
 ctx.window = ctx; vm.createContext(ctx);
-for (const f of ["data.js", "catalogo.js", "datos_meta.js", "manifiesto_datos.js", "core.js", "core2.js", "core3.js", "core4.js", "core5.js", "core6.js", "esquemas.js", "contrato.js", "informes.js", "registro.js", "empresas.js"]) vm.runInContext(fs.readFileSync(path.join(R, f), "utf8"), ctx, { filename: f });
+for (const f of ["data.js", "catalogo.js", "datos_meta.js", "manifiesto_datos.js", "nucleo_series.js", "core.js", "core2.js", "core3.js", "core4.js", "core5.js", "core6.js", "esquemas.js", "contrato.js", "informes.js", "registro.js", "empresas.js"]) vm.runInContext(fs.readFileSync(path.join(R, f), "utf8"), ctx, { filename: f });
 const E = ctx.ECO; let ok = 0; const fallos = [];
 const T = async (n, f) => { try { const r = await f(); if (r !== true) throw new Error(typeof r === "string" ? r : JSON.stringify(r).slice(0, 300)); ok++; console.log("  ok    " + n); } catch (e) { fallos.push(n); console.log("  FALLA " + n + "  → " + e.message); } };
 const cl = o => JSON.parse(JSON.stringify(o)), cerca = (a, b) => Math.abs(a - b) < 1e-9;

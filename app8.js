@@ -94,7 +94,9 @@ const regs = () => {
   return R;
 };
 const FREQ = { M: "Mensual", T: "Trimestral", D: "Diaria" };
-const ORG = { indec: "INDEC", datosgob: "datos.gob.ar", bcra: "BCRA", bcracamb: "BCRA", argdatos: "ArgentinaDatos", fred: "FRED (Reserva Federal de St. Louis)" };
+const ORG = { indec: "INDEC", datosgob: "datos.gob.ar", bcra: "BCRA", bcracamb: "BCRA", bcraplanilla: "BCRA", trabajo: "Secretaría de Trabajo", argdatos: "ArgentinaDatos", fred: "FRED (Reserva Federal de St. Louis)" };
+// v33 · una sola lista: cada serie muestra quién la publica. ✓ = leída directo del organismo y verificada en cada actualización.
+const VERIF = new Set(["indec", "bcra", "bcracamb", "bcraplanilla", "trabajo", "fred"]);
 // sinónimos de uso habitual para el buscador (revisión 14): se buscan por nombre, sinónimo o fuente
 const SIN = [[/\bmep\b/i, "dolar bolsa mep"], [/contado con liqui|\bccl\b/i, "ccl cable contado con liquidacion"], [/mayorista|a3500/i, "dolar oficial tipo de cambio mayorista a3500"], [/\bipc\b|precios al consumidor/i, "inflacion precios ipc"],
   [/\bemae\b/i, "actividad economica pbi mensual"], [/badlar/i, "tasa plazo fijo mayorista"], [/reservas/i, "reservas bcra dolares"], [/riesgo pa|embi/i, "riesgo pais embi spread"], [/salario/i, "sueldos remuneraciones"], [/desocup/i, "desempleo"], [/\bblue\b|informal/i, "dolar blue paralelo"]];
@@ -120,9 +122,9 @@ let catalogoPrueba = null; // solo para medir la escala con catálogos sintétic
 function lista() {
   const q = norm($("xpQ").value).split(/\s+/).filter(Boolean), c = $("xpCat").value, f = $("xpF").value, o = $("xpO").value, sf = $("xpFav").checked;
   const firma = [q.join(" "), c, f, o, sf].join("|"); if (firma !== ultimoFiltro) { pagina = 0; ultimoFiltro = firma; }
-  const R = o === "amp" ? [] : E.buscar(REG.filter(r => (!c || r.categoria === c) && (!f || r.f === f) && (!o || (o === "pub" ? !r.derivada && !r.sinDatos : o === "der" ? r.derivada && !r.fx : o === "fx" ? r.fx : r.sinDatos)) && (!sf || fav.has(r.key || r.catKey))), $("xpQ").value);
+  const R = E.buscar(REG.filter(r => (!c || r.categoria === c) && (!f || r.f === f) && (!o || (o === "pub" ? !r.derivada && !r.sinDatos : o === "der" ? r.derivada && !r.fx : o === "fx" ? r.fx : r.sinDatos)) && (!sf || fav.has(r.key || r.catKey))), $("xpQ").value);
   const np = Math.max(1, Math.ceil(R.length / PAG)); pagina = Math.min(pagina, np - 1);
-  $("xpN").textContent = `${R.length} de ${REG.length} series. ${REG.filter(r => !r.derivada && !r.sinDatos).length} publicadas por sus fuentes, ${REG.filter(r => r.derivada && !r.fx).length} derivadas, ${REG.filter(r => r.fx).length} fórmulas propias y ${REG.filter(r => r.sinDatos).length} catalogadas que se completan con la primera actualización.`;
+  $("xpN").textContent = textoCuenta(R.length, 0, 0);
   $("xpTab").tBodies[0].innerHTML = R.slice(pagina * PAG, (pagina + 1) * PAG).map(r => { const k = r.key || r.catKey, on = sel.includes(r.key); return `<tr data-k="${esc(k)}" class="${ficha === k ? "on" : ""}"><td><button class="star${fav.has(k) ? " on" : ""}" data-fav="${esc(k)}" aria-label="Favorita">${fav.has(k) ? "★" : "☆"}</button></td><td style="text-align:left;cursor:pointer" ${r.historica ? `data-amp-fi="original:${esc(r.catKey)}" title="Historia anterior a la malla: se abre en su frecuencia original"` : `data-fi="${esc(k)}"`} tabindex="0"><b>${esc(r.nombre)}</b><br><span class="small mute">${esc(r.unidad || "")}${r.sinDatos ? "" : " · " + labF(r)(r.desde) + " a " + labF(r)(r.hasta)}${r.parcial ? " · " + esc(perTexto(r.parcial.per)) + " parcial" : ""}${HIST[k] ? ` · <button type="button" class="lnk" data-amp-fi="${esc(HIST[k].id)}" title="Abrir la serie larga empalmada">historia desde ${esc(HIST[k].inicio.slice(0, 4))}</button>` : ""}${metaCat(r).discontinuada ? ' · <b class="dn">discontinuada</b>' : metaCat(r).error ? ' · <b class="dn">falló la última consulta</b>' : ""}</span></td><td style="text-align:left" class="small">${esc(fuenteDe(r))}</td><td>${(FREQ[r.f] || "").slice(0, 3)}.</td><td>${r.key ? `<input type="checkbox" data-cmp="${esc(r.key)}"${on ? " checked" : ""}${!on && sel.length >= 8 ? " disabled" : ""} aria-label="Comparar ${esc(r.nombre)}">` : ""}</td></tr>`; }).join("");
   ampliado(R.length, pagina === np - 1, c, f, o, sf);
   $("xpPag").innerHTML = np > 1 ? `<button class="btn alt" data-pg="0"${pagina ? "" : " disabled"}>« Primera</button><button class="btn alt" data-pg="${pagina - 1}"${pagina ? "" : " disabled"}>‹ Anterior</button><span class="small">Página ${pagina + 1} de ${np} · filas ${pagina * PAG + 1} a ${Math.min(R.length, (pagina + 1) * PAG)} de ${R.length}</span><button class="btn alt" data-pg="${pagina + 1}"${pagina < np - 1 ? "" : " disabled"}>Siguiente ›</button><button class="btn alt" data-pg="${np - 1}"${pagina < np - 1 ? "" : " disabled"}>Última »</button>` : "";
@@ -171,9 +173,18 @@ window.addEventListener("load", () => A.masivo?.api?.empalmes?.().then(e => { if
 const FREC_AMP = { "R/P1D": "Dia.", "R/P1W": "Sem.", "R/P1M": "Men.", "R/P3M": "Tri.", "R/P6M": "Sem.", "R/P1Y": "Anu." }, AMP_MAX = 30;
 let ampTicket = 0;
 function fechaAmp(d, fr) { if (!/^\d{4}-\d{2}/.test(d || "")) return ""; const y = d.slice(0, 4), m = +d.slice(5, 7); return fr === "R/P1Y" ? y : fr === "R/P3M" ? Math.ceil(m / 3) + "T" + y : fr === "R/P6M" ? (m <= 6 ? "1S" : "2S") + y : E.lab(E.mi(d.slice(0, 7))); }
+function textoCuenta(n, mas, mostradas) {
+  const tot = n + mas, q = $("xpQ").value.trim();
+  if (!q) return `${REG.length.toLocaleString("es-AR")} series a mano; escribí al menos 3 letras para buscar en todas. ✓ = leída del organismo y verificada en cada actualización.`;
+  return `${tot.toLocaleString("es-AR")} series para «${q}»${mas > mostradas ? ` (se muestran las ${(n + mostradas).toLocaleString("es-AR")} más relevantes; afiná la búsqueda o usá los filtros de calidad)` : ""}. ✓ = leída del organismo y verificada en cada actualización.`;
+}
+async function verAmpliada(id) {
+  try { const z = A.masivo.preparar(await A.masivo.api.serieUniversal(id)), k = A.registrarMasiva(z); lista(); verFicha(k); }
+  catch (e) { $("xpN").textContent = "No se pudo abrir la serie: " + e.message; }
+}
 function ampliado(nPlataforma, ultimaPagina, c, f, o, sf) {
   const t = ++ampTicket, q = $("xpQ").value.trim(), tb = $("xpTab").tBodies[0];
-  if (!A.masivo?.api || c || sf || (o && o !== "amp") || (q.length < 3 && o !== "amp")) return;
+  if (!A.masivo?.api || c || sf || (o && o !== "pub") || q.length < 3) return;
   const fr = { M: "R/P1M", T: "R/P3M" }[f] || "";
   A.masivo.api.buscarUniversal(q, { limit: 200, agrupar: true, frecuencia: fr || undefined }).then(r => {
     if (t !== ampTicket) return;
@@ -185,19 +196,19 @@ function ampliado(nPlataforma, ultimaPagina, c, f, o, sf) {
     const candidatos = r.items.filter(x => !["original", "historia", "eph"].includes(x.origen) && !(x.clave_original && S[x.clave_original]) && !S[claveMasiva(x.id)]);
     const items = candidatos.map(x => [puntaje(x), x]).sort((a, b) => b[0] - a[0]).slice(0, AMP_MAX).map(z => z[1]);
     const total = Math.max(0, r.total - (r.items.length - candidatos.length));
-    $("xpN").textContent += ` Catálogo ampliado de fuentes oficiales: ${total.toLocaleString("es-AR")} series más para esta búsqueda${total > items.length ? " (se muestran " + items.length + "; afiná la búsqueda o usá la búsqueda avanzada)" : ""}.`;
+    $("xpN").textContent = textoCuenta(nPlataforma, total, items.length);
     if (!items.length || (!ultimaPagina && nPlataforma)) return;
-    tb.insertAdjacentHTML("beforeend", `<tr class="amp-tit"><td colspan="5" style="text-align:left" class="small"><b>Fuentes oficiales · catálogo ampliado</b> · se cargan al agregarlas</td></tr>` + items.map(x => {
+    tb.insertAdjacentHTML("beforeend", items.map(x => {
       const mt = x.frecuencia === "R/P1M" || x.frecuencia === "R/P3M", per = [fechaAmp(x.inicio, x.frecuencia), fechaAmp(x.fin, x.frecuencia)].filter(Boolean).join(" a ");
       const extra = (x.origen === "empalmada" ? ` · une ${x.tramos} tramos oficiales${x.clave_original && S[x.clave_original] ? " · historia completa de «" + S[x.clave_original].n + "»" : ""}` : "") + (x.variantes?.length ? ` · también publicada como ${x.variantes.length === 1 ? "otra serie idéntica" : x.variantes.length + " series idénticas"}` : "");
-      return `<tr data-amp="${esc(x.id)}"><td></td><td style="text-align:left;cursor:pointer" data-amp-fi="${esc(x.id)}" tabindex="0"><b>${esc(x.titulo)}</b><br><span class="small mute">${esc([x.unidad, per].filter(Boolean).join(" · "))}${esc(extra)}</span></td><td style="text-align:left" class="small">${esc(x.fuente || "")}</td><td>${FREC_AMP[x.frecuencia] || ""}</td><td>${mt ? `<button type="button" class="btn alt" data-amp-add="${esc(x.id)}" aria-label="Agregar ${esc(x.titulo)} al análisis"${sel.length >= 8 ? " disabled" : ""}>＋</button>` : `<button type="button" class="lnk" data-amp-fi="${esc(x.id)}" aria-label="Ver ficha de ${esc(x.titulo)}">Ficha</button>`}</td></tr>`;
+      return `<tr data-amp="${esc(x.id)}"><td></td><td style="text-align:left;cursor:pointer" ${mt ? `data-amp-ver="${esc(x.id)}"` : `data-amp-fi="${esc(x.id)}"`} tabindex="0"><b>${esc(x.titulo)}</b><br><span class="small mute">${esc([x.unidad, per].filter(Boolean).join(" · "))}${esc(extra)}</span></td><td style="text-align:left" class="small" title="Publicada por ${esc(x.fuente || "el organismo")} en datos.gob.ar">${esc(E.fuenteCorta(x.fuente))} · datos.gob.ar</td><td>${FREC_AMP[x.frecuencia] || ""}</td><td>${mt ? `<input type="checkbox" data-amp-add="${esc(x.id)}" aria-label="Comparar ${esc(x.titulo)}"${sel.length >= 8 ? " disabled" : ""}>` : `<button type="button" class="lnk" data-amp-fi="${esc(x.id)}" aria-label="Ver ficha de ${esc(x.titulo)}">Ficha</button>`}</td></tr>`;
     }).join(""));
   }).catch(() => {});
 }
 async function agregarAmpliada(id, boton) {
   boton.disabled = true;
   try { const z = A.masivo.preparar(await A.masivo.api.serieUniversal(id)), k = A.registrarMasiva(z); if (z.serie.f === "T") $("xpFq").value = "T"; if (!A.xpAgregar(k)) lista(); }
-  catch (e) { boton.disabled = false; $("xpN").textContent = "No se pudo agregar la serie: " + e.message; }
+  catch (e) { boton.disabled = false; if ("checked" in boton) boton.checked = false; $("xpN").textContent = "No se pudo agregar la serie: " + e.message; }
 }
 // Prueba de escala: reemplaza el catálogo por uno sintético y mide (solo la usan las pruebas automáticas)
 A.xpEscala = n => { const t0 = performance.now(), cat = { series: {} }; for (let i = 0; i < n; i++) cat.series["syn" + i] = { nombre: "Serie sintética " + i, fuente: "prueba", id: "syn:" + i, unidad: "x", f: i % 3 ? "M" : "T", tipo: "indice", categoria: "Sintética " + (i % 20), etiquetas: ["prueba", "lote" + (i % 50)] };
@@ -228,11 +239,15 @@ function espec() {
 }
 const TRN = { niv: "nivel", vp: "variación % contra el período anterior", vi: "variación % interanual", b100: "índice, primer período común = 100", log: "logaritmo", dif: "diferencia contra el período anterior" };
 /* Organismo que publica la serie; las calculadas por la plataforma nombran el organismo de la serie de origen. */
+A.fuenteDe = r => fuenteDe(r);
 function fuenteDe(r) {
-  const meta = (window.ECO_META || {}).series && window.ECO_META.series[r.raw || r.dep] || {}, f0 = r.fuente || meta.fuente || "";
-  const f = ORG[f0] || f0 || (String(r.id || "").split(":")[0] in ORG ? ORG[String(r.id).split(":")[0]] : "");
   if (r.fx) return "Mi fórmula";
-  return r.derivada ? "Cálculo propio" + (f ? " sobre " + f : "") : f || "–";
+  const cod = metaCat(r).fuente || "", disp = String(r.fuente || "");
+  if (disp.startsWith("datos.gob.ar / ")) return E.fuenteCorta(disp.slice(15)) + " · datos.gob.ar";
+  const org = E.fuenteCorta(ORG[disp] || disp) || ORG[cod] || "";
+  if (r.derivada) return "Cálculo propio" + (org ? " sobre " + org : "");
+  if (cod === "datosgob") return (org && org !== "datos.gob.ar" ? org + " · " : "") + "datos.gob.ar";
+  return (org || "–") + (VERIF.has(cod) && !r.sinDatos ? " ✓" : "");
 }
 const TRCORTO = { niv: "Nivel", vp: "Var. % período", vi: "Var. % interanual", real: "Real (descontada la inflación)", realvi: "Var. % interanual real", b100: "Índice = 100", log: "Logaritmo", dif: "Diferencia", pm3: "Prom. móvil 3", pm12: "Prom. móvil 12", sm12: "Suma móvil 12" };
 // Revisión 15 (165): la unidad resultante distingue el horizonte de las variaciones (contra el período anterior o interanual), así
@@ -313,8 +328,8 @@ A.registrarMasiva = z => {
   if(S[k] && S[k].src?.id!==s.src.id)throw Error("Identificador ocupado");
   S[k]=s;
   const c=window.ECO_CAT.series;
-  c[k]={nombre:s.n,unidad:s.u,id:"datosgob:"+m.id,fuente:m.catalogo?"datos.gob.ar / "+(m.fuente||m.catalogo):(s.src&&s.src.fuente)||m.fuente||"",f:s.f,fn:s.f,tipo:"sin clasificar",categoria:s.categoria||"Fuentes oficiales (catálogo ampliado)",licencia:"Ver fuente original",descripcion:s.nota};
-  registrar(k,s.categoria||"Fuentes oficiales (catálogo ampliado)");
+  c[k]={nombre:s.n,unidad:s.u,id:"datosgob:"+m.id,fuente:m.catalogo?"datos.gob.ar / "+(m.fuente||m.catalogo):(s.src&&s.src.fuente)||m.fuente||"",f:s.f,fn:s.f,tipo:"sin clasificar",categoria:s.categoria||"Otras series oficiales",licencia:"Ver fuente original",descripcion:s.nota};
+  registrar(k,s.categoria||"Otras series oficiales");
   REG=regs();const filtro=$("xpCat").value;initFiltros();$("xpCat").value=filtro;
   A.catalogo.notificar("alta",k);lista();
   return k;
@@ -394,6 +409,7 @@ $("xpTab").addEventListener("click", e => {
   const f = e.target.closest("[data-fav]"); if (f) { const k = f.dataset.fav; fav.has(k) ? fav.delete(k) : fav.add(k); lsSet(FAVK, [...fav]); lista(); return; }
   const af = e.target.closest("[data-amp-fi]"); if (af) { A.masivo.abrir(af.dataset.ampFi); return; }
   const ad = e.target.closest("[data-amp-add]"); if (ad) { agregarAmpliada(ad.dataset.ampAdd, ad); return; }
+  const av = e.target.closest("[data-amp-ver]"); if (av) { verAmpliada(av.dataset.ampVer); return; }
   const fi = e.target.closest("[data-fi]"); if (fi) { verFicha(fi.dataset.fi); return; }
 });
 $("xpTab").addEventListener("keydown", e => { const af = e.target.closest("td[data-amp-fi]"); if (af && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); A.masivo.abrir(af.dataset.ampFi); return; } const fi = e.target.closest("[data-fi]"); if (fi && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); verFicha(fi.dataset.fi); } });

@@ -4,14 +4,14 @@
 const names={confirmada:"Al día con la fuente consultada",demorada:"Hay períodos posteriores",reciente:"Con datos recientes",
  historica:"Histórica: sin datos recientes",revision:"En revisión",discontinuada:"Discontinuada"};
 const frequencies={"R/P1D":"Diaria","R/P1M":"Mensual","R/P3M":"Trimestral","R/P6M":"Semestral","R/P1Y":"Anual"};
-const source={masiva:"Archivo ampliado",armonizada:"Armonizada",original:"Original",eph:"Agregado EPH"};
+const source={masiva:"datos.gob.ar",armonizada:"Armonizada",original:"Original",eph:"Agregado EPH"};
 const messages={metadatos:"Cambió la ficha o falta información de la fuente.",revision:"Difieren valores o faltantes. Se mantiene la descarga masiva.",
  revision_previa:"Cambió o desapareció una observación de la ampliación previa. Se suspendió la opción.",
  solapamiento:"Pocos datos comunes para ampliar.",api_anterior:"El archivo llega más lejos que la API.",
  hueco:"La ampliación dejaría un hueco.",calendario:"Hay fechas inconsistentes.",sin_cierre:"Sin un período cerrado comparable.",
  respuesta_invalida:"La API devolvió una respuesta inválida.",revisar_tramo:"Se requiere revisar la longitud o el nivel del tramo.",
  sin_respuesta:"Falló la consulta directa. Se mantiene el archivo.",con_original:"Hay otra versión para este indicador. Se conserva por separado."};
-const csvText={api:"Coincide con la API",archivo:"Coincide con el archivo masivo",otro:"Difiere de ambos valores",
+const csvText={api:"Coincide con la API",archivo:"Coincide con el archivo completo de datos.gob.ar",otro:"Difiere de ambos valores",
   mixto:"El resultado varía según el período",historia:"Historia comprobada en CSV",ambos:"Compatible con ambos valores",
   sin_valor:"Sin valor en el CSV",sin_fecha:"Fecha ausente en el CSV"};
 const cifra=x=>x==null?"sin dato":x.toLocaleString("es-AR",{maximumFractionDigits:10});
@@ -32,7 +32,7 @@ function texto(m,c=m.vigencia){
  else if(c.api?.fecha)partes.push("API · control "+c.api.fecha.slice(0,10));
  if(c.api?.control==="sin_respuesta")partes.push(c.api.diferida?"Consulta pendiente":"Sin respuesta válida");
  if(c.api?.sin_revalidar)partes.push("Falló la última consulta. Se conserva el corte anterior.");
- if(c.api?.nuevos&&!c.ampliada)partes.push("Ampliación opcional hasta "+periodo(c.api.hasta,f));
+ if(c.api?.nuevos&&!c.ampliada)partes.push("Períodos más recientes en la API hasta "+periodo(c.api.hasta,f));
  if(c.par?.fin>fin)partes.push("Otra versión llega a "+periodo(c.par.fin,f)+". Revisá la definición antes de elegir.");
  else if(c.par?.fin<fin)partes.push("Mayor cobertura reciente del par");
  if(c.api?.control==="revision")partes.push(c.api.diferencias===1?"Diferencia en un período":"Diferencias en "+number(c.api.diferencias)+" períodos");
@@ -107,7 +107,7 @@ function montar({api,button,comparador,descargarJSON}){
  const $=suffix=>document.getElementById("vig"+suffix);
  const panel=$("Panel"),s=root.ECO_ESTADO?.vigencia;
  // v33: sin el catálogo ampliado (una copia local del repositorio) el panel lo explica en lugar de quedar inerte
- if(panel&&!s){const m="La vigencia de cada serie se arma con el catálogo ampliado, que no está disponible en esta copia de la plataforma. En el sitio publicado se consulta acá mismo.";
+ if(panel&&!s){const m="La vigencia de cada serie se arma con las series de datos.gob.ar, que no vienen en esta copia de la plataforma. En el sitio publicado se consulta acá mismo.";
   for(const x of panel.querySelectorAll(".vigBusca,.vigTools,#vigResumen"))x.hidden=true;$("Explica").textContent=m;$("Estado").textContent=m;$("Corte").textContent="no disponible en esta copia";return;}
  if(!panel)return;
  const input=$("Texto"),filter=$("Filtro"),freq=$("Frecuencia"),origin=$("Origen");
@@ -173,7 +173,7 @@ function montar({api,button,comparador,descargarJSON}){
    if(v.diferida)detail.append(el("p","Consulta diferida. Se prioriza en la próxima actualización."));
    else if(messages[v.control])detail.append(el("p",messages[v.control]));
    if(v.ejemplo)detail.append(el("p",v.ejemplo[0]+" · archivo "+(v.ejemplo[1]??"sin dato")+" · API "+(v.ejemplo[2]??"sin dato")));
-   if(v.nuevos)detail.append(el("p","Se conservan todas las observaciones del archivo. La opción ampliada añade "+v.nuevos+" períodos cerrados de la misma serie."));
+   if(v.nuevos)detail.append(el("p","Se conservan todas las observaciones del archivo. La API añade "+v.nuevos+" períodos cerrados más de la misma serie."));
   }
   cruce(detail,m,refs);
   const url=c.oficial?.fuente||(m.origen==="masiva"&&"https://apis.datos.gob.ar/series/api/series/?ids="+encodeURIComponent(m.id)+"&metadata=full");

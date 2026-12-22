@@ -1,7 +1,7 @@
 // Pruebas independientes de la compilación experimental; no requieren red.
 const fs=require('fs'),path=require('path'),vm=require('vm'),assert=require('assert');
 const ctx={console,Math,Date,JSON,Number,String,Array,Object,Map,Set,Intl,TextEncoder,crypto:require('crypto').webcrypto,Uint8Array,Uint32Array,DataView,ArrayBuffer,RegExp,Promise,Error,TypeError};ctx.window=ctx;vm.createContext(ctx);
-for(const f of ['data.js','catalogo.js','datos_meta.js','manifiesto_datos.js','eph_series.js','core.js','core2.js','core3.js','core4.js','core5.js','core6.js','core7.js','busqueda.js','esquemas.js','contrato.js','informes.js','registro.js','asistente.js','empresas.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'..',f),'utf8'),ctx,{filename:f});
+for(const f of ['data.js','catalogo.js','datos_meta.js','manifiesto_datos.js','eph_series.js','nucleo_series.js', 'core.js','core2.js','core3.js','core4.js','core5.js','core6.js','core7.js','busqueda.js','esquemas.js','contrato.js','informes.js','registro.js','asistente.js','empresas.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'..',f),'utf8'),ctx,{filename:f});
 const E=ctx.ECO,SR=E.buildSeries(ctx.ECO_DATA),ids=E.registrarEPH(SR,ctx.EPH_SERIES),cat=E.catalogoSeries(SR,ctx.ECO_DATA,ctx.ECO_CAT),X={SR,CAT:ctx.ECO_CAT,DATA:ctx.ECO_DATA,META:ctx.ECO_META,MANIF:ctx.ECO_MANIF};let ok=0,fail=0;
 const T=(n,f)=>{try{assert(f(),n);console.log('ok',n);ok++}catch(e){console.log('FALLA',n,e.message);fail++}};
 for(const [q,k] of [['dolar bolsa','mep'],['dolar bolza','mep'],['inflasión','infm'],['riegso pais','embi'],['pbi','pib']])T('182: '+q+' → '+k,()=>E.buscar(cat,q,5).some(r=>r.key===k)&& (q==='pbi'?E.buscar(cat,q,1)[0].key==='pib':true));

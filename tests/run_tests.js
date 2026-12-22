@@ -6,7 +6,7 @@ const ROOT = path.resolve(__dirname, "..");
 const ctx = { console, Math, Date, JSON, Number, String, Array, Object, Map, Set, isFinite, isNaN, parseFloat, parseInt, TextEncoder, crypto: require("crypto").webcrypto };
 ctx.window = ctx; ctx.globalThis = ctx; vm.createContext(ctx);
 const load = f => vm.runInContext(fs.readFileSync(path.join(ROOT, f), "utf8"), ctx, { filename: f });
-["data.js", "catalogo.js", "core.js", "core2.js", "core3.js", "core4.js", "core5.js", "core6.js", "esquemas.js", "contrato.js", "informes.js", "registro.js", "datos_meta.js", "manifiesto_datos.js", "eph_pobreza.js", "mercado.js"].forEach(load);
+["data.js", "catalogo.js", "nucleo_series.js", "core.js", "core2.js", "core3.js", "core4.js", "core5.js", "core6.js", "esquemas.js", "contrato.js", "informes.js", "registro.js", "datos_meta.js", "manifiesto_datos.js", "eph_pobreza.js", "mercado.js"].forEach(load);
 const E = ctx.ECO, SR = E.buildSeries(ctx.ECO_DATA), G = JSON.parse(fs.readFileSync(path.join(__dirname, "golden.json"), "utf8"));
 
 let pass = 0, fail = 0; const out = [];
@@ -434,7 +434,7 @@ t("111", "ninguna serie tiene un error de unidad crítico: el motor y el catálo
 });
 
 /* ---------- Sintaxis de todos los archivos ---------- */
-for (const f of ["core.js", "core2.js", "core3.js", "core4.js", "core5.js", "core6.js", "app.js", "app2.js", "app3.js", "app4.js", "app5.js", "app6.js", "app7.js", "app8.js", "app9.js", "app10.js", "app11.js", "app12.js", "app13.js", "app14.js", "informes.js", "registro.js", "asistente.js", "empresas.js", "servicio.js", "contrato.js", "esquemas.js", "laboratorio_series.js", "cointegracion_resultados.js", "datos_meta.js", "catalogo.js", "manifiesto_datos.js", "data.js", "mercado.js"]) t("30", "sintaxis de " + f, () => { new vm.Script(fs.readFileSync(path.join(ROOT, f), "utf8")); return true; });
+for (const f of ["nucleo_series.js", "core.js", "core2.js", "core3.js", "core4.js", "core5.js", "core6.js", "app.js", "app2.js", "app3.js", "app4.js", "app5.js", "app6.js", "app7.js", "app8.js", "app9.js", "app10.js", "app11.js", "app12.js", "app13.js", "app14.js", "informes.js", "registro.js", "asistente.js", "empresas.js", "servicio.js", "contrato.js", "esquemas.js", "laboratorio_series.js", "cointegracion_resultados.js", "datos_meta.js", "catalogo.js", "manifiesto_datos.js", "data.js", "mercado.js"]) t("30", "sintaxis de " + f, () => { new vm.Script(fs.readFileSync(path.join(ROOT, f), "utf8")); return true; });
 
 t("111", "el nombre de cada serie no contradice su unidad en moneda o escala, y la unidad coincide con la que informa la fuente", () => {
   const C = ctx.ECO_CAT.series, cat = JSON.parse(fs.readFileSync(path.join(ROOT, "catalogo_series.json"), "utf8")).series, mal = [];

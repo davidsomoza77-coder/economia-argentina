@@ -5,7 +5,7 @@
 //   echo '{"version":"2.0.0","specs":[...]}' | node motor/exportar_series.js -   (especificaciones: serie o fórmula, frecuencia)
 const fs = require("fs"), path = require("path"), vm = require("vm"), crypto = require("crypto");
 const ROOT = path.join(__dirname, ".."), ctx = { window: {} }; ctx.window.window = ctx.window; vm.createContext(ctx);
-for (const f of ["data.js", "catalogo.js", "manifiesto_datos.js", "core.js", "core2.js", "core3.js", "core4.js", "core5.js", "core6.js"]) vm.runInContext(fs.readFileSync(path.join(ROOT, f), "utf8").replace(/^\s*window\./gm, "window."), ctx, { filename: f });
+for (const f of ["data.js", "catalogo.js", "manifiesto_datos.js", "nucleo_series.js", "core.js", "core2.js", "core3.js", "core4.js", "core5.js", "core6.js"]) vm.runInContext(fs.readFileSync(path.join(ROOT, f), "utf8").replace(/^\s*window\./gm, "window."), ctx, { filename: f });
 const W = ctx.window, E = W.ECO, SR = E.buildSeries(W.ECO_DATA, W.ECO_CAT), CAT = W.ECO_CAT;
 const out = { idx: SR.idx.map(t => E.lab(t)), meses: SR.idx, datos: (W.ECO_MANIF || {}).id || null, series: {}, huellas: {}, errores: {} };
 const arg = process.argv[2] || "";

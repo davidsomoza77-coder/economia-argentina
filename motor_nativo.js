@@ -1,6 +1,9 @@
 /* Calendario nativo universal: conversiones explícitas, sin imputación implícita. */
 (function(root){"use strict";
 const estructura=root.ECO_ESTRUCTURA||(typeof module==="object"&&module.exports?require("./estructura_datos.js"):null);
+// Etapa 4: transformaciones y agregación salen de nucleo_series.js, el mismo núcleo que usa la malla (core6.js).
+const NU=root.ECO_NUCLEO||(typeof module==="object"&&module.exports?require("./nucleo_series.js"):null);
+if(!NU)throw Error("Falta nucleo_series.js: se carga antes que motor_nativo.js");
 const frec=x=>({"R/P1D":"D","R/P1M":"M","R/P3M":"T","R/P6M":"S","R/P1Y":"A"}[String(x).toUpperCase()]||null);
 function fecha(s){if(!/^\d{4}-\d{2}-\d{2}$/.test(s))throw Error("Fecha inválida");const d=new Date(s+"T00:00:00Z");if(!Number.isFinite(+d)||d.toISOString().slice(0,10)!==s)throw Error("Fecha inválida: "+s);return d;}
 function prev(s,f,anual){
@@ -17,10 +20,12 @@ function preparar(s){if(s?.meta?.estructura&&s.meta.estructura!=="serie_temporal
 function transformar(s,tr="niv"){
  if(s.meta.derivacion?.tipo==="dummy"&&tr!=="niv")throw Error("La dummy puntual debe mantenerse en niveles.");
  const {f,obs}=preparar(s),by=new Map(obs);
- const base=s.meta.base_comparacion?by.get(s.meta.base_comparacion):obs.find(([,v])=>v!==null)?.[1];
+ const vals=obs.map(z=>z[1]),pos=new Map(obs.map(([d],i)=>[d,i]));
+ const base=s.meta.base_comparacion?by.get(s.meta.base_comparacion):NU.baseIndice(vals);
  if(tr==="b100"&&s.meta.base_comparacion&&!(base>0))throw Error("Base común ausente o no positiva en "+s.meta.base_comparacion);
  if(!["niv","vp","vi","dif","log","b100"].includes(tr))throw Error("Transformación desconocida");
- return obs.map(([d,v])=>{let z=null;if(v!==null){if(tr==="niv")z=v;else if(tr==="log")z=v>0?Math.log(v):null;else if(tr==="b100")z=base>0?v/base*100:null;else {const a=by.get(prev(d,f,tr==="vi"));if(a!=null)z=tr==="dif"?v-a:a!==0?(v/a-1)*100:null;}}return [d,Number.isFinite(z)?z:null];});
+ const out=NU.transformar(vals,tr,(i,anual)=>{const p=prev(obs[i][0],f,anual);return p==null?-1:(pos.get(p)??-1);},{base});
+ return obs.map(([d],i)=>[d,out[i]]);
 }
 function alinear(series,transformaciones=[]){if(!series.length)return {fechas:[],columnas:[]};const {f,fase}=preparar(series[0]);if(series.some(s=>preparar(s).f!==f))throw Error("Frecuencias distintas: declarar una agregación antes de combinar");if(series.some(s=>preparar(s).fase!==fase))throw Error("Fases de calendario distintas: no se alinean fechas de referencia diferentes.");const maps=series.map((s,i)=>new Map(transformar(s,transformaciones[i]||"niv")));const fechas=[...maps[0].keys()].filter(d=>maps.every(m=>m.get(d)!=null));return {f,fechas,columnas:maps.map(m=>fechas.map(d=>m.get(d)))};}
 function malla(s,tr="niv"){
@@ -33,20 +38,7 @@ function malla(s,tr="niv"){
  throw Error("Historia excede límite de períodos para graficar");
 }
 function periodo(d,f){const x=fecha(d),m=x.getUTCFullYear()*12+x.getUTCMonth();return f==="D"?Math.floor(+x/86400000):Math.floor(m/({M:1,T:3,S:6,A:12}[f]));}
-function capitalizarPorcentajes(valores){
- if(valores.some(v=>v< -100))throw Error("Variación inferior a -100%");
- if(valores.includes(-100))return -100;
- // Los factores pueden desbordar antes de compensarse. Sumamos sus
- // logaritmos con compensación y convertimos a porcentaje sólo al final.
- let suma=0,correccion=0;
- for(const v of valores){
-  const log=v<=-50?Math.log((100+v)/100):Math.log1p(v/100);
-  const ajustado=log-correccion,siguiente=suma+ajustado;
-  correccion=(siguiente-suma)-ajustado;
-  suma=siguiente;
- }
- return 100*Math.expm1(suma);
-}
+function capitalizarPorcentajes(valores){return NU.capitalizar(valores);}
 /* Daily aggregation: only civil complete days or explicitly observed values.
    First/last buckets are accepted only if their civil days are fully covered; otherwise
    observed-only rules require surrounding observations to bracket the entire bucket. */
@@ -64,10 +56,7 @@ function agregarDiaria(s,dest,regla,obs,target){
   const complete=g.length===days&&valid.length===days&&g[0]?.[0]===d&&g.at(-1)?.[0]===last;
   const bracketed=obs[0][0]<=d&&obs.at(-1)[0]>=last;
   let v=null;const vals=valid.map(x=>x[1]);if(complete||(observed&&bracketed&&valid.length===g.length&&valid.length>=(regla==="media_observada"?2:1))){
-   if(regla==="suma")v=vals.reduce((a,b)=>a+b,0);
-   else if(regla==="media"||regla==="media_observada")v=vals.reduce((a,b)=>a+b,0)/vals.length;
-   else if(regla==="cierre"||regla==="cierre_observado")v=vals.at(-1);
-   else v=capitalizarPorcentajes(vals);
+   v=NU.agregar(vals,{media_observada:"media",cierre_observado:"cierre"}[regla]||regla);
    if(!Number.isFinite(v))throw Error("Agregación diaria no finita");
   }
   rows.push([d,v]);origin.push([d,g.map(x=>x[0])]);coverage.push({periodo:d,dias_civiles:days,observaciones:valid.length,calendario_civil_completo:complete,ultima_observacion:valid.at(-1)?.[0]??null,periodo_acotado:bracketed});
@@ -114,12 +103,7 @@ function convertir(s,dest,regla){
    for(let t=start;t<=end;t+=to){
     const slots=Array.from({length:to/from},(_,i)=>t+i*from),vals=slots.map(p=>by.get(p)??null);
     let v=null;
-    if(vals.every(Number.isFinite)){
-     if(regla==="suma")v=vals.reduce((a,b)=>a+b,0);
-     if(regla==="media")v=vals.reduce((a,b)=>a+b,0)/vals.length;
-     if(regla==="cierre")v=vals.at(-1);
-     if(regla==="compuesta_pct")v=capitalizarPorcentajes(vals);
-    }
+    v=NU.agregar(vals,regla);
     if(v!==null&&!Number.isFinite(v))throw Error("Resultado no finito");
     rows.push([label(t),v]);origin.push([label(t),slots.map(label)]);
    }

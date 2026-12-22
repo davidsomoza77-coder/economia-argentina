@@ -6,7 +6,7 @@ const R = path.join(__dirname, "..");
 function medir(n) {
   const ctx = { console, Math, Date, JSON, Number, String, Array, Object, Map, Set, isFinite, isNaN, parseFloat, parseInt, TextEncoder, crypto: require("crypto").webcrypto, Uint8Array, Uint32Array, DataView, ArrayBuffer, RegExp, Promise, Error };
   ctx.window = ctx; vm.createContext(ctx);
-  for (const f of ["data.js", "catalogo.js", "datos_meta.js", "manifiesto_datos.js", "core.js", "core2.js", "core3.js", "core4.js", "core5.js", "core6.js", "esquemas.js", "contrato.js", "informes.js"]) vm.runInContext(fs.readFileSync(path.join(R, f), "utf8"), ctx, { filename: f });
+  for (const f of ["data.js", "catalogo.js", "datos_meta.js", "manifiesto_datos.js", "nucleo_series.js", "core.js", "core2.js", "core3.js", "core4.js", "core5.js", "core6.js", "esquemas.js", "contrato.js", "informes.js"]) vm.runInContext(fs.readFileSync(path.join(R, f), "utf8"), ctx, { filename: f });
   let x = 7; const rnd = () => (x = (x * 16807) % 2147483647) / 2147483647;
   const extra = {}; for (let i = 0; i < n; i++) { let v = 100; extra["sint_" + i] = { id: "sint_" + i, nombre: "Serie sintética " + i, fuente: "prueba", start: "2017-01", f: "M", v: Array.from({ length: 120 }, () => +(v *= 1 + (rnd() - 0.45) / 50).toFixed(4)) }; }
   const texto = "window.ECO_DATA_EXTRA = " + JSON.stringify(extra) + ";";

@@ -256,7 +256,7 @@ def chromium():
         check("motor local: el bloque de conexión está en ARIMA y en VECM y solo acepta direcciones de esta computadora", pg.query_selector("#vqSrvU") is not None and pg.query_selector("#apSrv") is not None)
         # Explorador: búsqueda, ficha, comparador con frecuencia común, fórmula propia y su uso en Econometría
         pg.evaluate("location.hash='#observatorio'"); pg.evaluate("location.hash='#observatorio/cat'"); pg.wait_for_timeout(400)
-        n_all = int(pg.inner_text("#xpN").split(" de ")[1].split(" ")[0])
+        n_all = int("".join(ch for ch in pg.inner_text("#xpN").split(" series")[0] if ch.isdigit()))  # v33: «1.232 series a mano…»
         pg.fill("#xpQ", "reservas"); pg.wait_for_timeout(200)
         n_q = pg.eval_on_selector_all("#xpTab tbody tr", "r=>r.length")
         check("explorador: lista el catálogo y la búsqueda filtra", n_all > 50 and 0 < n_q < n_all, [n_all, n_q])

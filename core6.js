@@ -6,30 +6,20 @@
   "use strict";
   const fin = x => typeof x === "number" && Number.isFinite(x);
   const frec = s => (s && s.f === "T" ? "T" : "M");
+  const NU = (typeof window !== "undefined" ? window : globalThis).ECO_NUCLEO || (typeof require === "function" ? require("./nucleo_series.js") : null);
+  if (!NU) throw new Error("Falta nucleo_series.js: se carga antes que core6.js");
   C.paso = f => (f === "T" ? 3 : 1);
   // ¿la posición i de la malla es un cierre de trimestre? Sin malla explícita se supone que empieza en enero.
   const cierre = (idx, i) => (idx ? ((idx[i] % 12) + 12) % 12 % 3 === 2 : i % 3 === 2);
 
   /* ---------- Transformaciones con el paso de la frecuencia (63) ---------- */
+  // Etapa 4: la cuenta vive en nucleo_series.js (la misma que usa motor_nativo.js); la malla solo dice dónde está el período anterior.
   C.transformar = function (v, tr, f, opt) {
-    const p = C.paso(f), out = v.map(() => null);
-    for (let i = 0; i < v.length; i++) {
-      const x = v[i]; if (!fin(x)) continue;
-      let r = null;
-      if (tr === "niv") r = x;
-      else if (tr === "log") r = x > 0 ? Math.log(x) : null;
-      else if (tr === "vp" || tr === "vi") { const j = i - (tr === "vi" ? 12 : p), a = v[j]; r = j >= 0 && fin(a) && a !== 0 ? (x / a - 1) * 100 : null; }
-      else if (tr === "dif") { const a = v[i - p]; r = i - p >= 0 && fin(a) ? x - a : null; }
-      else if (tr === "difa") { const a = v[i - 12]; r = i - 12 >= 0 && fin(a) ? x - a : null; }  // diferencia interanual (para tasas: puntos porcentuales)
-      else if (tr === "sm12" || tr === "pm12" || tr === "pm3") {
-        const meses = tr === "pm3" ? 3 : 12, n = Math.max(1, Math.round(meses / p)); let acc = 0, ok = i - (n - 1) * p >= 0;
-        for (let j = 0; ok && j < n; j++) { const z = v[i - j * p]; if (!fin(z)) ok = false; else acc += z; }
-        r = ok ? (tr === "sm12" ? acc : acc / n) : null;
-      }
-      else if (tr === "b100") { const b = opt && opt.base != null ? v[opt.base] : null; r = fin(b) && b !== 0 ? (x / b) * 100 : null; }
-      out[i] = fin(r) ? r : null;
-    }
-    return out;
+    if (!NU.TRANSFORMACIONES.includes(tr)) return v.map(() => null);
+    const p = C.paso(f);
+    return NU.transformar(v, tr, (i, anual) => i - (anual ? 12 : p), {
+      base: opt && opt.base != null ? v[opt.base] : null,
+      ventana: (i, meses) => { const n = Math.max(1, Math.round(meses / p)); return i - (n - 1) * p < 0 ? null : Array.from({ length: n }, (_, k) => i - k * p); } });
   };
 
   /* ---------- Reglas de agregación por serie (64) ---------- */
@@ -72,7 +62,7 @@
     for (let i = 2; i < v.length; i++) {
       if (!cierre(idx, i)) continue;
       const w = [v[i - 2], v[i - 1], v[i]]; if (!w.every(fin)) continue;
-      const r = regla === "suma" ? w[0] + w[1] + w[2] : regla === "fin" ? w[2] : regla === "comp" ? ((1 + w[0] / 100) * (1 + w[1] / 100) * (1 + w[2] / 100) - 1) * 100 : (w[0] + w[1] + w[2]) / 3;
+      let r; try { r = NU.agregar(w, { suma: "suma", fin: "cierre", comp: "compuesta_pct", prom: "media", promi: "media" }[regla]); } catch (_) { r = null; }
       out[i] = fin(r) ? r : null;
     }
     return out;

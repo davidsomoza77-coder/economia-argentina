@@ -144,7 +144,7 @@ S, srv = levantar(limite=200, cache=True)
 js = r"""
 const fs=require('fs'),vm=require('vm');const ctx={console,Math,Date,JSON,Number,String,Array,Object,Map,Set,isFinite,isNaN,parseFloat,parseInt,TextEncoder,crypto:require('crypto').webcrypto,Uint8Array,Uint32Array,DataView,ArrayBuffer,RegExp,fetch,AbortController,setTimeout,clearTimeout,Promise,TypeError,Error};
 const mem={};ctx.sessionStorage={getItem:k=>mem[k]||null,setItem:(k,v)=>{mem[k]=v}};ctx.window=ctx;vm.createContext(ctx);
-for(const f of ["data.js","catalogo.js","datos_meta.js","manifiesto_datos.js","core.js","core2.js","core3.js","core4.js","core5.js","core6.js","esquemas.js","contrato.js","laboratorio_series.js","cointegracion_resultados.js","servicio.js"])vm.runInContext(fs.readFileSync(f,'utf8'),ctx,{filename:f});
+for(const f of ["data.js","catalogo.js","datos_meta.js","manifiesto_datos.js","nucleo_series.js","core.js","core2.js","core3.js","core4.js","core5.js","core6.js","esquemas.js","contrato.js","laboratorio_series.js","cointegracion_resultados.js","servicio.js"])vm.runInContext(fs.readFileSync(f,'utf8'),ctx,{filename:f});
 const E=ctx.ECO,[puerto,token]=process.argv.slice(1);const out={};
 (async()=>{
   try{await E.motorLocal.conectar('http://127.0.0.1:59999','x');}catch(e){out.desconectado=e.message;}

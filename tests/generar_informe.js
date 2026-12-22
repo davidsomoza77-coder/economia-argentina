@@ -8,7 +8,7 @@ const a = process.argv.slice(2), out = a[0];
 if (!out) { console.error("uso: node tests/generar_informe.js SALIDA [especificacion.json] [--ahora FECHA]"); process.exit(2); }
 const ctx = { console, Math, Date, JSON, Number, String, Array, Object, Map, Set, isFinite, isNaN, parseFloat, parseInt, TextEncoder, crypto: require("crypto").webcrypto, Uint8Array, Uint32Array, DataView, ArrayBuffer, RegExp };
 ctx.window = ctx; ctx.globalThis = ctx; vm.createContext(ctx);
-for (const f of ["data.js", "catalogo.js", "datos_meta.js", "manifiesto_datos.js", "core.js", "core2.js", "core3.js", "core4.js", "core5.js", "core6.js", "esquemas.js", "contrato.js", "laboratorio_series.js", "cointegracion_resultados.js", "informes.js"])
+for (const f of ["data.js", "catalogo.js", "datos_meta.js", "manifiesto_datos.js", "nucleo_series.js", "core.js", "core2.js", "core3.js", "core4.js", "core5.js", "core6.js", "esquemas.js", "contrato.js", "laboratorio_series.js", "cointegracion_resultados.js", "informes.js"])
   vm.runInContext(fs.readFileSync(path.join(ROOT, f), "utf8"), ctx, { filename: f });
 const E = ctx.ECO, i = a.indexOf("--ahora"), ahora = i >= 0 ? a[i + 1] : new Date().toISOString().slice(0, 19);
 const espArg = a.slice(1).find((x, j) => !x.startsWith("--") && a[j] !== "--ahora");

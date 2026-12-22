@@ -8,7 +8,7 @@ const R = path.join(__dirname, "..");
 function contexto() {
   const ctx = { console, Math, Date, JSON, Number, String, Array, Object, Map, Set, isFinite, isNaN, parseFloat, parseInt, TextEncoder, crypto: require("crypto").webcrypto, Uint8Array, Uint32Array, DataView, ArrayBuffer, RegExp, Promise, Error, TypeError, setTimeout, clearTimeout };
   ctx.window = ctx; vm.createContext(ctx);
-  for (const f of ["data.js", "catalogo.js", "datos_meta.js", "manifiesto_datos.js", "core.js", "core2.js", "core3.js", "core4.js", "core5.js", "core6.js", "busqueda.js", "esquemas.js", "contrato.js", "laboratorio_series.js", "cointegracion_resultados.js", "informes.js", "registro.js", "asistente.js"])
+  for (const f of ["data.js", "catalogo.js", "datos_meta.js", "manifiesto_datos.js", "nucleo_series.js", "core.js", "core2.js", "core3.js", "core4.js", "core5.js", "core6.js", "busqueda.js", "esquemas.js", "contrato.js", "laboratorio_series.js", "cointegracion_resultados.js", "informes.js", "registro.js", "asistente.js"])
     vm.runInContext(fs.readFileSync(path.join(R, f), "utf8"), ctx, { filename: f });
   return ctx;
 }

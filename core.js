@@ -12,6 +12,9 @@
   // v33: último mes con dato en todas las series indicadas (para que las ventanas por defecto avancen con los datos)
   C.finDatos = (SR, keys) => { let f = SR.idx[SR.idx.length - 1]; for (const k of keys) { const s = SR.S[k]; if (!s) continue; let i = s.v.length - 1; while (i >= 0 && s.v[i] == null) i--; if (i >= 0) f = Math.min(f, SR.idx[i]); } return f; };
   C.labQ = i => (Math.floor((i % 12) / 3) + 1) + "T" + Math.floor(i / 12);
+  // v33 · nombre corto del organismo para la columna de fuente («Instituto Nacional de Estadística y Censos (INDEC)» → «INDEC»)
+  C.fuenteCorta = f => { const s = String(f || "").trim(); if (!s) return ""; const sig = (s.match(/\(([A-ZÁÉÍÓÚÑ]{2,10})\)/) || [])[1];
+    const base = s.replace(/\s*\([^)]*\)/g, "").split(/[,;]|\. /)[0].trim(); return base.length <= 12 || !sig ? base || sig || s : sig; };
 
   /* ---------- Series derivadas (mensuales) ---------- */
   C.buildSeries = function (D, CATP) {

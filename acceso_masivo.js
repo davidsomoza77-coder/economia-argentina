@@ -364,7 +364,7 @@ function crear(base="series-masivas",fetcher=globalThis.fetch){
         uso:m.uso,origen:m.registro?"derivada":"eph",fuente:m.fuente,clave_original:null,_texto:norm([m.id,m.titulo,m.unidad,m.fuente,m.registro?.id_origen,m.uso?.titulo_origen,JSON.stringify(m.derivacion?.especificacion||{})].join(" "))}));
     }
     const query=norm(q).trim(),terms=query.split(/\s+/).filter(Boolean);
-    const buckets=Array.from({length:9},()=>[]);
+    const buckets=Array.from({length:13},()=>[]),vieja=new Date().getFullYear()-3;
     const conAPI=opt.origen==="api", usaCierre=opt.cierre||"";
     const auditoria=opt.inventario===true;
     const covered=x=>vigencia?.series[x.origen==="historia"?"original:"+x.clave_original:x.id];
@@ -402,8 +402,9 @@ function crear(base="series-masivas",fetcher=globalThis.fetch){
       const anterior=ficha?.par?.fin>x.fin||ficha?.estado==="discontinuada";
       const inicial=auditoria&&!usaCierre&&!opt.origen&&!opt.frecuencia;
       const prioridad=inicial&&ficha?.oficial?(x.clave_original==="ipc"?0:1):inicial&&ficha?.api?.extra?.length?2:8;
+      // v33: a igual coincidencia, las series con datos de los últimos 3 años van antes que las que terminaron hace décadas.
       const rank=!query?prioridad:x._id===query||x._clave===query?0:x._titulo===query?1:
-        (x._titulo.startsWith(query)?2:5)+(mejor?0:anterior?2:1);
+        (x._titulo.startsWith(query)?2:5)+(mejor?0:anterior?2:1)+(+String(x.fin||"").slice(0,4)>=vieja?0:4);
       buckets[rank].push(x);
     }
     const filtered=buckets[0].concat(...buckets.slice(1));

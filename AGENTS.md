@@ -1,6 +1,6 @@
 # Reglas para quien trabaje en este repositorio
 
-Leer primero STATUS.md (qué funciona), DECISIONS.md (por qué) y ROADMAP.md (qué sigue). El Documento Maestro 2.0 prevalece sobre estos archivos.
+Leer primero STATUS.md (qué funciona), DECISIONS.md (por qué) y ROADMAP.md (qué sigue). Según la tarea, también `docs/PRINCIPIOS.md`, `docs/POLITICA_DE_DATOS.md`, `docs/ARQUITECTURA.md` y `docs/VARIABLES.md`. El Documento Maestro 2.0 prevalece sobre estos archivos. Los documentos de `docs/beta` son archivo histórico de la BETA.
 
 ## Siempre
 
@@ -24,4 +24,5 @@ Leer primero STATUS.md (qué funciona), DECISIONS.md (por qué) y ROADMAP.md (qu
 - Actualizador: `actualizar_datos.py` (fuentes en `catalogo_series.json`), lectores de planillas `planillas.py` y `fuentes_indec.py`, auditoría independiente `auditar_historia.py`.
 - EPH: `motor/eph_indicadores.py` y `herramientas/eph_fuentes.json`.
 - Página: `index.html` y los módulos `app*.js`, `core*.js`, `motor_nativo.js`, `masivo_ui.js`.
+- Cálculo de series: toda transformación o agregación nueva va en `nucleo_series.js`, nunca en `core6.js` ni en `motor_nativo.js` por separado. `tests/test_paridad_motores.cjs` lo controla.
 - Pruebas: `tests/` (batería) y `pruebas_metodos/` (contrastes de métodos, muchos heredados de la BETA).
