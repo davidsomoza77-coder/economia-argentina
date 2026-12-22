@@ -1,40 +1,35 @@
 {
  "tipo": "atestacion-tecnica-v1",
- "generado": "2026-12-22T06:13:28",
- "paquete_id": "2739a66f3a185f79299c",
- "sha256_manifiesto": "05804bce06f187be824da1edb96f73c589b52187aee417b5784fbc1fd4bcf922",
- "release_datos": "20261222T053512",
- "id_datos": "28ff9667c008f930fa1f",
- "sha256_inventario": "58cc1560acf0879874e18e07ba5d93ce88f0ce01b708f3ed7d9000cd576fdf43",
- "alcance": "completo",
- "estado": "aprobado con degradaciones",
+ "generado": "2026-12-22T06:27:36",
+ "paquete_id": "19de77a2876ae9853c02",
+ "sha256_manifiesto": "ac6cda6cddf81b8dcebe611bede97474fe00c5004655a3006ee4a1dc5aebb0c6",
+ "release_datos": "20261222T061608",
+ "id_datos": "ea7d3c7fc5778b76c79e",
+ "sha256_inventario": "1620ceac20d634e10e2ae80dcdff95856a853b28fdfad0edb36105393f84576a",
+ "alcance": "datos y modelos",
+ "estado": "aprobado",
  "aprobado": true,
  "flujos": {
-  "datos": "degradado",
+  "datos": "ok",
   "paquete": "ok",
   "arima": "ok",
   "vecm": "ok",
   "pruebas": "ok"
  },
- "degradaciones": [
-  {
-   "flujo": "datos",
-   "detalle": "degradadas: "
-  }
- ],
+ "degradaciones": [],
  "controles": [
   {
    "flujo": "datos",
    "control": "hay una corrida registrada para el release evaluado",
    "ok": true,
-   "detalle": "la corrida es del release 20261222T053512, el evaluado es 20261222T053512",
+   "detalle": "la corrida es del release 20261222T061608, el evaluado es 20261222T061608",
    "degradado": false
   },
   {
    "flujo": "datos",
    "control": "la última corrida no falló (verificación, auditoría y fuentes críticas)",
    "ok": true,
-   "detalle": "clasificación degradada",
+   "detalle": "clasificación exitosa",
    "degradado": false
   },
   {
@@ -62,15 +57,8 @@
    "flujo": "datos",
    "control": "el universo esperado reconcilia",
    "ok": true,
-   "detalle": "509 certificadas de 510 esperadas",
+   "detalle": "510 certificadas de 510 esperadas",
    "degradado": false
-  },
-  {
-   "flujo": "datos",
-   "control": "degradación no crítica documentada: se conserva el último valor válido",
-   "ok": true,
-   "detalle": "degradadas: ",
-   "degradado": true
   },
   {
    "flujo": "paquete",
@@ -104,7 +92,7 @@
    "flujo": "arima",
    "control": "el estado corresponde a los datos del release evaluado",
    "ok": true,
-   "detalle": "estado de los datos 28ff9667c008f930fa1f, release 28ff9667c008f930fa1f",
+   "detalle": "estado de los datos ea7d3c7fc5778b76c79e, release ea7d3c7fc5778b76c79e",
    "degradado": false
   },
   {
@@ -146,7 +134,7 @@
    "flujo": "vecm",
    "control": "el estado corresponde a los datos del release evaluado",
    "ok": true,
-   "detalle": "estado de los datos 28ff9667c008f930fa1f, release 28ff9667c008f930fa1f",
+   "detalle": "estado de los datos ea7d3c7fc5778b76c79e, release ea7d3c7fc5778b76c79e",
    "degradado": false
   },
   {
@@ -340,34 +328,6 @@
   },
   {
    "flujo": "pruebas",
-   "control": "batería navegación (Chromium y WebKit): código 0, sin fallas y completa",
-   "ok": true,
-   "detalle": "código 0, 203 pasaron (mínimo 201), 0 fallaron",
-   "degradado": false
-  },
-  {
-   "flujo": "pruebas",
-   "control": "batería navegación (Chromium y WebKit) · WebKit: código 0, sin fallas y completa",
-   "ok": true,
-   "detalle": "código 0, 81 pasaron (mínimo 80), 0 fallaron",
-   "degradado": false
-  },
-  {
-   "flujo": "pruebas",
-   "control": "batería Rev23 interfaz inline: código 0, sin fallas y completa",
-   "ok": true,
-   "detalle": "código 0, 20 pasaron (mínimo 20), 0 fallaron",
-   "degradado": false
-  },
-  {
-   "flujo": "pruebas",
-   "control": "batería Rev24 interfaz dirigida: código 0, sin fallas y completa",
-   "ok": true,
-   "detalle": "código 0, 28 pasaron (mínimo 28), 0 fallaron",
-   "degradado": false
-  },
-  {
-   "flujo": "pruebas",
    "control": "los totales coinciden con las baterías",
    "ok": true,
    "detalle": "totales 1484/0, baterías 1484/0",
@@ -376,13 +336,6 @@
   {
    "flujo": "pruebas",
    "control": "las pruebas corresponden al código evaluado (si cambió, hay que repetirlas)",
-   "ok": true,
-   "detalle": "",
-   "degradado": false
-  },
-  {
-   "flujo": "pruebas",
-   "control": "incluyen la navegación en el navegador",
    "ok": true,
    "detalle": "",
    "degradado": false
