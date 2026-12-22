@@ -1,0 +1,14 @@
+{
+ "serie": "super_ventas_supermercados_bebidas",
+ "fuente": "indec",
+ "id": "serie_supermercados.xlsx#Cuadro 5.#2#bebidas",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/serie_supermercados.xlsx",
+ "consulta": "2026-12-22T10:14:44",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 1976,
+ "bytes": 4251,
+ "sha256": "410c6eeda59890db876d910c8d14a4164a5a5c3e8e6412548c0bcb06b9504944",
+ "archivo": "20261222T101444_indec_serie_supermercados.xlsx#Cuadro 5.#2#bebidas_p0.json"
+}

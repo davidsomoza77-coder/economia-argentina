@@ -1,0 +1,14 @@
+{
+ "serie": "emae_electricidad_gas_y_agua",
+ "fuente": "indec",
+ "id": "sh_emae_actividad_base2004.xls#E",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/sh_emae_actividad_base2004.xls",
+ "consulta": "2026-12-22T10:14:44",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 2101,
+ "bytes": 9979,
+ "sha256": "76872dd7ed655c73d185acc61afba57b41ec8d57dba40832b0c4bb5bcadebe24",
+ "archivo": "20261222T101444_indec_sh_emae_actividad_base2004.xls#E_p0.json"
+}
