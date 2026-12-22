@@ -28,8 +28,10 @@ while True:  # el listado se pagina de a 1000
     st, body = bajar(f"https://api.bcra.gob.ar/estadisticas/v4.0/monetarias?limit=1000&offset={off}")
     registro.append(["listado", off, st, len(body)])
     pag = json.loads(body).get("results", []) if st == 200 else []
-    lista += pag
-    if len(pag) < 1000: break
+    vistos = {v.get("idVariable") for v in lista}
+    nuevos = [v for v in pag if v.get("idVariable") not in vistos]
+    lista += nuevos
+    if len(pag) < 1000 or not nuevos or off >= 5000: break  # sin variables nuevas: la API no pagina el listado
     off += 1000
 json.dump(lista, open(f"{OUT}/listado.json", "w"), ensure_ascii=False)
 
