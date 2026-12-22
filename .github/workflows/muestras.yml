@@ -2,24 +2,23 @@ name: muestras-indec
 on:
   push:
     branches: [muestras-indec]
-    paths: [explorar_bcra.py, .github/workflows/muestras.yml]
+    paths: [seco/**, .github/workflows/muestras.yml]
 permissions:
   contents: write
 jobs:
-  bajar:
+  seco:
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    strategy:
-      fail-fast: false
-      max-parallel: 6
-      matrix:
-        tanda: [0, 1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@v4
-      - name: Explorar la familia BCRA (tanda ${{ matrix.tanda }})
-        run: timeout 50m python3 explorar_bcra.py ${{ matrix.tanda }} 6 || true
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install pandas openpyxl xlrd lxml
+      - name: Pasada en seco del completado oficial
+        working-directory: seco
+        run: timeout 50m python seco.py || true
       - name: Guardar en la rama
         run: |
           git config user.name actualizador; git config user.email actualizador@users.noreply.github.com
-          git add salida_bcra && git commit -m "salida BCRA tanda ${{ matrix.tanda }}" || exit 0
-          for i in 1 2 3 4 5 6; do git pull --rebase -q origin muestras-indec && git push -q && break; sleep $((RANDOM % 10 + 5)); done
+          git add seco/seco_resultado.json && git commit -m "pasada en seco" || exit 0
+          for i in 1 2 3 4; do git pull --rebase -q origin muestras-indec && git push -q && break; sleep 7; done
