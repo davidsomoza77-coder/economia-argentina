@@ -1,0 +1,14 @@
+{
+ "serie": "emae_industria_manufacturera",
+ "fuente": "indec",
+ "id": "sh_emae_actividad_base2004.xls#D",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/sh_emae_actividad_base2004.xls",
+ "consulta": "2026-12-23T16:03:12",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 1786,
+ "bytes": 10003,
+ "sha256": "d5046dceb41cd0cec5f25169593f8bdcd766b61f8c120f5b7f6101ddbcb5b37b",
+ "archivo": "20261223T160312_indec_sh_emae_actividad_base2004.xls#D_p0.json"
+}

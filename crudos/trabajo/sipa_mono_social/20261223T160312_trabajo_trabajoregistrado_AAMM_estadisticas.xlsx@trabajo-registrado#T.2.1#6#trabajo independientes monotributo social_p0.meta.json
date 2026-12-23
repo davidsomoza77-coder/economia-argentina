@@ -1,0 +1,14 @@
+{
+ "serie": "sipa_mono_social",
+ "fuente": "trabajo",
+ "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#T.2.1#6#trabajo independientes monotributo social",
+ "url": "https://www.argentina.gob.ar/sites/default/files/trabajoregistrado_2609_estadisticas.xlsx",
+ "consulta": "2026-12-23T16:03:12",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 180,
+ "bytes": 4673,
+ "sha256": "d87fa2d6144f832fe44e20ec06f9237f6d4fc1857187e24c2798f0709187f7f6",
+ "archivo": "20261223T160312_trabajo_trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#T.2.1#6#trabajo independientes monotributo social_p0.json"
+}

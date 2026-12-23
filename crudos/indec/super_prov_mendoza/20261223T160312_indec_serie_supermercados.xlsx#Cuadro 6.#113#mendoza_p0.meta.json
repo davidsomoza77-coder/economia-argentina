@@ -1,0 +1,14 @@
+{
+ "serie": "super_prov_mendoza",
+ "fuente": "indec",
+ "id": "serie_supermercados.xlsx#Cuadro 6.#113#mendoza",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/serie_supermercados.xlsx",
+ "consulta": "2026-12-23T16:03:12",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 2307,
+ "bytes": 4069,
+ "sha256": "cd3fc8c1f4043fb21aaeda2bcabddcc5cd8dddec148436a3d879b39f18a52914",
+ "archivo": "20261223T160312_indec_serie_supermercados.xlsx#Cuadro 6.#113#mendoza_p0.json"
+}

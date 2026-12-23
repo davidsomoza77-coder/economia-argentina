@@ -1,0 +1,14 @@
+{
+ "serie": "desoc_pampeana",
+ "fuente": "datosgob",
+ "id": "45.2_ECTDTRP_0_T_49",
+ "url": "https://apis.datos.gob.ar/series/api/series/?ids=45.2_ECTDTRP_0_T_49&start_date=2016-01-01&limit=1000&start=0&format=json&metadata=simple",
+ "consulta": "2026-12-23T16:03:12",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 268,
+ "bytes": 1023,
+ "sha256": "16f423d764d6d3bb2427f4d75e53b1e9013d17a76acdd9d85ae367226b41b1fd",
+ "archivo": "20261223T160312_datosgob_45.2_ECTDTRP_0_T_49_p0.json"
+}
