@@ -1,6 +1,6 @@
-Inventario de contenido generado el 2026-12-23 12:51 para el release de datos 20261223T130749 (datos 403f887970d26c30c321). La decisión técnica está en la atestación separada.
-- Series del actualizador: 545 (indec 207, bcra 149, datosgob 127, trabajo 33, bcracamb 20, argdatos 4, bcraplanilla 3, fred 2); certificadas en el último release: 516; el universo esperado reconcilia.
-- Series publicadas en data.js: 518 (518 con datos). Con las derivadas que calcula la página, el navegador muestra 1232 series con datos.
+Inventario de contenido generado el 2026-12-23 16:18 para el release de datos 20261223T160312 (datos 72f0ac6270d0dc5b2dc8). La decisión técnica está en la atestación separada.
+- Series del actualizador: 545 (indec 207, bcra 149, datosgob 127, trabajo 33, bcracamb 20, argdatos 4, bcraplanilla 3, fred 2); certificadas en el último release: 545; el universo esperado reconcilia.
+- Series publicadas en data.js: 547 (547 con datos). Con las derivadas que calcula la página, el navegador muestra 1262 series con datos.
 - Indicadores por vigencia: vigente 544, indicador discontinuado 1.
 - FRED en la corrida del release: 2 de 2 consultas con respuesta 200.
 - Modelos ARIMA y SARIMA: 8 precalculados con el motor 2.1.0 (statsmodels 0.15.0), estado éxito; además, cualquier serie, fórmula o frecuencia con el motor local.

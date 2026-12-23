@@ -1,6 +1,6 @@
-- Release de datos 20261223T130749 (identificador de datos 403f887970d26c30c321).
-- Series de fuente que descarga y audita el actualizador: 545 (INDEC (archivos directos) 207, BCRA 149, datos.gob.ar 127, trabajo 33, BCRA cambiario 20, ArgentinaDatos 4, bcraplanilla 3, FRED 2); certificadas en el release: 516, degradadas: 0; el universo esperado reconcilia.
-- Series publicadas en data.js: 518, 518 con datos. Con las 721 derivadas que calcula la página, el navegador muestra 1.232 series con datos.
+- Release de datos 20261223T160312 (identificador de datos 72f0ac6270d0dc5b2dc8).
+- Series de fuente que descarga y audita el actualizador: 545 (INDEC (archivos directos) 207, BCRA 149, datos.gob.ar 127, trabajo 33, BCRA cambiario 20, ArgentinaDatos 4, bcraplanilla 3, FRED 2); certificadas en el release: 545, degradadas: 0; el universo esperado reconcilia.
+- Series publicadas en data.js: 547, 547 con datos. Con las 722 derivadas que calcula la página, el navegador muestra 1.262 series con datos.
 - Indicadores: 544 vigentes y 1 con estado «indicador discontinuado».
 - FRED: 2 de 2 consultas con respuesta 200 en la corrida del release.
 - Modelos ARIMA y SARIMA: 8 precalculados con el motor 2.1.0 (statsmodels 0.15.0); además, cualquier serie, fórmula o frecuencia con el motor local.
