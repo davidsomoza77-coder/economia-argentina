@@ -1903,6 +1903,14 @@ body.sinmenu #barra .marca{display:flex}
 .tile .v .u{font-family:Archivo,Manrope,system-ui,sans-serif}
 .tile .l{font-size:14px}
 .tile .d{font-size:13.5px}
+/* v34.3: marca del menú expandido en horizontal: el sol a la izquierda del nombre en dos líneas, bandera centrada con «Argentina» y la leyenda en una línea que entra en el ancho del menú */
+.marcaMenu{display:grid;grid-template-columns:44px minmax(0,1fr);column-gap:11px;row-gap:0;align-items:center;padding:8px 8px 16px}
+.marcaMenu .sol{grid-column:1;grid-row:1;width:44px;height:44px;margin:0;align-self:center}
+.marcaMenu .mmNombre{grid-column:2;grid-row:1;font-size:21px;line-height:1.1;align-self:center}
+.marcaMenu .mmNombre span:last-child{display:flex;align-items:center;gap:7px}
+.marcaMenu .bandera{width:19px;height:13px;flex:none;position:relative;top:0}
+.marcaMenu .mmAreas{grid-column:1/-1;margin-top:12px;font-size:9.5px;letter-spacing:.04em;white-space:nowrap}
+.marcaMenu .mmLema{grid-column:1/-1;margin-top:4px}
 </style>
 <style id="v343">
 .subt{margin:26px 0 10px;font-size:17px}
