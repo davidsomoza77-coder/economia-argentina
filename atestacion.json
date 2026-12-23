@@ -1,12 +1,12 @@
 {
  "tipo": "atestacion-tecnica-v1",
- "generado": "2026-12-23T23:26:33",
- "paquete_id": "36d39856caee7802e10d",
- "sha256_manifiesto": "aeda67dd8bf0259a9c63d0196ef00c6252c250e59f3c4e7a1328180ef997de3d",
- "release_datos": "20261223T195606",
- "id_datos": "764460f5727626c78d41",
- "sha256_inventario": "b311e7d3f9e3f2445f887404c0916eac2bc22a0c98d8072f9938b9f6ba954286",
- "alcance": "completo",
+ "generado": "2026-12-23T23:53:17",
+ "paquete_id": "cb617d5aa2e31b448a6f",
+ "sha256_manifiesto": "19ef3b37d20dc8ae013f536f77f909fda158ce93c5179184c0c9842b2d5a064a",
+ "release_datos": "20261223T233628",
+ "id_datos": "2c8b00d4049bdc53b93e",
+ "sha256_inventario": "62ffeaac8762b9aabe4e7553e7ef3ebfc2dcb4ba729e72e0e93453c58430e7db",
+ "alcance": "datos y modelos",
  "estado": "aprobado",
  "aprobado": true,
  "flujos": {
@@ -22,7 +22,7 @@
    "flujo": "datos",
    "control": "hay una corrida registrada para el release evaluado",
    "ok": true,
-   "detalle": "la corrida es del release 20261223T195606, el evaluado es 20261223T195606",
+   "detalle": "la corrida es del release 20261223T233628, el evaluado es 20261223T233628",
    "degradado": false
   },
   {
@@ -57,7 +57,7 @@
    "flujo": "datos",
    "control": "el universo esperado reconcilia",
    "ok": true,
-   "detalle": "545 certificadas de 545 esperadas",
+   "detalle": "554 certificadas de 554 esperadas",
    "degradado": false
   },
   {
@@ -92,7 +92,7 @@
    "flujo": "arima",
    "control": "el estado corresponde a los datos del release evaluado",
    "ok": true,
-   "detalle": "estado de los datos 764460f5727626c78d41, release 764460f5727626c78d41",
+   "detalle": "estado de los datos 2c8b00d4049bdc53b93e, release 2c8b00d4049bdc53b93e",
    "degradado": false
   },
   {
@@ -134,7 +134,7 @@
    "flujo": "vecm",
    "control": "el estado corresponde a los datos del release evaluado",
    "ok": true,
-   "detalle": "estado de los datos 764460f5727626c78d41, release 764460f5727626c78d41",
+   "detalle": "estado de los datos 2c8b00d4049bdc53b93e, release 2c8b00d4049bdc53b93e",
    "degradado": false
   },
   {
@@ -328,34 +328,6 @@
   },
   {
    "flujo": "pruebas",
-   "control": "batería navegación (Chromium y WebKit): código 0, sin fallas y completa",
-   "ok": true,
-   "detalle": "código 0, 210 pasaron (mínimo 201), 0 fallaron",
-   "degradado": false
-  },
-  {
-   "flujo": "pruebas",
-   "control": "batería navegación (Chromium y WebKit) · WebKit: código 0, sin fallas y completa",
-   "ok": true,
-   "detalle": "código 0, 81 pasaron (mínimo 80), 0 fallaron",
-   "degradado": false
-  },
-  {
-   "flujo": "pruebas",
-   "control": "batería Rev23 interfaz inline: código 0, sin fallas y completa",
-   "ok": true,
-   "detalle": "código 0, 20 pasaron (mínimo 20), 0 fallaron",
-   "degradado": false
-  },
-  {
-   "flujo": "pruebas",
-   "control": "batería Rev24 interfaz dirigida: código 0, sin fallas y completa",
-   "ok": true,
-   "detalle": "código 0, 28 pasaron (mínimo 28), 0 fallaron",
-   "degradado": false
-  },
-  {
-   "flujo": "pruebas",
    "control": "los totales coinciden con las baterías",
    "ok": true,
    "detalle": "totales 1602/0, baterías 1602/0",
@@ -364,13 +336,6 @@
   {
    "flujo": "pruebas",
    "control": "las pruebas corresponden al código evaluado (si cambió, hay que repetirlas)",
-   "ok": true,
-   "detalle": "",
-   "degradado": false
-  },
-  {
-   "flujo": "pruebas",
-   "control": "incluyen la navegación en el navegador",
    "ok": true,
    "detalle": "",
    "degradado": false
