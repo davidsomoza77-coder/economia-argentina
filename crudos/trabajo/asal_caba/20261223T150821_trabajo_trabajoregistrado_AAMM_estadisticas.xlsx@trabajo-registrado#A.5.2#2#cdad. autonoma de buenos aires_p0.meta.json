@@ -1,0 +1,14 @@
+{
+ "serie": "asal_caba",
+ "fuente": "trabajo",
+ "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.2#2#cdad. autonoma de buenos aires",
+ "url": "https://www.argentina.gob.ar/sites/default/files/trabajoregistrado_2609_estadisticas.xlsx",
+ "consulta": "2026-12-23T15:08:21",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 103,
+ "bytes": 5789,
+ "sha256": "510dcfd9a559cc7dc09adff8d3781ba2475e0f9578f2681c3de47d64da222f0c",
+ "archivo": "20261223T150821_trabajo_trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.2#2#cdad. autonoma de buenos aires_p0.json"
+}

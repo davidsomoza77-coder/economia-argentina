@@ -1,0 +1,14 @@
+{
+ "serie": "super_debito",
+ "fuente": "indec",
+ "id": "serie_supermercados.xlsx#Cuadro 4.#7#tarjetas de debito",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/serie_supermercados.xlsx",
+ "consulta": "2026-12-23T15:08:21",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 1790,
+ "bytes": 4271,
+ "sha256": "8eed1353ef70083bc28b9c777af56e67332c3cb37a1e8d775cbc6426544951e9",
+ "archivo": "20261223T150821_indec_serie_supermercados.xlsx#Cuadro 4.#7#tarjetas de debito_p0.json"
+}

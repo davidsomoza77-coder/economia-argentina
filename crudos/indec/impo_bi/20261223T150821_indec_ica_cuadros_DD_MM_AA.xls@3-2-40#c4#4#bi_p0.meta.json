@@ -1,0 +1,14 @@
+{
+ "serie": "impo_bi",
+ "fuente": "indec",
+ "id": "ica_cuadros_DD_MM_AA.xls@3-2-40#c4#4#bi",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/ica_cuadros_18_12_26.xls",
+ "consulta": "2026-12-23T15:08:21",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 1541,
+ "bytes": 901,
+ "sha256": "70f963e5068f0a5100e6191048ebe1f350292444b9dcaac1420c40a1f2d0c861",
+ "archivo": "20261223T150821_indec_ica_cuadros_DD_MM_AA.xls@3-2-40#c4#4#bi_p0.json"
+}

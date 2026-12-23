@@ -1,0 +1,14 @@
+{
+ "serie": "ipc_bien_ana",
+ "fuente": "indec",
+ "id": "serie_ipc_divisiones.csv#B#Pampeana#indice",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/serie_ipc_divisiones.csv",
+ "consulta": "2026-12-23T15:08:21",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 1747,
+ "bytes": 3347,
+ "sha256": "a511c368131c983ce2565d82bc59e7d150b7bfdcfe0db7ec6ceb2748a285d4e7",
+ "archivo": "20261223T150821_indec_serie_ipc_divisiones.csv#B#Pampeana#indice_p0.json"
+}

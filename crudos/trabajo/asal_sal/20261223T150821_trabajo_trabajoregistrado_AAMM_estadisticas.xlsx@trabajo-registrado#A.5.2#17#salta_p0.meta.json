@@ -1,0 +1,14 @@
+{
+ "serie": "asal_sal",
+ "fuente": "trabajo",
+ "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.2#17#salta",
+ "url": "https://www.argentina.gob.ar/sites/default/files/trabajoregistrado_2609_estadisticas.xlsx",
+ "consulta": "2026-12-23T15:08:21",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 103,
+ "bytes": 5575,
+ "sha256": "0ced67e3343b534bb8ccc3f1ba305d31efe965541f865d8821109ac47715f4cb",
+ "archivo": "20261223T150821_trabajo_trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.2#17#salta_p0.json"
+}

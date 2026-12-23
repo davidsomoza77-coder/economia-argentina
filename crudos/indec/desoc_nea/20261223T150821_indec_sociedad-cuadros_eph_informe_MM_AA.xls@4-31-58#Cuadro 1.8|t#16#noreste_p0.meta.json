@@ -1,0 +1,14 @@
+{
+ "serie": "desoc_nea",
+ "fuente": "indec",
+ "id": "sociedad/cuadros_eph_informe_MM_AA.xls@4-31-58#Cuadro 1.8|t#16#noreste",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/sociedad/cuadros_eph_informe_12_26.xls",
+ "consulta": "2026-12-23T15:08:21",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 1907,
+ "bytes": 1091,
+ "sha256": "0a1de45d874fe9f14bf383c0b8ae414569610157d8ccb7b7aed3e4be0968c7e9",
+ "archivo": "20261223T150821_indec_sociedad-cuadros_eph_informe_MM_AA.xls@4-31-58#Cuadro 1.8|t#16#noreste_p0.json"
+}

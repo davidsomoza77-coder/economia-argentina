@@ -1,0 +1,14 @@
+{
+ "serie": "cuasi_int",
+ "fuente": "datosgob",
+ "id": "331.1_PASES_REDETES__16",
+ "url": "https://apis.datos.gob.ar/series/api/series/?ids=331.1_PASES_REDETES__16&start_date=2016-01-01&limit=1000&start=0&format=json&metadata=simple",
+ "consulta": "2026-12-23T15:08:21",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 791,
+ "bytes": 5270,
+ "sha256": "105ad57b1d7765ba2d5663c6b15dd580757ebe4dc982c4ec7d7f38622786e175",
+ "archivo": "20261223T150821_datosgob_331.1_PASES_REDETES__16_p0.json"
+}

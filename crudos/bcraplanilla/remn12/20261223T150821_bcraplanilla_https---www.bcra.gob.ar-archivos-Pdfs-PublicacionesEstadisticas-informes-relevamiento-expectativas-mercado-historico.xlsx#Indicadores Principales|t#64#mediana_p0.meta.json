@@ -1,0 +1,14 @@
+{
+ "serie": "remn12",
+ "fuente": "bcraplanilla",
+ "id": "https://www.bcra.gob.ar/archivos/Pdfs/PublicacionesEstadisticas/informes/relevamiento-expectativas-mercado-historico.xlsx#Indicadores Principales|t#64#mediana",
+ "url": "https://www.bcra.gob.ar/archivos/Pdfs/PublicacionesEstadisticas/informes/relevamiento-expectativas-mercado-historico.xlsx",
+ "consulta": "2026-12-23T15:08:21",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 47,
+ "bytes": 3244,
+ "sha256": "bfcece7f207f4037207078cb14c51132a9bb6a604cbdeff189ea56e6fbdc757b",
+ "archivo": "20261223T150821_bcraplanilla_https---www.bcra.gob.ar-archivos-Pdfs-PublicacionesEstadisticas-informes-relevamiento-expectativas-mercado-historico.xlsx#Indicadores Principales|t#64#mediana_p0.json"
+}

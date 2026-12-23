@@ -1,0 +1,14 @@
+{
+ "serie": "super_prov_tierra_del_fuego",
+ "fuente": "indec",
+ "id": "serie_supermercados.xlsx#Cuadro 6.#193#tierra del fuego",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/serie_supermercados.xlsx",
+ "consulta": "2026-12-23T15:08:21",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 1790,
+ "bytes": 3971,
+ "sha256": "0ab8bbc456d5e808980ee35844a0bf6118e460350605957fc905b22cca82c4c4",
+ "archivo": "20261223T150821_indec_serie_supermercados.xlsx#Cuadro 6.#193#tierra del fuego_p0.json"
+}
