@@ -1,12 +1,12 @@
 {
  "tipo": "atestacion-tecnica-v1",
- "generado": "2026-12-23T15:29:04",
- "paquete_id": "b8c7254e87befa6bdad5",
- "sha256_manifiesto": "ecce66582c29058bb37f44c5c47f2786f42406c6ab36fc58b79458ffb2c163eb",
+ "generado": "2026-12-23T15:51:46",
+ "paquete_id": "3a3e6104a81bb3a77ec3",
+ "sha256_manifiesto": "1b3dc5447546d641d1b27dbf66d9d8420d03c9e47248c7e6fda7c6163ac33def",
  "release_datos": "20261223T130749",
  "id_datos": "403f887970d26c30c321",
- "sha256_inventario": "38b178c4e80460936cd941312a7040f4bc2d11c8846216da43798295458315fb",
- "alcance": "datos y modelos",
+ "sha256_inventario": "2134d216a2898f97f20b5a2f70fefacf3de5b91ab6f39f370f1a8119d1134ea4",
+ "alcance": "completo",
  "estado": "aprobado con degradaciones",
  "aprobado": true,
  "flujos": {
@@ -340,6 +340,34 @@
   },
   {
    "flujo": "pruebas",
+   "control": "batería navegación (Chromium y WebKit): código 0, sin fallas y completa",
+   "ok": true,
+   "detalle": "código 0, 210 pasaron (mínimo 201), 0 fallaron",
+   "degradado": false
+  },
+  {
+   "flujo": "pruebas",
+   "control": "batería navegación (Chromium y WebKit) · WebKit: código 0, sin fallas y completa",
+   "ok": true,
+   "detalle": "código 0, 81 pasaron (mínimo 80), 0 fallaron",
+   "degradado": false
+  },
+  {
+   "flujo": "pruebas",
+   "control": "batería Rev23 interfaz inline: código 0, sin fallas y completa",
+   "ok": true,
+   "detalle": "código 0, 20 pasaron (mínimo 20), 0 fallaron",
+   "degradado": false
+  },
+  {
+   "flujo": "pruebas",
+   "control": "batería Rev24 interfaz dirigida: código 0, sin fallas y completa",
+   "ok": true,
+   "detalle": "código 0, 28 pasaron (mínimo 28), 0 fallaron",
+   "degradado": false
+  },
+  {
+   "flujo": "pruebas",
    "control": "los totales coinciden con las baterías",
    "ok": true,
    "detalle": "totales 1602/0, baterías 1602/0",
@@ -351,14 +379,21 @@
    "ok": true,
    "detalle": "",
    "degradado": false
+  },
+  {
+   "flujo": "pruebas",
+   "control": "incluyen la navegación en el navegador",
+   "ok": true,
+   "detalle": "",
+   "degradado": false
   }
  ],
  "huellas_software": {
   "codigo": "4cac18e0101067ab",
   "configuracion": "d9e3c3c3544f50da",
-  "catalogo": "03ccc3eee8eae58d",
+  "catalogo": "6bf0723ec4a7860c",
   "motor": "a6fd0136b346bd12",
-  "interfaz": "c57dc113822fef2d"
+  "interfaz": "0b8cf410dd3a8c6d"
  },
  "historial": {
   "dias_observados": 5,

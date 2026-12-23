@@ -19,7 +19,7 @@ stream
 0.75 0.84 0.95 rg BT /F2 10 Tf 46 789.89 Td (ECONOM\315A Argentina) Tj ET
 1 1 1 rg BT /F2 22 Tf 46 755.89 Td (EPH Rev21) Tj ET
 0.86 0.9 0.96 rg BT /F1 9.5 Tf 46 695.89 Td (Per\355odo enero de 2025 a junio de 2026 \267 datos al 2026-12-23 13:07) Tj ET
-0.75 0.84 0.95 rg BT /F1 8 Tf 46 682.89 Td (Release 20261223T130749 \267 identidad de los datos 870c1ac50389695dac3b \267 generado 2026-12-23 14:42) Tj ET
+0.75 0.84 0.95 rg BT /F1 8 Tf 46 682.89 Td (Release 20261223T130749 \267 identidad de los datos 403f887970d26c30c321 \267 generado 2026-12-23 15:42) Tj ET
 0.95 0.96 0.98 rg 46 573.89 119.82 78 re f
 0.09 0.31 0.55 rg 46 648.89 119.82 3 re f
 0.2 0.22 0.28 rg BT /F2 7.5 Tf 52 636.89 Td (Gini del ingreso per c\341pita) Tj ET
@@ -57,7 +57,7 @@ stream
 0.07 0.24 0.43 rg 46 315.99 4 20 re f
 0.07 0.24 0.43 rg BT /F2 16 Tf 58 319.99 Td (2. Resultados econom\351tricos) Tj ET
 0.07 0.24 0.43 rg BT /F2 10.5 Tf 46 293.99 Td (Logit auditado \267 EPH) Tj ET
-0.42 0.42 0.45 rg BT /F3 7.5 Tf 46 279.99 Td (Del registro de an\341lisis \(\253Logit auditado\273, 956af4d4-479e-45f5-91e5-6af151aeb2c1\): asociaci\363n microeconom\351trica exploratoria \(logit\); no autenticado:) Tj ET
+0.42 0.42 0.45 rg BT /F3 7.5 Tf 46 279.99 Td (Del registro de an\341lisis \(\253Logit auditado\273, c2ce6d3c-2f9f-43b2-a521-308d9c183db0\): asociaci\363n microeconom\351trica exploratoria \(logit\); no autenticado:) Tj ET
 0.42 0.42 0.45 rg BT /F3 7.5 Tf 46 269.09 Td (la huella prueba que el contenido no cambi\363, no qui\351n lo calcul\363.) Tj ET
 0.1 0.1 0.12 rg BT /F1 8.8 Tf 46 258.19 Td (Muestra 2026T2 \(20668 observaciones\); errores Exploratorios; dise\361o complejo no reconstruido; Pseudo-R\262 \(McFadden\) 0,051.) Tj ET
 0.91 0.93 0.97 rg 46 241.99 503.28 14 re f
@@ -88,9 +88,9 @@ stream
 0.42 0.42 0.45 rg BT /F1 7.5 Tf 46 180.49 Td (M\351todo logit; ponderador pondera; Cortes transversales; no identifica causalidad. Los errores no reconstruyen el dise\361o complejo de la EPH.) Tj ET
 0.42 0.42 0.45 rg BT /F1 7.5 Tf 46 169.59 Td (Coeficientes en \355ndice latente; no son cambios directos de probabilidad. HC1 exploratorio si est\341 disponible; no se ofrece agrupamiento para este) Tj ET
 0.42 0.42 0.45 rg BT /F1 7.5 Tf 46 158.69 Td (m\351todo. La exactitud usa umbral 0,5 y la misma muestra. A\361os de educaci\363n aproximados por nivel educativo, no a\361os efectivamente cursados.) Tj ET
-0.42 0.42 0.45 rg BT /F1 7.5 Tf 46 147.79 Td (Huella del resultado 6b42ec95ecce1faa4dc804d0fcc5586f.) Tj ET
+0.42 0.42 0.45 rg BT /F1 7.5 Tf 46 147.79 Td (Huella del resultado ac34f7fa1dfb8728cecaf10b51ebc906.) Tj ET
 0.85 0.85 0.88 RG 0.4 w 46 38 m 549.28 38 l S
-0.42 0.42 0.45 rg BT /F1 7 Tf 46 26 Td (Per\355odo ene 2025 a jun 2026 \267 identidad de los datos 870c1ac50389695dac3b \267 ecoarg-informe-v2) Tj ET
+0.42 0.42 0.45 rg BT /F1 7 Tf 46 26 Td (Per\355odo ene 2025 a jun 2026 \267 identidad de los datos 403f887970d26c30c321 \267 ecoarg-informe-v2) Tj ET
 0.42 0.42 0.45 rg BT /F1 7 Tf 509.58 26 Td (P\341g. 1 de 2) Tj ET
 endstream
 endobj
@@ -107,7 +107,7 @@ stream
 0.07 0.24 0.43 rg 46 775.89 4 20 re f
 0.07 0.24 0.43 rg BT /F2 16 Tf 58 779.89 Td (3. Metodolog\355a, fuentes y linaje) Tj ET
 0.07 0.24 0.43 rg 48 756.23 2.6 2.6 re f
-0.1 0.1 0.12 rg BT /F1 7.8 Tf 56 753.89 Td (Fecha de corte de los datos: 2026-12-23 13:07:49; release 20261223T130749; identidad de los datos 870c1ac50389695dac3b. La fecha de) Tj ET
+0.1 0.1 0.12 rg BT /F1 7.8 Tf 56 753.89 Td (Fecha de corte de los datos: 2026-12-23 13:07:49; release 20261223T130749; identidad de los datos 403f887970d26c30c321. La fecha de) Tj ET
 0.1 0.1 0.12 rg BT /F1 7.8 Tf 56 742.89 Td (generaci\363n del informe es otra: .) Tj ET
 0.07 0.24 0.43 rg 48 734.23 2.6 2.6 re f
 0.1 0.1 0.12 rg BT /F1 7.8 Tf 56 731.89 Td (Per\355odo del informe: ene 2025 a jun 2026. Cada indicador informa su \372ltimo dato dentro de ese per\355odo; las comparaciones pueden usar) Tj ET
@@ -170,7 +170,7 @@ stream
 0.42 0.42 0.45 rg BT /F3 7.3 Tf 46 281.79 Td (Especificaci\363n del informe \(ecoarg-informe-v2, motor 2.0.0, plantilla ecoarg-plantilla-2\): 1 secciones, per\355odo 2025-01 a 2026-06. El Excel trae la) Tj ET
 0.42 0.42 0.45 rg BT /F3 7.3 Tf 46 271.09 Td (especificaci\363n completa.) Tj ET
 0.85 0.85 0.88 RG 0.4 w 46 38 m 549.28 38 l S
-0.42 0.42 0.45 rg BT /F1 7 Tf 46 26 Td (Per\355odo ene 2025 a jun 2026 \267 identidad de los datos 870c1ac50389695dac3b \267 ecoarg-informe-v2) Tj ET
+0.42 0.42 0.45 rg BT /F1 7 Tf 46 26 Td (Per\355odo ene 2025 a jun 2026 \267 identidad de los datos 403f887970d26c30c321 \267 ecoarg-informe-v2) Tj ET
 0.42 0.42 0.45 rg BT /F1 7 Tf 509.58 26 Td (P\341g. 2 de 2) Tj ET
 endstream
 endobj
@@ -181,7 +181,7 @@ endobj
 << /Type /Catalog /Pages 4 0 R >>
 endobj
 10 0 obj
-<< /Title (EPH Rev21) /Producer (ECONOM\315A Argentina, motor de informes 2.0.0) /Subject (Release 20261223T130749 \267 datos 870c1ac50389695dac3b) /CreationDate (D:20261223144225) >>
+<< /Title (EPH Rev21) /Producer (ECONOM\315A Argentina, motor de informes 2.0.0) /Subject (Release 20261223T130749 \267 datos 403f887970d26c30c321) /CreationDate (D:20261223154212) >>
 endobj
 xref
 0 11
