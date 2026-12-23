@@ -43,6 +43,18 @@ sys.path.insert(0, str(RAIZ / "herramientas"))
 import eph_nuevo as EN  # noqa: E402
 T("actualización: busca el trimestre siguiente con los nombres que usa el INDEC", EN.siguiente("2026T2") == "2026T3" and EN.siguiente("2026T4") == "2027T1"
   and "EPH_usu_3_Trim_2026_txt.zip" in EN.candidatos("2026T3") and "EPH_usu_1er_Trim_2027_txt.zip" in EN.candidatos("2027T1"))
+# v33: el INDEC responde con una página HTML cuando la base todavía no existe; eso es «no publicado», no una falla
+import tempfile, io as _io, contextlib as _cl  # noqa: E402
+with tempfile.TemporaryDirectory() as _d:
+    _m = Path(_d) / "m.json"; _m.write_text(json.dumps({"archivos": {"2026T2": {}}}), encoding="utf8")
+    _orig = EN.bajar; EN.bajar = lambda url: b"<!DOCTYPE html><html><body>No encontrado</body></html>"
+    _argv = sys.argv; sys.argv = ["eph_nuevo.py", "--manifiesto", str(_m)]; _out = _io.StringIO()
+    try:
+        with _cl.redirect_stdout(_out): _rc = EN.main()
+    finally:
+        EN.bajar = _orig; sys.argv = _argv
+    T("actualización: la página HTML del INDEC para una base aún no publicada se informa como pendiente, sin error",
+      _rc == 0 and "todavía no publicado" in _out.getvalue() and "2026T3" not in json.loads(_m.read_text())["archivos"], _out.getvalue())
 
 # 2. estructura
 B = js(RAIZ / "eph_indicadores.js", "ECO_EPH_IND")

@@ -24,6 +24,8 @@ $("asBtn").addEventListener("click", () => asAbrir($("asDrawer").hidden));
 $("asCerrar").addEventListener("click", () => asAbrir(false));
 document.addEventListener("keydown", e => { if (e.key === "Escape") { if (!$("asDrawer").hidden) asAbrir(false); $("gqRes").hidden = true; } });
 A.abrirAsistente = asAbrir;
+// v33: en pantallas angostas el panel tapa todo; al cambiar de sección se cierra para que se vea lo que se eligió
+window.addEventListener("hashchange", () => { if (!$("asDrawer").hidden && window.matchMedia("(max-width: 900px)").matches) asAbrir(false); });
 
 /* ---------- buscador global ---------- */
 const VISTAS = [];
@@ -154,7 +156,7 @@ $("ayudaCont").innerHTML = `
 const fechaHora = t => t ? String(t).slice(0, 16).replace("T", " ").replace(/^(\d{4})-(\d{2})-(\d{2})/, "$3/$2/$1") : "No disponible";
 const sello = (t, cls) => `<span class="sello ${cls}">${esc(t)}</span>`;
 const cortesEPH=window.EPH_SERIES?.q||[],ampliadas=window.ECO_ESTADO?.eph?.bases||[];
-const coberturaEPH=cortesEPH.length?cortesEPH.length+" trimestres de "+cortesEPH[0]+" a "+cortesEPH.at(-1)+(ampliadas.length?" · "+ampliadas.length+" bases recientes ampliadas.":"."):"Cobertura sin verificar.";
+const coberturaEPH=cortesEPH.length?cortesEPH.length+" trimestres, de "+E.periodo(cortesEPH[0])+" a "+E.periodo(cortesEPH.at(-1))+(ampliadas.length?" · "+ampliadas.length+" bases recientes ampliadas.":"."):"Cobertura sin verificar.";
 if($("coberturaEphBeta"))$("coberturaEphBeta").textContent=coberturaEPH;
 function pintarEstado() {
   const EST = window.ECO_ESTADO || null, M = window.ECO_MANIF || {}, EM = (MK.estadoMercado || {}).partes || {}, EPHQ = (EST && EST.eph && EST.eph.bases) || [];
@@ -179,8 +181,8 @@ function pintarEstado() {
     ${parte("Dólar · foto de respaldo", "dolar_hoy", "DolarApi")}
     <tr><td>Mercado · curva CER</td><td>relevamiento manual</td><td>${sello("Carga manual", "supuesto")}</td><td>${esc(f(MK.fechaManual || MK.fechaBonos))}</td><td style="text-align:left">No se actualiza automáticamente.</td></tr>
     <tr><td>Econometría</td><td>motores de la plataforma</td><td>${motor}</td><td>${esc(META.release || "")}</td><td style="text-align:left">${mods}. Las estimaciones propias en Python requieren el servicio local.</td></tr>
-    ${EST && EST.vigencia ? (V => `<tr id="estadoVigenciaIntegrada"><td>Vigencia de las series</td><td>Catálogo integrado</td><td>${(V.total || 0).toLocaleString("es-AR")} series</td><td>${esc(V.fecha || "")}</td><td style="text-align:left">${((V.estados || {}).confirmada || 0).toLocaleString("es-AR")} al día con la fuente consultada · ${(V.ampliables || 0).toLocaleString("es-AR")} con ampliación opcional · ${((V.estados || {}).revision || 0).toLocaleString("es-AR")} en revisión. <a id="irVigencia" href="#ayuda">Ver fechas y fuentes por serie</a></td></tr>`)(EST.vigencia) : ""}
-    <tr><td>Microdatos EPH</td><td>INDEC</td><td>${sello("Publicado", "ok")}</td><td>${esc(EPHQ.length ? EPHQ[EPHQ.length - 1] : "2T2026")}</td><td style="text-align:left">${EPHQ.length ? "Bases individuales " + esc(EPHQ[0]) + " a " + esc(EPHQ[EPHQ.length - 1]) + " (" + EPHQ.length + " trimestres); " : ""}31 aglomerados urbanos, que no equivalen a la población nacional.</td></tr>
+    ${EST && EST.vigencia ? (V => `<tr id="estadoVigenciaIntegrada"><td>Vigencia de las series</td><td>Catálogo integrado</td><td>${(V.total || 0).toLocaleString("es-AR")} series</td><td>${esc(V.fecha || "")}</td><td style="text-align:left">${(n => [["reciente","con datos recientes"],["confirmada","confirmadas con la fuente"],["historica","históricas (sin datos recientes)"],["terminada","terminadas por diseño"],["revision","en revisión"],["discontinuada","discontinuadas"]].filter(([k]) => n[k]).map(([k, t]) => n[k].toLocaleString("es-AR") + " " + t).join(" · "))(V.estados || {})}. <a id="irVigencia" href="#ayuda">Ver fechas y fuentes por serie</a></td></tr>`)(EST.vigencia) : ""}
+    <tr><td>Microdatos EPH</td><td>INDEC</td><td>${sello("Publicado", "ok")}</td><td>${esc(EPHQ.length ? E.periodo(EPHQ[EPHQ.length - 1]) : "2T2026")}</td><td style="text-align:left">${EPHQ.length ? "Bases individuales " + esc(E.periodo(EPHQ[0])) + " a " + esc(E.periodo(EPHQ[EPHQ.length - 1])) + " (" + EPHQ.length + " trimestres); " : ""}31 aglomerados urbanos, que no equivalen a la población nacional.</td></tr>
     <tr><td>Publicación</td><td>GitHub Pages</td><td>${EST ? sello(EST.publicacion.codigo_despliegue === 0 ? "Último despliegue registrado: exitoso" : EST.publicacion.codigo_despliegue == null ? "Sin evidencia de despliegue" : "Último despliegue con falla", EST.publicacion.codigo_despliegue === 0 ? "ok" : "aviso") : sello("Sin registro en esta copia", "supuesto")}</td><td>${EST ? esc(fechaHora(EST.publicacion.despliegue)) : "–"}</td><td style="text-align:left">${EST ? "Candidato: " + esc(EST.publicacion.candidato || EST.publicacion.paquete || "sin identificar") + "; último paquete desplegado: " + esc(EST.publicacion.paquete_desplegado || "sin evidencia") + "; verificación posterior registrada: " + esc(typeof EST.publicacion.verificacion_posterior === "string" ? EST.publicacion.verificacion_posterior : "no disponible") + "; la integridad del paquete no implica que cada mercado tenga una rueda reciente." : ""}</td></tr>
     <tr><td>Incidentes</td><td>registro de corridas</td><td>${inc ? sello(inc.estado, inc.estado === "fallo" ? "aviso" : "supuesto") : sello(EST ? "Sin incidentes registrados" : "Sin registro", EST ? "ok" : "supuesto")}</td><td>${inc ? esc(fechaHora(inc.fecha)) : "–"}</td><td style="text-align:left">${inc ? esc(Object.entries(inc.causas || {}).map(([k, v]) => k + ": " + v).join("; ")) + ". Se conservó el último resultado válido." : ""}</td></tr>
   </tbody></table></div>

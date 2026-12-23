@@ -365,6 +365,10 @@ function crear(base="series-masivas",fetcher=globalThis.fetch){
     }
     const query=norm(q).trim(),terms=query.split(/\s+/).filter(Boolean);
     const buckets=Array.from({length:13},()=>[]),vieja=new Date().getFullYear()-3;
+    // v33: las series de otros países (IBGE, INE de Chile, BLS…) bajan en la lista salvo que la búsqueda nombre al país o al organismo
+    const EXT=/\b(ibge|brasil|brazil|ine chile|chile|bls|eurostat|uruguay|paraguay|bolivia|m[eé]xico|inegi|dane|colombia|per[uú]|inei)\b/i;
+    const extranjera=x=>EXT.test(String(x.fuente||"")+" "+String(x.catalogo||""))&&!/argentin|indec|bcra/i.test(String(x.fuente||""));
+    const pideExterior=EXT.test(String(query||""));
     const conAPI=opt.origen==="api", usaCierre=opt.cierre||"";
     const auditoria=opt.inventario===true;
     const covered=x=>vigencia?.series[x.origen==="historia"?"original:"+x.clave_original:x.id];
@@ -404,7 +408,7 @@ function crear(base="series-masivas",fetcher=globalThis.fetch){
       const prioridad=inicial&&ficha?.oficial?(x.clave_original==="ipc"?0:1):inicial&&ficha?.api?.extra?.length?2:8;
       // v33: a igual coincidencia, las series con datos de los últimos 3 años van antes que las que terminaron hace décadas.
       const rank=!query?prioridad:x._id===query||x._clave===query?0:x._titulo===query?1:
-        (x._titulo.startsWith(query)?2:5)+(mejor?0:anterior?2:1)+(+String(x.fin||"").slice(0,4)>=vieja?0:4);
+        Math.min(12,(x._titulo.startsWith(query)?2:5)+(mejor?0:anterior?2:1)+(+String(x.fin||"").slice(0,4)>=vieja?0:4)+(extranjera(x)&&!pideExterior?3:0));
       buckets[rank].push(x);
     }
     const filtered=buckets[0].concat(...buckets.slice(1));

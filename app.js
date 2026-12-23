@@ -836,8 +836,10 @@ function siRun() {
   const getS = k => k === "cus" ? cusP() : E.ESCUELAS[k];
   const P = k => Object.assign({}, getS(k), { theta: man ? val("siThv") : state.theta * getS(k).thetaK });
   let sc = [];
-  if (mode === "esc") { const rg = $("siReg").value; const keys = [...$("siEsc").querySelectorAll("input:checked")].map(i => i.value); if ($("siCus").checked) keys.push("cus"); sc = keys.map(k => ({ n: getS(k).n, c: k === "cus" ? 5 : Object.keys(E.ESCUELAS).indexOf(k), s: E.simular(P(k), rg, shock) })); }
-  else { const k = $("siOne").value; sc = Object.entries(E.REGLAS).map(([r, n], j) => ({ n, c: j, s: E.simular(P(k), r, shock) })); }
+  if (mode === "esc") { const rg = $("siReg").value; const keys = [...$("siEsc").querySelectorAll("input:checked")].map(i => i.value); if ($("siCus").checked) keys.push("cus"); sc = keys.map(k => ({ n: getS(k).n, c: k === "cus" ? 5 : Object.keys(E.ESCUELAS).indexOf(k), s: E.simular(P(k), rg, shock), diverge: E.diverge(P(k), rg, shock) })); }
+  else { const k = $("siOne").value; sc = Object.entries(E.REGLAS).map(([r, n], j) => ({ n, c: j, s: E.simular(P(k), r, shock), diverge: E.diverge(P(k), r, shock) })); }
+  // v33: aviso cuando una variante no vuelve al equilibrio (la inflación y el dólar se retroalimentan más rápido de lo que la regla los frena)
+  { const dv = sc.filter(x => x.diverge); $("siEstab").hidden = !dv.length; $("siEstab").textContent = dv.length ? "Sin convergencia: " + dv.map(x => x.n).join(", ") + ". Con estos parámetros la inflación y el tipo de cambio se retroalimentan más rápido de lo que la política los frena, así que la trayectoria se aleja cada vez más del escenario base. Los valores del trimestre 16 no son un nuevo equilibrio: muestran una dinámica explosiva." : ""; }
   if (!sc.length) { $("siTab").tBodies[0].innerHTML = '<tr><td colspan="6">Elegí al menos una variante.</td></tr>'; Object.keys(CH).filter(k => k.startsWith("si")).forEach(k => { CH[k].destroy(); delete CH[k]; }); return; }
   const rem = $("siBase").value === "rem", H = sc[0].s.length - 1, B = rem ? remBase(H, val("siAnc")) : null;
   $("siAncL").hidden = !rem; $("siAnco").textContent = nf(val("siAnc"), 1);
@@ -883,6 +885,9 @@ function route() {
   document.querySelectorAll("#nav a").forEach(a => a.setAttribute("aria-current", a.getAttribute("href") === "#" + h ? "page" : "false"));
   try { MODS[h](); } catch (e) { console.error(e); }
   if (sub) aplicarSubruta(h, sub);
+  // v33: «Coyuntura» (#observatorio sin subpestaña) abre siempre el Panorama; antes mostraba la última pestaña usada
+  // (por ejemplo el Explorador), y la dirección no coincidía con lo que se veía.
+  else if (h === "observatorio") { const b0 = document.querySelector("#obsSub button[data-v]"); if (b0 && b0.getAttribute("aria-pressed") !== "true") b0.click(); }
 }
 // v31: la subpestaña del enlace se aplica recién cuando terminaron de cargar todos los scripts,
 // porque las herramientas de cada subpestaña se registran en archivos posteriores a éste.
@@ -896,7 +901,7 @@ function aplicarSubruta(h, sub) {
     const map={observatorio:"obsSub",econometria:"ecoSub",microdatos:"mdSub",modelos:"modSub",finanzas:"finSub"};const aliases={arima:"ari",mco:"ts",constructor:"micro",catalogo:"ts"};if(h==="econometria"&&sub==="catalogo")setTimeout(()=>window.APP?.ecoModo?.("catalogo"),0);const v=aliases[sub]||sub; const root=document.getElementById(map[h]);const b=root&&[...root.querySelectorAll("button[data-v]")].find(x=>x.dataset.v===v);
     const sec=$(h), nota=sec.querySelector(".ruta-invalida");
     if(b){ if(nota) nota.remove(); if(h==="modelos" && window.APP?.abrirModelo) window.APP.abrirModelo(v,true); else if(b.getAttribute("aria-pressed")!=="true") b.click(); if(h==="econometria"&&$("ecoMenu"))$("ecoMenu").value=v;if(h==="modelos"&&$("modSel"))$("modSel").value=v;}
-    else {let note=nota;if(!note){note=document.createElement("p");note.className="msg warn ruta-invalida";sec.prepend(note);}note.textContent="La herramienta del enlace no está disponible; elegí una de esta sección.";}
+    else {let note=nota;if(!note){note=document.createElement("p");note.className="msg warn ruta-invalida";sec.prepend(note);}note.textContent="La herramienta del enlace no está disponible; elegí una de esta sección.";sec.addEventListener("click",ev=>{if(ev.target.closest("button"))note.remove();},{once:true});}  // v33: el aviso se va al elegir otra herramienta
   } catch (e) { console.error(e); }
 }
 tsPreset(); siShock();

@@ -59,6 +59,10 @@ def main():
         except (URLError, TimeoutError, ValueError) as e:
             print(f"EPH_NUEVO {q}: sin conexión con el INDEC ({str(e)[:80]}); se reintenta en la próxima corrida")
             return 0
+        # El INDEC responde con una página HTML (estado 200) cuando el archivo todavía no existe: publica las bases
+        # de microdatos semanas después del informe del trimestre. Eso no es una falla, se reintenta en la próxima corrida.
+        if not zipfile.is_zipfile(io.BytesIO(raw)) and raw[:512].lstrip().lower().startswith((b"<!doctype", b"<html")):
+            continue
         try:
             if not zipfile.is_zipfile(io.BytesIO(raw)):
                 raise ValueError("no es un zip")

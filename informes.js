@@ -15,7 +15,7 @@
   const fin = v => typeof v === "number" && Number.isFinite(v);
   const mi = s => { const [y, m] = s.split("-").map(Number); return y * 12 + m - 1; };
   const iso = t => Math.floor(t / 12) + "-" + String(t % 12 + 1).padStart(2, "0");
-  const lab = (t, f) => f === "T" ? (Math.floor((t % 12) / 3) + 1) + "T" + Math.floor(t / 12) : MESES[t % 12] + "-" + Math.floor(t / 12);
+  const lab = (t, f) => f === "T" ? (Math.floor((t % 12) / 3) + 1) + "T" + Math.floor(t / 12) : MESES[t % 12] + " " + Math.floor(t / 12);  // v33: «oct 2026», igual que el resto del sitio
   const labLargo = (t, f) => f === "T" ? (Math.floor((t % 12) / 3) + 1) + "° trimestre de " + Math.floor(t / 12) : MESES_L[t % 12] + " de " + Math.floor(t / 12);
   C.periodoInforme = lab;
 

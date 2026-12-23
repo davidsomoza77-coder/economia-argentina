@@ -90,7 +90,7 @@ pintarRegs();
     $("obsAct").hidden = false;
     const ea = last("emaea"), de = last("desoc"), sr = last("salra"), sp = last("sipa_asal_priv");
     $("actTiles").innerHTML = [ea && A.tile("Actividad (EMAE), " + E.lab(ea.t), A.sg(ea.v) + "%", "Variación interanual", true), de && A.tile("Desocupación, " + E.labQ(de.t - 1), nf(de.v) + "%", "Un año antes " + nf(S.desoc.v[de.i - 12]) + "%"),
-      sr && A.tile("Salario real registrado, " + E.lab(sr.t), A.sg(sr.v) + "%", "Variación interanual"), sp && A.tile("Asalariados privados registrados, " + E.lab(sp.t), nf(sp.v, 0) + " mil", "SIPA; " + A.sg((sp.v / S.sipa_asal_priv.v[sp.i - 12] - 1) * 100) + "% en un año")].filter(Boolean).join("");
+      sr && A.tile("Salario real registrado, " + E.lab(sr.t), A.sg(sr.v) + "%", "Variación interanual"), sp && A.tile("Asalariados privados registrados, " + E.lab(sp.t), nf(sp.v, 0) + " mil", "SIPA, total del país, mensual; " + A.sg((sp.v / S.sipa_asal_priv.v[sp.i - 12] - 1) * 100) + "% en un año")].filter(Boolean).join("");
     const k = since("2019-01"), L = k.map(i => E.lab(idx[i]));
     if (S.emae) A.chart("actC1", { type: "bar", data: { labels: L, datasets: [A.ds("EMAE desestacionalizado", k.map(i => S.emae.v[i]), 0, { type: "line", yAxisID: "y", pointRadius: 0 }), A.ds("Variación interanual (%)", k.map(i => S.emaea ? S.emaea.v[i] : null), 1, { yAxisID: "y1" })] }, options: { scales: { y: { title: { display: true, text: "índice" } }, y1: { position: "right", grid: { drawOnChartArea: false }, title: { display: true, text: "%" } } } } });
     const b0 = S.sipa_asal_priv ? S.sipa_asal_priv.v[idx.indexOf(E.mi("2017-01"))] : null;

@@ -430,7 +430,7 @@ def chromium():
         pg.evaluate("location.hash='#empresas'"); pg.wait_for_timeout(500)
         check("UX-34 · Empresas abre en la pantalla de inicio sin simular nada", pg.is_visible("#emInicio") and not pg.is_visible("#emTrabajo") and not pg.query_selector_all("#emRes tbody tr"), "")
         pg.click("#emEj"); pg.click("#emPasos [data-p=esc]"); pg.click("#emCalc"); pg.wait_for_selector("#emRes tbody tr", timeout=20000)
-        check("UX-36 · el resumen muestra EBITDA, margen, caja mínima y su mes, y la financiación necesaria", len(pg.query_selector_all("#emRes tbody tr")) == 3 and "2027-" in pg.inner_text("#emRes tbody") and "demostración" in pg.inner_text("#emInfo").lower(), pg.inner_text("#emRes")[:200])
+        check("UX-36 · el resumen muestra EBITDA, margen, caja mínima y su mes, y la financiación necesaria", len(pg.query_selector_all("#emRes tbody tr")) == 3 and " 2027" in pg.inner_text("#emRes tbody") and "2027-" not in pg.inner_text("#emRes tbody") and "demostración" in pg.inner_text("#emInfo").lower(), pg.inner_text("#emRes")[:200])
         pg.click("#emResT [data-r=rsl]"); cmp_ = pg.inner_text("#emCmp tbody")
         pg.click("#emPasos [data-p=esc]")
         pg.fill("#emEsc [data-i='1'][data-k='tc']", "10"); pg.press("#emEsc [data-i='1'][data-k='tc']", "Tab"); pg.fill("#emEsc [data-i='1'][data-k='inf']", "0"); pg.press("#emEsc [data-i='1'][data-k='inf']", "Tab"); pg.select_option("#emEsc [data-i='1'][data-k='desde']", "2027-01"); pg.wait_for_timeout(200)

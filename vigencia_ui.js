@@ -18,10 +18,11 @@ const cifra=x=>x==null?"sin dato":x.toLocaleString("es-AR",{maximumFractionDigit
 const number=v=>v.toLocaleString("es-AR");
 function periodo(date,f){
  if(!date)return "Sin fecha";
+ // v33: el mismo formato que el resto del sitio («mar 2025», «4T1966», «2024», «15/03/2026»)
+ const P=window.ECO?.periodo;if(P)return P(date,f||"R/P1D");
  const [y,m]=date.split("-");
  if(f==="R/P1Y")return m==="01"?y:date;
- if(f==="R/P3M")return y+"T"+Math.ceil(Number(m)/3);
- if(f==="R/P6M"&&["01","07"].includes(m))return y+"S"+(m==="01"?1:2);
+ if(f==="R/P3M")return Math.ceil(Number(m)/3)+"T"+y;
  return f==="R/P1M"?date.slice(0,7):date;
 }
 function texto(m,c=m.vigencia){

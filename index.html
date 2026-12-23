@@ -222,6 +222,11 @@ main section{display:none;padding:28px 0 56px}main section.on{display:block}
 .ctl label{display:grid;gap:4px;font-size:13px;font-weight:700}
 .ctl label output{font-weight:800;color:var(--skyd)}
 select,input[type=number]{width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+/* v33 · todos los campos con el mismo aspecto: texto, mes, fecha y notas se veían con el estilo del navegador */
+input:not([type]),input[type=text],input[type=month],input[type=date],input[type=email],textarea{width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font:inherit;color:inherit;box-sizing:border-box}
+textarea{min-height:64px;resize:vertical}
+.formrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px 12px;align-items:end;margin-bottom:10px}.formrow>label{display:grid;gap:4px;font-size:13px;font-weight:650;min-width:0}
+#emEd select{min-width:96px}#emEd input[type=text],#emEd input:not([type]){min-height:36px}
 input[type=range]{width:100%;accent-color:var(--skyd);min-height:28px}
 .chk{display:flex;flex-wrap:wrap;gap:6px}.chk label{display:flex;align-items:center;gap:6px;font-weight:600;font-size:13px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:6px 10px;min-height:36px;cursor:pointer}
 .chk input{accent-color:var(--skyd);width:16px;height:16px}
@@ -281,7 +286,7 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
       <div class="card"><h3>PIB anual en dólares y por habitante</h3><p class="note">Últimos 4 trimestres, al tipo de cambio mayorista promedio de cada trimestre.</p><div class="cv"><canvas id="pbiC1"></canvas></div></div>
       <div class="card"><h3>PIB por habitante descontada la inflación y crecimiento</h3><p class="note">Índice 1T2017 = 100 (línea) y variación interanual del PIB real de cada trimestre (barras).</p><div class="cv"><canvas id="pbiC2"></canvas></div></div>
     </div>
-    <div class="scroll"><table class="stack" id="pbiTab"><thead><tr><th>Año</th><th>PIB ($ billones)</th><th>PIB (US$ miles de millones)</th><th>PIB per cápita (US$)</th><th>PIB per cápita ($ miles)</th><th>Crecimiento real (%)</th><th>Población (millones)</th></tr></thead><tbody></tbody></table></div>
+    <div class="scroll"><table class="stack" id="pbiTab"><thead><tr><th>Año</th><th>PIB ($ billones)</th><th>PIB (US$ miles de millones)</th><th>PIB per cápita (US$)</th><th>PIB per cápita ($ miles)</th><th>Crecimiento real anual (%)</th><th>Población (millones)</th></tr></thead><tbody></tbody></table></div>
     <div id="pbiMsg"></div>
   </div>
   </div>
@@ -973,7 +978,7 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
         <div class="card"><h3 id="si4h">Tipo de cambio real</h3><p class="note" style="margin:2px 0 6px" id="si4n">% (suba es depreciación real)</p><div class="cv sm"><canvas id="si4"></canvas></div></div>
       </div>
       <h3 style="margin:22px 0 8px">Resumen del escenario</h3>
-      <div class="scroll"><table class="stack" id="siTab"><thead><tr id="siTabH"></tr></thead><tbody></tbody></table></div>
+      <p class="msg warn" id="siEstab" role="status" hidden></p><div class="scroll"><table class="stack" id="siTab"><thead><tr id="siTabH"></tr></thead><tbody></tbody></table></div>
       <p class="note">Producto acumulado en puntos de PIB anual. Los resultados ilustran lo que implica cada conjunto de supuestos y no son pronósticos.</p>
       <h3 style="margin:24px 0 8px">Modelo y parámetros en uso</h3>
       <div id="siModel"></div>
@@ -1384,7 +1389,7 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
     <div class="prevbar"><p class="small" id="emInfo" style="margin:0"></p><span><button class="btn alt" id="emJson">Descargar JSON</button> <button class="btn alt" id="emVolver">Volver al inicio</button></span></div>
     <div class="tabsr" id="emPasos"><button aria-pressed="true" data-p="pre">1. Presupuesto</button><button aria-pressed="false" data-p="val">2. Validación</button><button aria-pressed="false" data-p="exp">3. Exposición</button><button aria-pressed="false" data-p="esc">4. Escenarios</button><button aria-pressed="false" data-p="res">5. Resultados</button></div>
     <div id="emP-pre"><p class="note" style="margin:0 0 8px">Editá los montos, el tipo de cada cuenta y su exposición. Los cambios se guardan en este navegador; para ver el efecto hay que volver a calcular los escenarios.</p>
-      <div class="row" style="gap:12px;flex-wrap:wrap;margin-bottom:8px"><label>Nombre<input id="emNom" maxlength="80"></label><label>Unidad<input id="emUnid" maxlength="40"></label><label>Caja inicial<input type="number" id="emCaja" step="any"></label><span id="emGuard" class="small mute" role="status" style="align-self:end"></span><label>Números escritos como<select id="emFmt"><option value="es-AR">1.234,56 (coma decimal)</option><option value="punto">1,234.56 (punto decimal)</option></select></label></div>
+      <div class="formrow"><label>Nombre<input id="emNom" maxlength="80"></label><label>Unidad<input id="emUnid" maxlength="40"></label><label>Caja inicial<input type="number" id="emCaja" step="any"></label><label>Números escritos como<select id="emFmt"><option value="es-AR">1.234,56 (coma decimal)</option><option value="punto">1,234.56 (punto decimal)</option></select></label></div><p id="emGuard" class="small mute" role="status" style="margin:0 0 8px"></p>
       <div class="scroll"><table class="stack" id="emEd"><thead></thead><tbody></tbody></table></div>
       <p style="margin:8px 0 0"><button class="btn alt" id="emAdd">Agregar cuenta</button></p></div>
     <div id="emP-val" hidden><div id="emVal"></div></div>
@@ -1539,7 +1544,7 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
         <p class="small" style="margin:10px 0 2px"><b>Paso 2 · Series</b> (elegí una, su transformación y tocá Agregar; hasta 12)</p><div class="exbar"><label class="grow">Serie<select id="ipSerie"></select></label><label>Transformación<select id="ipMed"><option value="niv">Nivel</option><option value="vp">Variación % contra el período anterior</option><option value="vi">Variación % interanual</option><option value="dif">Diferencia contra el período anterior (pp en tasas)</option><option value="difa">Diferencia interanual (pp en tasas)</option><option value="log">Logaritmo</option><option value="b100">Índice, primer período = 100</option></select></label><button class="btn alt" id="ipAdd" style="align-self:end">Agregar</button></div>
         <ul id="ipLista" class="small" style="margin:6px 0;padding-left:18px"></ul>
         <p class="small" style="margin:10px 0 2px"><b>Paso 3 · Período y gráfico</b> (vacío: últimos 3 años)</p><div class="exbar"><label>Desde<input type="month" id="ipDesde"></label><label>Hasta<input type="month" id="ipHasta"></label><label>Frecuencia<select id="ipFq"><option value="">La de cada serie</option><option value="T">Trimestral</option></select></label><label>Gráfico<select id="ipEjes"><option value="paneles">Un panel por unidad</option><option value="dos_ejes">Dos ejes (solo con dos unidades)</option><option value="base100">Base 100 común</option></select></label></div>
-        <label class="small">Notas<textarea id="ipNotas" rows="2" style="width:100%"></textarea></label>
+        <label class="small" style="display:grid;gap:4px;font-weight:650">Notas<textarea id="ipNotas" rows="2"></textarea></label>
         <p class="small" style="margin:10px 0 2px"><b>Paso 4 · Modelos (opcional)</b>: pronósticos publicados y resultados guardados que quieras sumar</p><div id="ipModelos" class="small" style="display:flex;flex-direction:column;gap:2px"></div>
         <label class="chkl small"><input type="checkbox" id="ipPropios">Incluir datos propios importados (CSV): solo por decisión explícita</label>
         <p class="small" style="margin:10px 0 2px"><b>Paso 5 · Descargar o ver</b></p><p style="margin:8px 0;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="ipPdf">Descargar PDF</button><button class="btn alt" id="ipXls">Descargar Excel</button><button class="btn alt" id="ipVer">Ver en pantalla</button><button class="btn alt" id="ipJson">Guardar especificación</button><label class="btn alt" style="cursor:pointer">Cargar especificación<input type="file" id="ipCargar" accept=".json,application/json" hidden></label></p>

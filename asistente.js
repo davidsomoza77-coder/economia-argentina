@@ -239,7 +239,8 @@
       else if (e.herramienta === "guardar_proyecto") L.push("Proyecto «" + s.nombre + "» guardado con " + s.registros + " resultados y " + s.informes + " informes." + c);
     }
     if (res.estado === "error" && !ev.some(e => e.error)) L.push("No se pudo completar: " + res.motivo + ".");
-    return L.join("\n");
+    // v33: las rutas internas de archivos («sociedad/indice_salarios.csv#csv#3#…») no se muestran; quedan en «Evidencias y plan»
+    return L.map(t => String(t).replace(/\s*\((?=[^()]*(?:\.csv|\.xlsx?|\.json)#)[^()]*\)/g, "")).join("\n");
   };
   /* Verificador: cada número de la respuesta tiene que estar en alguna evidencia (como valor o como texto formateado). */
   C.verificarAfirmaciones = function (texto, evidencias) {

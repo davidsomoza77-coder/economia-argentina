@@ -41,6 +41,16 @@ Registro breve de las decisiones que condicionan el trabajo. Las más nuevas, ar
 - **Lo que queda en datos.gob.ar, con motivo.** 168 series del sistema financiero del BCRA (el organismo las publica en otro formato), el comercio exterior por posición arancelaria, UNCTAD (anual, al día con su última edición), Gasto Público Consolidado (anual, última edición 2023) y fuentes chicas como CAMMESA, ANSES y turismo. 4.851 series terminan antes de 2019: son historia y se marcan como tales.
 - **Con esto se cierra el tema datos.** Una familia nueva se suma solo si el organismo publica una planilla equivalente.
 
+- **Pasada de correcciones después de la auditoría de experiencia (22/12/2026).**
+  - Un solo formato de períodos para mostrar (`ECO.periodo`): «mar 2025», «2T2026», «2024», «15/03/2026». Se aplicó en Empresas, Microdatos, Ayuda, el buscador, las fichas y el Asistente, que mostraban «2027-01», «2026T2», «oct-2026» o «2025-03».
+  - EPH: el INDEC publica la base de microdatos semanas después del informe de tasas y, mientras tanto, responde con una página HTML. El actualizador ahora lo informa como «todavía no publicado» en lugar de marcarlo como falla.
+  - Simulador de políticas: aviso automático cuando una variante no converge. Con la calibración actual, la keynesiana y la estructuralista divergen ante una devaluación transitoria; la recalibración queda para decidir con la dirección del proyecto.
+  - Empresas: la demostración abre con los escenarios calculados; la hora del cálculo va en hora de Buenos Aires y formato de 24 horas, sin versión ni código de verificación a la vista.
+  - Campos de texto, mes, fecha y notas con el mismo estilo que el resto; formulario del presupuesto ordenado.
+  - Coyuntura (`#observatorio`) abre siempre el Panorama; el aviso de enlace inválido se va al elegir otra herramienta; el Asistente se cierra al cambiar de sección en pantallas angostas.
+  - Textos aclarados: crecimiento del PIB del trimestre contra el anual, universos de asalariados, provincias donde creció el empleo, comentario regional armado con los datos.
+  - El buscador baja las series de otros países salvo que la búsqueda los nombre.
+
 ## 21–22/12/2026 · versión 32
 
 - **Fuente principal en el organismo.** Una serie se lee del INDEC, Trabajo o el BCRA cuando la planilla reproduce lo publicado (al menos 6 períodos, error máximo 0,5%; 3% en los 3 últimos, que pueden ser provisorios). datos.gob.ar queda de respaldo. El encabezado de la columna se verifica en cada corrida.

@@ -463,7 +463,7 @@ if(host){
   }
   for(const z of series){
    const row=document.createElement("div");row.className="exbar";
-   line(row,z.meta.titulo,z.meta.unidad+" · "+z.meta.n+" períodos de origen · "+z.meta.inicio+" a "+z.meta.fin);
+   line(row,z.meta.titulo,z.meta.unidad+" · "+z.meta.n+" períodos de origen · "+window.ECO.periodo(z.meta.inicio,z.meta.frecuencia)+" a "+window.ECO.periodo(z.meta.fin,z.meta.frecuencia));
    const usar=async rol=>{
     try{elegirModelo(rol,await api.serieUniversal(z.meta.id),vista);}
     catch(e){info.textContent=e.message;}

@@ -16773,7 +16773,7 @@
    }
   },
   "bcra_circulacion_monetaria_2": {
-   "nombre": "Circulación monetaria",
+   "nombre": "Circulación monetaria, serie mensual del BCRA (miles de pesos)",
    "f": "M",
    "fuentes": [
     {

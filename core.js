@@ -12,6 +12,21 @@
   // v33: último mes con dato en todas las series indicadas (para que las ventanas por defecto avancen con los datos)
   C.finDatos = (SR, keys) => { let f = SR.idx[SR.idx.length - 1]; for (const k of keys) { const s = SR.S[k]; if (!s) continue; let i = s.v.length - 1; while (i >= 0 && s.v[i] == null) i--; if (i >= 0) f = Math.min(f, SR.idx[i]); } return f; };
   C.labQ = i => (Math.floor((i % 12) / 3) + 1) + "T" + Math.floor(i / 12);
+  // v33 · formato único de períodos para mostrar: «2026T2» → «2T2026», «2026-03» → «mar 2026», «2026-03-15» → «15/03/2026»;
+  // con frecuencia trimestral, «2026-07» → «3T2026»; con frecuencia anual, «2026-01» → «2026». Lo que no reconoce queda igual.
+  C.periodo = (x, f) => {
+    const s = String(x == null ? "" : x).trim(); let m;
+    if ((m = s.match(/^(\d{4})\s*T\s*([1-4])$/))) return m[2] + "T" + m[1];
+    if ((m = s.match(/^(\d{4})-(\d{2})(?:-(\d{2}))?$/))) {
+      const y = +m[1], mm = +m[2];
+      if (f === "A" || f === "R/P1Y") return String(y);
+      if (f === "S" || f === "R/P6M") return (mm <= 6 ? "1" : "2") + "S" + y;
+      if (f === "T" || f === "R/P3M") return (Math.floor((mm - 1) / 3) + 1) + "T" + y;
+      if (m[3] && (f === "D" || f === "R/P1D")) return m[3] + "/" + m[2] + "/" + y;
+      return MESES[mm - 1] + " " + y;
+    }
+    return s;
+  };
   // v33 · nombre corto del organismo para la columna de fuente («Instituto Nacional de Estadística y Censos (INDEC)» → «INDEC»)
   C.fuenteCorta = f => { const s = String(f || "").trim(); if (!s) return ""; const sig = (s.match(/\(([A-ZÁÉÍÓÚÑ]{2,10})\)/) || [])[1];
     const base = s.replace(/\s*\([^)]*\)/g, "").split(/[,;]|\. /)[0].trim(); return base.length <= 12 || !sig ? base || sig || s : sig; };
@@ -707,6 +722,11 @@
       out.push({ t, y, pi, i, q, de, Y: y + yp, r: i - (1 - P.lam) * pi });
     }
     return out;
+  };
+  // v33 · una trayectoria diverge si, con un horizonte largo, la inflación sigue alejándose del escenario sin shock
+  C.diverge = function (P, regla, shocks) {
+    const s = C.simular(P, regla, shocks, 160), a = Math.abs(s[80].pi), b = Math.abs(s[160].pi);
+    return b > 1 && b > a;
   };
   C.resumen = function (s) {
     const pk = k => s.reduce((a, v) => Math.abs(v[k]) > Math.abs(a) ? v[k] : a, 0);
