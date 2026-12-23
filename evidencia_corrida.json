@@ -1,23 +1,18 @@
 {
  "_doc": "Copia congelada al sellar: la entrada de bitacora_corridas.jsonl de la última corrida del release vigente.",
- "release": "20261223T185505",
+ "release": "20261223T195606",
  "corrida": {
   "tipo": "corrida",
-  "corrida": "20261223T185505",
-  "inicio_utc": "2026-12-23T19:15:56",
-  "duracion_s": 1251.0,
+  "corrida": "20261223T195606",
+  "inicio_utc": "2026-12-23T20:15:31",
+  "duracion_s": 1164.4,
   "codigo_salida": 0,
-  "release_vigente": "20261223T185505",
+  "release_vigente": "20261223T195606",
   "release_publicado": true,
   "series": 545,
   "resultados": {
    "sin cambios": [
     "apor",
-    "ars_por_brl",
-    "ars_por_clp",
-    "ars_por_cny",
-    "ars_por_eur",
-    "ars_por_uyu",
     "asal_caba",
     "asal_cat",
     "asal_cba",
@@ -539,6 +534,16 @@
     "uci_utilizacion_de_la_capacidad_instalada_en_8",
     "uci_utilizacion_de_la_capacidad_instalada_en_9",
     "uscpi",
+    "utdt",
+    "uva",
+    "uvi"
+   ],
+   "publicada": [
+    "ars_por_brl",
+    "ars_por_clp",
+    "ars_por_cny",
+    "ars_por_eur",
+    "ars_por_uyu",
     "usd_por_aud",
     "usd_por_bob",
     "usd_por_brl",
@@ -553,10 +558,7 @@
     "usd_por_mxp",
     "usd_por_pen",
     "usd_por_pyg",
-    "usd_por_uyu",
-    "utdt",
-    "uva",
-    "uvi"
+    "usd_por_uyu"
    ]
   },
   "consultas": 789,
@@ -564,11 +566,11 @@
    "200": 789
   },
   "reintentos": 0,
-  "bytes": 29504112,
+  "bytes": 29506855,
   "latencia_ms": {
-   "mediana": 757,
-   "p95": 3605,
-   "max": 7539
+   "mediana": 734,
+   "p95": 2837,
+   "max": 22429
   },
   "alertas": 1,
   "revisiones": 1,
@@ -576,7 +578,7 @@
    "periodos_coinciden": 63757,
    "bloqueantes": []
   },
-  "verificacion": "release 20261223T185505 · archivos distintos: ninguno",
+  "verificacion": "release 20261223T195606 · archivos distintos: ninguno",
   "fuentes_fallidas": [],
   "estado_por_fuente": {
    "bcraplanilla": {
