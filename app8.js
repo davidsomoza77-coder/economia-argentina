@@ -266,7 +266,7 @@ function pintarSel() {
 }
 let paneles = [];
 function comparar() {
-  const fqSel = $("xpFq").value; pintarSel();
+  const fqSel = $("xpFq").value; pintarSel(); if (A.xpPintarReal) A.xpPintarReal();
   if (!$("xpHist") || $("xpHist").checked) { const pend = [...new Set(sel.concat(sel.some(k => /^real/.test(trDe(k))) ? ["ipc"] : []))].filter(k => (HIST[k] || (S[k] && S[k].previas)) && S[k] && !S[k].hist && !S[k].histError); if (pend.length) Promise.all(pend.map(A.historiaLarga)).then(r => { if (r.some(Boolean)) comparar(); }); }
   const borrar = id => { if (A.CH[id]) { A.CH[id].destroy(); delete A.CH[id]; } };
   const borrarExtra = () => { Object.keys(A.CH).filter(id => /^xpChart\d+$/.test(id)).forEach(borrar); $("xpPaneles").innerHTML = ""; };
@@ -353,7 +353,7 @@ function imagenComparador() {
   const cvs = paneles.map(p => $(p.canvas)).filter(Boolean), esc2 = window.devicePixelRatio || 1, ancho = Math.max(...cvs.map(c => c.width)), pad = 24 * esc2, lin = 18 * esc2;
   const lab = i => z.fq === "T" ? E.labQ(idx[i]) : E.lab(idx[i]), rangoTxt = z.I.length ? lab(z.I[0]) + " a " + lab(z.I[z.I.length - 1]) : "";
   const pie = sel.map((k, j) => { const r = REG.find(x => x.key === k) || {}; return (j + 1) + ". " + S[k].n + " [" + unidadTr(k, z.trs[j]) + "; " + (TRN[z.trs[j]] || z.trs[j]) + "] · " + fuenteDe(r) + (S[k].estado ? " · " + S[k].estado : ""); });
-  const id = E.dataId(), meta = "ECONOMÍA Argentina · " + (z.fq === "T" ? "trimestral" : "mensual") + " · " + rangoTxt + " · datos " + (id.canon || id.id) + (window.ECO_META && window.ECO_META.release ? " · release " + window.ECO_META.release : "");
+  const id = E.dataId(), meta = "Economía Argentina · " + (z.fq === "T" ? "trimestral" : "mensual") + " · " + rangoTxt + " · datos " + (id.canon || id.id) + (window.ECO_META && window.ECO_META.release ? " · release " + window.ECO_META.release : "");
   const alto = pad + lin * 1.5 + cvs.reduce((a, c) => a + c.height + lin * 1.6, 0) + lin * (pie.length + 2) + pad;
   const out = document.createElement("canvas"); out.width = ancho + 2 * pad; out.height = Math.ceil(alto);
   const g = out.getContext("2d"); g.fillStyle = "#ffffff"; g.fillRect(0, 0, out.width, out.height); g.fillStyle = "#111827";
@@ -440,6 +440,15 @@ $("xpSel").addEventListener("click", e => {
 ["xpFq", "xpEsc"].forEach(id => $(id).addEventListener("change", comparar));
 $("xpHist").addEventListener("change", () => { if (!$("xpHist").checked) Object.keys(S).forEach(A.quitarHistoria); comparar(); });
 $("xpTr").addEventListener("change", () => { const v = $("xpTr").value; if (v) sel.forEach(k => { trSel[k] = v; }); comparar(); });
+// v34.4 (Etapa 3): descontar la inflación queda a la vista. Pasa cada serie en pesos a su versión real (nivel → real,
+// variación interanual → interanual real) y la vuelve atrás al destildar; las que no son montos en pesos quedan como están.
+const aptaReal = k => S[k] && E.deflactable(S[k].u, S[k].n).ok;
+const pintarReal = () => { const c = $("xpReal"); if (!c) return; const ap = sel.filter(aptaReal); c.disabled = !ap.length; c.checked = ap.length > 0 && ap.every(k => /^real/.test(trDe(k)));
+  $("xpRealNota").textContent = !sel.length ? "Agregá una serie en pesos para usarlo." : !ap.length ? "Ninguna de las series elegidas es un monto en pesos: las tasas, los índices y los valores en dólares no se deflactan." : ap.length < sel.length ? "Se aplica a " + ap.length + " de " + sel.length + " series; las demás no son montos en pesos." : "Con el IPC del INDEC, en pesos del último mes con dato."; };
+$("xpReal").addEventListener("change", () => { const on = $("xpReal").checked;
+  sel.filter(aptaReal).forEach(k => { const t = trDe(k); trSel[k] = on ? (t === "vi" || t === "realvi" ? "realvi" : "real") : (t === "realvi" ? "vi" : t === "real" ? "niv" : t); });
+  $("xpTr").value = ""; comparar(); });
+A.xpPintarReal = pintarReal;
 $("xpSel").addEventListener("change", e => { const r = e.target.closest(".xr"); if (!r) return; const k = r.dataset.k;
   if (e.target.matches("[data-tr]")) { trSel[k] = e.target.value; $("xpTr").value = ""; } if (e.target.matches("[data-eje]")) ejeSel[k] = e.target.value; comparar(); });
 $("xpTabs").addEventListener("click", e => { const b = e.target.closest("button[data-x]"); if (!b) return; $("xpTabs").querySelectorAll("button").forEach(x => { const on = x === b; x.setAttribute("aria-pressed", String(on)); $("xpV-" + x.dataset.x).hidden = !on; }); if (b.dataset.x === "gra") comparar(); });

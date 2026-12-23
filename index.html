@@ -423,6 +423,7 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
           <div class="prevbar" style="flex-wrap:wrap"><h3 style="margin:0">Análisis</h3>
             <span class="xpacc"><button class="btn alt" id="xpCsv">CSV</button><button class="btn alt" id="xpXls">Excel</button><button class="btn alt" id="xpPng">PNG</button><button class="btn alt" id="xpEco">A Econometría</button><button class="btn alt" id="xpInf">Crear informe</button><button class="btn alt" id="xpGuardar">Guardar análisis</button></span></div>
           <div id="xpSel" class="xpsel"><p class="note" style="margin:0">Agregá hasta 8 series desde la lista o con el buscador global.</p></div>
+          <div class="xpRealFila"><label class="xpRealChk"><input type="checkbox" id="xpReal" disabled> Descontar la inflación</label><span class="small mute" id="xpRealNota">Agregá una serie en pesos para usarlo.</span></div>
           <div class="exbar" style="margin-top:6px">
             <label>Aplicar a todas<select id="xpTr"><option value="">(cada serie con la suya)</option><option value="niv">Nivel</option><option value="vp">Variación % contra el período anterior</option><option value="vi">Variación % interanual</option><option value="real">Real (descontada la inflación, pesos del último período)</option><option value="realvi">Variación % interanual real</option><option value="b100">Índice, primer período común = 100</option><option value="log">Logaritmo</option><option value="dif">Diferencia contra el período anterior</option><option value="pm3">Promedio móvil de 3 meses</option><option value="pm12">Promedio móvil de 12 meses</option><option value="sm12">Suma móvil de 12 meses</option></select></label>
             <label>Frecuencia común<select id="xpFq"><option value="M">Mensual</option><option value="T">Trimestral</option></select></label>
@@ -1676,6 +1677,7 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
 </aside>
 
 <script src="vendor/chart.umd.js"></script>
+<script src="graficos.js"></script>
 <script src="data.js"></script>
 <script src="datos_meta.js"></script>
 <script src="catalogo.js"></script>
@@ -1924,6 +1926,24 @@ body.sinmenu #barra .marca{display:flex}
 .guia .guiaCuerpo p{margin:10px 0;line-height:1.55}
 #obsExp>.tiles,#obsProv>.tiles{margin-bottom:14px}
 #regIntro{max-width:80ch;margin:0 0 14px}
+.gacc{position:absolute;top:4px;right:4px;display:flex;gap:4px;z-index:3;opacity:.6;transition:opacity .15s}
+.gacc:hover,.gacc:focus-within,.cv:hover>.gacc{opacity:1}
+.gacc button{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;padding:0;border-radius:7px;border:1px solid var(--line);background:var(--panel,#fff);color:var(--ink);cursor:pointer}
+.gacc button:hover{border-color:var(--oro,#D4A85A);color:var(--marino,#0F2742)}
+.gacc button:focus-visible{outline:3px solid var(--skyd);outline-offset:1px}
+@media (hover:none){.gacc{opacity:1}}
+.gModal{width:min(1200px,94vw);max-width:94vw;border:0;border-radius:14px;padding:18px 20px;background:var(--panel,#fff);color:var(--ink);box-shadow:0 24px 80px rgba(0,0,0,.35)}
+.gModal::backdrop{background:rgba(9,22,40,.62)}
+.gModal .gmCab{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:8px}
+.gModal h3{margin:0;font-size:20px}
+.gModal .gmAcc{display:flex;gap:8px;flex:none}
+.gModal .gmCv{position:relative;height:min(70vh,640px)}
+.xpRealFila{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:10px 0 2px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.xpRealChk{display:inline-flex;align-items:center;gap:8px;font-weight:700;cursor:pointer}
+.xpRealChk input{width:18px;height:18px;accent-color:var(--oro,#C9962E)}
+.xpRealChk:has(input:disabled){opacity:.55;cursor:default}
+#xpPrimeros .ejemplos{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+#xpPrimeros .ejemplos>b{font-size:13px;color:var(--mute)}
 #regTab td,#regTab th{text-align:right}#regTab td:first-child,#regTab th:first-child{text-align:left}
 </style>
 </body>

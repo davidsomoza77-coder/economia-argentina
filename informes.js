@@ -573,7 +573,24 @@
   }
   const recortar = (s, tam, w, b) => { s = String(s); if (ancho(s, tam, b) <= w) return s; while (s.length > 1 && ancho(s + "…", tam, b) > w) s = s.slice(0, -1); return s + "…"; };
   const COLORES = [[0.09, 0.31, 0.55], [0.85, 0.37, 0.01], [0.17, 0.55, 0.32], [0.55, 0.18, 0.55], [0.45, 0.45, 0.45], [0.8, 0.15, 0.15]];
-  const AZUL = [0.07, 0.24, 0.43], GRIS = [0.42, 0.42, 0.45], NARANJA = [0.62, 0.27, 0.06];
+  const AZUL = [0.059, 0.153, 0.259], ORO = [0.831, 0.659, 0.353], GRIS = [0.42, 0.42, 0.45], NARANJA = [0.62, 0.27, 0.06];  // v34.4: marino y oro de la marca
+  /* v34.4 (Etapa 3): identidad de Economía Argentina en los PDF. El sol de la marca se dibuja con trazos (círculo y 16 rayos
+     alternados) y el sello de agua va con transparencia (estados gráficos /GSm para la página y /GSg para los gráficos). */
+  const f2 = n => (Math.round(n * 100) / 100).toString();
+  const solOps = (cx, cy, r, col) => {
+    const rr = r * 0.55, k = 0.5523 * rr, P = (a, b) => f2(a) + " " + f2(b);
+    let o = col.map(f2).join(" ") + " rg " + P(cx + rr, cy) + " m " + P(cx + rr, cy + k) + " " + P(cx + k, cy + rr) + " " + P(cx, cy + rr) + " c " + P(cx - k, cy + rr) + " " + P(cx - rr, cy + k) + " " + P(cx - rr, cy) + " c "
+      + P(cx - rr, cy - k) + " " + P(cx - k, cy - rr) + " " + P(cx, cy - rr) + " c " + P(cx + k, cy - rr) + " " + P(cx + rr, cy - k) + " " + P(cx + rr, cy) + " c f";
+    for (let j = 0; j < 16; j++) { const t = Math.PI / 2 - j * Math.PI / 8, L = j % 2 ? r : r * 1.25, w = 0.13;
+      o += " " + P(cx + r * 0.72 * Math.cos(t - w), cy + r * 0.72 * Math.sin(t - w)) + " m " + P(cx + L * Math.cos(t), cy + L * Math.sin(t)) + " l " + P(cx + r * 0.72 * Math.cos(t + w), cy + r * 0.72 * Math.sin(t + w)) + " l h f"; }
+    return o;
+  };
+  const MARCA = "Economía Argentina", AUTORIA = "Economía Argentina · Powered by David M. Somoza";
+  // sello de página: sol grande y el nombre en diagonal, muy tenues, por encima del contenido
+  const selloPagina = (W, H) => "q /GSm gs " + solOps(W / 2, H / 2 + 60, 70, AZUL) + " BT /F2 46 Tf " + AZUL.map(f2).join(" ") + " rg 0.866 0.5 -0.5 0.866 " + f2(W / 2 - 0.866 * ancho(MARCA, 46, true) / 2 + 30) + " " + f2(H / 2 - 150) + " Tm " + pdfStr(MARCA) + " Tj ET Q";
+  // sello de cada gráfico, abajo a la derecha del área de dibujo, como en la plataforma
+  const selloGrafico = (x1, y0) => { const t = 6.5, w = ancho(MARCA, t, true); return "q /GSg gs " + solOps(x1 - w - 12, y0 + 7, 4.2, AZUL) + " BT /F2 " + t + " Tf " + AZUL.map(f2).join(" ") + " rg " + f2(x1 - w - 4) + " " + f2(y0 + 5) + " Td " + pdfStr(MARCA) + " Tj ET Q"; };
+  const RECURSOS_SELLO = "/ExtGState << /GSm << /Type /ExtGState /ca 0.05 /CA 0.05 >> /GSg << /Type /ExtGState /ca 0.22 /CA 0.22 >> >>";
   const signo = (d, u) => (d > 0 ? "+" : d < 0 ? "-" : "") + nfmt(Math.abs(d), esPct(u) ? (Math.abs(d) < 10 ? 2 : 1) : decimales(u, d));
 
   /* PDF con plantilla editorial (revisión 12, punto 126): encabezado con fecha de corte y release en todas las páginas, portada
@@ -589,8 +606,9 @@
     const caja = (x, yy, w, h, col) => ops.push(col.map(f).join(" ") + " rg " + f(x) + " " + f(yy) + " " + f(w) + " " + f(h) + " re f");
     const corte = mod.corte ? mod.corte.replace("T", " ").slice(0, 16) : "sin dato";
     const encabezado = () => {
-      caja(0, H - 6, W, 6, AZUL);
-      texto(MX, H - 30, recortar("ECONOMÍA Argentina · " + mod.titulo, 8, AN - 210, true), 8, true, AZUL);
+      caja(0, H - 6, W, 6, AZUL); caja(0, H - 7.5, W, 1.5, ORO);
+      ops.push(solOps(MX + 5, H - 27.3, 5, ORO));
+      texto(MX + 15, H - 30, recortar(MARCA + " · " + mod.titulo, 8, AN - 225, true), 8, true, AZUL);
       const d = "Datos al " + corte + " · release " + (mod.release || "–"); texto(W - MX - ancho(d, 8), H - 30, d, 8, false, GRIS);
       linea(MX, H - 38, W - MX, H - 38, [0.82, 0.84, 0.88], 0.6);
     };
@@ -598,6 +616,8 @@
       linea(MX, 38, W - MX, 38, [0.85, 0.85, 0.88], 0.4);
       texto(MX, 26, "Período " + lab(mi(mod.periodo.desde), "M") + " a " + lab(mi(mod.periodo.hasta), "M") + " · identidad de los datos " + (mod.id_datos || "–") + " · " + mod.version, 7, false, GRIS);
       const p = "Pág. " + nPag + " de @@N@@"; texto(W - MX - ancho(p.replace("@@N@@", "99"), 7), 26, p, 7, false, GRIS);
+      texto(MX, 15, AUTORIA, 6.5, false, GRIS);
+      ops.push(selloPagina(W, H));
     };
     const nueva = () => { if (ops) { pie(); paginas.push(ops.join("\n")); } ops = []; nPag++; if (nPag > 1) encabezado(); y = nPag > 1 ? TOPE : H - 40; };
     const queda = () => y - PISO;
@@ -609,8 +629,9 @@
 
     /* ---------- portada funcional ---------- */
     nueva();
-    caja(0, H - 168, W, 168, AZUL);
-    texto(MX, H - 52, "ECONOMÍA Argentina", 10, true, [0.75, 0.84, 0.95]);
+    caja(0, H - 168, W, 168, AZUL); caja(0, H - 170.5, W, 2.5, ORO);
+    ops.push(solOps(MX + 8, H - 48.5, 8, ORO));
+    texto(MX + 22, H - 52, MARCA, 11, true, ORO);
     let yy = H - 86; for (const l of envolver(mod.titulo, 22, AN, true).slice(0, 2)) { texto(MX, yy, l, 22, true, [1, 1, 1]); yy -= 27; }
     texto(MX, H - 146, "Período " + labLargo(mi(mod.periodo.desde), "M") + " a " + labLargo(mi(mod.periodo.hasta), "M") + " · datos al " + corte, 9.5, false, [0.86, 0.9, 0.96]);
     texto(MX, H - 159, "Release " + (mod.release || "–") + " · identidad de los datos " + (mod.id_datos || "–") + " · generado " + mod.generado.replace("T", " ").slice(0, 16), 8, false, [0.75, 0.84, 0.95]);
@@ -699,6 +720,7 @@
           for (const [p, v, est] of s.puntos) if (est) ops.push(NARANJA.map(f).join(" ") + " RG 0.8 w " + f(X(mi(p))) + " " + f(Y(v)) + " m " + f(X(mi(p))) + " " + f(Y(v) + 6) + " l S");
         });
       });
+      ops.push(selloGrafico(x1, y0));
       linea(x0, y0, x1, y0, [0.55, 0.55, 0.58], 0.6);
       const anios = tB - tA > 30 ? 2 : 1;
       for (let t = tA; t <= tB; t++) if ((t % 12 === 0 && Math.floor(t / 12) % anios === 0) || (tB - tA < 18 && t % 3 === 0)) { linea(X(t), y0, X(t), y0 - 3, [0.55, 0.55, 0.58], 0.5); const s2 = t % 12 === 0 ? String(Math.floor(t / 12)) : lab(t, "M"); texto(X(t) - ancho(s2, 6.5) / 2, y0 - 10, s2, 6.5, false, GRIS); }
@@ -808,12 +830,12 @@
     const kids = [];
     for (const c of paginas) {
       const bytes = cp1252Bytes(c), cid = add("<< /Length " + bytes.length + " >>\nstream\n" + c + "\nendstream");
-      kids.push(add("<< /Type /Page /Parent " + pagesId + " 0 R /MediaBox [0 0 " + f(W) + " " + f(H) + "] /Resources << /Font << /F1 " + fonts[0] + " 0 R /F2 " + fonts[1] + " 0 R /F3 " + fonts[2] + " 0 R >> >> /Contents " + cid + " 0 R >>"));
+      kids.push(add("<< /Type /Page /Parent " + pagesId + " 0 R /MediaBox [0 0 " + f(W) + " " + f(H) + "] /Resources << /Font << /F1 " + fonts[0] + " 0 R /F2 " + fonts[1] + " 0 R /F3 " + fonts[2] + " 0 R >> " + RECURSOS_SELLO + " >> /Contents " + cid + " 0 R >>"));
     }
     objs[pagesId - 1] = "<< /Type /Pages /Kids [" + kids.map(k => k + " 0 R").join(" ") + "] /Count " + kids.length + " >>";
     const cat = add("<< /Type /Catalog /Pages " + pagesId + " 0 R >>");
     const fecha = mod.generado.replace(/[-:T]/g, "").slice(0, 14);
-    const info = add("<< /Title " + pdfStr(mod.titulo) + " /Producer " + pdfStr("ECONOMÍA Argentina, motor de informes " + mod.motor_informe) + " /Subject " + pdfStr("Release " + (mod.release || "") + " · datos " + (mod.id_datos || "")) + " /CreationDate (D:" + fecha + ") >>");
+    const info = add("<< /Title " + pdfStr(mod.titulo) + " /Producer " + pdfStr("Economía Argentina, motor de informes " + mod.motor_informe) + " /Subject " + pdfStr("Release " + (mod.release || "") + " · datos " + (mod.id_datos || "")) + " /CreationDate (D:" + fecha + ") >>");
     const partes = [cp1252Bytes("%PDF-1.4\n%âãÏÓ\n")], off = [];
     let pos = partes[0].length;
     objs.forEach((o, i) => { const b = cp1252Bytes((i + 1) + " 0 obj\n" + o + "\nendobj\n"); off.push(pos); partes.push(b); pos += b.length; });
@@ -829,8 +851,8 @@
     const f = n => (Math.round(n * 100) / 100).toString(), fu = b => b ? "F2" : "F1";
     const texto = (x, yy, t, tam, b, col) => ops.push((col ? col.map(f).join(" ") + " rg " : "0.1 0.1 0.12 rg ") + "BT /" + fu(b) + " " + f(tam) + " Tf " + f(x) + " " + f(yy) + " Td " + pdfStr(t) + " Tj ET");
     const linea = (x1, y1, x2, y2) => ops.push("0.8 0.8 0.82 RG 0.5 w " + f(x1) + " " + f(y1) + " m " + f(x2) + " " + f(y2) + " l S");
-    const pie = () => { linea(MX, 38, W - MX, 38); texto(MX, 26, recortar(doc.pie || "ECONOMÍA Argentina", 7, AN - 70), 7, false, GRIS); const pp = "Pág. " + nPag + " de @@N@@"; texto(W - MX - ancho(pp.replace("@@N@@", "99"), 7), 26, pp, 7, false, GRIS); };
-    const nueva = () => { if (ops) { pie(); paginas.push(ops.join("\n")); } ops = []; nPag++; texto(MX, H - 30, recortar("ECONOMÍA Argentina · " + doc.titulo, 8, AN, true), 8, true, AZUL); linea(MX, H - 38, W - MX, H - 38); y = H - 60; };
+    const pie = () => { linea(MX, 38, W - MX, 38); texto(MX, 26, recortar(doc.pie || MARCA, 7, AN - 70), 7, false, GRIS); texto(MX, 15, AUTORIA, 6.5, false, GRIS); ops.push(selloPagina(W, H)); const pp = "Pág. " + nPag + " de @@N@@"; texto(W - MX - ancho(pp.replace("@@N@@", "99"), 7), 26, pp, 7, false, GRIS); };
+    const nueva = () => { if (ops) { pie(); paginas.push(ops.join("\n")); } ops = []; nPag++; ops.push(AZUL.map(f).join(" ") + " rg 0 " + f(H - 6) + " " + f(W) + " 6 re f " + ORO.map(f).join(" ") + " rg 0 " + f(H - 7.5) + " " + f(W) + " 1.5 re f"); ops.push(solOps(MX + 5, H - 27.3, 5, ORO)); texto(MX + 15, H - 30, recortar(MARCA + " · " + doc.titulo, 8, AN - 15, true), 8, true, AZUL); linea(MX, H - 38, W - MX, H - 38); y = H - 60; };
     const lugar = h => { if (y - h < PISO) nueva(); };
     const parrafo = (t, tam, b, sang) => { for (const l of envolver(String(t), tam, AN - (sang || 0), !!b)) { lugar(tam + 4); texto(MX + (sang || 0), y, l, tam, b); y -= tam + 3.4; } };
     nueva(); y = H - 70;
@@ -854,9 +876,9 @@
     const objs = [], add = t => { objs.push(t); return objs.length; };
     const fonts = ["Helvetica", "Helvetica-Bold"].map(nm => add("<< /Type /Font /Subtype /Type1 /BaseFont /" + nm + " /Encoding /WinAnsiEncoding >>"));
     const pagesId = objs.length + 1; objs.push(null); const kids = [];
-    for (const c0 of paginas) { const c = c0.split("@@N@@").join(total), bytes = cp1252Bytes(c), cid = add("<< /Length " + bytes.length + " >>\nstream\n" + c + "\nendstream"); kids.push(add("<< /Type /Page /Parent " + pagesId + " 0 R /MediaBox [0 0 " + f(W) + " " + f(H) + "] /Resources << /Font << /F1 " + fonts[0] + " 0 R /F2 " + fonts[1] + " 0 R >> >> /Contents " + cid + " 0 R >>")); }
+    for (const c0 of paginas) { const c = c0.split("@@N@@").join(total), bytes = cp1252Bytes(c), cid = add("<< /Length " + bytes.length + " >>\nstream\n" + c + "\nendstream"); kids.push(add("<< /Type /Page /Parent " + pagesId + " 0 R /MediaBox [0 0 " + f(W) + " " + f(H) + "] /Resources << /Font << /F1 " + fonts[0] + " 0 R /F2 " + fonts[1] + " 0 R >> " + RECURSOS_SELLO + " >> /Contents " + cid + " 0 R >>")); }
     objs[pagesId - 1] = "<< /Type /Pages /Kids [" + kids.map(k => k + " 0 R").join(" ") + "] /Count " + kids.length + " >>";
-    const cat = add("<< /Type /Catalog /Pages " + pagesId + " 0 R >>"), info = add("<< /Title " + pdfStr(doc.titulo) + " /Producer " + pdfStr("ECONOMÍA Argentina") + " >>");
+    const cat = add("<< /Type /Catalog /Pages " + pagesId + " 0 R >>"), info = add("<< /Title " + pdfStr(doc.titulo) + " /Producer " + pdfStr("Economía Argentina") + " >>");
     const partes = [cp1252Bytes("%PDF-1.4\n%âãÏÓ\n")], off = []; let pos = partes[0].length;
     objs.forEach((o, i) => { const bb = cp1252Bytes((i + 1) + " 0 obj\n" + o + "\nendobj\n"); off.push(pos); partes.push(bb); pos += bb.length; });
     partes.push(cp1252Bytes("xref\n0 " + (objs.length + 1) + "\n0000000000 65535 f \n" + off.map(o => String(o).padStart(10, "0") + " 00000 n \n").join("") + "trailer\n<< /Size " + (objs.length + 1) + " /Root " + cat + " 0 R /Info " + info + " 0 R >>\nstartxref\n" + pos + "\n%%EOF\n"));

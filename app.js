@@ -31,8 +31,9 @@ if (window.Chart && !window.Chart.__ecoMarca) {
     beforeDatasetsDraw(c) {
       const a = c.chartArea; if (!a || a.width < 160 || a.height < 90) return;
       const x = c.ctx, oscuro = matchMedia && matchMedia("(prefers-color-scheme: dark)").matches && document.documentElement.dataset.theme !== "light" || document.documentElement.dataset.theme === "dark";
-      const r = Math.max(7, Math.min(13, a.height / 22)), cx = a.right - r * 1.6 - 118, cy = a.bottom - r * 1.6;
-      x.save(); x.globalAlpha = oscuro ? 0.16 : 0.13; x.fillStyle = oscuro ? "#D4A85A" : "#0F2742";
+      const r = Math.max(7, Math.min(13, a.height / 22)), cy = a.bottom - r * 1.6;
+      x.save(); x.font = "600 " + Math.round(r * 1.15) + "px Faustina, Georgia, serif";  // v34.4: el ancho del texto se mide (antes se cortaba)
+      const cx = a.right - x.measureText("Economía Argentina").width - r * 1.7 - r * 1.25 - 8; x.globalAlpha = oscuro ? 0.16 : 0.13; x.fillStyle = oscuro ? "#D4A85A" : "#0F2742";
       x.beginPath(); x.arc(cx, cy, r * 0.55, 0, 2 * Math.PI); x.fill();
       for (let k = 0; k < 16; k++) { const t = k * Math.PI / 8 - Math.PI / 2, L = k % 2 ? r * 1.0 : r * 1.25, w = 0.13;
         x.beginPath(); x.moveTo(cx + r * 0.72 * Math.cos(t - w), cy + r * 0.72 * Math.sin(t - w)); x.lineTo(cx + L * Math.cos(t), cy + L * Math.sin(t)); x.lineTo(cx + r * 0.72 * Math.cos(t + w), cy + r * 0.72 * Math.sin(t + w)); x.closePath(); x.fill(); }

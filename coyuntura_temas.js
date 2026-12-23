@@ -1,5 +1,5 @@
 // coyuntura_temas.js · v34.3 · Etapa 2 de la revisión general: contenido de las vistas de Coyuntura.
-// PIB y PIB per cápita (sectores y guía de lectura), Inflación y expectativas (categorías, regiones y rubros), Fiscal
+// Actividad económica (PIB, sectores y guía de lectura), Inflación y expectativas (categorías, regiones y rubros), Fiscal
 // (vencimientos, sostenibilidad y déficit cuasifiscal), Monetario y externo (tipo de cambio real, comercio exterior,
 // balanza de pagos y términos del intercambio) y Economía regional (desocupación, inflación y pobreza por región, y
 // ventas en supermercados por provincia descontada la inflación).
@@ -36,10 +36,10 @@ const opt = (yt, extraOpt = {}) => Object.assign({ scales: { x: { ticks: { maxTi
 
 // nombres de las vistas
 const os = $("obsSub"), btn = v => os.querySelector(`button[data-v="${v}"]`);
-if (btn("act")) btn("act").textContent = "PIB y PIB per cápita";
+if (btn("act")) btn("act").textContent = "Actividad económica";
 if (btn("exp")) btn("exp").textContent = "Inflación y expectativas";
 
-/* ---------- PIB y PIB per cápita: sectores ---------- */
+/* ---------- Actividad económica: sectores (últimos 3 meses contra los mismos del año anterior) ---------- */
 const SECT = [["emae_agricultura_ganaderia_caza_y_silvicultur", "Agro"], ["emae_pesca", "Pesca"], ["emae_explotacion_de_minas_y_canteras", "Minería"], ["emae_industria_manufacturera", "Industria"],
   ["emae_electricidad_gas_y_agua", "Electricidad, gas y agua"], ["emae_construccion", "Construcción"], ["emae_comercio_mayorista_y_minorista_y_reparac", "Comercio"], ["emae_hoteles_y_restaurantes", "Hoteles y restaurantes"],
   ["emae_transporte_almacenamiento_y_comunicacion", "Transporte y comunicaciones"], ["emae_intermediacion_financiera", "Intermediación financiera"], ["emae_inmobiliarias_empresariales_y_alquiler", "Inmobiliarias y servicios a empresas"],
@@ -47,10 +47,15 @@ const SECT = [["emae_agricultura_ganaderia_caza_y_silvicultur", "Agro"], ["emae_
 function sectores() {
   const disp = SECT.filter(([k]) => S[k]); if (!disp.length) return;
   const iL = Math.min(...disp.map(([k]) => last(k).i)), t = idx[iL];
-  const filas = disp.map(([k, n]) => ({ k, n, v: ia(k, iL) })).filter(f => f.v != null).sort((a, b) => b.v - a.v);
-  $("actT3").textContent = "Variación interanual por sector, " + lab(t);
+  // v34.4: un solo mes de una rama muy estacional (pesca) aplastaba la escala; se compara el trimestre móvil
+  const N = window.ECO_NUCLEO, ant = (i, anual) => i - (anual ? 12 : 1), ven = (i, m) => i - m + 1 < 0 ? null : Array.from({ length: m }, (_, j) => i - m + 1 + j);
+  const ia3 = (k, i) => N.transformar(N.transformar(S[k].v, "pm3", ant, { ventana: ven }), "vi", ant)[i];
+  const filas = disp.map(([k, n]) => ({ k, n, v: ia3(k, iL) })).filter(f => f.v != null).sort((a, b) => b.v - a.v);
+  $("actT3").textContent = "Variación interanual por sector, " + lab(idx[iL - 2]) + " a " + lab(t);
+  $("actN3").textContent = "EMAE por rama de actividad, serie original. Suma de los últimos 3 meses contra los mismos meses del año anterior, para que un mes atípico (la pesca es muy estacional) no domine la lectura.";
   const ip = last("ipia"), is = last("isaca");
-  const sec = (k, n) => { const v = ia(k, iL); return v == null ? "" : tarjeta(n + ", " + lab(t), vv(v, sg(v, 1) + "%"), "Variación interanual, EMAE por rama (serie original)", { arr: conDato(k, desde("2023-01")).map(i => ia(k, i)), pie: pieTxt("Vigente", lab(t), "mensual · INDEC, EMAE por rama de actividad") }); };
+  const per3 = lab(idx[iL - 2]) + " a " + lab(t);
+  const sec = (k, n) => { const v = ia3(k, iL); return v == null ? "" : tarjeta(n + ", " + per3, vv(v, sg(v, 1) + "%"), "Últimos 3 meses contra los mismos del año anterior, EMAE por rama (serie original)", { arr: conDato(k, desde("2023-01")).map(i => ia3(k, i)), pie: pieTxt("Calculado", per3, "mensual · calculado con el EMAE por rama de actividad (INDEC)") }); };
   $("actSecTiles").innerHTML = [
     ip && tarjeta("Industria manufacturera (IPI), " + lab(ip.t), vv(ip.v, sg(ip.v, 1) + "%"), "Variación interanual del índice de producción industrial", { k: "ipia" }),
     is && tarjeta("Construcción (ISAC), " + lab(is.t), vv(is.v, sg(is.v, 1) + "%"), "Variación interanual del indicador de la actividad de la construcción", { k: "isaca" }),
@@ -116,6 +121,14 @@ function fiscalExtra() {
       { arr: P.capital.slice(0, 10).map((c, k) => c + P.interes[k]), pie: pieTxt("Vigente", "corte al " + fechaDMA(DT.corte), "trimestral · Secretaría de Finanzas (Ministerio de Economía), datos trimestrales de la deuda", `<a class="lnk" href="https://www.argentina.gob.ar/economia/finanzas/datos-trimestrales-de-la-deuda" target="_blank" rel="noopener">Ver planilla oficial</a>`) }));
   }
   $("fmTiles").insertAdjacentHTML("beforeend", extra(T.join("")));
+  // v34.4: la deuda bruta sale de la planilla trimestral de Finanzas (se actualiza sola), con su % del PIB oficial
+  const sa = DT && DT.saldos, viejo = [...$("fmTiles").querySelectorAll(".tile")].find(t => /^Deuda bruta/.test((t.querySelector(".l") || {}).textContent || ""));
+  if (sa && sa.deuda_bruta && sa.deuda_bruta.length) {
+    const n = sa.deuda_bruta.length - 1, v = sa.deuda_bruta[n], a = n >= 4 ? sa.deuda_bruta[n - 4] : null, Sx = DT.sostenibilidad || {}, dp = Sx.deuda_pib ? Sx.deuda_pib[Sx.deuda_pib.length - 1] : null;
+    const html = extra(tarjeta("Deuda bruta de la Administración Central (USD millones), " + fechaDMA(sa.fechas[n]), nf(v, 0), (a != null ? sg(v - a, 0) + " millones en un año. " : "") + (dp != null ? nf(dp, 1) + "% del PIB según la Secretaría de Finanzas (sin la deuda elegible pendiente de reestructuración)" : ""),
+      { arr: sa.deuda_bruta, pie: pieTxt("Vigente", "corte al " + fechaDMA(sa.fechas[n]), "trimestral · Secretaría de Finanzas (Ministerio de Economía), datos trimestrales de la deuda", `<a class="lnk" href="https://www.argentina.gob.ar/economia/finanzas/datos-trimestrales-de-la-deuda" target="_blank" rel="noopener">Ver planilla oficial</a>`) }));
+    if (viejo) viejo.outerHTML = html; else $("fmTiles").insertAdjacentHTML("beforeend", html);
+  }
   enlazar($("fmTiles"));
   // vencimientos por año
   const c6 = $("fmC6").closest(".card"), c7 = $("fmC7").closest(".card"), c8 = $("fmC8").closest(".card");
