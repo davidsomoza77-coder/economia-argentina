@@ -1,0 +1,14 @@
+{
+ "serie": "desoc_patagonia",
+ "fuente": "indec",
+ "id": "sociedad/cuadros_eph_informe_MM_AA.xls@4-31-58#Cuadro 1.8|t#40#patagonia",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/sociedad/cuadros_eph_informe_12_26.xls",
+ "consulta": "2026-12-23T13:07:49",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 1599,
+ "bytes": 1092,
+ "sha256": "597848edfa5acb7eaa6fe523cab592051a46f56b5f89c72d35ec33c129656716",
+ "archivo": "20261223T130749_indec_sociedad-cuadros_eph_informe_MM_AA.xls@4-31-58#Cuadro 1.8|t#40#patagonia_p0.json"
+}

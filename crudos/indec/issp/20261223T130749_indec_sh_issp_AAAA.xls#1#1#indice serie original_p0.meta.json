@@ -1,0 +1,14 @@
+{
+ "serie": "issp",
+ "fuente": "indec",
+ "id": "sh_issp_AAAA.xls#1#1#indice serie original",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/sh_issp_2026.xls",
+ "consulta": "2026-12-23T13:07:49",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 2448,
+ "bytes": 6497,
+ "sha256": "ef60b0d9a39456a1be60e6866818cd2eb632569aec21c4d0c189e80a0246de84",
+ "archivo": "20261223T130749_indec_sh_issp_AAAA.xls#1#1#indice serie original_p0.json"
+}
