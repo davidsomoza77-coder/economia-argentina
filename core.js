@@ -136,6 +136,8 @@
       const USC = conImp(D.uscpi), us = lvl(USC), usPrev12 = idx.map(t => get(USC, t - 12)), usi = us.map((v, k) => v != null && usPrev12[k] ? (v / usPrev12[k] - 1) * 100 : null), fd = lvl(D.fed);
       add("fed", "Tasa de fondos federales de EE. UU.", "% anual", fd, D.fed); add("usinf", "Inflación de EE. UU., interanual", "%", usi, D.uscpi);
       add("fedreal", "Tasa real de la Fed (descontada la inflación de EE. UU.)", "% anual", fd.map((v, k) => v != null && usi[k] != null ? ((1 + v / 100) / (1 + usi[k] / 100) - 1) * 100 : null), D.fed);
+      // v34.5: pendiente de la curva del Tesoro de EE. UU. (10 años menos 2 años), en puntos porcentuales
+      if (D.ust10 && D.ust2) { const u10 = lvl(D.ust10), u2 = lvl(D.ust2); add("ustpend", "Pendiente de la curva del Tesoro de EE. UU. (10 años menos 2 años)", "pp", u10.map((v, k) => v != null && u2[k] != null ? v - u2[k] : null), D.ust10); }
     }
     {
       // Banda cambiaria (abril de 2025 en adelante), reconstruida con la regla oficial: piso $1.000 y techo $1.400 el 14/4/2025,

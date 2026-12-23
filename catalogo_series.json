@@ -20414,6 +20414,260 @@
    ],
    "politica_na": "na",
    "alta": "2026-12-23"
+  },
+  "fed_ef": {
+   "nombre": "Tasa de fondos federales efectiva de EE. UU. (% anual; diaria, promedio mensual)",
+   "f": "M",
+   "fuentes": [
+    {
+     "fuente": "fred",
+     "id": "DFF",
+     "frecuencia_nativa": "D",
+     "agregacion": "avg"
+    }
+   ],
+   "rango": [
+    -100,
+    1000
+   ],
+   "tipo": "tasa",
+   "unidad": "% anual",
+   "categoria": "Internacional",
+   "etiquetas": [
+    "Fed",
+    "tasa",
+    "fondos federales"
+   ],
+   "licencia": "Junta de la Reserva Federal de EE. UU. vía FRED (Federal Reserve Bank of St. Louis); datos públicos",
+   "politica_na": "na",
+   "alta": "2026-12-23"
+  },
+  "fed_sup": {
+   "nombre": "Rango objetivo de la tasa de la Fed: techo (% anual; al cierre del mes)",
+   "f": "M",
+   "fuentes": [
+    {
+     "fuente": "fred",
+     "id": "DFEDTARU",
+     "frecuencia_nativa": "D",
+     "agregacion": "end_of_period"
+    }
+   ],
+   "rango": [
+    -100,
+    1000
+   ],
+   "tipo": "tasa",
+   "unidad": "% anual",
+   "categoria": "Internacional",
+   "etiquetas": [
+    "Fed",
+    "tasa de política",
+    "rango objetivo"
+   ],
+   "licencia": "Junta de la Reserva Federal de EE. UU. vía FRED (Federal Reserve Bank of St. Louis); datos públicos",
+   "politica_na": "na",
+   "alta": "2026-12-23"
+  },
+  "fed_inf": {
+   "nombre": "Rango objetivo de la tasa de la Fed: piso (% anual; al cierre del mes)",
+   "f": "M",
+   "fuentes": [
+    {
+     "fuente": "fred",
+     "id": "DFEDTARL",
+     "frecuencia_nativa": "D",
+     "agregacion": "end_of_period"
+    }
+   ],
+   "rango": [
+    -100,
+    1000
+   ],
+   "tipo": "tasa",
+   "unidad": "% anual",
+   "categoria": "Internacional",
+   "etiquetas": [
+    "Fed",
+    "tasa de política",
+    "rango objetivo"
+   ],
+   "licencia": "Junta de la Reserva Federal de EE. UU. vía FRED (Federal Reserve Bank of St. Louis); datos públicos",
+   "politica_na": "na",
+   "alta": "2026-12-23"
+  },
+  "ust3m": {
+   "nombre": "Rendimiento del bono del Tesoro de EE. UU. a 3 meses (% anual; diario, promedio mensual)",
+   "f": "M",
+   "fuentes": [
+    {
+     "fuente": "fred",
+     "id": "DGS3MO",
+     "frecuencia_nativa": "D",
+     "agregacion": "avg"
+    }
+   ],
+   "rango": [
+    -100,
+    1000
+   ],
+   "tipo": "tasa",
+   "unidad": "% anual",
+   "categoria": "Internacional",
+   "etiquetas": [
+    "Treasuries",
+    "bonos del Tesoro",
+    "tasa",
+    "EE. UU.",
+    "3 meses"
+   ],
+   "licencia": "Junta de la Reserva Federal de EE. UU. vía FRED (Federal Reserve Bank of St. Louis); datos públicos",
+   "politica_na": "na",
+   "alta": "2026-12-23"
+  },
+  "ust2": {
+   "nombre": "Rendimiento del bono del Tesoro de EE. UU. a 2 años (% anual; diario, promedio mensual)",
+   "f": "M",
+   "fuentes": [
+    {
+     "fuente": "fred",
+     "id": "DGS2",
+     "frecuencia_nativa": "D",
+     "agregacion": "avg"
+    }
+   ],
+   "rango": [
+    -100,
+    1000
+   ],
+   "tipo": "tasa",
+   "unidad": "% anual",
+   "categoria": "Internacional",
+   "etiquetas": [
+    "Treasuries",
+    "bonos del Tesoro",
+    "tasa",
+    "EE. UU.",
+    "2 años"
+   ],
+   "licencia": "Junta de la Reserva Federal de EE. UU. vía FRED (Federal Reserve Bank of St. Louis); datos públicos",
+   "politica_na": "na",
+   "alta": "2026-12-23"
+  },
+  "ust5": {
+   "nombre": "Rendimiento del bono del Tesoro de EE. UU. a 5 años (% anual; diario, promedio mensual)",
+   "f": "M",
+   "fuentes": [
+    {
+     "fuente": "fred",
+     "id": "DGS5",
+     "frecuencia_nativa": "D",
+     "agregacion": "avg"
+    }
+   ],
+   "rango": [
+    -100,
+    1000
+   ],
+   "tipo": "tasa",
+   "unidad": "% anual",
+   "categoria": "Internacional",
+   "etiquetas": [
+    "Treasuries",
+    "bonos del Tesoro",
+    "tasa",
+    "EE. UU.",
+    "5 años"
+   ],
+   "licencia": "Junta de la Reserva Federal de EE. UU. vía FRED (Federal Reserve Bank of St. Louis); datos públicos",
+   "politica_na": "na",
+   "alta": "2026-12-23"
+  },
+  "ust10": {
+   "nombre": "Rendimiento del bono del Tesoro de EE. UU. a 10 años (% anual; diario, promedio mensual)",
+   "f": "M",
+   "fuentes": [
+    {
+     "fuente": "fred",
+     "id": "DGS10",
+     "frecuencia_nativa": "D",
+     "agregacion": "avg"
+    }
+   ],
+   "rango": [
+    -100,
+    1000
+   ],
+   "tipo": "tasa",
+   "unidad": "% anual",
+   "categoria": "Internacional",
+   "etiquetas": [
+    "Treasuries",
+    "bonos del Tesoro",
+    "tasa",
+    "EE. UU.",
+    "10 años"
+   ],
+   "licencia": "Junta de la Reserva Federal de EE. UU. vía FRED (Federal Reserve Bank of St. Louis); datos públicos",
+   "politica_na": "na",
+   "alta": "2026-12-23"
+  },
+  "ust30": {
+   "nombre": "Rendimiento del bono del Tesoro de EE. UU. a 30 años (% anual; diario, promedio mensual)",
+   "f": "M",
+   "fuentes": [
+    {
+     "fuente": "fred",
+     "id": "DGS30",
+     "frecuencia_nativa": "D",
+     "agregacion": "avg"
+    }
+   ],
+   "rango": [
+    -100,
+    1000
+   ],
+   "tipo": "tasa",
+   "unidad": "% anual",
+   "categoria": "Internacional",
+   "etiquetas": [
+    "Treasuries",
+    "bonos del Tesoro",
+    "tasa",
+    "EE. UU.",
+    "30 años"
+   ],
+   "licencia": "Junta de la Reserva Federal de EE. UU. vía FRED (Federal Reserve Bank of St. Louis); datos públicos",
+   "politica_na": "na",
+   "alta": "2026-12-23"
+  },
+  "vix": {
+   "nombre": "Índice de volatilidad VIX de Cboe (puntos; diario, promedio mensual)",
+   "f": "M",
+   "fuentes": [
+    {
+     "fuente": "fred",
+     "id": "VIXCLS",
+     "frecuencia_nativa": "D",
+     "agregacion": "avg"
+    }
+   ],
+   "rango": [
+    0,
+    1000
+   ],
+   "tipo": "indice",
+   "unidad": "puntos",
+   "categoria": "Internacional",
+   "etiquetas": [
+    "VIX",
+    "volatilidad",
+    "aversión al riesgo",
+    "EE. UU."
+   ],
+   "licencia": "Cboe Global Markets, Inc., vía FRED. «Copyright, Chicago Board Options Exchange, Inc. Reprinted with permission.» Se muestra citando la fuente",
+   "politica_na": "na",
+   "alta": "2026-12-23"
   }
  }
 }

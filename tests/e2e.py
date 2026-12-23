@@ -457,7 +457,7 @@ wb.save({xl!r})"""], check=True)
         pg.click("#emImpOk"); pg.wait_for_timeout(300); pg.click("#emPasos [data-p=esc]"); pg.click("#emCalc"); pg.wait_for_timeout(500)
         check("T07 · un Excel con encabezados propios se importa, valida y calcula sin salir del navegador", "3 cuentas válidas, 0 filas con error" in prev and len(pg.query_selector_all("#emRes tbody tr")) == 3 and len(externas) == n_ext, prev)
         # v27 · Mercados: fechas de cada insumo, pendiente sin extrapolar y tabla de futuros con la expectativa REM (T04, T11)
-        pg.evaluate("location.hash='#finanzas'"); pg.click("#finSub button[data-v=cur]"); pg.wait_for_timeout(400)
+        pg.evaluate("location.hash='#finanzas'"); pg.click("#finSub button[data-v=rf]"); pg.wait_for_timeout(400)  # v34.5: la curva en pesos pasó a Renta fija
         tl = pg.inner_text("#ycTiles"); fe = pg.inner_text("#ycFechas")
         check("T11 · sin bonos a 12 meses la pendiente 12−3 figura como no disponible y no se extrapola", "12 y 3 meses no está disponible" in tl and "Tasa fija a 3 meses" in tl and "rueda del" in fe, tl[:300])
         pg.click("#finSub button[data-v=dol]"); pg.wait_for_timeout(300)
@@ -562,7 +562,7 @@ wb.save({xl!r})"""], check=True)
         check("158 · el N de la barra es el de las filas que usó el cálculo, y un filtro vacío muestra N = 0", rec["n"] == rec["f"] and rec["e"] <= rec["f"] and f"{rec['e']:,}".replace(",", ".") in rec["bar"] and vacio["c"] == 0 and vacio["f"] == 0 and "N efectivo: 0" in vacio["bar"], [rec, vacio])
         pg.select_option("#mdEdad", index=0); pg.select_option("#mdReg", ""); pg.wait_for_timeout(800)
         # P04 · mercado: calendario provisional declarado y fechas distinguibles
-        pg.evaluate("location.hash='#finanzas'"); pg.click("#finSub button[data-v=cur]"); pg.wait_for_timeout(300)
+        pg.evaluate("location.hash='#finanzas'"); pg.click("#finSub button[data-v=rf]"); pg.wait_for_timeout(300)
         ag = pg.inner_text("#ycAge")
         check("P04 · el monitor distingue datos al cierre, carga manual y REM, y declara el calendario provisional de 2027", "datos al cierre" in ag and "carga manual" in ag and "no es una cotización" in ag and "provisional" in ag, ag)
         # P05 · empresas: libro con varias hojas y encabezados en la fila 5

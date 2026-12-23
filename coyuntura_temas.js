@@ -32,6 +32,7 @@ const tarjeta = (l, v, d, o = {}) => {
   return `<div class="tile${o.key ? " key" : ""}"><div class="l">${l}</div><div class="vfila"><div class="v">${v}</div>${sp}</div><div class="d">${d || ""}</div>${pie}</div>`;
 };
 const enlazar = el => el && el.querySelectorAll(".pie [data-indicador]").forEach(b => { const k = b.dataset.indicador; b.onclick = () => k === "pob" ? (location.hash = "#microdatos/pob") : A.abrirSerie && A.abrirSerie(k); });
+window.ECO_TARJETAS = { tarjeta, sparkArr, pieTxt, vv, color, enlazar };  // v34.5: las mismas piezas para el Monitor de Mercados
 const opt = (yt, extraOpt = {}) => Object.assign({ scales: { x: { ticks: { maxTicksLimit: 10 } }, y: { title: { display: true, text: yt } } } }, extraOpt);
 
 // nombres de las vistas
