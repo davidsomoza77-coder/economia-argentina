@@ -1,0 +1,14 @@
+{
+ "serie": "super_prov_santiago",
+ "fuente": "indec",
+ "id": "serie_supermercados.xlsx#Cuadro 6.#185#santiago del estero",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/serie_supermercados.xlsx",
+ "consulta": "2026-12-23T19:56:06",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 2082,
+ "bytes": 4089,
+ "sha256": "971d596ea4bd39c606666648dd2e9beea25174c7365f360d3660ead9d5282d35",
+ "archivo": "20261223T195606_indec_serie_supermercados.xlsx#Cuadro 6.#185#santiago del estero_p0.json"
+}

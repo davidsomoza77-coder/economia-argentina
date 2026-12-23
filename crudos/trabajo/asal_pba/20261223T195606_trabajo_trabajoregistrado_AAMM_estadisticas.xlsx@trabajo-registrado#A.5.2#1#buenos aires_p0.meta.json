@@ -1,0 +1,14 @@
+{
+ "serie": "asal_pba",
+ "fuente": "trabajo",
+ "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.2#1#buenos aires",
+ "url": "https://www.argentina.gob.ar/sites/default/files/trabajoregistrado_2609_estadisticas.xlsx",
+ "consulta": "2026-12-23T19:56:06",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 146,
+ "bytes": 5778,
+ "sha256": "11539d6df595ad05cc36fa1628c3f92f675fee586e655ded10c85fd4644582ad",
+ "archivo": "20261223T195606_trabajo_trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.2#1#buenos aires_p0.json"
+}

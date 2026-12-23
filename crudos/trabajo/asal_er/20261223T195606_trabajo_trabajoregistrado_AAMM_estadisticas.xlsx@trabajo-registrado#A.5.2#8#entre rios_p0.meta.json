@@ -1,0 +1,14 @@
+{
+ "serie": "asal_er",
+ "fuente": "trabajo",
+ "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.2#8#entre rios",
+ "url": "https://www.argentina.gob.ar/sites/default/files/trabajoregistrado_2609_estadisticas.xlsx",
+ "consulta": "2026-12-23T19:56:06",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 146,
+ "bytes": 5579,
+ "sha256": "b500666b24ade30b9807a93f25f376cf0031ed5320edfb8c93c640e61d59c1fe",
+ "archivo": "20261223T195606_trabajo_trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.2#8#entre rios_p0.json"
+}

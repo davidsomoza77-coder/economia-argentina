@@ -1,0 +1,14 @@
+{
+ "serie": "emae_servicios_comunitarios",
+ "fuente": "indec",
+ "id": "sh_emae_actividad_base2004.xls#O",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/sh_emae_actividad_base2004.xls",
+ "consulta": "2026-12-23T19:56:06",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 2333,
+ "bytes": 9972,
+ "sha256": "28e9b69b00768de09c6d65209d95d939cbc386a4e36a0f786fff018752438a1c",
+ "archivo": "20261223T195606_indec_sh_emae_actividad_base2004.xls#O_p0.json"
+}

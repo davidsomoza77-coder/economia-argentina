@@ -1,0 +1,14 @@
+{
+ "serie": "uci_utilizacion_de_la_capacidad_instalada_en_8",
+ "fuente": "indec",
+ "id": "sh_capacidad_MM_AA.xls@3-6-15#UCI - NG y bloques#5#papel y carton",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/sh_capacidad_12_26.xls",
+ "consulta": "2026-12-23T19:56:06",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 1208,
+ "bytes": 3046,
+ "sha256": "6e1c7924b10bf8042a7413a95946c7a49902d04e611fb44af6780f1a86e4370f",
+ "archivo": "20261223T195606_indec_sh_capacidad_MM_AA.xls@3-6-15#UCI - NG y bloques#5#papel y carton_p0.json"
+}
