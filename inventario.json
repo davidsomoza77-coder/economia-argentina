@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-22T22:14:32",
+ "generado": "2026-12-23T00:00:02",
  "release_datos": "20261222T145434",
  "id_datos": "1102aae5e7a42820a5ad",
  "corrida_evidencia": "20261222T145434",
@@ -136,16 +136,16 @@
   }
  },
  "pruebas": {
-  "fecha": "2026-12-22 21:54",
+  "fecha": "2026-12-22 23:40",
   "python": "3.13.18",
   "statsmodels": "0.15.0",
   "suites": [
    {
     "suite": "cálculo (JavaScript)",
-    "pasaron": 302,
+    "pasaron": 303,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 19.3
+    "segundos": 14.7
    },
    {
     "suite": "un solo núcleo de cálculo (malla y frecuencia original)",
@@ -166,63 +166,63 @@
     "pasaron": 69,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 28.5
+    "segundos": 27.9
    },
    {
     "suite": "paquete y manifiesto",
     "pasaron": 23,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 43.6
+    "segundos": 32.8
    },
    {
     "suite": "contrastes con SciPy",
     "pasaron": 4,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 3.4
+    "segundos": 2.6
    },
    {
     "suite": "motor de series temporales",
     "pasaron": 68,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 57.9
+    "segundos": 53.3
    },
    {
     "suite": "cointegración y VECM",
     "pasaron": 31,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 14.9
+    "segundos": 15.0
    },
    {
     "suite": "contratos de resultados",
     "pasaron": 65,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 33.3
+    "segundos": 28.2
    },
    {
     "suite": "informes PDF y Excel",
     "pasaron": 21,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 5.8
+    "segundos": 5.4
    },
    {
     "suite": "servicio local y VECM configurable",
     "pasaron": 45,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 63.7
+    "segundos": 61.9
    },
    {
     "suite": "asistente y evaluación de 60 casos",
     "pasaron": 17,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 2.7
+    "segundos": 1.7
    },
    {
     "suite": "proveedor del asistente",
@@ -236,14 +236,14 @@
     "pasaron": 47,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 1.2
+    "segundos": 0.9
    },
    {
     "suite": "vintages",
     "pasaron": 13,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 0.4
+    "segundos": 0.3
    },
    {
     "suite": "datos de mercado al cierre",
@@ -257,7 +257,7 @@
     "pasaron": 56,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 1.7
+    "segundos": 1.8
    },
    {
     "suite": "cotizaciones: dólar, soberanos y acciones (JavaScript)",
@@ -271,28 +271,28 @@
     "pasaron": 28,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 0.5
+    "segundos": 0.6
    },
    {
     "suite": "métodos incorporados de la beta contra referencias independientes",
     "pasaron": 44,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 336.2
+    "segundos": 323.0
    },
    {
     "suite": "empalmes por concepto",
     "pasaron": 19,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 0.0
+    "segundos": 0.3
    },
    {
     "suite": "INDEC directo con respaldo de datos.gob.ar",
     "pasaron": 26,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 4.0
+    "segundos": 3.8
    },
    {
     "suite": "Rev17 experimental: búsqueda, EPH, controles",
@@ -313,28 +313,28 @@
     "pasaron": 1,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 0.9
+    "segundos": 1.0
    },
    {
     "suite": "Rev19 constructor no lineal EPH",
     "pasaron": 22,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 11.9
+    "segundos": 12.3
    },
    {
     "suite": "Rev19 contraste independiente EPH",
     "pasaron": 8,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 13.3
+    "segundos": 13.2
    },
    {
     "suite": "Rev21 aceptación científica y registro",
     "pasaron": 20,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 1.1
+    "segundos": 0.8
    },
    {
     "suite": "Rev22 mercados y publicación",
@@ -369,14 +369,14 @@
     "pasaron": 81,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 430.2
+    "segundos": 427.6
    },
    {
     "suite": "navegación (Chromium y WebKit)",
-    "pasaron": 208,
+    "pasaron": 209,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 430.2
+    "segundos": 427.6
    },
    {
     "suite": "Rev24 validación adversaria",
@@ -390,74 +390,74 @@
     "pasaron": 9,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 1.2
+    "segundos": 1.0
    },
    {
     "suite": "Rev22 interfaz inline",
     "pasaron": 13,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 7.0
+    "segundos": 6.5
    },
    {
     "suite": "Rev22 navegador con origen local",
     "pasaron": 15,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 5.7
+    "segundos": 5.6
    },
    {
     "suite": "Rev23 interfaz inline",
     "pasaron": 20,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 8.1
+    "segundos": 8.4
    },
    {
     "suite": "Rev24 interfaz dirigida",
     "pasaron": 28,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 22.1
+    "segundos": 19.8
    },
    {
     "suite": "Rev18 constructor EPH en navegador",
     "pasaron": 17,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 16.8
+    "segundos": 14.5
    },
    {
     "suite": "Rev19 constructor EPH no lineal en navegador",
     "pasaron": 20,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 11.1
+    "segundos": 10.2
    },
    {
     "suite": "Rev21 registro en navegador",
     "pasaron": 9,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 5.9
+    "segundos": 6.0
    },
    {
     "suite": "v33 recorridos de investigación",
     "pasaron": 21,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 51.2
+    "segundos": 51.6
    }
   ],
-  "total_pasaron": 1584,
+  "total_pasaron": 1586,
   "total_fallaron": 0,
   "completo": true,
   "huellas": {
-   "codigo": "72243a755132732a",
+   "codigo": "0c2a1d7667b7729b",
    "configuracion": "eb18e32464a72f06",
    "catalogo": "e4b0061c71faa991",
    "motor": "a6fd0136b346bd12",
-   "interfaz": "50399e8857b4b9f9"
+   "interfaz": "dd0af678fa1d8264"
   }
  }
 }

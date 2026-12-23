@@ -23,6 +23,36 @@ function chart(id, cfg) {
 }
 const ds = (label, data, i, extra) => Object.assign({ label, data, borderColor: PAL[i % PAL.length], backgroundColor: PAL[i % PAL.length], borderWidth: 2, pointRadius: 0, tension: 0.15, spanGaps: true }, extra || {});
 const tile = (l, v, d, key) => `<div class="tile${key ? " key" : ""}"><div class="l">${l}</div><div class="v">${v}</div><div class="d">${d || ""}</div></div>`;
+// v33: en la línea chica de cada tarjeta, las variaciones con signo se pintan de verde si suben y de rojo si bajan (pedido de la dirección del proyecto).
+// Se colorea un número con signo cuando abre la línea o cuando lo sigue una referencia de comparación ("en un año", "interanual", "frente a"...).
+// Los niveles con signo que no son variaciones (tasa real, brecha) quedan sin color.
+const VAR_RE = /(^|[\s(;>])([+\u2212-])(\d[\d.]*(?:,\d+)?\s*(?:%|p\.p\.|pp|puntos|millones|mil)?)/g, VAR_COMP = /^\s*(?:en un año|en el año|interanual|en el mes|mensual|frente|contra|respecto|vs\b)/;
+const pintarVar = d => {
+  if (!d || d.dataset.varOk === d.textContent) return;
+  const tw = document.createTreeWalker(d, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentElement.closest(".var") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT }), nodos = [];
+  while (tw.nextNode()) nodos.push(tw.currentNode);
+  let primero = true;
+  for (const n of nodos) {
+    const t = n.nodeValue; let m, ult = 0, frag = null; VAR_RE.lastIndex = 0;
+    while ((m = VAR_RE.exec(t))) {
+      const ini = m.index + m[1].length, abre = primero && !t.slice(0, ini).trim(), comp = VAR_COMP.test(t.slice(m.index + m[0].length));
+      if (!(abre || comp)) continue;
+      frag = frag || document.createDocumentFragment();
+      frag.append(t.slice(ult, ini));
+      const sp = document.createElement("span"); sp.className = "var " + (m[2] === "+" ? "up" : "dn"); sp.textContent = m[2] + m[3]; frag.append(sp);
+      ult = ini + m[2].length + m[3].length;
+    }
+    if (t.trim()) primero = false;
+    if (frag) { frag.append(t.slice(ult)); n.replaceWith(frag); }
+  }
+  d.dataset.varOk = d.textContent;
+};
+const pintarTodo = raiz => (raiz.matches && raiz.matches(".tile .d") ? [raiz] : []).concat([...(raiz.querySelectorAll ? raiz.querySelectorAll(".tile .d") : [])]).forEach(pintarVar);
+if (typeof MutationObserver !== "undefined" && typeof document !== "undefined") {
+  new MutationObserver(ms => { const vistos = new Set(); for (const m of ms) { let el = m.target.nodeType === 1 ? m.target : m.target.parentElement; if (!el) continue; const d = el.closest(".tile .d"); if (d) vistos.add(d); else m.addedNodes.forEach(n => n.nodeType === 1 && pintarTodo(n)); } vistos.forEach(pintarVar); })
+    .observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+  pintarTodo(document);
+}
 const lastOf = k => { const v = SR.S[k].v; for (let i = v.length - 1; i >= 0; i--) if (v[i] != null) return { i, v: v[i], t: SR.idx[i] }; return null; };
 const atLag = (k, L, l) => SR.S[k].v[L.i - l];
 const state = { theta: null, thetaTxt: "" };

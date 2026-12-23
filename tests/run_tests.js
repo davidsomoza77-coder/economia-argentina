@@ -161,6 +161,9 @@ t("20", "nuevo keynesiano: la solución cumple las ecuaciones (residuo < 1e−8)
   const L = mm(A0, F), R1 = mm(A1, mm(F, mm(Q, F))), R2 = mm(A1, mm(F, P)); let mx = 0; for (let i = 0; i < 3; i++) for (let j = 0; j < 4; j++) mx = Math.max(mx, Math.abs(L[i][j] + R1[i][j] + R2[i][j] + B[i][j])); return S.ok && S.det && mx < 1e-8 || mx; });
 t("20", "nuevo keynesiano: sin principio de Taylor no se informa solución", () => { const r = E.dsgeIrf({ ...NK, fpi: 0.8, fx: 0 }, "mon", 0.25, 8); return !r.ok && !r.det; });
 t("20", "nuevo keynesiano: con suavizamiento también se verifica la determinación", () => { const S = E.dsgeSolve({ ...NK, ri: 0.7 }); return S && S.ok && S.det; });
+t("20", "simulador: la variante keynesiana converge con Taylor y con agregados; la estructuralista muestra la espiral y se avisa", () => { const sh = [{ k: "dev", size: 20, pers: 0 }], th = 0.244;
+  const K = { ...E.ESCUELAS.key, theta: th * E.ESCUELAS.key.thetaK }, S = { ...E.ESCUELAS.est, theta: th * E.ESCUELAS.est.thetaK };
+  return !E.diverge(K, "taylor", sh) && !E.diverge(K, "agreg", sh) && E.diverge(S, "taylor", sh) && Math.abs(E.simular(K, "taylor", sh, 16)[16].pi) < 3; });
 t("20", "Cournot: con n → ∞ el precio tiende al costo marginal", () => { const r = E.cournot({ a: 100, b: 1, c: 20, n: 10000 }); return Math.abs(r.P - 20) < 0.01 && near(E.cournot({ a: 100, b: 1, c: 20, n: 1 }).P, 60); });
 
 /* ---------- N10 · Los scripts de Python exportados replican coeficientes y covarianzas ---------- */
