@@ -1,0 +1,35 @@
+[
+ [
+  "deuda_pagina",
+  "200"
+ ],
+ [
+  "deuda_xlsx",
+  "/sites/default/files/boletin_mensual_30_11_2026.xlsx",
+  "200"
+ ],
+ [
+  "hist_M",
+  "verify",
+  "200",
+  57
+ ],
+ [
+  "hist_M_largo",
+  "verify",
+  "200",
+  57
+ ],
+ [
+  "indices",
+  "verify",
+  "200",
+  123
+ ],
+ [
+  "indices2",
+  "verify",
+  "200",
+  909
+ ]
+]
