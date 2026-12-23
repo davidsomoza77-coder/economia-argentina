@@ -1,13 +1,13 @@
 {
  "_doc": "Copia congelada al sellar: la entrada de bitacora_corridas.jsonl de la última corrida del release vigente.",
- "release": "20261223T160312",
+ "release": "20261223T172112",
  "corrida": {
   "tipo": "corrida",
-  "corrida": "20261223T160312",
-  "inicio_utc": "2026-12-23T16:16:53",
-  "duracion_s": 821.4,
+  "corrida": "20261223T172112",
+  "inicio_utc": "2026-12-23T17:38:05",
+  "duracion_s": 1013.1,
   "codigo_salida": 0,
-  "release_vigente": "20261223T160312",
+  "release_vigente": "20261223T172112",
   "release_publicado": true,
   "series": 545,
   "resultados": {
@@ -211,6 +211,7 @@
     "circ",
     "consumo_privado_real_indec",
     "consumo_publico_real_indec",
+    "cuasi_int",
     "depp",
     "deptot",
     "depu",
@@ -220,8 +221,11 @@
     "depupf",
     "desoc",
     "desoc_cuyo",
+    "desoc_gba",
     "desoc_mendoza",
     "desoc_nea",
+    "desoc_noa",
+    "desoc_pampeana",
     "desoc_patagonia",
     "dex",
     "elec_comercio_ind",
@@ -481,6 +485,31 @@
     "super_debito",
     "super_desest",
     "super_efectivo",
+    "super_prov_caba",
+    "super_prov_catamarca",
+    "super_prov_chaco",
+    "super_prov_chubut",
+    "super_prov_cordoba",
+    "super_prov_corrientes",
+    "super_prov_entre_rios",
+    "super_prov_formosa",
+    "super_prov_gba24",
+    "super_prov_jujuy",
+    "super_prov_la_pampa",
+    "super_prov_la_rioja",
+    "super_prov_mendoza",
+    "super_prov_misiones",
+    "super_prov_neuquen",
+    "super_prov_resto_ba",
+    "super_prov_rio_negro",
+    "super_prov_salta",
+    "super_prov_san_juan",
+    "super_prov_san_luis",
+    "super_prov_santa_cruz",
+    "super_prov_santa_fe",
+    "super_prov_santiago",
+    "super_prov_tierra_del_fuego",
+    "super_prov_tucuman",
     "super_ventas_supermercados_almacen",
     "super_ventas_supermercados_bebidas",
     "super_ventas_supermercados_canales_on_line",
@@ -528,37 +557,6 @@
     "utdt",
     "uva",
     "uvi"
-   ],
-   "publicada": [
-    "cuasi_int",
-    "desoc_gba",
-    "desoc_noa",
-    "desoc_pampeana",
-    "super_prov_caba",
-    "super_prov_catamarca",
-    "super_prov_chaco",
-    "super_prov_chubut",
-    "super_prov_cordoba",
-    "super_prov_corrientes",
-    "super_prov_entre_rios",
-    "super_prov_formosa",
-    "super_prov_gba24",
-    "super_prov_jujuy",
-    "super_prov_la_pampa",
-    "super_prov_la_rioja",
-    "super_prov_mendoza",
-    "super_prov_misiones",
-    "super_prov_neuquen",
-    "super_prov_resto_ba",
-    "super_prov_rio_negro",
-    "super_prov_salta",
-    "super_prov_san_juan",
-    "super_prov_san_luis",
-    "super_prov_santa_cruz",
-    "super_prov_santa_fe",
-    "super_prov_santiago",
-    "super_prov_tierra_del_fuego",
-    "super_prov_tucuman"
    ]
   },
   "consultas": 789,
@@ -568,9 +566,9 @@
   "reintentos": 0,
   "bytes": 29504112,
   "latencia_ms": {
-   "mediana": 308,
-   "p95": 3309,
-   "max": 5688
+   "mediana": 678,
+   "p95": 2861,
+   "max": 10030
   },
   "alertas": 1,
   "revisiones": 1,
@@ -578,18 +576,24 @@
    "periodos_coinciden": 63757,
    "bloqueantes": []
   },
-  "verificacion": "release 20261223T160312 · archivos distintos: ninguno",
+  "verificacion": "release 20261223T172112 · archivos distintos: ninguno",
   "fuentes_fallidas": [],
   "estado_por_fuente": {
-   "fred": {
-    "consultas": 2,
-    "ok": 2,
-    "fallas": 0,
-    "series_fallidas": []
-   },
    "bcraplanilla": {
     "consultas": 3,
     "ok": 3,
+    "fallas": 0,
+    "series_fallidas": []
+   },
+   "indec": {
+    "consultas": 187,
+    "ok": 187,
+    "fallas": 0,
+    "series_fallidas": []
+   },
+   "fred": {
+    "consultas": 2,
+    "ok": 2,
     "fallas": 0,
     "series_fallidas": []
    },
@@ -599,27 +603,9 @@
     "fallas": 0,
     "series_fallidas": []
    },
-   "trabajo": {
-    "consultas": 33,
-    "ok": 33,
-    "fallas": 0,
-    "series_fallidas": []
-   },
    "argdatos": {
     "consultas": 4,
     "ok": 4,
-    "fallas": 0,
-    "series_fallidas": []
-   },
-   "bcra": {
-    "consultas": 160,
-    "ok": 160,
-    "fallas": 0,
-    "series_fallidas": []
-   },
-   "indec": {
-    "consultas": 187,
-    "ok": 187,
     "fallas": 0,
     "series_fallidas": []
    },
@@ -632,6 +618,18 @@
    "datosgob": {
     "consultas": 339,
     "ok": 339,
+    "fallas": 0,
+    "series_fallidas": []
+   },
+   "bcra": {
+    "consultas": 160,
+    "ok": 160,
+    "fallas": 0,
+    "series_fallidas": []
+   },
+   "trabajo": {
+    "consultas": 33,
+    "ok": 33,
     "fallas": 0,
     "series_fallidas": []
    }
@@ -666,7 +664,7 @@
    "origen": "plan de la corrida"
   },
   "huellas": {
-   "codigo": "4cac18e0101067ab",
+   "codigo": "95c71afb8ada8430",
    "configuracion": "d9e3c3c3544f50da",
    "catalogo": "6bf0723ec4a7860c"
   },
