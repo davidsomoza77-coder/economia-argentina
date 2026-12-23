@@ -1,12 +1,12 @@
 {
  "tipo": "atestacion-tecnica-v1",
- "generado": "2026-12-23T19:18:19",
- "paquete_id": "0eebdc6e2b244ddf88f7",
- "sha256_manifiesto": "698cbaf2e1c4c389d812a2c9a86a0ba1929fc33d126b7d2294672bf287ea5b93",
+ "generado": "2026-12-23T19:44:32",
+ "paquete_id": "10baf806d7b69809ec0b",
+ "sha256_manifiesto": "1e877322d4d4ac546724b639a914fcb02ea900276cea6b0a7e4c4f0f249e50f3",
  "release_datos": "20261223T185505",
  "id_datos": "22fbda8a4ecd382a8252",
- "sha256_inventario": "d6c0f7ef6a75860407c7baef251b8dc2019a754ff6b4f48f8d5207eaa168800f",
- "alcance": "datos y modelos",
+ "sha256_inventario": "53aee64d46913b9ab747ae3c722e67327c6262bfa618b62027fdddda88a75af6",
+ "alcance": "completo",
  "estado": "aprobado",
  "aprobado": true,
  "flujos": {
@@ -328,6 +328,34 @@
   },
   {
    "flujo": "pruebas",
+   "control": "batería navegación (Chromium y WebKit): código 0, sin fallas y completa",
+   "ok": true,
+   "detalle": "código 0, 210 pasaron (mínimo 201), 0 fallaron",
+   "degradado": false
+  },
+  {
+   "flujo": "pruebas",
+   "control": "batería navegación (Chromium y WebKit) · WebKit: código 0, sin fallas y completa",
+   "ok": true,
+   "detalle": "código 0, 81 pasaron (mínimo 80), 0 fallaron",
+   "degradado": false
+  },
+  {
+   "flujo": "pruebas",
+   "control": "batería Rev23 interfaz inline: código 0, sin fallas y completa",
+   "ok": true,
+   "detalle": "código 0, 20 pasaron (mínimo 20), 0 fallaron",
+   "degradado": false
+  },
+  {
+   "flujo": "pruebas",
+   "control": "batería Rev24 interfaz dirigida: código 0, sin fallas y completa",
+   "ok": true,
+   "detalle": "código 0, 28 pasaron (mínimo 28), 0 fallaron",
+   "degradado": false
+  },
+  {
+   "flujo": "pruebas",
    "control": "los totales coinciden con las baterías",
    "ok": true,
    "detalle": "totales 1602/0, baterías 1602/0",
@@ -339,6 +367,13 @@
    "ok": true,
    "detalle": "",
    "degradado": false
+  },
+  {
+   "flujo": "pruebas",
+   "control": "incluyen la navegación en el navegador",
+   "ok": true,
+   "detalle": "",
+   "degradado": false
   }
  ],
  "huellas_software": {
@@ -346,7 +381,7 @@
   "configuracion": "d2450af7915dfc1c",
   "catalogo": "6bf0723ec4a7860c",
   "motor": "a6fd0136b346bd12",
-  "interfaz": "064d13a328f2d80e"
+  "interfaz": "4d0b9b268e4db5d0"
  },
  "historial": {
   "dias_observados": 5,
