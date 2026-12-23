@@ -1,12 +1,12 @@
 {
  "tipo": "atestacion-tecnica-v1",
- "generado": "2026-12-23T19:44:32",
- "paquete_id": "10baf806d7b69809ec0b",
- "sha256_manifiesto": "1e877322d4d4ac546724b639a914fcb02ea900276cea6b0a7e4c4f0f249e50f3",
- "release_datos": "20261223T185505",
- "id_datos": "22fbda8a4ecd382a8252",
- "sha256_inventario": "53aee64d46913b9ab747ae3c722e67327c6262bfa618b62027fdddda88a75af6",
- "alcance": "completo",
+ "generado": "2026-12-23T20:17:11",
+ "paquete_id": "acb53c509d49395eadd7",
+ "sha256_manifiesto": "0c635e2b04db226691aac450adee6bb3f858c49aba7b9dbc7b317cea941b4588",
+ "release_datos": "20261223T195606",
+ "id_datos": "d1a430470c9774646a1b",
+ "sha256_inventario": "ac404d175279b179f4fa9da2d2ee7b67079957f8326897b9535af72310995b41",
+ "alcance": "datos y modelos",
  "estado": "aprobado",
  "aprobado": true,
  "flujos": {
@@ -22,7 +22,7 @@
    "flujo": "datos",
    "control": "hay una corrida registrada para el release evaluado",
    "ok": true,
-   "detalle": "la corrida es del release 20261223T185505, el evaluado es 20261223T185505",
+   "detalle": "la corrida es del release 20261223T195606, el evaluado es 20261223T195606",
    "degradado": false
   },
   {
@@ -92,7 +92,7 @@
    "flujo": "arima",
    "control": "el estado corresponde a los datos del release evaluado",
    "ok": true,
-   "detalle": "estado de los datos 22fbda8a4ecd382a8252, release 22fbda8a4ecd382a8252",
+   "detalle": "estado de los datos d1a430470c9774646a1b, release d1a430470c9774646a1b",
    "degradado": false
   },
   {
@@ -134,7 +134,7 @@
    "flujo": "vecm",
    "control": "el estado corresponde a los datos del release evaluado",
    "ok": true,
-   "detalle": "estado de los datos 22fbda8a4ecd382a8252, release 22fbda8a4ecd382a8252",
+   "detalle": "estado de los datos d1a430470c9774646a1b, release d1a430470c9774646a1b",
    "degradado": false
   },
   {
@@ -328,34 +328,6 @@
   },
   {
    "flujo": "pruebas",
-   "control": "batería navegación (Chromium y WebKit): código 0, sin fallas y completa",
-   "ok": true,
-   "detalle": "código 0, 210 pasaron (mínimo 201), 0 fallaron",
-   "degradado": false
-  },
-  {
-   "flujo": "pruebas",
-   "control": "batería navegación (Chromium y WebKit) · WebKit: código 0, sin fallas y completa",
-   "ok": true,
-   "detalle": "código 0, 81 pasaron (mínimo 80), 0 fallaron",
-   "degradado": false
-  },
-  {
-   "flujo": "pruebas",
-   "control": "batería Rev23 interfaz inline: código 0, sin fallas y completa",
-   "ok": true,
-   "detalle": "código 0, 20 pasaron (mínimo 20), 0 fallaron",
-   "degradado": false
-  },
-  {
-   "flujo": "pruebas",
-   "control": "batería Rev24 interfaz dirigida: código 0, sin fallas y completa",
-   "ok": true,
-   "detalle": "código 0, 28 pasaron (mínimo 28), 0 fallaron",
-   "degradado": false
-  },
-  {
-   "flujo": "pruebas",
    "control": "los totales coinciden con las baterías",
    "ok": true,
    "detalle": "totales 1602/0, baterías 1602/0",
@@ -364,13 +336,6 @@
   {
    "flujo": "pruebas",
    "control": "las pruebas corresponden al código evaluado (si cambió, hay que repetirlas)",
-   "ok": true,
-   "detalle": "",
-   "degradado": false
-  },
-  {
-   "flujo": "pruebas",
-   "control": "incluyen la navegación en el navegador",
    "ok": true,
    "detalle": "",
    "degradado": false
