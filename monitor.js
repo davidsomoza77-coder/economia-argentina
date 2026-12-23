@@ -13,7 +13,8 @@ const BASE = Date.UTC(2017, 0, 1), diaA = d => new Date(BASE + d * 864e5).toISOS
 
 // series diarias del actualizador (nativas/<clave>.js), a pedido y una sola vez
 const pend = {};
-const nat = k => (window.ECO_NAT || {})[k] ? Promise.resolve(window.ECO_NAT[k]) : pend[k] || (pend[k] = new Promise(ok => {
+// solo se pide el archivo diario de una serie ya publicada en data.js (una serie nueva todavía no tiene archivo y daría error 404)
+const nat = k => (window.ECO_NAT || {})[k] ? Promise.resolve(window.ECO_NAT[k]) : !(window.ECO_DATA || {})[k] ? Promise.resolve(null) : pend[k] || (pend[k] = new Promise(ok => {
   const s = document.createElement("script"), h = ((window.ECO_MANIF || {}).archivos || {})["nativas/" + k + ".js"];
   s.src = "nativas/" + encodeURIComponent(k) + ".js" + (h ? "?v=" + String(h).slice(0, 10) : ""); s.async = true;
   s.onload = () => ok((window.ECO_NAT || {})[k] || null); s.onerror = () => ok(null); document.head.appendChild(s);
