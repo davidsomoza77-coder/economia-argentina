@@ -50,9 +50,13 @@ function sectores() {
   // v34.4: un solo mes de una rama muy estacional (pesca) aplastaba la escala; se compara el trimestre móvil
   const N = window.ECO_NUCLEO, ant = (i, anual) => i - (anual ? 12 : 1), ven = (i, m) => i - m + 1 < 0 ? null : Array.from({ length: m }, (_, j) => i - m + 1 + j);
   const ia3 = (k, i) => N.transformar(N.transformar(S[k].v, "pm3", ant, { ventana: ven }), "vi", ant)[i];
-  const filas = disp.map(([k, n]) => ({ k, n, v: ia3(k, iL) })).filter(f => f.v != null).sort((a, b) => b.v - a.v);
-  $("actT3").textContent = "Variación interanual por sector, " + lab(idx[iL - 2]) + " a " + lab(t);
-  $("actN3").textContent = "EMAE por rama de actividad, serie original. Suma de los últimos 3 meses contra los mismos meses del año anterior, para que un mes atípico (la pesca es muy estacional) no domine la lectura.";
+  // selector: interanual del último mes o de los últimos 3 meses (las ramas del EMAE no tienen serie desestacionalizada oficial,
+  // así que una variación contra el mes anterior mediría sobre todo estacionalidad y no se ofrece)
+  const modo = (($("actModo") || {}).querySelector ? $("actModo").querySelector('[aria-pressed="true"]') : null)?.dataset.m === "1" ? 1 : 3;
+  const ia1 = (k, i) => N.transformar(S[k].v, "vi", ant)[i];
+  const filas = disp.map(([k, n]) => ({ k, n, v: modo === 1 ? ia1(k, iL) : ia3(k, iL) })).filter(f => f.v != null).sort((a, b) => b.v - a.v);
+  $("actT3").textContent = "Variación interanual por sector, " + (modo === 1 ? lab(t) : lab(idx[iL - 2]) + " a " + lab(t));
+  $("actN3").textContent = modo === 1 ? "EMAE por rama de actividad, serie original: el último mes contra el mismo mes del año anterior. Las ramas muy estacionales, como la pesca, pueden saltar mucho de un mes a otro." : "EMAE por rama de actividad, serie original. Suma de los últimos 3 meses contra los mismos meses del año anterior, para que un mes atípico (la pesca es muy estacional) no domine la lectura.";
   const ip = last("ipia"), is = last("isaca");
   const per3 = lab(idx[iL - 2]) + " a " + lab(t);
   const sec = (k, n) => { const v = ia3(k, iL); return v == null ? "" : tarjeta(n + ", " + per3, vv(v, sg(v, 1) + "%"), "Últimos 3 meses contra los mismos del año anterior, EMAE por rama (serie original)", { arr: conDato(k, desde("2023-01")).map(i => ia3(k, i)), pie: pieTxt("Calculado", per3, "mensual · calculado con el EMAE por rama de actividad (INDEC)") }); };
@@ -69,6 +73,7 @@ function sectores() {
   chart("actC4", { type: "line", data: { labels: ks.map(i => lab(idx[i])), datasets: [ds("Industria (IPI)", ind("ipi"), 0, { pointRadius: 0 }), ds("Construcción (ISAC)", ind("isac"), 2, { pointRadius: 0 }), ds("Actividad general (EMAE)", ind("emae"), 5, { pointRadius: 0, borderDash: [5, 4] })] }, options: opt("ene-2017 = 100") });
 }
 const actRun = A.OBR.act;
+if ($("actModo")) $("actModo").addEventListener("click", e => { const b = e.target.closest("button[data-m]"); if (!b) return; $("actModo").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); try { sectores(); } catch (er) { console.error(er); } });
 A.OBR.act = () => { actRun(); try { sectores(); } catch (e) { console.error(e); } };
 
 /* ---------- Inflación y expectativas ---------- */
