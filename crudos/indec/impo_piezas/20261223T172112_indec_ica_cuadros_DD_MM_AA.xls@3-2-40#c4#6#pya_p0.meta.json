@@ -1,0 +1,14 @@
+{
+ "serie": "impo_piezas",
+ "fuente": "indec",
+ "id": "ica_cuadros_DD_MM_AA.xls@3-2-40#c4#6#pya",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/ica_cuadros_18_12_26.xls",
+ "consulta": "2026-12-23T17:21:12",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 1850,
+ "bytes": 897,
+ "sha256": "0f2d43fcc3af59032df523cc72059513403a988344bdf336da1567a2a56682bb",
+ "archivo": "20261223T172112_indec_ica_cuadros_DD_MM_AA.xls@3-2-40#c4#6#pya_p0.json"
+}

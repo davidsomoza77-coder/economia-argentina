@@ -1,0 +1,14 @@
+{
+ "serie": "px_expo",
+ "fuente": "indec",
+ "id": "exportaciones_indices_rubros_trimestral.xlsx#Precios|t#3#nivel general",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/exportaciones_indices_rubros_trimestral.xlsx",
+ "consulta": "2026-12-23T17:21:12",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 1721,
+ "bytes": 2651,
+ "sha256": "8b440f03b632068387ca1b22453b5a0149671c6112abdaac6ace65a2c7360aca",
+ "archivo": "20261223T172112_indec_exportaciones_indices_rubros_trimestral.xlsx#Precios|t#3#nivel general_p0.json"
+}
