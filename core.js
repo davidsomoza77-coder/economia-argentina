@@ -199,6 +199,8 @@
         add("rprimp", "Resultado primario, 12 meses, % del PIB", "% del PIB", pct(rp), D.rprim, T);
         add("rfinp", "Resultado financiero, 12 meses, % del PIB", "% del PIB", pct(rf), D.rfin, T);
         add("intp", "Intereses de la deuda, 12 meses, % del PIB", "% del PIB", pct(rp.map((v, k) => v != null && rf[k] != null ? v - rf[k] : null)), D.rfin, T);
+        // v34.3: déficit cuasifiscal = intereses del BCRA por pases, primas y cuentas corrientes remuneradas (factor de explicación de la base)
+        if (D.cuasi_int) add("cuasip", "Déficit cuasifiscal del BCRA, 12 meses, % del PIB", "% del PIB", pct(nom(D.cuasi_int)), D.cuasi_int, T);
         add("ivap", "IVA, 12 meses, % del PIB", "% del PIB", pct(nom(D.iva)), D.iva, T);
         add("ganp", "Ganancias, 12 meses, % del PIB", "% del PIB", pct(nom(D.gan)), D.gan, T);
         add("dexp", "Derechos de exportación, 12 meses, % del PIB", "% del PIB", pct(nom(D.dex)), D.dex, T);

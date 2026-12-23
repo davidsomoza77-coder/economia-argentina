@@ -93,6 +93,10 @@ jobs:
         if: steps.alc.outputs.alcance == 'macro'
         run: |
           set +e; python actualizar_cotizaciones.py; echo "codigo de cotizaciones: $?"
+      - name: Deuda de la Administración Central (planilla trimestral de la Secretaría de Finanzas; 0 actualizado, 1 se conserva el último válido, 2 sin dato)
+        if: steps.alc.outputs.alcance != 'mercado'
+        run: |
+          set +e; python deuda_publica.py; echo "codigo de deuda: $?"
       - name: Zips de la EPH (cache de descargas del INDEC)
         if: steps.alc.outputs.alcance != 'mercado'
         uses: actions/cache@v4
@@ -149,7 +153,7 @@ jobs:
           git config user.name "actualizador"
           git config user.email "actualizador@users.noreply.github.com"
           if [ "$v" = "0" ]; then
-            git add -A data.js datos_meta.js catalogo.js manifiesto_datos.js mercado.js cotizaciones.js eph_indicadores.js herramientas/eph_fuentes.json eph_series.js eph_aglo.js eph_trans.js eph_desoc.js eph_pobreza.js microdatos inventario_guia.md mapa_navegacion.md laboratorio_series.js cointegracion_resultados.js motor/validos motor/estado_laboratorio.json motor/estado_cointegracion.json manifiesto.json inventario.json inventario.md evidencia_corrida.json nativas cuarentena registro_actualizaciones.jsonl revisiones.jsonl alertas.json
+            git add -A data.js datos_meta.js catalogo.js manifiesto_datos.js mercado.js cotizaciones.js deuda.js eph_indicadores.js herramientas/eph_fuentes.json eph_series.js eph_aglo.js eph_trans.js eph_desoc.js eph_pobreza.js microdatos inventario_guia.md mapa_navegacion.md laboratorio_series.js cointegracion_resultados.js motor/validos motor/estado_laboratorio.json motor/estado_cointegracion.json manifiesto.json inventario.json inventario.md evidencia_corrida.json nativas cuarentena registro_actualizaciones.jsonl revisiones.jsonl alertas.json
             git diff --cached --quiet || git commit -m "Datos: release $(cat releases/ACTUAL)"
             git push; p=$?
           else

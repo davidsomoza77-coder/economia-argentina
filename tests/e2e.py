@@ -483,7 +483,8 @@ wb.save({xl!r})"""], check=True)
           cinta:!!document.querySelector('#coyDolar .cinta .tramo.eco[aria-hidden=true]'), tarjetas:[...document.querySelectorAll('#coyTiles .tile .l')].map(e=>e.textContent.split(',')[0])}))()""")
         check("v34 · Etapa 1: marca, autoría, sello de agua en los gráficos, franja animada, minigráficos y Panorama sin «Al día»",
               idn["marca"] == "Economía Argentina" and "David M. Somoza" in idn["autor"] and "David M. Somoza" in idn["pie"] and idn["sello"] and idn["alDia"] == "none" and idn["minis"] >= 7 and idn["cinta"] and "Datos · Econometría · Modelos" in idn["menu"] and "series" in idn["menu"]
-              and idn["tarjetas"] == ["Inflación mensual", "Actividad (EMAE)", "Desocupación", "Pobreza", "Reservas brutas del BCRA (USD millones)", "Riesgo país (EMBI)", "Tipo de cambio real multilateral", "Resultado primario (% del PIB)"], idn)
+              and idn["tarjetas"] == ["Inflación mensual", "Actividad (EMAE)", "Desocupación", "Pobreza", "Reservas brutas del BCRA (USD millones)", "Riesgo país (EMBI)",
+                                      "MSCI MERVAL" if pg.evaluate("!!((window.ECO_MERC||{}).indicesBolsa||{}).filas") else "Tipo de cambio real multilateral", "Resultado primario (% del PIB)"], idn)
         check("v34 · las variaciones de las tarjetas: verde lo bueno, rojo lo malo, neutras las de lectura ambigua y los niveles sin color",
               vr == ["var malo:+1,7 p.p.", "var bueno:+7.099 millones", "var bueno:-0,6 p.p.", "var neutro:-9,6 p.p."], vr)
         pg.fill("#gq", "desocupación"); pg.wait_for_timeout(200); pg.keyboard.press("Enter"); pg.wait_for_timeout(600)

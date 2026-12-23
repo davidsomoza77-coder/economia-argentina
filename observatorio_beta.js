@@ -87,7 +87,7 @@
     module.exports = { preparar, temas };
     return;
   }
-  const referencia = document.getElementById("coyTiles");
+  const referencia = document.getElementById("obsCat");  // v34.3: el panel vive en Datos, arriba del explorador
   if (!referencia || document.getElementById("obsCorte")) return;
   const crear = (tag, texto, clase) => {
     const e = document.createElement(tag);
@@ -124,8 +124,8 @@
   document.head.append(estilo);
   const panel = crear("details", null, "card");
   panel.id = "obsCorte";
-  const resumen = crear("summary", "Comparar en un mismo mes");
-  const vista = crear("span", "Salarios, precios, actividad y comercio", "mute");
+  const resumen = crear("summary", "Comparaciones frecuentes");
+  const vista = crear("span", "Salarios, precios, actividad y comercio en un mismo mes", "mute");
   resumen.append(vista);
   const cuerpo = crear("div", null, "obs-bloque"), filtros = crear("div", null, "obs-filtros");
   function selector(id, texto, opciones) {
@@ -148,7 +148,7 @@
   acciones.append(explorar, exportar);
   cuerpo.append(filtros, resultado, filas, metodos, acciones);
   panel.append(resumen, cuerpo);
-  referencia.after(panel);
+  referencia.prepend(panel);
   const fecha = new Intl.DateTimeFormat("es-AR", {month:"short",year:"numeric",timeZone:"UTC"});
   const etiquetaMes = d => fecha.format(new Date(d + "-01T00:00:00Z"));
   const formato = new Intl.NumberFormat("es-AR", { maximumFractionDigits: 3 });

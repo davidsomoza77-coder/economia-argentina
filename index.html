@@ -272,13 +272,15 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
 
   </div>
   <div id="obsAct" hidden>
-    <div class="tiles" id="actTiles"></div>
-    <div class="two">
-      <div class="card"><h3>Actividad económica (EMAE)</h3><p class="note">Índice desestacionalizado (línea) y variación interanual de la serie original (barras).</p><div class="cv sm"><canvas id="actC1"></canvas></div></div>
-      <div class="card"><h3>Empleo y salarios</h3><p class="note">Asalariados privados registrados (SIPA, índice ene-2017 = 100) y salario real registrado, variación interanual.</p><div class="cv sm"><canvas id="actC2"></canvas></div></div>
-    </div>
-  <h3 style="margin:22px 0 8px">PIB y PIB por habitante</h3><div id="obsPib">
+  <div id="obsPib">
     <div class="tiles" id="pbiTiles"></div>
+    <details class="card guia" id="pibGuia"><summary>¿Qué PIB muestra cada tarjeta y qué es el crecimiento económico?</summary><div class="guiaCuerpo">
+      <p><b>PIB nominal o a precios corrientes.</b> Es el valor en pesos de todo lo que el país produjo en los últimos 4 trimestres, a los precios de cada momento. Sube con la inflación aunque no se produzca más.</p>
+      <p><b>PIB en dólares.</b> Es el mismo PIB nominal convertido al dólar mayorista promedio de cada trimestre. Sirve para comparar con otros países, pero se mueve mucho cuando cambia el tipo de cambio.</p>
+      <p><b>PIB per cápita.</b> Es el PIB en dólares dividido por la población. Mide la producción promedio por habitante; no dice cuánto gana cada persona ni cómo se reparte.</p>
+      <p><b>PIB real o a precios constantes.</b> Valúa lo producido con los precios de un mismo año (2004), así que mide cantidades, descontada la suba de precios. Es el que se usa para medir el crecimiento.</p>
+      <p><b>Crecimiento económico.</b> Es la variación del PIB real. Un crecimiento de 2% interanual quiere decir que en el trimestre la economía produjo 2% más bienes y servicios que en el mismo trimestre del año anterior. Cuando el PIB desestacionalizado cae 2 trimestres seguidos se suele hablar de recesión. El EMAE, más abajo, es la estimación mensual que adelanta el PIB real.</p>
+    </div></details>
     <div class="two">
       <div class="card"><h3>PIB anual en dólares y por habitante</h3><p class="note">Últimos 4 trimestres, al tipo de cambio mayorista promedio de cada trimestre.</p><div class="cv"><canvas id="pbiC1"></canvas></div></div>
       <div class="card"><h3>PIB por habitante descontada la inflación y crecimiento</h3><p class="note">Índice 1T2017 = 100 (línea) y variación interanual del PIB real de cada trimestre (barras).</p><div class="cv"><canvas id="pbiC2"></canvas></div></div>
@@ -286,6 +288,18 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
     <div class="scroll"><table class="stack" id="pbiTab"><thead><tr><th>Año</th><th>PIB ($ billones)</th><th>PIB (US$ miles de millones)</th><th>PIB per cápita (US$)</th><th>PIB per cápita ($ miles)</th><th>Crecimiento real anual (%)</th><th>Población (millones)</th></tr></thead><tbody></tbody></table></div>
     <div id="pbiMsg"></div>
   </div>
+  <h3 class="subt">Actividad por sector</h3>
+    <div class="tiles" id="actSecTiles"></div>
+    <div class="two">
+      <div class="card"><h3 id="actT3">Variación interanual por sector</h3><p class="note" id="actN3">EMAE por rama de actividad, serie original, mismo mes del año anterior.</p><div class="cv" style="height:440px"><canvas id="actC3"></canvas></div></div>
+      <div class="card"><h3>Industria, construcción y actividad general</h3><p class="note">Índices desestacionalizados del INDEC (IPI manufacturero, ISAC y EMAE), enero de 2017 = 100.</p><div class="cv" style="height:440px"><canvas id="actC4"></canvas></div></div>
+    </div>
+  <h3 class="subt">Actividad mes a mes, empleo y salarios</h3>
+    <div class="tiles" id="actTiles"></div>
+    <div class="two">
+      <div class="card"><h3>Actividad económica (EMAE)</h3><p class="note">Índice desestacionalizado (línea) y variación interanual de la serie original (barras).</p><div class="cv sm"><canvas id="actC1"></canvas></div></div>
+      <div class="card"><h3>Empleo y salarios</h3><p class="note">Asalariados privados registrados (SIPA, índice ene-2017 = 100) y salario real registrado, variación interanual.</p><div class="cv sm"><canvas id="actC2"></canvas></div></div>
+    </div>
   </div>
   <div id="obsCat" hidden>
     <details id="freqPanel" class="card">
@@ -460,11 +474,28 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
       <div class="card" data-solo="mon"><h3>Dinero y crédito en pesos</h3><p class="note">Descontada la inflación, enero de 2017 = 100.</p><div class="cv"><canvas id="fmC3"></canvas></div></div>
       <div class="card" data-solo="mon"><h3>Riesgo país y reservas brutas</h3><p class="note">Riesgo país: EMBI de JP Morgan en puntos básicos al cierre de cada mes (ArgentinaDatos). Reservas brutas del BCRA en miles de millones de dólares: incluyen swap con China, encajes y repos, por eso superan a las netas, que no se publican en una fuente consultable automáticamente.</p><div class="cv"><canvas id="monC1"></canvas></div></div>
       <div class="card" data-solo="mon"><h3>Depósitos privados en dólares</h3><p class="note">Millones de US$, convertidos al tipo de cambio mayorista de cada mes.</p><div class="cv"><canvas id="fmC4"></canvas></div></div>
+      <div class="card" data-solo="fis"><h3>Vencimientos de la deuda por año</h3><p class="note" id="fmN6">Capital e intereses de la deuda de la Administración Central, millones de US$ (Secretaría de Finanzas).</p><div class="cv"><canvas id="fmC6"></canvas></div></div>
+      <div class="card" data-solo="fis"><h3>Deuda e intereses en % del PIB</h3><p class="note" id="fmN7">Indicadores de sostenibilidad de la Secretaría de Finanzas: deuda bruta (sin la deuda elegible pendiente de reestructuración) e intereses pagados, en % del PIB.</p><div class="cv"><canvas id="fmC7"></canvas></div></div>
+      <div class="card" data-solo="fis"><h3>Déficit cuasifiscal del BCRA</h3><p class="note">Intereses que el Banco Central pagó por sus pases, primas y cuentas corrientes remuneradas, acumulado 12 meses, en % del PIB, un punto por trimestre. Factores de explicación de la base monetaria (BCRA). Desde mediados de 2024 el BCRA ya no paga intereses por pasivos en pesos.</p><div class="cv"><canvas id="fmC8"></canvas></div></div>
+      <div class="card" data-solo="mon"><h3>Tipo de cambio real multilateral</h3><p class="note">Índice del BCRA, 17/12/2015 = 100. Más alto quiere decir un peso más barato frente a los países con los que se comercia. La línea punteada es el promedio desde 2017.</p><div class="cv"><canvas id="monC2"></canvas></div></div>
+      <div class="card" data-solo="mon"><h3>Comercio exterior de bienes</h3><p class="note">Exportaciones e importaciones mensuales (barras) y saldo de la balanza comercial (línea), millones de US$ (INDEC).</p><div class="cv"><canvas id="monC3"></canvas></div></div>
+      <div class="card" data-solo="mon"><h3>Balanza de pagos</h3><p class="note">Millones de US$ por trimestre (INDEC). Barras: cuenta corriente (en verde, superávit; en rojo, déficit). Línea: resultado del balance de pagos, es decir, la variación de los activos de reserva.</p><div class="cv"><canvas id="monC4"></canvas></div></div>
+      <div class="card" data-solo="mon"><h3>Términos del intercambio</h3><p class="note">Precio de las exportaciones relativo al de las importaciones, 2004 = 100, trimestral (INDEC). Una suba quiere decir que con lo que se exporta se pueden comprar más importaciones.</p><div class="cv"><canvas id="monC5"></canvas></div></div>
     </div>
     <div id="fmMsg"></div>
   </div>
   
-  <div id="obsProv" class="grid" hidden>
+  <div id="obsProv" hidden>
+    <p class="note intro" id="regIntro">Cómo le va a cada región del país frente al promedio nacional: desocupación, inflación y pobreza según las regiones del INDEC, y empleo registrado privado por provincia. Sirve para ver si la coyuntura es pareja o si hay regiones que se alejan del total.</p>
+    <div class="tiles" id="regTiles"></div>
+    <div class="scroll"><table class="stack" id="regTab"><thead><tr><th>Región</th><th>Desocupación</th><th>Un año antes</th><th>Inflación interanual</th><th>Pobreza (personas)</th><th>Un año antes</th></tr></thead><tbody></tbody></table></div>
+    <p class="note" id="regNota"></p>
+    <div class="two">
+      <div class="card"><h3>Pobreza por región</h3><p class="note">Porcentaje de personas bajo la línea de pobreza, calculado con los microdatos de la EPH. Último trimestre y un año antes.</p><div class="cv"><canvas id="regC1"></canvas></div></div>
+      <div class="card"><h3>Desocupación por región</h3><p class="note">Tasa de desocupación de la EPH, % de la población activa, por trimestre.</p><div class="cv"><canvas id="regC2"></canvas></div></div>
+    </div>
+  <h3 class="subt">Empleo registrado privado por provincia</h3>
+  <div class="grid" id="obsProvEmp">
     <div class="ctl">
       <p class="note" style="margin:0">Asalariados registrados del sector privado por provincia (SIPA), desestacionalizados, promedio trimestral.</p>
       <label>Comparar contra<select id="pvBase"><option value="yoy">Un año antes</option><option value="2023T3">El 3T2023 (antes del cambio de gobierno)</option><option value="2019T4">El 4T2019 (antes de la pandemia)</option><option value="2016T1">El 1T2016</option></select></label>
@@ -475,7 +506,22 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
       <div class="card"><h3>Evolución, 1T2016 = 100</h3><div class="cv"><canvas id="pvC2"></canvas></div></div>
       <div id="pvMsg"></div></div>
   </div>
-  <div id="obsExp" class="grid" hidden>
+  </div>
+  <div id="obsExp" hidden>
+    <div class="tiles" id="infTiles"></div>
+    <div class="two">
+      <div class="card"><h3>Inflación por categoría</h3><p class="note">Variación interanual del IPC nacional: nivel general, núcleo (sin regulados ni estacionales), precios regulados y productos estacionales.</p><div class="cv"><canvas id="infC1"></canvas></div></div>
+      <div class="card"><h3>Inflación mensual</h3><p class="note">Nivel general y núcleo, variación mensual (%).</p><div class="cv"><canvas id="infC4"></canvas></div></div>
+      <div class="card"><h3 id="infT2">Inflación por región</h3><p class="note">Variación interanual del IPC de cada región del INDEC, último mes publicado.</p><div class="cv"><canvas id="infC2"></canvas></div></div>
+      <div class="card"><h3 id="infT3">Inflación por rubro</h3><p class="note">Variación interanual de las 12 divisiones del IPC nacional, último mes publicado.</p><div class="cv"><canvas id="infC3"></canvas></div></div>
+    </div>
+  <h3 class="subt">Expectativas de inflación</h3>
+    <details class="card guia" id="expGuia"><summary>¿Qué miden el REM y la encuesta de hogares de la UTDT?</summary><div class="guiaCuerpo">
+      <p><b>REM del BCRA.</b> El Relevamiento de Expectativas de Mercado es una encuesta mensual que el Banco Central hace a entre 40 y 47 consultoras, bancos y centros de investigación. Se toma la mediana de sus pronósticos de inflación, tipo de cambio, tasas y actividad.</p>
+      <p><b>Expectativas de los hogares (UTDT).</b> El Centro de Investigación en Finanzas de la Universidad Torcuato Di Tella pregunta todos los meses a unos 1.000 hogares de todo el país qué inflación esperan para los próximos 12 meses. Se informa la mediana de las respuestas.</p>
+      <p>Los hogares suelen esperar más inflación que los analistas, porque toman como referencia los precios que pagan a diario. Seguir las dos encuestas ayuda a ver si las expectativas se están acomodando a la inflación observada.</p>
+    </div></details>
+  <div class="grid" id="obsExpRem">
     <div class="ctl">
       <p class="note" style="margin:0">Relevamiento de Expectativas de Mercado (REM) del BCRA, mediana de 40 a 47 consultoras y bancos, comparado con la inflación que efectivamente ocurrió.</p>
       <label>Horizonte<select id="exH"><option value="12">Próximos 12 meses</option><option value="1">Mes siguiente</option></select></label>
@@ -486,6 +532,7 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
       <div class="card"><h3>Error de pronóstico</h3><p class="note">Inflación efectiva menos esperada. Las barras rojas son meses en que la inflación observada superó la expectativa.</p><div class="cv"><canvas id="exC2"></canvas></div></div>
       <div class="scroll"><table class="stack" id="exTab2"><thead><tr><th>Período</th><th>Meses</th><th>Error medio (pp)</th><th>Error absoluto medio (pp)</th><th>Meses en que la inflación superó la expectativa</th></tr></thead><tbody></tbody></table></div>
       <div id="exMsg2"></div></div>
+  </div>
   </div>
   
 </section>
@@ -1661,6 +1708,7 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
 <script src="prov.js"></script>
 <script src="mercado.js"></script>
 <script src="eph_pobreza.js"></script>
+<script src="deuda.js"></script>
 <script src="app.js"></script>
 <script src="app2.js"></script>
 <script src="app3.js"></script>
@@ -1683,6 +1731,7 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
 <script src="app18.js"></script>
 <script src="app19.js"></script>
 <script src="app20.js"></script>
+<script src="coyuntura_temas.js"></script>
 <script src="acceso_masivo.js"></script>
 <script src="masivo_puente.js"></script>
 <script src="denton.js"></script>
@@ -1854,6 +1903,17 @@ body.sinmenu #barra .marca{display:flex}
 .tile .v .u{font-family:Archivo,Manrope,system-ui,sans-serif}
 .tile .l{font-size:14px}
 .tile .d{font-size:13.5px}
+</style>
+<style id="v343">
+.subt{margin:26px 0 10px;font-size:17px}
+.guia{margin:0 0 16px;padding:0}
+.guia>summary{cursor:pointer;padding:12px 16px;font-weight:700;min-height:44px;list-style-position:inside}
+.guia>summary:focus-visible{outline:3px solid var(--skyd);outline-offset:2px}
+.guia .guiaCuerpo{border-top:1px solid var(--line);padding:4px 16px 12px;max-width:78ch}
+.guia .guiaCuerpo p{margin:10px 0;line-height:1.55}
+#obsExp>.tiles,#obsProv>.tiles{margin-bottom:14px}
+#regIntro{max-width:80ch;margin:0 0 14px}
+#regTab td,#regTab th{text-align:right}#regTab td:first-child,#regTab th:first-child{text-align:left}
 </style>
 </body>
 </html>

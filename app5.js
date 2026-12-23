@@ -62,6 +62,10 @@ function coyRun() {
   const em1 = last("emaem"), tcr = last("itcrm"), POB = window.EPH_POB, nP = POB && POB.q ? POB.q.length : 0;
   const pob = nP ? { v: POB.nat[nP - 1].p, q: POB.q[nP - 1], a: nP > 4 ? POB.nat[nP - 5].p : null, qa: nP > 4 ? POB.q[nP - 5] : null } : null;
   const qTxt = q => q ? q.replace(/^(\d{4})T(\d)$/, "$2T$1") : "";
+  // v34.3: el MSCI MERVAL entra al tablero (el tipo de cambio real pasa a Monetario y externo). Si todavía no hay un cierre
+  // guardado, la tarjeta vuelve a ser la del tipo de cambio real para que el tablero no quede con un hueco.
+  const IB = (window.ECO_MERC || {}).indicesBolsa, mvF = IB && (IB.filas || []).find(f => f.simbolo === "MMSCI" && isFinite(f.cierre));
+  const mvT = mvF ? Object.assign({ fecha: IB.rueda.slice(8, 10) + "/" + IB.rueda.slice(5, 7) + "/" + IB.rueda.slice(0, 4) }, mvF) : null;
   $("coyTiles").innerHTML = [
     tile("Inflación mensual, " + E.lab(im.t), nf(im.v) + "%", (S.infm.v[im.i - 1] != null ? sg(im.v - S.infm.v[im.i - 1]) + " p.p. frente a " + E.lab(SR.idx[im.i - 1]) + ". " : "") + ipcComparacion("infa", "Interanual") + ". Esperada a 12 meses: " + nf(r12.v) + "% (REM)"),
     tile("Actividad (EMAE), " + E.lab(ea.t), `<span class="vv${cv(ea.v, 1)}">${sg(ea.v)}%</span>`, "Variación interanual, sin estacionalidad." + (em1 && em1.t === ea.t ? (Math.abs(em1.v) < 0.05 ? " Sin cambios frente al mes anterior" : " Frente al mes anterior: " + sg(em1.v) + "%") : "")),
@@ -69,6 +73,7 @@ function coyRun() {
     pob ? tile("Pobreza, " + qTxt(pob.q), nf(pob.v) + "%", (pob.a != null ? sg(pob.v - pob.a) + " p.p. en un año. " : "") + "Personas bajo la línea de pobreza, 31 aglomerados urbanos (EPH)") : "",
     tile("Reservas brutas del BCRA (USD millones), " + E.lab(rs.t), nf(rs.v, 0), sg(rs.v - S.res.v[rs.i - 12], 0) + " millones en un año; incluyen swap, encajes y repos"),
     E.tarjetaRiesgoDiario(),
+    mvT ? tile("MSCI MERVAL, cierre del " + mvT.fecha, nf(mvT.cierre, 0), (mvT.variacion != null ? sg(mvT.variacion) + "% en la rueda. " : "") + "Índice de las acciones líderes de BYMA, en pesos. Reemplazó al S&P Merval desde el 19/10/2026") :
     tcr ? tile("Tipo de cambio real multilateral, " + E.lab(tcr.t), nf(tcr.v, 1), (S.itcrm.v[tcr.i - 12] ? sg((tcr.v / S.itcrm.v[tcr.i - 12] - 1) * 100) + "% en un año. " : "") + "Índice, 17/12/2015 = 100. Más alto es un peso más barato frente a los socios comerciales") : "",
     tile("Resultado primario (% del PIB), 12 meses a " + E.labQ(rp.t), sg(rp.v, 2) + "%", (S.rprimp.v[rp.i - 12] != null ? sg(rp.v - S.rprimp.v[rp.i - 12], 2) + " p.p. en un año. " : "") + "Resultado financiero: " + sg(rf.v, 2) + "% del PIB. Sector Público Nacional, base caja")
   ].join("");

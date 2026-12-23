@@ -1,4 +1,4 @@
-- Panorama (Coyuntura e indicadores) › Coyuntura: Panorama de 8 indicadores y vistas por tema. Vistas: Panorama, Actividad e ingresos, Precios y expectativas, Fiscal, Monetario y externo, Economía regional.
+- Panorama (Coyuntura e indicadores) › Coyuntura: Panorama de 8 indicadores y vistas por tema. Vistas: Panorama, PIB y PIB per cápita, Inflación y expectativas, Fiscal, Monetario y externo, Economía regional.
 - Datos (Explorador de series) › Explorador de series: Buscar cualquier serie por nombre, fuente o sinónimo, combinar hasta 8, cambiar su frecuencia o descontar la inflación, y descargarlas.
 - Mercados (Dólar, bonos y acciones) › Mercados y finanzas: Dólar en vivo e histórico, renta fija en pesos y en dólares, acciones, dólar futuro y expectativas, con calculadoras. Vistas: Dólar hoy, Monitor, Renta fija, Acciones, Dólar futuro y expectativas, Estrategias y calculadoras.
 - Análisis (Econometría y microdatos EPH) › Econometría: Métodos agrupados por objetivo. Vistas: Regresión, Pronósticos, Dinámica multivariada, Evaluación de impacto, Panel, Respuesta limitada, Diseño de investigación, Modos de trabajo.

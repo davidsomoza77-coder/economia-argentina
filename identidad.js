@@ -30,7 +30,7 @@
   // suma el minigráfico y el pie con período, fuente y enlace a la serie, igual que las del Panorama.
   const MAPA = [[/^Inflación mensual/, "infm"], [/^Actividad \(EMAE\)/, "emaea"], [/^Desocupaci/, "desoc"], [/^Pobreza/, "pob"], [/^Reservas brutas/, "res"],
     [/^Riesgo país/, "embi"], [/^Tipo de cambio real/, "itcrm"], [/^Resultado primario/, "rprimp"], [/^Resultado financiero/, "rfinp"], [/^Recaudación total/, "recp"],
-    [/^Salario real registrado/, "salra"], [/^Asalariados privados registrados/, "sipa"], [/^PIB, últimos/, "pib"], [/^PIB en dólares/, "pibusd"], [/^PIB per cápita/, "pibpc"],
+    [/^Salario real registrado/, "salra"], [/^Asalariados privados registrados/, "sipa"], [/^PIB nominal/, "pib"], [/^Crecimiento económico/, "pibra"], [/^PIB en dólares/, "pibusd"], [/^PIB per cápita/, "pibpc"],
     [/^PIB real/, "pibra"], [/^M2 privado/, "m2pr"], [/^Préstamos en pesos/, "prestr"], [/^Depósitos privados en dólares/, "depu"], [/^Último REM a 12/, "rem12"], [/^Hogares \(UTDT\)/, "utdt"]];
   const A = window.APP || {}, SR = A.SR;
   const mejorar = t => {

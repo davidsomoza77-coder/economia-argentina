@@ -38,6 +38,8 @@ jobs:
         run: node tests/test_paridad_motores.cjs
       - name: Completado desde el organismo oficial
         run: python tests/test_completar_oficial.py
+      - name: Deuda de la Administración Central (planilla trimestral)
+        run: python tests/test_deuda.py
       - name: Pruebas del actualizador (fuentes simuladas)
         run: python tests/test_actualizar.py
       - name: Pruebas del paquete y del manifiesto

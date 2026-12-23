@@ -63,8 +63,8 @@ const tile = (l, v, d, key) => `<div class="tile${key ? " key" : ""}"><div class
 // Los niveles con signo que no son variaciones (tasa real, brecha) quedan sin color.
 const VAR_RE = /(^|[\s(;>])([+\u2212-])(\d[\d.]*(?:,\d+)?\s*(?:%|p\.p\.|pp|puntos|millones|mil)?)/g, VAR_COMP = /^\s*(?:en un año|en el año|interanual|en el mes|mensual|frente|contra|respecto|vs\b)/;
 const VAR_POLAR = [
-  [/desocupa|desemple|pobreza|indigencia|riesgo pa[ií]s|embi|inflaci[oó]n|\bipc\b|precios|brecha|deuda|d[eé]ficit/i, -1],
-  [/reservas|actividad|emae|\bpib\b|empleo|sipa|asalariad|salari|recaudaci|resultado|super[aá]vit|export|producci|industri|construcci|consumo|ventas|ocupaci/i, 1]
+  [/desocupa|desemple|pobreza|indigencia|riesgo pa[ií]s|embi|inflaci[oó]n|\bipc\b|precios|brecha|deuda|d[eé]ficit|cuasifiscal|intereses|vencimientos/i, -1],
+  [/reservas|actividad|emae|\bpib\b|empleo|sipa|asalariad|salari|recaudaci|resultado|super[aá]vit|export|producci|industri|construcci|consumo|ventas|ocupaci|merval|acciones|t[eé]rminos del intercambio|cuenta corriente|balanza|saldo comercial|crecimiento|comercio|agro|miner/i, 1]
 ];
 const varPolaridad = d => { const t = (d.closest(".tile")?.querySelector(".l")?.textContent || ""); for (const [re, p] of VAR_POLAR) if (re.test(t)) return p; return 0; };
 const pintarVar = d => {
@@ -115,7 +115,7 @@ const MQ = (() => { const m = Object.keys((window.ECO_MANIF || {}).archivos || {
 const realQ = (v, k) => { const d = ipcQ(k); return v == null || d == null ? null : v * IPC_REF / d; };
 
 /* ============ 01 OBSERVATORIO ============ */
-const OBS = ["pib", "pibusd", "pibpc", "pibpcp", "pibpcr", "pibra", "rprimp", "rfinp", "intp", "recp", "ivap", "ganp", "dexp", "aporp", "infm", "infa", "tc", "dep", "ccl", "mep", "blue", "cclm", "mepm", "brccl", "brmep", "brblue", "tcr", "itcrm", "emae", "emaea", "ipi", "ipia", "sal", "salr", "salra", "salnrr", "salnra", "salpra", "salpua", "brecha", "sipa", "sipaa", "desoc", "tpm", "pf30", "pfreal", "badlar", "treal", "trealx", "embi", "bandsup", "bandinf", "bandpos", "infnuc", "infreg", "infest", "infnuca", "infrega", "infesta", "smvm", "smvmr", "smvmusd", "hmin", "hminr", "isac", "isaca", "iti", "fed", "usinf", "fedreal", "rem12", "rem24", "remn12", "remm1", "reme", "remerr", "rem12err", "utdt", "basea", "basera", "res", "resd", "recra", "expo", "impo", "saldo", "expoa", "impoa", "rprim12", "rfin12", "int12", "ivar", "ganr", "dexr", "aporr", "m2pr", "prestr", "deppr", "circr", "m2pi", "presti", "deppi", "depu", "prdep"].filter(k => SR.S[k]);
+const OBS = ["pib", "pibusd", "pibpc", "pibpcp", "pibpcr", "pibra", "rprimp", "rfinp", "intp", "cuasip", "recp", "ivap", "ganp", "dexp", "aporp", "infm", "infa", "tc", "dep", "ccl", "mep", "blue", "cclm", "mepm", "brccl", "brmep", "brblue", "tcr", "itcrm", "emae", "emaea", "ipi", "ipia", "sal", "salr", "salra", "salnrr", "salnra", "salpra", "salpua", "brecha", "sipa", "sipaa", "desoc", "tpm", "pf30", "pfreal", "badlar", "treal", "trealx", "embi", "bandsup", "bandinf", "bandpos", "infnuc", "infreg", "infest", "infnuca", "infrega", "infesta", "smvm", "smvmr", "smvmusd", "hmin", "hminr", "isac", "isaca", "iti", "fed", "usinf", "fedreal", "rem12", "rem24", "remn12", "remm1", "reme", "remerr", "rem12err", "utdt", "basea", "basera", "res", "resd", "recra", "expo", "impo", "saldo", "expoa", "impoa", "rprim12", "rfin12", "int12", "ivar", "ganr", "dexr", "aporr", "m2pr", "prestr", "deppr", "circr", "m2pi", "presti", "deppi", "depu", "prdep"].filter(k => SR.S[k]);
 const NOTAS = {
   tpm: "El BCRA dejó de fijar una tasa de política en julio de 2025, al pasar a un esquema de control de agregados monetarios con pases referenciados en las tasas de las LECAP. La serie termina en junio de 2025; para el período posterior conviene usar la tasa de plazo fijo o la BADLAR.",
   pfreal: "Tasa efectiva anual del plazo fijo a 30 días renovado 12 veces, descontada la inflación esperada a 12 meses del REM.",

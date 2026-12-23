@@ -55,6 +55,10 @@ for k, i in gen.items():
     except Exception as e:  # noqa: BLE001
         peor = (9, f"{k}: {e}"); break
     o, cuerpo = AD.leer_publicado(k, "data.js")
+    if o is None:  # v34.3: serie recién incorporada al catálogo, todavía sin publicar; la auditoría independiente igual tiene que leer lo mismo
+        if dict(AH.obs_planilla(body, FIJ[archivo], i.split("#")[1], int(i.split("#")[2]))) != pares or not pares:
+            peor = (9, f"{k}: la auditoría independiente no coincide o no hay datos"); break
+        continue
     paso = 3 if re.search(r'\bf: "T"', cuerpo) else 1
     y, m = map(int, o["start"][:7].split("-"))
     errs = []

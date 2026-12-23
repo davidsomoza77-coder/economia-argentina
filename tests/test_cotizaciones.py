@@ -97,6 +97,8 @@ def simulacion(d, salto_blue=False, sin_bonos=False):
                     x["c"] *= 10
         put(AC.D912_ACCION.format(ticker=t), filas, f"s_{t}.json")
     put(AC.D912_ADRS, [{"symbol": t, "c": 10.0, "v": 100, "pct_change": 1.0} for t in AC.ADRS], "adrs.json")
+    put("POST " + AC.BYMA_INDICES, {"content": {"page_number": 1}, "data": [{"symbol": "GMSCI", "description": "MSCI BYMA General", "closingPrice": 92976.85, "previousClosingPrice": 92021.3},
+        {"symbol": "MMSCI", "description": "MSCI MERVAL", "closingPrice": 95972.82 + (1000 if salto_blue else 0), "previousClosingPrice": 95351.39}]}, "byma.json")
     json.dump(mapa, open(os.path.join(d, "mapa.json"), "w"))
 
 
@@ -112,6 +114,11 @@ fy = next(r for r in M["acciones"]["filas"] if r[0] == "YPFD"); fm = next(r for 
 check("v31 · corrida simulada: YPFD tiene variación anual continua y MIRG queda sin dato por el salto sin confirmar", fy[3] is not None and 0 < fy[3] < 60 and fm[3] is None, [fy, fm])
 check("v30 · corrida simulada: las horas guardadas llevan la zona de Buenos Aires", M["dolarHoy"]["descarga"].endswith("-03:00") and C["generado"].endswith("-03:00"))
 check("v30 · corrida simulada: la tasa fija y los futuros no se tocan", M["fija"] == AM.leer_actual(os.path.join(HERE, "mercado.js"))["fija"])
+ix = C.get("indices", {}).get("MMSCI", {})
+check("v34 · MSCI MERVAL: el cierre de la rueda se guarda con su fecha y la primera corrida suma el cierre anterior del día hábil previo",
+      ix.get("d") == ["2026-12-14", "2026-12-15"] and ix.get("v") == [95351.39, 95972.82] and M["indicesBolsa"]["rueda"] == "2026-12-15"
+      and next(f for f in M["indicesBolsa"]["filas"] if f["simbolo"] == "MMSCI")["variacion"] == 0.65
+      and M["indicesBolsa"]["hist"]["MMSCI"] == {"d": ix["d"], "v": ix["v"]}, (ix, M.get("indicesBolsa")))
 prev_sob = M["soberanos"]; prev_dol = C["dolar"]
 sim2 = os.path.join(tmp, "sim2"); os.makedirs(sim2); simulacion(sim2, salto_blue=True, sin_bonos=True)
 c2 = AC.main(["--simular", sim2, "--ahora", "2026-12-16T18:45", "--archivo", arch, "--cotizaciones", cot])
@@ -119,6 +126,9 @@ M2 = AM.leer_actual(arch); C2 = AC.leer_cot(cot)
 check("v30 · con un salto en el blue y sin bonos: código 1 y se conservan la serie del dólar y los soberanos anteriores",
       c2 == 1 and C2["dolar"] == prev_dol and M2["soberanos"] == prev_sob and M2["estadoMercado"]["partes"]["soberanos"]["codigo"] == 1 and M2["estadoMercado"]["partes"]["dolar_historico"]["codigo"] == 1,
       (c2, M2["estadoMercado"]["partes"]["dolar_historico"]["motivo"]))
+check("v34 · MSCI MERVAL: la corrida del día siguiente agrega su cierre a la historia", C2["indices"]["MMSCI"]["d"][-1] == "2026-12-16" and len(C2["indices"]["MMSCI"]["d"]) == 3, C2.get("indices"))
+c3 = AC.main(["--simular", sim2, "--ahora", "2026-12-17T09:20", "--archivo", arch, "--cotizaciones", cot]); C3 = AC.leer_cot(cot)
+check("v34 · MSCI MERVAL: una corrida de la mañana no agrega un cierre sin fecha cierta", len(C3["indices"]["MMSCI"]["d"]) == 3 and AM.leer_actual(arch)["indicesBolsa"]["rueda"] == "2026-12-16", C3["indices"]["MMSCI"]["d"])
 shutil.rmtree(tmp)
 
 # v32: precio en dólares de las acciones cuando la historia del CCL todavía no trae el día de la rueda

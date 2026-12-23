@@ -38,6 +38,57 @@ ADRS = {"GGAL": "Grupo Financiero Galicia", "YPF": "YPF", "PAM": "Pampa Energía
         "LOMA": "Loma Negra", "CRESY": "Cresud", "IRS": "IRSA"}
 from motor.calendario_ny import poscierre  # horario local de Nueva York; contempla DST
 DIAS_ACCIONES = 760  # unos tres años de ruedas para el gráfico histórico
+# v34: índices de BYMA (MSCI MERVAL desde el 19/10/2026, antes S&P Merval). La API pública devuelve el cierre sin fecha: se toma
+# solo después del cierre de una rueda hábil (17:30 de Buenos Aires) y la serie se arma con cada corrida de la tarde.
+BYMA_INDICES = "https://open.bymadata.com.ar/vanoms-be-core/rest/api/bymadata/free/index-price"
+INDICES_BYMA = {"MMSCI": "MSCI MERVAL", "GMSCI": "MSCI BYMA Argentina General"}
+
+
+def json_post(url, cuerpo, simular, intentos=3):
+    """POST con cuerpo JSON (la API de índices de BYMA no acepta GET). En simulación se busca la clave «POST <url>» del mapa."""
+    if simular:
+        import actualizar_datos as AD_
+        est, body, _ = AD_.descargar("POST " + url, simular)
+        if est != 200:
+            raise RuntimeError(f"respuesta {est}")
+        return json.loads(body.decode("utf-8"))
+    import time, urllib.request
+    for k in range(intentos):
+        try:
+            req = urllib.request.Request(url, data=json.dumps(cuerpo).encode(), headers={"Content-Type": "application/json", "Accept": "application/json", "User-Agent": "ECONOMIA-Argentina/actualizador"})
+            with urllib.request.urlopen(req, timeout=60) as r:
+                return json.loads(r.read().decode("utf-8"))
+        except Exception as e:  # noqa: BLE001
+            if k == intentos - 1:
+                raise RuntimeError(str(e)[:160])
+            time.sleep(2 * (k + 1))
+
+
+def indices_byma(respuesta):
+    """Filas {símbolo, nombre, cierre, anterior, variación %} de los índices de interés, validadas."""
+    datos = respuesta.get("data") if isinstance(respuesta, dict) else None
+    if not isinstance(datos, list):
+        raise RuntimeError("cambio de esquema: la respuesta de BYMA no trae 'data'")
+    filas = []
+    for r in datos:
+        if not isinstance(r, dict) or r.get("symbol") not in INDICES_BYMA:
+            continue
+        c, a = r.get("closingPrice") or r.get("price"), r.get("previousClosingPrice")
+        if not isinstance(c, (int, float)) or c <= 0:
+            continue
+        filas.append({"simbolo": r["symbol"], "nombre": INDICES_BYMA[r["symbol"]], "cierre": round(float(c), 2),
+                      "anterior": round(float(a), 2) if isinstance(a, (int, float)) and a > 0 else None,
+                      "variacion": round((float(c) / float(a) - 1) * 100, 2) if isinstance(a, (int, float)) and a > 0 else None})
+    if not any(f["simbolo"] == "MMSCI" for f in filas):
+        raise RuntimeError("BYMA no informó el MSCI MERVAL")
+    return filas
+
+
+def sumar_cierre(hist, fecha, valor, max_dias=3000):
+    """Agrega (o reemplaza) el cierre de una fecha en una historia {'d': [fechas ISO], 'v': [valores]} ordenada."""
+    d = dict(zip(hist.get("d") or [], hist.get("v") or [])); d[fecha] = valor
+    ks = sorted(d)[-max_dias:]
+    return {"d": ks, "v": [d[k] for k in ks]}
 
 
 # ---------------------------------------------------------------- dólar
@@ -403,6 +454,33 @@ def main(argv):
     except Exception as e:  # noqa: BLE001
         ult = (M.get("adrs") or {}).get("rueda")
         est["adrs"] = AM._estado(1 if ult else 2, str(e)[:200], None, desc, None, ult)
+    # índices de BYMA (MSCI MERVAL): cierre de la rueda, solo después de las 17:30 de un día hábil
+    try:
+        filas = indices_byma(json_post(BYMA_INDICES, {}, simular))
+        rueda = hoy if cal.habil(hoy) and ahora.time() >= dt.time(17, 30) else None
+        if rueda:
+            hist = C.get("indices") or {}
+            for f in filas:
+                h = hist.get(f["simbolo"]) or {"nombre": f["nombre"]}
+                h.update(sumar_cierre(h, rueda.isoformat(), f["cierre"])); h["nombre"] = f["nombre"]
+                if f["anterior"] and len(h["d"]) == 1:  # primera corrida: el cierre anterior queda como punto de partida, con su fecha hábil previa
+                    prev = rueda - dt.timedelta(days=1)
+                    while not cal.habil(prev): prev -= dt.timedelta(days=1)
+                    h.update(sumar_cierre(h, prev.isoformat(), f["anterior"]))
+                hist[f["simbolo"]] = h
+            C["indices"] = hist
+            M["indicesBolsa"] = {"rueda": rueda.isoformat(), "descarga": desc_tz, "filas": filas,
+                                 "fuente": f"cierre de la rueda del {rueda.strftime('%d/%m/%Y')} (BYMA, datos públicos de open.bymadata.com.ar)",
+                                 # los últimos 60 cierres viajan con el mercado para el minigráfico del Panorama (la historia completa está en cotizaciones.js)
+                                 "hist": {s: {"d": h["d"][-60:], "v": h["v"][-60:]} for s, h in hist.items()}}
+            est["indices"] = AM._estado(0, f"{len(filas)} índices", rueda.isoformat(), desc, "inferida por descarga poscierre", rueda.isoformat())
+        else:
+            ult = (M.get("indicesBolsa") or {}).get("rueda")
+            est["indices"] = AM._estado(0, f"descarga fuera del horario poscierre: sigue la rueda del {ult}", None, desc, None, ult)
+    except Exception as e:  # noqa: BLE001
+        ult = (M.get("indicesBolsa") or {}).get("rueda")
+        avisos.append("índices de BYMA: queda el dato anterior (" + str(e)[:160] + ")")
+        est["indices"] = AM._estado(1 if ult else 2, str(e)[:200], None, desc, None, ult)
     em = M.get("estadoMercado") or {"partes": {}}
     em.setdefault("partes", {}).update(est); em["cotizaciones"] = desc; M["estadoMercado"] = em
     M["avisosCotizaciones"] = avisos
