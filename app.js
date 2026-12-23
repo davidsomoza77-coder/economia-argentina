@@ -22,6 +22,12 @@ if (window.Chart && !window.Chart.__ecoMarca) {
   Object.assign(Ch.defaults.scale.ticks, { maxRotation: 0, autoSkipPadding: 14 });  // etiquetas del eje horizontales, sin amontonarse
   Ch.register({
     id: "ecoMarcaAgua",
+    // v34.2: el área del gráfico va sobre un gris claro para que resalte dentro de la tarjeta blanca
+    beforeDraw(c) {
+      const a = c.chartArea; if (!a) return;
+      const oscuro = document.documentElement.dataset.theme === "dark" || (document.documentElement.dataset.theme !== "light" && matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
+      const x = c.ctx; x.save(); x.fillStyle = oscuro ? "#16283F" : "#F1F4F8"; x.fillRect(a.left, a.top, a.width, a.height); x.restore();
+    },
     beforeDatasetsDraw(c) {
       const a = c.chartArea; if (!a || a.width < 160 || a.height < 90) return;
       const x = c.ctx, oscuro = matchMedia && matchMedia("(prefers-color-scheme: dark)").matches && document.documentElement.dataset.theme !== "light" || document.documentElement.dataset.theme === "dark";
@@ -30,7 +36,7 @@ if (window.Chart && !window.Chart.__ecoMarca) {
       x.beginPath(); x.arc(cx, cy, r * 0.55, 0, 2 * Math.PI); x.fill();
       for (let k = 0; k < 16; k++) { const t = k * Math.PI / 8 - Math.PI / 2, L = k % 2 ? r * 1.0 : r * 1.25, w = 0.13;
         x.beginPath(); x.moveTo(cx + r * 0.72 * Math.cos(t - w), cy + r * 0.72 * Math.sin(t - w)); x.lineTo(cx + L * Math.cos(t), cy + L * Math.sin(t)); x.lineTo(cx + r * 0.72 * Math.cos(t + w), cy + r * 0.72 * Math.sin(t + w)); x.closePath(); x.fill(); }
-      x.font = "600 " + Math.round(r * 1.15) + "px Faustina, Georgia, serif"; x.textBaseline = "middle"; x.fillText("ECONOMÍA Argentina", cx + r * 1.7, cy + 1);
+      x.font = "600 " + Math.round(r * 1.15) + "px Faustina, Georgia, serif"; x.textBaseline = "middle"; x.fillText("Economía Argentina", cx + r * 1.7, cy + 1);
       x.restore();
     }
   });
@@ -43,7 +49,8 @@ function chart(id, cfg) {
   cfg.options = Object.assign({ responsive: true, maintainAspectRatio: false, animation: false, interaction: { mode: "index", intersect: false },
     plugins: { legend: { labels: { boxWidth: 12, boxHeight: 3, usePointStyle: false } }, tooltip: { callbacks: { label: c => (c.dataset.label ? c.dataset.label + ": " : "") + nf(c.parsed.y, 2) } } } }, cfg.options || {});
   const sc = cfg.options.scales || {};
-  for (const k in sc) { sc[k].grid = Object.assign(k === "x" ? { display: false } : { color: line }, sc[k].grid || {}); sc[k].border = { color: line, display: k === "x" }; }
+  const grilla = document.documentElement.dataset.theme === "dark" || (document.documentElement.dataset.theme !== "light" && matchMedia("(prefers-color-scheme: dark)").matches) ? "#22385A" : "#FFFFFF";
+  for (const k in sc) { sc[k].grid = Object.assign(k === "x" ? { display: false } : { color: grilla, lineWidth: 1.2 }, sc[k].grid || {}); sc[k].border = { color: line, display: k === "x" }; }
   CH[id] = new Chart($(id), cfg);
 }
 const ds = (label, data, i, extra) => Object.assign({ label, data, borderColor: PAL[i % PAL.length], backgroundColor: PAL[i % PAL.length], borderWidth: 2, pointRadius: 0, tension: 0.15, spanGaps: true }, extra || {});

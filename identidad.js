@@ -26,6 +26,33 @@
       }
     }
   }
+  // v34.2: todas las tarjetas con el mismo armado. Si una tarjeta muestra un indicador con serie (lo reconoce por su nombre),
+  // suma el minigráfico y el pie con período, fuente y enlace a la serie, igual que las del Panorama.
+  const MAPA = [[/^Inflación mensual/, "infm"], [/^Actividad \(EMAE\)/, "emaea"], [/^Desocupaci/, "desoc"], [/^Pobreza/, "pob"], [/^Reservas brutas/, "res"],
+    [/^Riesgo país/, "embi"], [/^Tipo de cambio real/, "itcrm"], [/^Resultado primario/, "rprimp"], [/^Resultado financiero/, "rfinp"], [/^Recaudación total/, "recp"],
+    [/^Salario real registrado/, "salra"], [/^Asalariados privados registrados/, "sipa"], [/^PIB, últimos/, "pib"], [/^PIB en dólares/, "pibusd"], [/^PIB per cápita/, "pibpc"],
+    [/^PIB real/, "pibra"], [/^M2 privado/, "m2pr"], [/^Préstamos en pesos/, "prestr"], [/^Depósitos privados en dólares/, "depu"], [/^Último REM a 12/, "rem12"], [/^Hogares \(UTDT\)/, "utdt"]];
+  const A = window.APP || {}, SR = A.SR;
+  const mejorar = t => {
+    if (!A.sparkIndicador || t.closest("#coyTiles")) return;
+    const l = t.querySelector(".l"), v = t.querySelector(".v"); if (!l || !v) return;
+    const hit = MAPA.find(([re]) => re.test(l.textContent.trim())), k = hit && hit[1];
+    if (!k || (k !== "pob" && !(SR && SR.S[k]))) return;
+    if (!t.querySelector(".spark")) { const sp = A.sparkIndicador(k); if (sp) { const fila = document.createElement("div"); fila.className = "vfila"; v.before(fila); fila.append(v); fila.insertAdjacentHTML("beforeend", sp); } }
+    if (!t.querySelector(".pie,.pie-diario") && !t.hasAttribute("data-riesgo-diario") && A.pieIndicador) {
+      t.insertAdjacentHTML("beforeend", A.pieIndicador(k));
+      const b = t.querySelector(".pie [data-indicador]"); if (b) b.onclick = () => k === "pob" ? (location.hash = "#microdatos/pob") : A.abrirSerie && A.abrirSerie(k);
+    }
+  };
+  const revisar = raiz => (raiz.querySelectorAll ? raiz.querySelectorAll(".tile") : []).forEach(mejorar);
+  let pend = false;
+  new MutationObserver(() => { if (pend) return; pend = true; requestAnimationFrame(() => { pend = false; revisar(document); }); }).observe(document.querySelector("main") || document.body, { childList: true, subtree: true });
+  revisar(document);
+  // Lema con la cantidad de series del catálogo completo (se redondea hacia abajo a la centena)
+  const lema = document.getElementById("lemaSeries");
+  const ponerLema = () => { const api = A.masivo && A.masivo.api; if (!api || !api.manifest || !lema) return false;
+    api.manifest().then(m => { const n = Math.floor((+m.series || 0) / 100) * 100; if (n > 1000) lema.textContent = "Más de " + n.toLocaleString("es-AR") + " series, con actualización diaria"; }).catch(() => {}); return true; };
+  if (!ponerLema()) setTimeout(ponerLema, 2500);
   // Panorama y Datos comparten la sección del observatorio: la ceja sigue al título visible
   const titulo = document.getElementById("obsTitle"), headObs = titulo && titulo.closest(".head");
   if (headObs) {

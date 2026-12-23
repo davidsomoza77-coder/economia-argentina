@@ -67,10 +67,10 @@ function coyRun() {
     tile("Actividad (EMAE), " + E.lab(ea.t), `<span class="vv${cv(ea.v, 1)}">${sg(ea.v)}%</span>`, "Variación interanual, sin estacionalidad." + (em1 && em1.t === ea.t ? (Math.abs(em1.v) < 0.05 ? " Sin cambios frente al mes anterior" : " Frente al mes anterior: " + sg(em1.v) + "%") : "")),
     tile("Desocupación, " + E.labQ(de.t - 1), nf(de.v) + "%", S.desoc.v[de.i - 12] != null ? sg(de.v - S.desoc.v[de.i - 12]) + " p.p. en un año (" + nf(S.desoc.v[de.i - 12]) + "% un año antes)" : "Sin dato del año anterior"),
     pob ? tile("Pobreza, " + qTxt(pob.q), nf(pob.v) + "%", (pob.a != null ? sg(pob.v - pob.a) + " p.p. en un año. " : "") + "Personas bajo la línea de pobreza, 31 aglomerados urbanos (EPH)") : "",
-    tile("Reservas brutas del BCRA, " + E.lab(rs.t), `<small class="u">USD</small>${nf(rs.v, 0)}<small class="u">M</small>`, sg(rs.v - S.res.v[rs.i - 12], 0) + " millones en un año; incluyen swap, encajes y repos"),
+    tile("Reservas brutas del BCRA (USD millones), " + E.lab(rs.t), nf(rs.v, 0), sg(rs.v - S.res.v[rs.i - 12], 0) + " millones en un año; incluyen swap, encajes y repos"),
     E.tarjetaRiesgoDiario(),
     tcr ? tile("Tipo de cambio real multilateral, " + E.lab(tcr.t), nf(tcr.v, 1), (S.itcrm.v[tcr.i - 12] ? sg((tcr.v / S.itcrm.v[tcr.i - 12] - 1) * 100) + "% en un año. " : "") + "Índice, 17/12/2015 = 100. Más alto es un peso más barato frente a los socios comerciales") : "",
-    tile("Resultado primario, 12 meses a " + E.labQ(rp.t), `${sg(rp.v, 2)}<small class="u">% del PIB</small>`, (S.rprimp.v[rp.i - 12] != null ? sg(rp.v - S.rprimp.v[rp.i - 12], 2) + " p.p. en un año. " : "") + "Resultado financiero: " + sg(rf.v, 2) + "% del PIB. Sector Público Nacional, base caja")
+    tile("Resultado primario (% del PIB), 12 meses a " + E.labQ(rp.t), sg(rp.v, 2) + "%", (S.rprimp.v[rp.i - 12] != null ? sg(rp.v - S.rprimp.v[rp.i - 12], 2) + " p.p. en un año. " : "") + "Resultado financiero: " + sg(rf.v, 2) + "% del PIB. Sector Público Nacional, base caja")
   ].join("");
   let nAl = 0, nTot = 0;
   $("coyTab").tBodies[0].innerHTML = COY.map(([g, rows]) => `<tr><th colspan="7" style="text-align:left;padding-top:16px">${esc(g)}</th></tr>` + rows.filter(r => S[r[0]]).map(([k, n, f, kind, lag]) => {
