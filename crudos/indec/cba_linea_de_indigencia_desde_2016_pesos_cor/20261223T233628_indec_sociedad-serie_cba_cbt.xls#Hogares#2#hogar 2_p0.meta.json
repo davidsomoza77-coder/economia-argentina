@@ -1,0 +1,14 @@
+{
+ "serie": "cba_linea_de_indigencia_desde_2016_pesos_cor",
+ "fuente": "indec",
+ "id": "sociedad/serie_cba_cbt.xls#Hogares#2#hogar 2",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/sociedad/serie_cba_cbt.xls",
+ "consulta": "2026-12-23T23:36:28",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 1025,
+ "bytes": 3810,
+ "sha256": "e2dc3a132ce9a06ea1602c1ddbed74cebfaec6f1513ad1cfbe58aafa8e0ec446",
+ "archivo": "20261223T233628_indec_sociedad-serie_cba_cbt.xls#Hogares#2#hogar 2_p0.json"
+}

@@ -1,0 +1,14 @@
+{
+ "serie": "desoc_gba",
+ "fuente": "indec",
+ "id": "sociedad/cuadros_eph_informe_MM_AA.xls@4-31-58#Cuadro 1.8|t#9#gran buenos aires",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/sociedad/cuadros_eph_informe_12_26.xls",
+ "consulta": "2026-12-23T23:36:28",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 1817,
+ "bytes": 1109,
+ "sha256": "87b893e1f8ac7a42f627c274364168b0671980c7878577f3696348aee42dea3a",
+ "archivo": "20261223T233628_indec_sociedad-cuadros_eph_informe_MM_AA.xls@4-31-58#Cuadro 1.8|t#9#gran buenos aires_p0.json"
+}

@@ -1,0 +1,14 @@
+{
+ "serie": "super_prov_santa_fe",
+ "fuente": "indec",
+ "id": "serie_supermercados.xlsx#Cuadro 6.#177#santa fe",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/serie_supermercados.xlsx",
+ "consulta": "2026-12-23T23:36:28",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 1701,
+ "bytes": 4143,
+ "sha256": "a0534dbffa17fc7a37794a20e9f0a50e265691f992b7d4b18fca2b26da4aa22d",
+ "archivo": "20261223T233628_indec_serie_supermercados.xlsx#Cuadro 6.#177#santa fe_p0.json"
+}

@@ -1,0 +1,14 @@
+{
+ "serie": "ipc_bien_nal",
+ "fuente": "indec",
+ "id": "serie_ipc_divisiones.csv#B#Nacional#indice",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/serie_ipc_divisiones.csv",
+ "consulta": "2026-12-23T23:36:28",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 1833,
+ "bytes": 3351,
+ "sha256": "e566d6ea32aeaace728d30c5f291888e1e7062aedb799527ef0babe6a6c0a75d",
+ "archivo": "20261223T233628_indec_serie_ipc_divisiones.csv#B#Nacional#indice_p0.json"
+}

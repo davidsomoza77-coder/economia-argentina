@@ -1,0 +1,14 @@
+{
+ "serie": "uci_utilizacion_de_la_capacidad_instalada_en_6",
+ "fuente": "indec",
+ "id": "sh_capacidad_MM_AA.xls@3-6-15#UCI - NG y bloques#6#edicion e impresion",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/sh_capacidad_12_26.xls",
+ "consulta": "2026-12-23T23:36:28",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 1157,
+ "bytes": 3046,
+ "sha256": "57d249de5c580c85ce11d17dc4d1f08ed1d39adad7011ff6e8597c04bbafcddf",
+ "archivo": "20261223T233628_indec_sh_capacidad_MM_AA.xls@3-6-15#UCI - NG y bloques#6#edicion e impresion_p0.json"
+}

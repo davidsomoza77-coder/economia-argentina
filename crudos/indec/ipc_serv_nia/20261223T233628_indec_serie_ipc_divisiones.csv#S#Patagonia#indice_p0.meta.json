@@ -1,0 +1,14 @@
+{
+ "serie": "ipc_serv_nia",
+ "fuente": "indec",
+ "id": "serie_ipc_divisiones.csv#S#Patagonia#indice",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/serie_ipc_divisiones.csv",
+ "consulta": "2026-12-23T23:36:28",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 1833,
+ "bytes": 3342,
+ "sha256": "22c8ccde296c55cf8c999bd45ee4023d4934ce9e77c2cec1a6502816ccc02649",
+ "archivo": "20261223T233628_indec_serie_ipc_divisiones.csv#S#Patagonia#indice_p0.json"
+}

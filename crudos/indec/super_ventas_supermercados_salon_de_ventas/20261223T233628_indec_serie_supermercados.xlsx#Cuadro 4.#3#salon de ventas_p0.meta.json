@@ -1,0 +1,14 @@
+{
+ "serie": "super_ventas_supermercados_salon_de_ventas",
+ "fuente": "indec",
+ "id": "serie_supermercados.xlsx#Cuadro 4.#3#salon de ventas",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/serie_supermercados.xlsx",
+ "consulta": "2026-12-23T23:36:28",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 1701,
+ "bytes": 4293,
+ "sha256": "58999d9dc061073b2430678eb9d0a4a0f68324daa3f7d15896babd6c89e72a85",
+ "archivo": "20261223T233628_indec_serie_supermercados.xlsx#Cuadro 4.#3#salon de ventas_p0.json"
+}

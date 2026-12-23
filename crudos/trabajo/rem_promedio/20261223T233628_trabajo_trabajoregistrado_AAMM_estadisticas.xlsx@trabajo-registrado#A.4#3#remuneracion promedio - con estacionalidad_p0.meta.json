@@ -1,0 +1,14 @@
+{
+ "serie": "rem_promedio",
+ "fuente": "trabajo",
+ "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.4#3#remuneracion promedio - con estacionalidad",
+ "url": "https://www.argentina.gob.ar/sites/default/files/trabajoregistrado_2609_estadisticas.xlsx",
+ "consulta": "2026-12-23T23:36:28",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 204,
+ "bytes": 6697,
+ "sha256": "6c84ae51c47ec1fed990c07ce02e7e9ef9dfbc13a9bd8f42cbce8ec07152bc09",
+ "archivo": "20261223T233628_trabajo_trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.4#3#remuneracion promedio - con estacionalidad_p0.json"
+}
