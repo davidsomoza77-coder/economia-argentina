@@ -107,7 +107,8 @@ const DT = window.ECO_DEUDA_TRIM;
 const fechaDMA = f => f ? f.slice(8, 10) + "/" + f.slice(5, 7) + "/" + f.slice(0, 4) : "";
 function fiscalExtra() {
   const T = [], cu = last("cuasip");
-  if (cu) T.push(tarjeta("Déficit cuasifiscal del BCRA (% del PIB), 12 meses a " + labQ(cu.t), nf(cu.v, 2) + "%", (at("cuasip", cu.i - 12) != null ? sg(cu.v - at("cuasip", cu.i - 12), 2) + " p.p. en un año. " : "") + "Intereses del BCRA por pases, primas y cuentas corrientes remuneradas", { k: "cuasip" }));
+  if (cu) { const cv = Math.abs(cu.v) < 0.005 ? 0 : cu.v, ci = last("cuasi_int");
+    T.push(tarjeta("Déficit cuasifiscal del BCRA (% del PIB), 12 meses a " + labQ(cu.t), nf(cv, 2) + "%", (at("cuasip", cu.i - 12) != null ? sg(cv - at("cuasip", cu.i - 12), 2) + " p.p. en un año. " : "") + "Intereses del BCRA por pases, primas y cuentas corrientes remuneradas" + (ci ? ". Último mes publicado por el BCRA: " + lab(ci.t) : ""), { k: "cuasip" })); }
   const vidaTxt = () => { const Sx = DT.sostenibilidad || {}, n = (Sx.periodos || []).length - 1, vp = n >= 0 && Sx.vida_promedio ? Sx.vida_promedio[n] : null; return vp != null ? ". Vida promedio de la deuda: " + nf(vp, 1) + " años" : ""; };
   if (DT && DT.perfil) {
     const P = DT.perfil, j = P.anios.findIndex(a => +a === +DT.corte.slice(0, 4) + 1);
@@ -146,6 +147,7 @@ function monExtra() {
   if (bd) T.push(tarjeta("Tasa BADLAR de bancos privados (TNA), " + lab(bd.t), nf(bd.v, 1) + "%", (at("treal", bd.i) != null ? "Descontada la inflación: " + nf(at("treal", bd.i), 1) + "% anual. " : "") + "Tasa de los plazos fijos de más de $1.000 millones", { k: "badlar" }));
   $("fmTiles").insertAdjacentHTML("beforeend", extra(T.join("")));
   enlazar($("fmTiles"));
+  $("fmMsg").innerHTML = '<p class="msg">El dinero, los préstamos y los depósitos en pesos se descuentan con el IPC. El comercio exterior y el balance de pagos están en dólares corrientes del INDEC, y el tipo de cambio real es el índice multilateral del BCRA. Las series también están disponibles en el explorador y como variables de las regresiones.</p>';
   const ks = desde("2017-01"), L = ks.map(i => lab(idx[i]));
   if (S.itcrm) { const v = ks.map(i => at("itcrm", i)), ok = v.filter(x => x != null), m = ok.reduce((a, b) => a + b, 0) / ok.length;
     chart("monC2", { type: "line", data: { labels: L, datasets: [ds("Tipo de cambio real multilateral", v, 0, { pointRadius: 0 }), ds("Promedio desde 2017", v.map(() => m), 5, { pointRadius: 0, borderDash: [6, 4], borderWidth: 1.5 })] }, options: opt("índice 17/12/2015 = 100") }); }

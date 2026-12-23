@@ -63,6 +63,7 @@ const tile = (l, v, d, key) => `<div class="tile${key ? " key" : ""}"><div class
 // Los niveles con signo que no son variaciones (tasa real, brecha) quedan sin color.
 const VAR_RE = /(^|[\s(;>])([+\u2212-])(\d[\d.]*(?:,\d+)?\s*(?:%|p\.p\.|pp|puntos|millones|mil)?)/g, VAR_COMP = /^\s*(?:en un año|en el año|interanual|en el mes|mensual|frente|contra|respecto|vs\b)/;
 const VAR_POLAR = [
+  [/pr[eé]stamos|dep[oó]sitos/i, 1], [/\bM2\b|base monetaria|circulante|descontada la inflaci[oó]n/i, 0],  // v34.3: antes de la regla de la inflación
   [/desocupa|desemple|pobreza|indigencia|riesgo pa[ií]s|embi|inflaci[oó]n|\bipc\b|precios|brecha|deuda|d[eé]ficit|cuasifiscal|intereses|vencimientos/i, -1],
   [/reservas|actividad|emae|\bpib\b|empleo|sipa|asalariad|salari|recaudaci|resultado|super[aá]vit|export|producci|industri|construcci|consumo|ventas|ocupaci|merval|acciones|t[eé]rminos del intercambio|cuenta corriente|balanza|saldo comercial|crecimiento|comercio|agro|miner/i, 1]
 ];

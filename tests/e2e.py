@@ -476,7 +476,7 @@ wb.save({xl!r})"""], check=True)
         tiles = pg.query_selector_all("#coyTiles .tile")
         check("T01 · el panorama muestra 8 indicadores y la inflación primero", len(tiles) == 8 and "Inflación mensual" in tiles[0].inner_text() and not pg.is_visible("#coyTab"), len(tiles))
         vr = pg.evaluate("""(()=>{const mk=(l,d)=>{const e=document.createElement('div');e.className='tile';e.innerHTML='<div class=l></div><div class=d></div>';e.firstChild.textContent=l;document.body.append(e);e.lastChild.textContent=d;return e};
-          const T=[mk('Desocupación','+1,7 p.p. en un año'),mk('Reservas brutas','+7.099 millones en un año'),mk('Inflación mensual','-0,6 p.p. frente a oct 2026'),mk('Tasa BADLAR','-9,6 p.p. en un año. Tasa real ex ante +1,1%')];
+          const T=[mk('Desocupación','+1,7 p.p. en un año'),mk('Reservas brutas','+7.099 millones en un año'),mk('Inflación mensual','-0,6 p.p. frente a oct 2026'),mk('Tasa BADLAR','-9,6 p.p. en un año. Tasa real ex ante +1,1%'),mk('Préstamos en pesos descontada la inflación','-0,5% interanual'),mk('M2 privado descontada la inflación','-7,7% interanual')];
           return new Promise(r=>setTimeout(()=>{const o=T.flatMap(d=>[...d.querySelectorAll('.var')].map(e=>e.className+':'+e.textContent));T.forEach(d=>d.remove());r(o)},120))})()""")
         idn = pg.evaluate("""(()=>({marca:document.querySelector('#barra .marca').textContent.replace(/\\s+/g,' ').trim(), autor:(document.querySelector('#nav .pie .autor')||{}).textContent||'', menu:(document.querySelector('#lateral .marcaMenu')||{}).textContent||'', minisVistas:0, pie:(document.querySelector('footer .autoria')||{}).textContent||'',
           sello:!!(window.Chart&&Chart.registry.plugins.get('ecoMarcaAgua')), alDia:getComputedStyle(document.getElementById('coyNota')).display, minis:document.querySelectorAll('#coyTiles .spark').length,
@@ -486,7 +486,7 @@ wb.save({xl!r})"""], check=True)
               and idn["tarjetas"] == ["Inflación mensual", "Actividad (EMAE)", "Desocupación", "Pobreza", "Reservas brutas del BCRA (USD millones)", "Riesgo país (EMBI)",
                                       "MSCI MERVAL" if pg.evaluate("!!((window.ECO_MERC||{}).indicesBolsa||{}).filas") else "Tipo de cambio real multilateral", "Resultado primario (% del PIB)"], idn)
         check("v34 · las variaciones de las tarjetas: verde lo bueno, rojo lo malo, neutras las de lectura ambigua y los niveles sin color",
-              vr == ["var malo:+1,7 p.p.", "var bueno:+7.099 millones", "var bueno:-0,6 p.p.", "var neutro:-9,6 p.p."], vr)
+              vr == ["var malo:+1,7 p.p.", "var bueno:+7.099 millones", "var bueno:-0,6 p.p.", "var neutro:-9,6 p.p.", "var malo:-0,5%", "var neutro:-7,7%"], vr)
         pg.fill("#gq", "desocupación"); pg.wait_for_timeout(200); pg.keyboard.press("Enter"); pg.wait_for_timeout(600)
         check("T02 · el buscador global encuentra una serie y abre su ficha en el explorador", "observatorio" in pg.evaluate("location.hash") and pg.is_visible("#obsCat"), pg.evaluate("location.hash"))
         pg.evaluate("location.hash='#microdatos'"); pg.click("#mdSub button[data-v=msim]"); pg.wait_for_timeout(2500)
