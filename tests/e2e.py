@@ -478,6 +478,12 @@ wb.save({xl!r})"""], check=True)
         vr = pg.evaluate("""(()=>{const mk=(l,d)=>{const e=document.createElement('div');e.className='tile';e.innerHTML='<div class=l></div><div class=d></div>';e.firstChild.textContent=l;document.body.append(e);e.lastChild.textContent=d;return e};
           const T=[mk('Desocupación','+1,7 p.p. en un año'),mk('Reservas brutas','+7.099 millones en un año'),mk('Inflación mensual','-0,6 p.p. frente a oct 2026'),mk('Tasa BADLAR','-9,6 p.p. en un año. Tasa real ex ante +1,1%')];
           return new Promise(r=>setTimeout(()=>{const o=T.flatMap(d=>[...d.querySelectorAll('.var')].map(e=>e.className+':'+e.textContent));T.forEach(d=>d.remove());r(o)},120))})()""")
+        idn = pg.evaluate("""(()=>({marca:document.querySelector('#barra .marca').textContent.replace(/\\s+/g,' ').trim(), autor:(document.querySelector('#nav .pie .autor')||{}).textContent||'', pie:(document.querySelector('footer .autoria')||{}).textContent||'',
+          sello:!!(window.Chart&&Chart.registry.plugins.get('ecoMarcaAgua')), alDia:getComputedStyle(document.getElementById('coyNota')).display, minis:document.querySelectorAll('#coyTiles .spark').length,
+          cinta:!!document.querySelector('#coyDolar .cinta .tramo.eco[aria-hidden=true]'), tarjetas:[...document.querySelectorAll('#coyTiles .tile .l')].map(e=>e.textContent.split(',')[0])}))()""")
+        check("v34 · Etapa 1: marca, autoría, sello de agua en los gráficos, franja animada, minigráficos y Panorama sin «Al día»",
+              idn["marca"] == "ECONOMÍA Argentina" and "David M. Somoza" in idn["autor"] and "David M. Somoza" in idn["pie"] and idn["sello"] and idn["alDia"] == "none" and idn["minis"] >= 7 and idn["cinta"]
+              and idn["tarjetas"] == ["Inflación mensual", "Actividad (EMAE)", "Desocupación", "Pobreza", "Reservas brutas del BCRA", "Riesgo país (EMBI)", "Tipo de cambio real multilateral", "Resultado primario"], idn)
         check("v34 · las variaciones de las tarjetas: verde lo bueno, rojo lo malo, neutras las de lectura ambigua y los niveles sin color",
               vr == ["var malo:+1,7 p.p.", "var bueno:+7.099 millones", "var bueno:-0,6 p.p.", "var neutro:-9,6 p.p."], vr)
         pg.fill("#gq", "desocupación"); pg.wait_for_timeout(200); pg.keyboard.press("Enter"); pg.wait_for_timeout(600)
@@ -515,7 +521,7 @@ wb.save({xl!r})"""], check=True)
         # 163 · release de datos en el encabezado y período, frecuencia, fuente y condición en cada indicador (v32: el riesgo país es diario y lleva su propia fecha; ningún número crudo)
         pg.evaluate("location.hash='#observatorio'"); pg.click("#obsSub button[data-v=coy]"); pg.wait_for_timeout(300)
         pies = pg.eval_on_selector_all("#coyTiles .tile .pie", "e=>e.map(x=>x.textContent)")
-        check("163 · el encabezado muestra el release de datos y cada indicador su período, frecuencia, fuente y condición", "Datos actualizados el" in pg.inner_text("#barra") and "Datos hasta" not in pg.inner_text("#barra") and len(pies) == 7 and all(any(w in p for w in ("Publicado", "Calculado", "Parcial", "Estimado")) for p in pies) and "trimestral" in pies[5] and not re.search(r"\d\.\d{4,}", " ".join(pies)) and "pb" in pg.inner_text("#coyTiles [data-riesgo-diario]"), pies)
+        check("163 · el encabezado muestra el release de datos y cada indicador su período, frecuencia, fuente y condición", "Datos actualizados el" in pg.inner_text("#barra") and "Datos hasta" not in pg.inner_text("#barra") and len(pies) == 7 and all(any(w in p for w in ("Publicado", "Calculado", "Parcial", "Estimado")) for p in pies) and "trimestral" in pies[2] and not re.search(r"\d\.\d{4,}", " ".join(pies)) and "pb" in pg.inner_text("#coyTiles [data-riesgo-diario]"), pies)
         # P01 · explorador: buscar MEP por sinónimo, transformar cada serie por separado, comparar, exportar y enviar a econometría
         pg.evaluate("location.hash='#observatorio/cat'"); pg.wait_for_timeout(300)
         for k in list(pg.evaluate("[...document.querySelectorAll('#xpSel [data-quitar]')].map(b=>b.dataset.quitar)")):

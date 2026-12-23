@@ -10,6 +10,31 @@ const PAL = ["#2f7fb8", "#c9973a", "#2a9d8f", "#c2382f", "#6b5ca5", "#7d8ea3"]; 
 const probe = document.createElement("span"); probe.style.display = "none"; document.body.appendChild(probe);
 const cv = n => { probe.style.color = "var(" + n + ")"; return getComputedStyle(probe).color; };
 const CH = {};
+/* v34 · estilo propio de los gráficos: líneas más finas y suaves, grilla horizontal tenue, sin grilla vertical, tooltip marino y
+   el sello de agua de la plataforma (sol y nombre) dentro del área de cada gráfico, también en las descargas PNG. */
+if (window.Chart && !window.Chart.__ecoMarca) {
+  const Ch = window.Chart; Ch.__ecoMarca = true;
+  Object.assign(Ch.defaults.elements.line, { borderWidth: 2.25, tension: 0.25, borderCapStyle: "round", borderJoinStyle: "round" });
+  Object.assign(Ch.defaults.elements.point, { radius: 0, hoverRadius: 4, hitRadius: 6 });
+  Object.assign(Ch.defaults.elements.bar, { borderRadius: 3, borderSkipped: "start" });
+  Object.assign(Ch.defaults.plugins.tooltip, { backgroundColor: "rgba(15,39,66,.94)", titleColor: "#fff", bodyColor: "#E6EDF5", borderColor: "#D4A85A", borderWidth: 1, padding: 10, cornerRadius: 6, titleFont: { weight: "700" }, boxPadding: 4, usePointStyle: true });
+  Ch.defaults.plugins.legend.labels.usePointStyle = true; Ch.defaults.plugins.legend.labels.pointStyle = "line";
+  Object.assign(Ch.defaults.scale.ticks, { maxRotation: 0, autoSkipPadding: 14 });  // etiquetas del eje horizontales, sin amontonarse
+  Ch.register({
+    id: "ecoMarcaAgua",
+    beforeDatasetsDraw(c) {
+      const a = c.chartArea; if (!a || a.width < 160 || a.height < 90) return;
+      const x = c.ctx, oscuro = matchMedia && matchMedia("(prefers-color-scheme: dark)").matches && document.documentElement.dataset.theme !== "light" || document.documentElement.dataset.theme === "dark";
+      const r = Math.max(7, Math.min(13, a.height / 22)), cx = a.right - r * 1.6 - 118, cy = a.bottom - r * 1.6;
+      x.save(); x.globalAlpha = oscuro ? 0.16 : 0.13; x.fillStyle = oscuro ? "#D4A85A" : "#0F2742";
+      x.beginPath(); x.arc(cx, cy, r * 0.55, 0, 2 * Math.PI); x.fill();
+      for (let k = 0; k < 16; k++) { const t = k * Math.PI / 8 - Math.PI / 2, L = k % 2 ? r * 1.0 : r * 1.25, w = 0.13;
+        x.beginPath(); x.moveTo(cx + r * 0.72 * Math.cos(t - w), cy + r * 0.72 * Math.sin(t - w)); x.lineTo(cx + L * Math.cos(t), cy + L * Math.sin(t)); x.lineTo(cx + r * 0.72 * Math.cos(t + w), cy + r * 0.72 * Math.sin(t + w)); x.closePath(); x.fill(); }
+      x.font = "600 " + Math.round(r * 1.15) + "px Faustina, Georgia, serif"; x.textBaseline = "middle"; x.fillText("ECONOMÍA Argentina", cx + r * 1.7, cy + 1);
+      x.restore();
+    }
+  });
+}
 function chart(id, cfg) {
   if (!window.Chart) return;
   if (CH[id]) CH[id].destroy();
@@ -18,7 +43,7 @@ function chart(id, cfg) {
   cfg.options = Object.assign({ responsive: true, maintainAspectRatio: false, animation: false, interaction: { mode: "index", intersect: false },
     plugins: { legend: { labels: { boxWidth: 12, boxHeight: 3, usePointStyle: false } }, tooltip: { callbacks: { label: c => (c.dataset.label ? c.dataset.label + ": " : "") + nf(c.parsed.y, 2) } } } }, cfg.options || {});
   const sc = cfg.options.scales || {};
-  for (const k in sc) { sc[k].grid = Object.assign({ color: line }, sc[k].grid || {}); sc[k].border = { color: line }; }
+  for (const k in sc) { sc[k].grid = Object.assign(k === "x" ? { display: false } : { color: line }, sc[k].grid || {}); sc[k].border = { color: line, display: k === "x" }; }
   CH[id] = new Chart($(id), cfg);
 }
 const ds = (label, data, i, extra) => Object.assign({ label, data, borderColor: PAL[i % PAL.length], backgroundColor: PAL[i % PAL.length], borderWidth: 2, pointRadius: 0, tension: 0.15, spanGaps: true }, extra || {});
@@ -54,6 +79,11 @@ const pintarVar = d => {
     if (frag) { frag.append(t.slice(ult)); n.replaceWith(frag); }
   }
   d.dataset.varOk = d.textContent;
+  // v34.1: si la tarjeta informa una variación (lo dice su línea chica o su nombre), la cifra principal también va en verde o rojo
+  const t = d.closest(".tile"), v = t && t.querySelector(".v");
+  if (v && pol && !v.querySelector(".vv") && /variaci[oó]n|interanual/i.test(d.textContent + " " + (t.querySelector(".l")?.textContent || ""))) {
+    const m = v.textContent.trim().match(/^([+\u2212-])?\d/); if (m && m[1]) v.classList.add("vv", (m[1] === "+") === (pol > 0) ? "bueno" : "malo");
+  }
 };
 const pintarTodo = raiz => (raiz.matches && raiz.matches(".tile .d") ? [raiz] : []).concat([...(raiz.querySelectorAll ? raiz.querySelectorAll(".tile .d") : [])]).forEach(pintarVar);
 if (typeof MutationObserver !== "undefined" && typeof document !== "undefined") {

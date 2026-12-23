@@ -55,15 +55,22 @@ function coyRun() {
     return nombre + " sin dato para " + E.lab(im.t) + (anterior ? " (último: " + E.lab(anterior.t) + ")" : "");
   };
   // v27 (UX-28 y UX-48): ocho indicadores esenciales, cifra con su formato, período y una línea de lectura
+  // v34: el Panorama muestra ocho indicadores de la economía (la cotización del día ya está en la franja de arriba, así que sale el
+  // dólar mayorista mensual y la BADLAR pasa a Monetario y externo). Entran el tipo de cambio real multilateral y la pobreza.
+  // Cada tarjeta suma su variación; cuando la cifra principal es en sí una variación (EMAE), también va coloreada.
+  const cv = (v, pol) => v == null || !isFinite(v) || v === 0 ? "" : ((v > 0) === (pol > 0) ? " bueno" : " malo");
+  const em1 = last("emaem"), tcr = last("itcrm"), POB = window.EPH_POB, nP = POB && POB.q ? POB.q.length : 0;
+  const pob = nP ? { v: POB.nat[nP - 1].p, q: POB.q[nP - 1], a: nP > 4 ? POB.nat[nP - 5].p : null, qa: nP > 4 ? POB.q[nP - 5] : null } : null;
+  const qTxt = q => q ? q.replace(/^(\d{4})T(\d)$/, "$2T$1") : "";
   $("coyTiles").innerHTML = [
-    tile("Inflación mensual, " + E.lab(im.t), nf(im.v) + "%", (S.infm.v[im.i - 1] != null ? sg(im.v - S.infm.v[im.i - 1]) + " p.p. frente a " + E.lab(SR.idx[im.i - 1]) + ". " : "") + ipcComparacion("infa", "Interanual") + "; " + ipcComparacion("infnuc", "núcleo") + ". Esperada a 12 meses: " + nf(r12.v) + "% (REM de " + E.lab(r12.t) + ")", true),
-    tile("Dólar mayorista, " + E.lab(tc.t), "ARS " + nf(tc.v, 0), (S.tc.v[tc.i - 1] ? sg((tc.v / S.tc.v[tc.i - 1] - 1) * 100) + "% en el mes. " : "") + (bp ? "Al " + nf(bp.v, 0) + "% del recorrido entre piso y techo de la banda" : "Promedio mensual")),
-    tile("Tasa BADLAR, " + E.lab(bd.t), nf(bd.v) + "%", (S.badlar.v[bd.i - 12] != null ? sg(bd.v - S.badlar.v[bd.i - 12]) + " p.p. en un año. " : "") + "Tasa real ex ante " + sg(tr.v) + "% (" + E.lab(tr.t) + ")"),
-    E.tarjetaRiesgoDiario(),
-    tile("Reservas brutas del BCRA, " + E.lab(rs.t), "USD " + nf(rs.v, 0) + " millones", sg(rs.v - S.res.v[rs.i - 12], 0) + " millones en un año; incluyen swap, encajes y repos"),
-    tile("Actividad (EMAE), " + E.lab(ea.t), sg(ea.v) + "%", "Variación interanual del EMAE desestacionalizado"),
+    tile("Inflación mensual, " + E.lab(im.t), nf(im.v) + "%", (S.infm.v[im.i - 1] != null ? sg(im.v - S.infm.v[im.i - 1]) + " p.p. frente a " + E.lab(SR.idx[im.i - 1]) + ". " : "") + ipcComparacion("infa", "Interanual") + ". Esperada a 12 meses: " + nf(r12.v) + "% (REM)"),
+    tile("Actividad (EMAE), " + E.lab(ea.t), `<span class="vv${cv(ea.v, 1)}">${sg(ea.v)}%</span>`, "Variación interanual, sin estacionalidad." + (em1 && em1.t === ea.t ? (Math.abs(em1.v) < 0.05 ? " Sin cambios frente al mes anterior" : " Frente al mes anterior: " + sg(em1.v) + "%") : "")),
     tile("Desocupación, " + E.labQ(de.t - 1), nf(de.v) + "%", S.desoc.v[de.i - 12] != null ? sg(de.v - S.desoc.v[de.i - 12]) + " p.p. en un año (" + nf(S.desoc.v[de.i - 12]) + "% un año antes)" : "Sin dato del año anterior"),
-    tile("Resultado fiscal, 12 meses a " + E.labQ(rp.t), `<span style="display:block">Primario ${sg(rp.v, 2)}%</span><span style="display:block;font-size:.72em">Financiero ${sg(rf.v, 2)}%</span>`, (S.rprimp.v[rp.i - 12] != null ? "Primario " + sg(rp.v - S.rprimp.v[rp.i - 12], 2) + " p.p. en un año. " : "") + "% del PIB. Sector Público Nacional, base caja; el financiero descuenta los intereses")
+    pob ? tile("Pobreza, " + qTxt(pob.q), nf(pob.v) + "%", (pob.a != null ? sg(pob.v - pob.a) + " p.p. en un año. " : "") + "Personas bajo la línea de pobreza, 31 aglomerados urbanos (EPH)") : "",
+    tile("Reservas brutas del BCRA, " + E.lab(rs.t), `<small class="u">USD</small>${nf(rs.v, 0)}<small class="u">M</small>`, sg(rs.v - S.res.v[rs.i - 12], 0) + " millones en un año; incluyen swap, encajes y repos"),
+    E.tarjetaRiesgoDiario(),
+    tcr ? tile("Tipo de cambio real multilateral, " + E.lab(tcr.t), nf(tcr.v, 1), (S.itcrm.v[tcr.i - 12] ? sg((tcr.v / S.itcrm.v[tcr.i - 12] - 1) * 100) + "% en un año. " : "") + "Índice, 17/12/2015 = 100. Más alto es un peso más barato frente a los socios comerciales") : "",
+    tile("Resultado primario, 12 meses a " + E.labQ(rp.t), `${sg(rp.v, 2)}<small class="u">% del PIB</small>`, (S.rprimp.v[rp.i - 12] != null ? sg(rp.v - S.rprimp.v[rp.i - 12], 2) + " p.p. en un año. " : "") + "Resultado financiero: " + sg(rf.v, 2) + "% del PIB. Sector Público Nacional, base caja")
   ].join("");
   let nAl = 0, nTot = 0;
   $("coyTab").tBodies[0].innerHTML = COY.map(([g, rows]) => `<tr><th colspan="7" style="text-align:left;padding-top:16px">${esc(g)}</th></tr>` + rows.filter(r => S[r[0]]).map(([k, n, f, kind, lag]) => {

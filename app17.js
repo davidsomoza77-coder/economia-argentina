@@ -71,7 +71,9 @@ function pintarFranja() {
     return `<span class="dch"><span class="l">${esc(nom)}</span><b>$${nf(d.venta, d.venta < 100 ? 2 : 0)}</b>${br != null ? `<small>brecha ${sg(br, 1)}%</small>` : ""}</span>`;
   }).join("");
   const h = V.origen === "vivo" ? "en vivo, " + E.horaAR(V.hora, false) + " h" : V.origen === "foto" ? "foto del " + (E.horaAR(V.hora) || "–") : "";
-  box.innerHTML = it ? `<div class="dbar"><span class="dt">Dólar hoy <small>${esc(h)}</small></span>${it}<button class="lnk" id="coyDolarIr">Cotizaciones y gráfico histórico</button></div>` : "";
+  // v34: franja de cotizaciones que corre de izquierda a derecha (se detiene al pasar el mouse y queda quieta si el sistema pide
+  // menos movimiento). La copia que cierra el lazo de la animación está oculta para lectores de pantalla.
+  box.innerHTML = it ? `<div class="dbar cinta ${V.origen === "vivo" ? "vivo" : "foto"}"><span class="dt">Dólar hoy<span class="est"><i aria-hidden="true"></i>${esc(h)}</span></span><div class="pista" tabindex="0" aria-label="Cotizaciones del dólar"><div class="rollo"><div class="tramo">${it}</div><div class="tramo eco" aria-hidden="true">${it}</div></div></div><button class="lnk" id="coyDolarIr">Cotizaciones y gráfico histórico</button></div>` : "";
   const b = $("coyDolarIr"); if (b) b.onclick = () => A.irFinanzas("cot");
 }
 A.irFinanzas = v => { location.hash = "#finanzas"; setTimeout(() => { const b = document.querySelector(`#finSub button[data-v="${v}"]`); if (b) b.click(); }, 30); };
