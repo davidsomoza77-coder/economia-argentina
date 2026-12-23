@@ -1,0 +1,14 @@
+{
+ "serie": "asal_for",
+ "fuente": "trabajo",
+ "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.2#9#formosa",
+ "url": "https://www.argentina.gob.ar/sites/default/files/trabajoregistrado_2609_estadisticas.xlsx",
+ "consulta": "2026-12-23T18:55:05",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 417,
+ "bytes": 5354,
+ "sha256": "05176557c9d588e396e04eb82110e38fb6c955c95912d4e2a72ce0e09dcfc7f7",
+ "archivo": "20261223T185505_trabajo_trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.2#9#formosa_p0.json"
+}

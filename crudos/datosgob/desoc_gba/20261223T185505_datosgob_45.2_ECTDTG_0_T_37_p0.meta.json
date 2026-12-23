@@ -1,0 +1,14 @@
+{
+ "serie": "desoc_gba",
+ "fuente": "datosgob",
+ "id": "45.2_ECTDTG_0_T_37",
+ "url": "https://apis.datos.gob.ar/series/api/series/?ids=45.2_ECTDTG_0_T_37&start_date=2016-04-01&limit=1000&start=0&format=json&metadata=simple",
+ "consulta": "2026-12-23T18:55:05",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 757,
+ "bytes": 1017,
+ "sha256": "72c5381b911e66213abebc24e2ca5aa0d9f552c9502a8de7e5a987e43f1549a8",
+ "archivo": "20261223T185505_datosgob_45.2_ECTDTG_0_T_37_p0.json"
+}

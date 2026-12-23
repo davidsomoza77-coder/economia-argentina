@@ -1,0 +1,14 @@
+{
+ "serie": "super_prov_resto_ba",
+ "fuente": "indec",
+ "id": "serie_supermercados.xlsx#Cuadro 6.#25#resto de buenos aires",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/serie_supermercados.xlsx",
+ "consulta": "2026-12-23T18:55:05",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 2304,
+ "bytes": 4006,
+ "sha256": "56758f72c097c6669a2daf0063b2835fb6347a452c103be69469ac14ce1aeb9b",
+ "archivo": "20261223T185505_indec_serie_supermercados.xlsx#Cuadro 6.#25#resto de buenos aires_p0.json"
+}

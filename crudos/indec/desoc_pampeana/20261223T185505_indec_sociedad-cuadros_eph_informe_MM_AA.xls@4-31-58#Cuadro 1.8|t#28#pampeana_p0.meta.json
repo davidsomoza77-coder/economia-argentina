@@ -1,0 +1,14 @@
+{
+ "serie": "desoc_pampeana",
+ "fuente": "indec",
+ "id": "sociedad/cuadros_eph_informe_MM_AA.xls@4-31-58#Cuadro 1.8|t#28#pampeana",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/sociedad/cuadros_eph_informe_12_26.xls",
+ "consulta": "2026-12-23T18:55:05",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 1746,
+ "bytes": 1099,
+ "sha256": "934d983e602d23055dc8ecc2fea100760e837c66c96674f0f4faeb907737b6ec",
+ "archivo": "20261223T185505_indec_sociedad-cuadros_eph_informe_MM_AA.xls@4-31-58#Cuadro 1.8|t#28#pampeana_p0.json"
+}

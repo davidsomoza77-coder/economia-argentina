@@ -1,0 +1,14 @@
+{
+ "serie": "super_prov_cordoba",
+ "fuente": "indec",
+ "id": "serie_supermercados.xlsx#Cuadro 6.#57#cordoba",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/serie_supermercados.xlsx",
+ "consulta": "2026-12-23T18:55:05",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 2304,
+ "bytes": 4157,
+ "sha256": "9e4a880259fe0ef7a6769bcdf0c14bca237a06f9cfedae95c42b0ffafa64f696",
+ "archivo": "20261223T185505_indec_serie_supermercados.xlsx#Cuadro 6.#57#cordoba_p0.json"
+}

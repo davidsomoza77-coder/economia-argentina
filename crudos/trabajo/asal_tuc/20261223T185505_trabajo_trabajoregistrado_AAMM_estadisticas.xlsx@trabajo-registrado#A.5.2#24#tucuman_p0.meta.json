@@ -1,0 +1,14 @@
+{
+ "serie": "asal_tuc",
+ "fuente": "trabajo",
+ "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.2#24#tucuman",
+ "url": "https://www.argentina.gob.ar/sites/default/files/trabajoregistrado_2609_estadisticas.xlsx",
+ "consulta": "2026-12-23T18:55:05",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 417,
+ "bytes": 5570,
+ "sha256": "583e059869ede42f282d8ac9074dd21ab4f8c2a80dc2bcb1e9a64bc8926ff64c",
+ "archivo": "20261223T185505_trabajo_trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.2#24#tucuman_p0.json"
+}
