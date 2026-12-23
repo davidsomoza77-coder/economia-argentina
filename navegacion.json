@@ -1,16 +1,18 @@
 {
- "_doc": "Registro único de navegación (revisión 14, punto 164). La página debe coincidir con este archivo (lo comprueba la prueba de navegación) y el mapa de la guía se genera desde él con inventario.py, que también verifica que la guía exportada lo tenga sin cambios.",
+ "_doc": "Registro único de navegación (revisión 14, punto 164). La página debe coincidir con este archivo (lo comprueba la prueba de navegación) y el mapa de la guía se genera desde él con inventario.py, que también verifica que la guía exportada lo tenga sin cambios. v34: el menú tiene 7 entradas, cada una con nombre y subtítulo; «Análisis» y «Mis trabajos» reúnen dos secciones que se alternan con pestañas. Metodología y ayuda sale del menú principal: queda al pie del menú y en la barra superior.",
  "version": "33",
  "barra": [
   "Menú",
   "Buscador global de series, vistas y modelos",
   "Datos actualizados",
   "Guardar análisis",
+  "Metodología y ayuda",
   "Asistente"
  ],
  "grupos": [
   {
-   "nombre": "Análisis profesional",
+   "nombre": "Panorama",
+   "subtitulo": "Coyuntura e indicadores",
    "secciones": [
     {
      "ruta": "#observatorio",
@@ -24,13 +26,25 @@
       "Economía regional"
      ],
      "descripcion": "Panorama de 8 indicadores y vistas por tema"
-    },
+    }
+   ]
+  },
+  {
+   "nombre": "Datos",
+   "subtitulo": "Explorador de series",
+   "secciones": [
     {
      "ruta": "#observatorio/cat",
      "nombre": "Explorador de series",
      "vistas": [],
      "descripcion": "Buscar cualquier serie por nombre, fuente o sinónimo, combinar hasta 8, cambiar su frecuencia o descontar la inflación, y descargarlas"
-    },
+    }
+   ]
+  },
+  {
+   "nombre": "Mercados",
+   "subtitulo": "Dólar, bonos y acciones",
+   "secciones": [
     {
      "ruta": "#finanzas",
      "nombre": "Mercados y finanzas",
@@ -43,23 +57,12 @@
       "Estrategias y calculadoras"
      ],
      "descripcion": "Dólar en vivo e histórico, renta fija en pesos y en dólares, acciones, dólar futuro y expectativas, con calculadoras"
-    },
-    {
-     "ruta": "#empresas",
-     "nombre": "Empresas",
-     "vistas": [
-      "Presupuesto",
-      "Validación",
-      "Exposición",
-      "Escenarios",
-      "Resultados"
-     ],
-     "descripcion": "Presupuesto mensual bajo escenarios, en 5 pasos"
     }
    ]
   },
   {
-   "nombre": "Investigación",
+   "nombre": "Análisis",
+   "subtitulo": "Econometría y microdatos EPH",
    "secciones": [
     {
      "ruta": "#econometria",
@@ -88,7 +91,13 @@
       "Microsimulación"
      ],
      "descripcion": "Encuesta Permanente de Hogares por fenómeno"
-    },
+    }
+   ]
+  },
+  {
+   "nombre": "Simulación",
+   "subtitulo": "Políticas y modelos económicos",
+   "secciones": [
     {
      "ruta": "#modelos",
      "nombre": "Modelos y simulación",
@@ -107,7 +116,26 @@
    ]
   },
   {
-   "nombre": "Espacio de trabajo",
+   "nombre": "Empresas",
+   "subtitulo": "Presupuesto y escenarios",
+   "secciones": [
+    {
+     "ruta": "#empresas",
+     "nombre": "Empresas",
+     "vistas": [
+      "Presupuesto",
+      "Validación",
+      "Exposición",
+      "Escenarios",
+      "Resultados"
+     ],
+     "descripcion": "Presupuesto mensual bajo escenarios, en 5 pasos"
+    }
+   ]
+  },
+  {
+   "nombre": "Mis trabajos",
+   "subtitulo": "Informes y proyectos",
    "secciones": [
     {
      "ruta": "#informes",
@@ -120,14 +148,16 @@
      "nombre": "Proyectos",
      "vistas": [],
      "descripcion": "Análisis guardados, presupuestos y registro de resultados"
-    },
-    {
-     "ruta": "#ayuda",
-     "nombre": "Metodología y ayuda",
-     "vistas": [],
-     "descripcion": "Organización, lectura de cifras, estado de datos, fuentes y glosario"
     }
    ]
+  }
+ ],
+ "pie": [
+  {
+   "ruta": "#ayuda",
+   "nombre": "Metodología y ayuda",
+   "vistas": [],
+   "descripcion": "Organización, lectura de cifras, estado de datos, fuentes y glosario"
   }
  ]
 }

@@ -56,14 +56,14 @@ function coyRun() {
   };
   // v27 (UX-28 y UX-48): ocho indicadores esenciales, cifra con su formato, período y una línea de lectura
   $("coyTiles").innerHTML = [
-    tile("Inflación mensual, " + E.lab(im.t), nf(im.v) + "%", ipcComparacion("infa", "Interanual") + "; " + ipcComparacion("infnuc", "núcleo") + ". Esperada a 12 meses: " + nf(r12.v) + "% (REM de " + E.lab(r12.t) + ")", true),
-    tile("Dólar mayorista, " + E.lab(tc.t), "ARS " + nf(tc.v, 0), bp ? "Al " + nf(bp.v, 0) + "% del recorrido entre piso y techo de la banda" : "Promedio mensual"),
-    tile("Tasa BADLAR, " + E.lab(bd.t), nf(bd.v) + "%", "Tasa real ex ante " + sg(tr.v) + "% (" + E.lab(tr.t) + ")"),
+    tile("Inflación mensual, " + E.lab(im.t), nf(im.v) + "%", (S.infm.v[im.i - 1] != null ? sg(im.v - S.infm.v[im.i - 1]) + " p.p. frente a " + E.lab(SR.idx[im.i - 1]) + ". " : "") + ipcComparacion("infa", "Interanual") + "; " + ipcComparacion("infnuc", "núcleo") + ". Esperada a 12 meses: " + nf(r12.v) + "% (REM de " + E.lab(r12.t) + ")", true),
+    tile("Dólar mayorista, " + E.lab(tc.t), "ARS " + nf(tc.v, 0), (S.tc.v[tc.i - 1] ? sg((tc.v / S.tc.v[tc.i - 1] - 1) * 100) + "% en el mes. " : "") + (bp ? "Al " + nf(bp.v, 0) + "% del recorrido entre piso y techo de la banda" : "Promedio mensual")),
+    tile("Tasa BADLAR, " + E.lab(bd.t), nf(bd.v) + "%", (S.badlar.v[bd.i - 12] != null ? sg(bd.v - S.badlar.v[bd.i - 12]) + " p.p. en un año. " : "") + "Tasa real ex ante " + sg(tr.v) + "% (" + E.lab(tr.t) + ")"),
     E.tarjetaRiesgoDiario(),
     tile("Reservas brutas del BCRA, " + E.lab(rs.t), "USD " + nf(rs.v, 0) + " millones", sg(rs.v - S.res.v[rs.i - 12], 0) + " millones en un año; incluyen swap, encajes y repos"),
     tile("Actividad (EMAE), " + E.lab(ea.t), sg(ea.v) + "%", "Variación interanual del EMAE desestacionalizado"),
-    tile("Desocupación, " + E.labQ(de.t - 1), nf(de.v) + "%", "Un año antes " + nf(S.desoc.v[de.i - 12]) + "%"),
-    tile("Resultado fiscal, 12 meses a " + E.labQ(rp.t), `<span style="display:block">Primario ${sg(rp.v, 2)}%</span><span style="display:block;font-size:.72em">Financiero ${sg(rf.v, 2)}%</span>`, "% del PIB. Sector Público Nacional, base caja; el financiero descuenta los intereses")
+    tile("Desocupación, " + E.labQ(de.t - 1), nf(de.v) + "%", S.desoc.v[de.i - 12] != null ? sg(de.v - S.desoc.v[de.i - 12]) + " p.p. en un año (" + nf(S.desoc.v[de.i - 12]) + "% un año antes)" : "Sin dato del año anterior"),
+    tile("Resultado fiscal, 12 meses a " + E.labQ(rp.t), `<span style="display:block">Primario ${sg(rp.v, 2)}%</span><span style="display:block;font-size:.72em">Financiero ${sg(rf.v, 2)}%</span>`, (S.rprimp.v[rp.i - 12] != null ? "Primario " + sg(rp.v - S.rprimp.v[rp.i - 12], 2) + " p.p. en un año. " : "") + "% del PIB. Sector Público Nacional, base caja; el financiero descuenta los intereses")
   ].join("");
   let nAl = 0, nTot = 0;
   $("coyTab").tBodies[0].innerHTML = COY.map(([g, rows]) => `<tr><th colspan="7" style="text-align:left;padding-top:16px">${esc(g)}</th></tr>` + rows.filter(r => S[r[0]]).map(([k, n, f, kind, lag]) => {

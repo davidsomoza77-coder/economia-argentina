@@ -6,7 +6,7 @@ const nf = (v, d = 1) => v == null || !isFinite(v) ? "–" : Number(v).toLocaleS
 const sg = (v, d = 1) => (v > 0 ? "+" : "") + nf(v, d);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const stars = p => p < 0.01 ? "***" : p < 0.05 ? "**" : p < 0.1 ? "*" : "";
-const PAL = ["#2d79c0", "#d1495b", "#2a9d8f", "#d9a400", "#7b4fa8", "#e07a1f"];
+const PAL = ["#2f7fb8", "#c9973a", "#2a9d8f", "#c2382f", "#6b5ca5", "#7d8ea3"];  // v34: celeste y oro de la identidad visual
 const probe = document.createElement("span"); probe.style.display = "none"; document.body.appendChild(probe);
 const cv = n => { probe.style.color = "var(" + n + ")"; return getComputedStyle(probe).color; };
 const CH = {};
@@ -23,15 +23,23 @@ function chart(id, cfg) {
 }
 const ds = (label, data, i, extra) => Object.assign({ label, data, borderColor: PAL[i % PAL.length], backgroundColor: PAL[i % PAL.length], borderWidth: 2, pointRadius: 0, tension: 0.15, spanGaps: true }, extra || {});
 const tile = (l, v, d, key) => `<div class="tile${key ? " key" : ""}"><div class="l">${l}</div><div class="v">${v}</div><div class="d">${d || ""}</div></div>`;
-// v33: en la línea chica de cada tarjeta, las variaciones con signo se pintan de verde si suben y de rojo si bajan (pedido de la dirección del proyecto).
+// v34: en la línea chica de cada tarjeta, las variaciones se pintan por su lectura económica (pedido de la dirección del proyecto):
+// verde si el movimiento es bueno y rojo si es malo. La lectura sale del nombre de la tarjeta: en desocupación, pobreza, inflación,
+// riesgo país, brecha o deuda subir es malo; en actividad, empleo, salarios, reservas o resultado fiscal subir es bueno.
+// El dólar y las tasas no tienen una lectura única y quedan en el color del texto, resaltados.
 // Se colorea un número con signo cuando abre la línea o cuando lo sigue una referencia de comparación ("en un año", "interanual", "frente a"...).
 // Los niveles con signo que no son variaciones (tasa real, brecha) quedan sin color.
 const VAR_RE = /(^|[\s(;>])([+\u2212-])(\d[\d.]*(?:,\d+)?\s*(?:%|p\.p\.|pp|puntos|millones|mil)?)/g, VAR_COMP = /^\s*(?:en un año|en el año|interanual|en el mes|mensual|frente|contra|respecto|vs\b)/;
+const VAR_POLAR = [
+  [/desocupa|desemple|pobreza|indigencia|riesgo pa[ií]s|embi|inflaci[oó]n|\bipc\b|precios|brecha|deuda|d[eé]ficit/i, -1],
+  [/reservas|actividad|emae|\bpib\b|empleo|sipa|asalariad|salari|recaudaci|resultado|super[aá]vit|export|producci|industri|construcci|consumo|ventas|ocupaci/i, 1]
+];
+const varPolaridad = d => { const t = (d.closest(".tile")?.querySelector(".l")?.textContent || ""); for (const [re, p] of VAR_POLAR) if (re.test(t)) return p; return 0; };
 const pintarVar = d => {
   if (!d || d.dataset.varOk === d.textContent) return;
   const tw = document.createTreeWalker(d, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentElement.closest(".var") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT }), nodos = [];
   while (tw.nextNode()) nodos.push(tw.currentNode);
-  let primero = true;
+  let primero = true; const pol = varPolaridad(d);
   for (const n of nodos) {
     const t = n.nodeValue; let m, ult = 0, frag = null; VAR_RE.lastIndex = 0;
     while ((m = VAR_RE.exec(t))) {
@@ -39,7 +47,7 @@ const pintarVar = d => {
       if (!(abre || comp)) continue;
       frag = frag || document.createDocumentFragment();
       frag.append(t.slice(ult, ini));
-      const sp = document.createElement("span"); sp.className = "var " + (m[2] === "+" ? "up" : "dn"); sp.textContent = m[2] + m[3]; frag.append(sp);
+      const sp = document.createElement("span"); sp.className = "var " + (pol === 0 ? "neutro" : (m[2] === "+") === (pol > 0) ? "bueno" : "malo"); sp.textContent = m[2] + m[3]; frag.append(sp);
       ult = ini + m[2].length + m[3].length;
     }
     if (t.trim()) primero = false;
@@ -912,7 +920,8 @@ function route() {
   if (!routeReady) return;
   let [h,sub] = location.hash.slice(1).split("/"); if (!MODS[h]) { h="observatorio"; sub=null; }
   document.querySelectorAll("main section").forEach(s => s.classList.toggle("on", s.id === h));
-  document.querySelectorAll("#nav a").forEach(a => a.setAttribute("aria-current", a.getAttribute("href") === "#" + h ? "page" : "false"));
+  // v34: «Análisis» y «Mis trabajos» reúnen dos secciones cada uno (data-incluye) y quedan marcados en las dos
+  document.querySelectorAll("#nav a").forEach(a => a.setAttribute("aria-current", a.getAttribute("href") === "#" + h || (a.dataset.incluye || "").split(" ").includes("#" + h) ? "page" : "false"));
   try { MODS[h](); } catch (e) { console.error(e); }
   if (sub) aplicarSubruta(h, sub);
   // v33: «Coyuntura» (#observatorio sin subpestaña) abre siempre el Panorama; antes mostraba la última pestaña usada

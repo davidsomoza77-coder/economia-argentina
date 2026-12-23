@@ -475,9 +475,11 @@ wb.save({xl!r})"""], check=True)
         pg.evaluate("location.hash='#observatorio'"); pg.click("#obsSub button[data-v=coy]"); pg.wait_for_timeout(300)
         tiles = pg.query_selector_all("#coyTiles .tile")
         check("T01 · el panorama muestra 8 indicadores y la inflación primero", len(tiles) == 8 and "Inflación mensual" in tiles[0].inner_text() and not pg.is_visible("#coyTab"), len(tiles))
-        vr = pg.evaluate("""(()=>{const d=document.createElement('div');d.className='tile';d.innerHTML='<div class=d></div>';document.body.append(d);d.firstChild.textContent='SIPA; -2,1% en un año';
-          return new Promise(r=>setTimeout(()=>{d.firstChild.textContent='+4,6% interanual · tasa +1,1%';setTimeout(()=>{const o=[...document.querySelectorAll('.tile .var')].filter(e=>d.contains(e)).map(e=>e.className+':'+e.textContent);d.remove();r(o)},80)},80))})()""")
-        check("v33 · las variaciones de las tarjetas: verde si suben, rojo si bajan, y los niveles con signo sin color", vr == ["var up:+4,6%"], vr)
+        vr = pg.evaluate("""(()=>{const mk=(l,d)=>{const e=document.createElement('div');e.className='tile';e.innerHTML='<div class=l></div><div class=d></div>';e.firstChild.textContent=l;document.body.append(e);e.lastChild.textContent=d;return e};
+          const T=[mk('Desocupación','+1,7 p.p. en un año'),mk('Reservas brutas','+7.099 millones en un año'),mk('Inflación mensual','-0,6 p.p. frente a oct 2026'),mk('Tasa BADLAR','-9,6 p.p. en un año. Tasa real ex ante +1,1%')];
+          return new Promise(r=>setTimeout(()=>{const o=T.flatMap(d=>[...d.querySelectorAll('.var')].map(e=>e.className+':'+e.textContent));T.forEach(d=>d.remove());r(o)},120))})()""")
+        check("v34 · las variaciones de las tarjetas: verde lo bueno, rojo lo malo, neutras las de lectura ambigua y los niveles sin color",
+              vr == ["var malo:+1,7 p.p.", "var bueno:+7.099 millones", "var bueno:-0,6 p.p.", "var neutro:-9,6 p.p."], vr)
         pg.fill("#gq", "desocupación"); pg.wait_for_timeout(200); pg.keyboard.press("Enter"); pg.wait_for_timeout(600)
         check("T02 · el buscador global encuentra una serie y abre su ficha en el explorador", "observatorio" in pg.evaluate("location.hash") and pg.is_visible("#obsCat"), pg.evaluate("location.hash"))
         pg.evaluate("location.hash='#microdatos'"); pg.click("#mdSub button[data-v=msim]"); pg.wait_for_timeout(2500)
@@ -497,12 +499,18 @@ wb.save({xl!r})"""], check=True)
         # ===== v28 (revisión 14) =====
         # 164 · la navegación de la página coincide con el registro único navegacion.json
         nav = json.load(open(os.path.join(ROOT, "navegacion.json"), encoding="utf-8"))
-        vivo = pg.evaluate("""(()=>{const t=e=>e.textContent.trim();const g=[];let cur=null;
-          for(const el of document.querySelectorAll('#nav > *')){ if(el.classList.contains('grp')){cur={nombre:t(el),secciones:[]};g.push(cur)} else if(el.tagName==='A'){cur.secciones.push({ruta:el.getAttribute('href'),nombre:t(el)})} }
+        vivo = pg.evaluate("""(()=>{const t=e=>e?e.textContent.trim():'';
           const V={'#observatorio':[...document.querySelectorAll('#obsSub button[data-v]:not([data-v=cat])')].map(t),'#finanzas':[...document.querySelectorAll('#finSub button[data-v]')].map(t),'#empresas':[...document.querySelectorAll('#emPasos button')].map(b=>t(b).replace(/^\\d+\\.\\s*/,'')),
             '#econometria':[...document.querySelectorAll('#ecoMenu optgroup')].map(o=>o.label),'#microdatos':[...document.querySelectorAll('#mdSub .subl')].map(t),'#modelos':[...document.querySelectorAll('#modGrp button')].map(t)};
-          g.forEach(x=>x.secciones.forEach(s=>{s.vistas=V[s.ruta]||[]}));return g})()""")
-        esperado = [{"nombre": g["nombre"], "secciones": [{k: v for k, v in x.items() if k != "descripcion"} for x in g["secciones"]]} for g in nav["grupos"]]
+          const g=[...document.querySelectorAll('#nav > a')].map(a=>{const rutas=[a.getAttribute('href'),...(a.dataset.incluye||'').split(' ').filter(Boolean)];
+            const partes=rutas.length>1?[...document.querySelectorAll(rutas[0].split('/')[0]+' > .partes a')].map(x=>({ruta:x.getAttribute('href'),nombre:t(x)})):null;
+            return {nombre:t(a.querySelector('b')),subtitulo:t(a.querySelector('small')),rutas,partes,vistas:rutas.map(r=>V[r]||[])}});
+          const pie=[...document.querySelectorAll('#nav .pie a')].map(a=>({ruta:a.getAttribute('href'),nombre:t(a)}));
+          return {g,pie,ayudaBarra:!!document.querySelector('#barra a[href="#ayuda"]')}})()""")
+        esperado = {"g": [{"nombre": g["nombre"], "subtitulo": g["subtitulo"], "rutas": [x["ruta"] for x in g["secciones"]],
+                           "partes": [{"ruta": x["ruta"], "nombre": x["nombre"]} for x in g["secciones"]] if len(g["secciones"]) > 1 else None,
+                           "vistas": [x["vistas"] for x in g["secciones"]]} for g in nav["grupos"]],
+                    "pie": [{"ruta": x["ruta"], "nombre": x["nombre"]} for x in nav["pie"]], "ayudaBarra": True}
         check("164 · rutas, títulos y vistas de la página coinciden con navegacion.json", vivo == esperado, [vivo, esperado])
         # 163 · release de datos en el encabezado y período, frecuencia, fuente y condición en cada indicador (v32: el riesgo país es diario y lleva su propia fecha; ningún número crudo)
         pg.evaluate("location.hash='#observatorio'"); pg.click("#obsSub button[data-v=coy]"); pg.wait_for_timeout(300)

@@ -17,7 +17,7 @@
     const h = location.hash.split("/")[0] || "#observatorio", xp = h === "#observatorio" && enExplorador();
     document.querySelectorAll("#nav a").forEach(a => {
       const href = a.getAttribute("href");
-      const actual = href === "#observatorio/cat" ? xp : href === "#observatorio" ? (h === "#observatorio" && !xp) : href === h;
+      const actual = href === "#observatorio/cat" ? xp : href === "#observatorio" ? (h === "#observatorio" && !xp) : href === h || (a.dataset.incluye || "").split(" ").includes(h);
       a.setAttribute("aria-current", actual ? "page" : "false");
     });
   }

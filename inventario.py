@@ -116,7 +116,9 @@ def texto_mapa(nav=None):
     L = []
     for g in nav["grupos"]:
         for s in g["secciones"]:
-            L.append(f"- {g['nombre']} › {s['nombre']}: {s['descripcion']}." + (" Vistas: " + ", ".join(s["vistas"]) + "." if s.get("vistas") else ""))
+            L.append(f"- {g['nombre']}" + (f" ({g['subtitulo']})" if g.get("subtitulo") else "") + f" › {s['nombre']}: {s['descripcion']}." + (" Vistas: " + ", ".join(s["vistas"]) + "." if s.get("vistas") else ""))
+    for s in nav.get("pie", []):
+        L.append(f"- Pie del menú › {s['nombre']}: {s['descripcion']}.")
     L.append("- Barra superior: " + ", ".join(nav["barra"]) + ".")
     return "\n".join(L) + "\n"
 

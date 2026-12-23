@@ -31,7 +31,7 @@ window.addEventListener("hashchange", () => { if (!$("asDrawer").hidden && windo
 const VISTAS = [];
 A.registrarVistaGlobal = v => { if(v && typeof v.t === "string" && typeof v.ir === "function" && !VISTAS.some(x=>x.t===v.t)) VISTAS.push(v); };
 for (const [sec, sub] of [["observatorio", "obsSub"], ["finanzas", "finSub"], ["microdatos", "mdSub"]]) {
-  const secN = document.querySelector(`#nav a[href="#${sec}"]`).textContent;
+  const secN = { observatorio: "Coyuntura", finanzas: "Mercados y finanzas", microdatos: "Microdatos EPH" }[sec];  // v34: el menú ya no tiene una entrada por sección
   $(sub).querySelectorAll("button[data-v]").forEach(b => VISTAS.push({ t: b.textContent, alias: sec==="finanzas"&&b.dataset.v==="rf"?"lecap letras capitalizables renta fija": "", d: secN, ir: () => { location.hash = "#" + sec; b.click(); } }));
 }
 document.querySelectorAll("#ecoMenu option").forEach(o => VISTAS.push({ t: o.textContent, d: "Econometría", ir: () => { location.hash = "#econometria"; $("ecoMenu").value = o.value; $("ecoMenu").dispatchEvent(new Event("change")); } }));

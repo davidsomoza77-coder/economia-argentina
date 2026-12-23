@@ -181,27 +181,23 @@ button:disabled,.btn:disabled{opacity:.45;cursor:not-allowed}
 </style>
 <header id="barra">
   <button class="ib" id="menuBtn" aria-label="Mostrar u ocultar el menú" aria-expanded="true" aria-controls="lateral">☰</button>
-  <a class="marca" href="#observatorio"><span class="sol" aria-hidden="true"></span>ECONOMÍA Argentina</a>
+  <a class="marca" href="#observatorio"><span class="sol" aria-hidden="true"><svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path fill="#D4A85A" d="M68.7 46.9 L96.0 50.0 L68.7 53.1ZM69.0 51.2 L85.3 57.0 L68.0 56.1ZM68.5 54.3 L92.5 67.6 L66.1 60.1ZM67.0 58.4 L79.9 70.0 L64.3 62.5ZM65.5 61.0 L82.5 82.5 L61.0 65.5ZM62.5 64.3 L70.0 79.9 L58.4 67.0ZM60.1 66.1 L67.6 92.5 L54.3 68.5ZM56.1 68.0 L57.0 85.3 L51.2 69.0ZM53.1 68.7 L50.0 96.0 L46.9 68.7ZM48.8 69.0 L43.0 85.3 L43.9 68.0ZM45.7 68.5 L32.4 92.5 L39.9 66.1ZM41.6 67.0 L30.0 79.9 L37.5 64.3ZM39.0 65.5 L17.5 82.5 L34.5 61.0ZM35.7 62.5 L20.1 70.0 L33.0 58.4ZM33.9 60.1 L7.5 67.6 L31.5 54.3ZM32.0 56.1 L14.7 57.0 L31.0 51.2ZM31.3 53.1 L4.0 50.0 L31.3 46.9ZM31.0 48.8 L14.7 43.0 L32.0 43.9ZM31.5 45.7 L7.5 32.4 L33.9 39.9ZM33.0 41.6 L20.1 30.0 L35.7 37.5ZM34.5 39.0 L17.5 17.5 L39.0 34.5ZM37.5 35.7 L30.0 20.1 L41.6 33.0ZM39.9 33.9 L32.4 7.5 L45.7 31.5ZM43.9 32.0 L43.0 14.7 L48.8 31.0ZM46.9 31.3 L50.0 4.0 L53.1 31.3ZM51.2 31.0 L57.0 14.7 L56.1 32.0ZM54.3 31.5 L67.6 7.5 L60.1 33.9ZM58.4 33.0 L70.0 20.1 L62.5 35.7ZM61.0 34.5 L82.5 17.5 L65.5 39.0ZM64.3 37.5 L79.9 30.0 L67.0 41.6ZM66.1 39.9 L92.5 32.4 L68.5 45.7ZM68.0 43.9 L85.3 43.0 L69.0 48.8Z"/><circle cx="50" cy="50" r="18" fill="#C9A060"/><circle cx="50" cy="50" r="18" fill="none" stroke="#D4A85A" stroke-width="2"/></svg></span><span class="nm">ECONOMÍA Argentina<small>Datos, modelos y coyuntura</small></span></a>
   <div class="gq" role="search"><input type="search" id="gq" placeholder="Buscar series, vistas o modelos" aria-label="Buscar en la plataforma" autocomplete="off"><div id="gqRes" class="gqres" role="listbox" hidden></div></div>
   <div class="top"></div>
+  <a class="ayudaBtn" href="#ayuda" title="Metodología y ayuda" aria-label="Metodología y ayuda">?</a>
   <button class="bb" id="asBtn" aria-controls="asDrawer">Asistente</button>
 </header>
 <div class="app">
 <aside id="lateral" aria-label="Navegación">
-  <nav id="nav" aria-label="Módulos">
-    <p class="grp">Análisis profesional</p>
-    <a href="#observatorio" title="Panorama del día y vistas temáticas">Coyuntura</a>
-    <a href="#observatorio/cat" title="Buscar, comparar, transformar y descargar cualquier serie">Explorador de series</a>
-    <a href="#finanzas" title="Monitor, renta fija, dólar y expectativas, calculadoras">Mercados y finanzas</a>
-    <a href="#empresas" title="Presupuesto, exposición, escenarios y resultados">Empresas</a>
-    <p class="grp">Investigación</p>
-    <a href="#econometria" title="Regresión, pronósticos, dinámica multivariada y evaluación de impacto">Econometría</a>
-    <a href="#microdatos" title="Encuesta Permanente de Hogares del INDEC">Microdatos EPH</a>
-    <a href="#modelos" title="Simulación de políticas y biblioteca de modelos">Modelos y simulación</a>
-    <p class="grp">Espacio de trabajo</p>
-    <a href="#informes">Informes</a>
-    <a href="#proyectos">Proyectos</a>
-    <a href="#ayuda">Metodología y ayuda</a>
+  <nav id="nav" aria-label="Secciones">
+    <a href="#observatorio" title="Panorama del día y vistas temáticas"><b>Panorama</b><small>Coyuntura e indicadores</small></a>
+    <a href="#observatorio/cat" title="Buscar, comparar, transformar y descargar cualquier serie"><b>Datos</b><small>Explorador de series</small></a>
+    <a href="#finanzas" title="Monitor, renta fija, dólar y expectativas, calculadoras"><b>Mercados</b><small>Dólar, bonos y acciones</small></a>
+    <a href="#econometria" data-incluye="#microdatos" title="Econometría y Encuesta Permanente de Hogares"><b>Análisis</b><small>Econometría y microdatos EPH</small></a>
+    <a href="#modelos" title="Simulación de políticas y biblioteca de modelos"><b>Simulación</b><small>Políticas y modelos económicos</small></a>
+    <a href="#empresas" title="Presupuesto, exposición, escenarios y resultados"><b>Empresas</b><small>Presupuesto y escenarios</small></a>
+    <a href="#informes" data-incluye="#proyectos" title="Informes y proyectos guardados"><b>Mis trabajos</b><small>Informes y proyectos</small></a>
+    <p class="pie"><a href="#ayuda">Metodología y ayuda</a><span>Datos oficiales de la economía argentina</span></p>
   </nav>
 </aside>
 
@@ -1709,5 +1705,73 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
 <script src="biblioteca_beta.js"></script>
 <script src="explorador_seccion.js"></script>
 <script src="econometria_modo.js"></script>
+<script src="identidad.js"></script>
+<style id="identidad">
+/* v34 · Identidad visual: marino, celeste y oro con un sol propio; títulos y cifras en Faustina (Omnibus-Type, SIL Open Font License), alojada junto con la plataforma */
+@font-face{font-family:Faustina;font-style:normal;font-display:swap;font-weight:300 800;src:url(vendor/faustina-latin-ext-wght-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Faustina;font-style:normal;font-display:swap;font-weight:300 800;src:url(vendor/faustina-latin-wght-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{--marino:light-dark(#0F2742,#081525);--marino2:light-dark(#1C3D63,#173556);--oro:#D4A85A;--fondo:light-dark(#EDF1F5,#0A1524);
+  --bg:light-dark(#FFFFFF,#11223A);--panel:light-dark(#F4F7FA,#152A45);--line:light-dark(#DAE2EA,#243B58);--ink:light-dark(#13233A,#E6EDF5);--mute:light-dark(#566679,#9EB0C4);
+  --azul:var(--marino);--acento:light-dark(#1F6FA8,#8CC4EE);--sun:var(--oro);--sky:light-dark(#3A8FC6,#2E78AE);--skyd:light-dark(#1F6FA8,#8CC4EE);
+  --good:light-dark(#1B7A4B,#62D39C);--bad:light-dark(#C2382F,#FF8F86);--info:light-dark(#EAF2FA,#14283F);--ok:light-dark(#E8F5EE,#11281D);
+  --serif:Faustina,Georgia,"Times New Roman",serif}
+body{background:var(--fondo)}
+/* barra superior y menú: un mismo marco marino */
+#barra{background:var(--marino);box-shadow:none}
+#barra .marca{gap:11px;font-family:var(--serif);font-weight:600;font-size:21px;letter-spacing:0}
+#barra .marca .nm{display:flex;flex-direction:column;line-height:1.05}
+#barra .marca .nm small{font-family:Manrope,system-ui,sans-serif;font-size:10.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#8FB8DA;margin-top:3px}
+.sol{width:30px;height:30px;border-radius:0;background:none;display:inline-flex}
+#barra .gq input{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);border-radius:6px}
+#barra .bb{background:var(--oro);border-color:var(--oro);color:#13233A;border-radius:6px}
+#barra .btn.alt{border-radius:6px}
+#barra .ayudaBtn{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.35);color:#fff;text-decoration:none;font-weight:800;font-size:16px;flex:none}
+#barra .ayudaBtn:hover{background:rgba(255,255,255,.1)}
+.app{grid-template-columns:236px minmax(0,1fr)}
+#lateral{background:var(--marino);border-right:0;padding:16px 12px 24px}
+#nav a{position:relative;display:block;padding:9px 12px 9px 14px;margin:2px 0;border-radius:6px;color:#fff;text-decoration:none}
+#nav a b{display:block;font-size:15px;font-weight:700;color:#fff;line-height:1.25}
+#nav a small{display:block;font-size:12px;font-weight:500;color:#93A9C2;line-height:1.3;margin-top:1px}
+#nav a:hover{background:rgba(255,255,255,.06)}
+#nav a[aria-current=page]{background:var(--marino2)}
+#nav a[aria-current=page]::before{content:"";position:absolute;left:0;top:7px;bottom:7px;width:3px;border-radius:2px;background:var(--oro)}
+#nav a:focus-visible{outline:3px solid var(--oro);outline-offset:1px}
+#nav .pie{margin:20px 0 0;padding:14px 14px 0;border-top:1px solid rgba(255,255,255,.1);display:grid;gap:8px}
+#nav .pie a{padding:0;margin:0;font-size:13px;font-weight:600;color:#C9D6E5}
+#nav .pie a[aria-current=page]{background:none;color:var(--oro)}#nav .pie a[aria-current=page]::before{display:none}
+#nav .pie span{font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#6F87A3}
+@media(max-width:900px){.app,body.sinmenu .app{grid-template-columns:minmax(0,1fr)}#barra .marca .nm small{display:none}}
+@media(max-width:560px){#barra .marca .sol{width:26px;height:26px}#barra .ayudaBtn{width:32px;height:32px}}
+/* encabezado de cada sección: franja marina con el sol */
+main section .head{position:relative;overflow:hidden;align-items:center;background:linear-gradient(115deg,#11294A 0%,#1A4268 70%,#1E4C76 100%);color:#fff;border-radius:12px;padding:22px 150px 22px 28px;margin-bottom:16px}
+main section .head::after{content:"";position:absolute;right:26px;top:50%;width:104px;height:104px;transform:translateY(-50%);background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cpath%20fill%3D%22%23D4A85A%22%20d%3D%22M68.7%2046.9%20L96.0%2050.0%20L68.7%2053.1ZM69.0%2051.2%20L85.3%2057.0%20L68.0%2056.1ZM68.5%2054.3%20L92.5%2067.6%20L66.1%2060.1ZM67.0%2058.4%20L79.9%2070.0%20L64.3%2062.5ZM65.5%2061.0%20L82.5%2082.5%20L61.0%2065.5ZM62.5%2064.3%20L70.0%2079.9%20L58.4%2067.0ZM60.1%2066.1%20L67.6%2092.5%20L54.3%2068.5ZM56.1%2068.0%20L57.0%2085.3%20L51.2%2069.0ZM53.1%2068.7%20L50.0%2096.0%20L46.9%2068.7ZM48.8%2069.0%20L43.0%2085.3%20L43.9%2068.0ZM45.7%2068.5%20L32.4%2092.5%20L39.9%2066.1ZM41.6%2067.0%20L30.0%2079.9%20L37.5%2064.3ZM39.0%2065.5%20L17.5%2082.5%20L34.5%2061.0ZM35.7%2062.5%20L20.1%2070.0%20L33.0%2058.4ZM33.9%2060.1%20L7.5%2067.6%20L31.5%2054.3ZM32.0%2056.1%20L14.7%2057.0%20L31.0%2051.2ZM31.3%2053.1%20L4.0%2050.0%20L31.3%2046.9ZM31.0%2048.8%20L14.7%2043.0%20L32.0%2043.9ZM31.5%2045.7%20L7.5%2032.4%20L33.9%2039.9ZM33.0%2041.6%20L20.1%2030.0%20L35.7%2037.5ZM34.5%2039.0%20L17.5%2017.5%20L39.0%2034.5ZM37.5%2035.7%20L30.0%2020.1%20L41.6%2033.0ZM39.9%2033.9%20L32.4%207.5%20L45.7%2031.5ZM43.9%2032.0%20L43.0%2014.7%20L48.8%2031.0ZM46.9%2031.3%20L50.0%204.0%20L53.1%2031.3ZM51.2%2031.0%20L57.0%2014.7%20L56.1%2032.0ZM54.3%2031.5%20L67.6%207.5%20L60.1%2033.9ZM58.4%2033.0%20L70.0%2020.1%20L62.5%2035.7ZM61.0%2034.5%20L82.5%2017.5%20L65.5%2039.0ZM64.3%2037.5%20L79.9%2030.0%20L67.0%2041.6ZM66.1%2039.9%20L92.5%2032.4%20L68.5%2045.7ZM68.0%2043.9%20L85.3%2043.0%20L69.0%2048.8Z%22/%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%2218%22%20fill%3D%22%23C9A060%22/%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%2218%22%20fill%3D%22none%22%20stroke%3D%22%23D4A85A%22%20stroke-width%3D%222%22/%3E%3C/svg%3E") center/contain no-repeat;opacity:.95;pointer-events:none}
+main section .head[data-ceja]::before{content:attr(data-ceja);flex:0 0 100%;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--oro)}
+main section .head h2{font-family:var(--serif);font-weight:600;font-size:34px;line-height:1.1;letter-spacing:-.005em;color:#fff}
+main section .head p,main section .head .mute{color:#C9D7E7;max-width:860px}
+main section .head a{color:#fff}
+@media(max-width:700px){main section .head{padding:18px 20px}main section .head::after{width:64px;height:64px;right:-8px;top:18px;transform:none;opacity:.35}main section .head h2{font-size:27px}}
+/* pestañas de las secciones que agrupan dos partes */
+.partes{display:flex;gap:4px;margin:-4px 0 16px;border-bottom:1px solid var(--line)}
+.partes a{padding:9px 14px;font-weight:700;font-size:15px;color:var(--mute);text-decoration:none;border-bottom:3px solid transparent;margin-bottom:-1px}
+.partes a[aria-current=page]{color:var(--ink);border-bottom-color:var(--oro)}
+.partes a:hover{color:var(--ink)}
+/* tarjetas: todas iguales, blancas, sin una destacada */
+.tile,.tile.key{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;box-shadow:0 1px 2px rgba(15,39,66,.05)}
+.tile .l,.tile.key .l{color:var(--mute);font-size:13px;font-weight:600}
+.tile .v{font-family:var(--serif);font-weight:500;font-size:31px;line-height:1.1;letter-spacing:0;font-variant-numeric:lining-nums tabular-nums}
+.tile .d,.tile.key .d{color:var(--mute)}
+.tile .var{font-weight:700}.tile .var.bueno{color:var(--good)}.tile .var.malo{color:var(--bad)}.tile .var.neutro{color:var(--ink)}
+.card{background:var(--bg);border-color:var(--line);border-radius:10px}
+.card h3{font-weight:700}
+#coyDolar .dbar,.dbar{background:var(--bg)}
+/* botones y pestañas */
+.btn{background:light-dark(#0F2742,#2B5F90);color:#fff;border-radius:6px}
+.btn.alt{background:var(--bg);color:var(--ink);border-color:var(--line)}
+.sub button{background:var(--bg);border-color:var(--line)}
+.sub button[aria-pressed=true]{background:light-dark(#0F2742,#2B5F90);color:#fff;border-color:light-dark(#0F2742,#2B5F90)}
+.segm button[aria-pressed=true]{background:light-dark(#0F2742,#2B5F90)}
+input[type=text],input[type=search]:not(#gq),input[type=number],input[type=month],input[type=date],select,textarea{background:var(--bg);border-color:var(--line)}
+a{color:var(--acento)}
+</style>
 </body>
 </html>
