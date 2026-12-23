@@ -32,7 +32,7 @@ FIJ = {"serie_supermercados.xlsx": "serie_supermercados.xlsx", "serie_autoservic
        "sh_isac_AAAA.xls": "sh_isac_2026.xls", "sh_ipi_manufacturero_AAAA.xls": "sh_ipi_manufacturero_2026.xls",
        "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado": "trabajoregistrado_2609_estadisticas.xlsx",
        "https://www.bcra.gob.ar/archivos/Pdfs/PublicacionesEstadisticas/informes/relevamiento-expectativas-mercado-historico.xlsx": "relevamiento-expectativas-mercado-historico.xlsx",
-       "sociedad/cuadros_tasas_indicadores_eph_MM_AA.xls@4-31-58": "cuadros_tasas_indicadores_eph_12_26.xls", "cin_TT_AAAA.xls@3-35-45": "cin_II_2026.xls",
+       "sociedad/cuadros_tasas_indicadores_eph_MM_AA.xls@4-31-58": "cuadros_tasas_indicadores_eph_12_26.xls", "cin_TT_AAAA.xls@3-35-45": "cin_III_2026.xls",
        "sociedad/cuadros_eph_informe_MM_AA.xls@4-31-58": "cuadros_eph_informe_12_26.xls"}
 # 1. formatos de fecha
 cols = {f: P.columnas((FIX / f).read_bytes(), f) for f in set(FIJ.values())}
@@ -43,7 +43,7 @@ T("las filas de notas y variaciones no se toman como datos", all(re.fullmatch(r"
 # 2. cada serie migrada se lee de su planilla y reproduce lo publicado
 C = json.loads((RAIZ / "catalogo_series.json").read_text(encoding="utf-8"))["series"]
 gen = {k: c["fuentes"][0]["id"] for k, c in C.items() if c["fuentes"][0]["fuente"] in ("indec", "trabajo", "bcraplanilla") and FI.es_general(c["fuentes"][0]["id"]) and not c["fuentes"][0].get("historia_corta") and not str(c.get("origen", "")).startswith("incorporada de la BETA")}  # v33: las de la BETA tienen pruebas propias
-T("hay series migradas a lectura directa con el organismo como principal y el respaldo declarado", len(gen) >= 25 and all(any(f.get("respaldo") for f in C[k]["fuentes"][1:]) for k in gen), len(gen))
+T("hay series migradas a lectura directa con el organismo como principal y el respaldo declarado", len(gen) >= 25 and all(any(f.get("respaldo") for f in C[k]["fuentes"][1:]) or C[k]["fuentes"][0].get("sin_respaldo") for k in gen), len(gen))
 peor = (0, "")
 for k, i in gen.items():
     archivo = i.split("#")[0]

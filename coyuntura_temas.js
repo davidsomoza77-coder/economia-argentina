@@ -1,7 +1,8 @@
 // coyuntura_temas.js · v34.3 · Etapa 2 de la revisión general: contenido de las vistas de Coyuntura.
 // PIB y PIB per cápita (sectores y guía de lectura), Inflación y expectativas (categorías, regiones y rubros), Fiscal
 // (vencimientos, sostenibilidad y déficit cuasifiscal), Monetario y externo (tipo de cambio real, comercio exterior,
-// balanza de pagos y términos del intercambio) y Economía regional (desocupación, inflación y pobreza por región).
+// balanza de pagos y términos del intercambio) y Economía regional (desocupación, inflación y pobreza por región, y
+// ventas en supermercados por provincia descontada la inflación).
 // Usa las series que ya carga la página; si una serie todavía no llegó, su tarjeta o su gráfico no se muestran.
 {
 const A = window.APP, { E, $, esc, SR, nf, sg, tile, chart, ds, PAL } = A, S = SR.S, idx = SR.idx;
@@ -190,6 +191,38 @@ function regional() {
   const kq = dq ? conDato("desoc", desde("2017-01")) : [];
   chart("regC2", { type: "line", data: { labels: kq.map(i => labQ(idx[i])), datasets: REG.filter(r => S[r[2]]).map((r, j) => ds(r[0], kq.map(i => at(r[2], i)), j, { pointRadius: 0 })).concat([ds("Total del país", kq.map(i => at("desoc", i)), 7, { pointRadius: 0, borderDash: [5, 4], borderWidth: 2.5, borderColor: "#0f2b4c", backgroundColor: "#0f2b4c" })]) }, options: opt("% de la población activa") });
 }
+/* Actividad por provincia: ventas en supermercados del INDEC por jurisdicción, descontada la inflación de bienes de su región
+   (IPC de bienes: con el nivel general, que incluye servicios, la caída nacional salía unos 3,5 puntos mayor que la que publica
+   el INDEC a precios constantes; con el de bienes la diferencia queda en alrededor de 1 punto).
+   Se comparan los últimos 3 meses contra los mismos 3 meses del año anterior, para que un mes atípico no domine la lectura. */
+const JUR = [["caba", "Ciudad de Buenos Aires", "gba"], ["gba24", "24 partidos del GBA", "gba"], ["resto_ba", "Resto de Buenos Aires", "ana"], ["catamarca", "Catamarca", "noa"], ["chaco", "Chaco", "nea"], ["chubut", "Chubut", "nia"],
+  ["cordoba", "Córdoba", "ana"], ["corrientes", "Corrientes", "nea"], ["entre_rios", "Entre Ríos", "ana"], ["formosa", "Formosa", "nea"], ["jujuy", "Jujuy", "noa"], ["la_pampa", "La Pampa", "ana"], ["la_rioja", "La Rioja", "noa"],
+  ["mendoza", "Mendoza", "uyo"], ["misiones", "Misiones", "nea"], ["neuquen", "Neuquén", "nia"], ["rio_negro", "Río Negro", "nia"], ["salta", "Salta", "noa"], ["san_juan", "San Juan", "uyo"], ["san_luis", "San Luis", "uyo"],
+  ["santa_cruz", "Santa Cruz", "nia"], ["santa_fe", "Santa Fe", "ana"], ["santiago", "Santiago del Estero", "noa"], ["tierra_del_fuego", "Tierra del Fuego", "nia"], ["tucuman", "Tucumán", "noa"]];
+const ventasReales = (k, reg) => {
+  const N = window.ECO_NUCLEO, v = S[k] && S[k].v, p = S["ipc_bien_" + reg] && S["ipc_bien_" + reg].v; if (!N || !v || !p) return null;
+  const real = N.deflactar(v, p, p.length - 1), ant = (i, anual) => i - (anual ? 12 : 1), ven = (i, m) => i - m + 1 < 0 ? null : Array.from({ length: m }, (_, j) => i - m + 1 + j);
+  return N.transformar(N.transformar(real, "pm3", ant, { ventana: ven }), "vi", ant);
+};
+function actividadProvincial() {
+  const caja = $("provAct"), F = JUR.map(([s, n, r]) => ({ n, r, ser: ventasReales("super_prov_" + s, r) })).filter(f => f.ser);
+  caja.hidden = F.length < 20; if (caja.hidden) return;
+  let iL = Math.min(...F.map(f => { let i = f.ser.length - 1; while (i >= 0 && f.ser[i] == null) i--; return i; }));
+  const filas = F.map(f => ({ n: f.n, v: f.ser[iL] })).filter(f => f.v != null).sort((a, b) => b.v - a.v), t = idx[iL], per = lab(idx[iL - 2]) + " a " + lab(t);
+  $("provActT").textContent = "Ventas en supermercados por provincia, descontada la inflación, " + per;
+  $("provActN").textContent = `Variación de los últimos 3 meses (${per}) contra los mismos meses del año anterior. Ventas a precios corrientes de la Encuesta de supermercados del INDEC por jurisdicción, descontadas con el IPC de bienes de la región de cada provincia. Es un indicador del consumo en grandes cadenas, no de toda la actividad provincial. En verde, las jurisdicciones donde las ventas crecieron; en rojo, donde cayeron.`;
+  const sube = filas.filter(f => f.v > 0).length, nac = last("super_const"), ianac = nac ? ia("super_const", nac.i) : null;
+  const pie = pieTxt("Calculado", per, "mensual · calculado con la Encuesta de supermercados (INDEC, cuadro 6) y el IPC de bienes regional del INDEC");
+  const arrJ = nombre => { const f = F.find(x => x.n === nombre); return f ? f.ser.slice(-24) : []; };
+  $("provActTiles").innerHTML = [
+    nac && ianac != null && tarjeta("Ventas en supermercados, total del país, " + lab(nac.t), vv(ianac, sg(ianac, 1) + "%"), "Variación interanual a precios constantes (INDEC)", { arr: conDato("super_const", desde("2024-01")).map(i => ia("super_const", i)), pie: pieTxt("Publicado", lab(nac.t), "mensual · INDEC, Encuesta de supermercados") }),
+    tarjeta("Provincias con más ventas que un año antes", sube + " de " + filas.length, "Últimos 3 meses contra el mismo período del año anterior, descontada la inflación", { arr: [], pie }),
+    tarjeta("Mayor suba: " + filas[0].n, vv(filas[0].v, sg(filas[0].v, 1) + "%"), "Ventas en supermercados, descontada la inflación", { arr: arrJ(filas[0].n), pie }),
+    tarjeta("Mayor caída: " + filas[filas.length - 1].n, vv(filas[filas.length - 1].v, sg(filas[filas.length - 1].v, 1) + "%"), "Ventas en supermercados, descontada la inflación", { arr: arrJ(filas[filas.length - 1].n), pie })
+  ].filter(Boolean).join("");
+  chart("provActC1", { type: "bar", data: { labels: filas.map(f => f.n), datasets: [{ label: "Variación interanual real (%)", data: filas.map(f => f.v), backgroundColor: filas.map(f => f.v < 0 ? ROJO : VERDE) }] },
+    options: { indexAxis: "y", plugins: { legend: { display: false } }, scales: { x: { title: { display: true, text: "% interanual, descontada la inflación" } }, y: { ticks: { autoSkip: false } } } } });
+}
 const provRun = A.OBR.prov;
-A.OBR.prov = () => { provRun(); try { regional(); } catch (e) { console.error(e); } };
+A.OBR.prov = () => { provRun(); try { regional(); } catch (e) { console.error(e); } try { actividadProvincial(); } catch (e) { console.error(e); } };
 }

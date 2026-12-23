@@ -19689,6 +19689,731 @@
    "politica_na": "na",
    "alta": "2026-12-23",
    "nota_unidad": "La fuente publica la tasa como proporción (0,07 = 7%) aunque la declara en porcentaje; se multiplica por 100, igual que la tasa nacional (desoc)."
+  },
+  "super_prov_caba": {
+   "nombre": "Ventas en supermercados a precios corrientes, Ciudad Autónoma de Buenos Aires (miles de pesos)",
+   "f": "M",
+   "fuentes": [
+    {
+     "fuente": "indec",
+     "id": "serie_supermercados.xlsx#Cuadro 6.#9#ciudad autonoma de buenos aires",
+     "sin_respaldo": "datos.gob.ar no publica las ventas de supermercados por jurisdicción"
+    }
+   ],
+   "tipo": "flujo",
+   "unidad": "miles de pesos",
+   "unidad_fuente": "Miles de pesos",
+   "categoria": "Consumo",
+   "etiquetas": [
+    "supermercados",
+    "provincias",
+    "actividad provincial",
+    "Ciudad Autónoma de Buenos Aires"
+   ],
+   "licencia": "INDEC (datos públicos)",
+   "fuente_texto": "Instituto Nacional de Estadística y Censos (INDEC), Encuesta de supermercados, cuadro 6",
+   "rango": [
+    0,
+    10000000000000.0
+   ],
+   "politica_na": "na",
+   "alta": "2026-12-23"
+  },
+  "super_prov_gba24": {
+   "nombre": "Ventas en supermercados a precios corrientes, 24 partidos del Gran Buenos Aires (miles de pesos)",
+   "f": "M",
+   "fuentes": [
+    {
+     "fuente": "indec",
+     "id": "serie_supermercados.xlsx#Cuadro 6.#17#24 partidos del gran buenos aires",
+     "sin_respaldo": "datos.gob.ar no publica las ventas de supermercados por jurisdicción"
+    }
+   ],
+   "tipo": "flujo",
+   "unidad": "miles de pesos",
+   "unidad_fuente": "Miles de pesos",
+   "categoria": "Consumo",
+   "etiquetas": [
+    "supermercados",
+    "provincias",
+    "actividad provincial",
+    "24 partidos del Gran Buenos Aires"
+   ],
+   "licencia": "INDEC (datos públicos)",
+   "fuente_texto": "Instituto Nacional de Estadística y Censos (INDEC), Encuesta de supermercados, cuadro 6",
+   "rango": [
+    0,
+    10000000000000.0
+   ],
+   "politica_na": "na",
+   "alta": "2026-12-23"
+  },
+  "super_prov_resto_ba": {
+   "nombre": "Ventas en supermercados a precios corrientes, Resto de la provincia de Buenos Aires (miles de pesos)",
+   "f": "M",
+   "fuentes": [
+    {
+     "fuente": "indec",
+     "id": "serie_supermercados.xlsx#Cuadro 6.#25#resto de buenos aires",
+     "sin_respaldo": "datos.gob.ar no publica las ventas de supermercados por jurisdicción"
+    }
+   ],
+   "tipo": "flujo",
+   "unidad": "miles de pesos",
+   "unidad_fuente": "Miles de pesos",
+   "categoria": "Consumo",
+   "etiquetas": [
+    "supermercados",
+    "provincias",
+    "actividad provincial",
+    "Resto de la provincia de Buenos Aires"
+   ],
+   "licencia": "INDEC (datos públicos)",
+   "fuente_texto": "Instituto Nacional de Estadística y Censos (INDEC), Encuesta de supermercados, cuadro 6",
+   "rango": [
+    0,
+    10000000000000.0
+   ],
+   "politica_na": "na",
+   "alta": "2026-12-23"
+  },
+  "super_prov_catamarca": {
+   "nombre": "Ventas en supermercados a precios corrientes, Catamarca (miles de pesos)",
+   "f": "M",
+   "fuentes": [
+    {
+     "fuente": "indec",
+     "id": "serie_supermercados.xlsx#Cuadro 6.#33#catamarca",
+     "sin_respaldo": "datos.gob.ar no publica las ventas de supermercados por jurisdicción"
+    }
+   ],
+   "tipo": "flujo",
+   "unidad": "miles de pesos",
+   "unidad_fuente": "Miles de pesos",
+   "categoria": "Consumo",
+   "etiquetas": [
+    "supermercados",
+    "provincias",
+    "actividad provincial",
+    "Catamarca"
+   ],
+   "licencia": "INDEC (datos públicos)",
+   "fuente_texto": "Instituto Nacional de Estadística y Censos (INDEC), Encuesta de supermercados, cuadro 6",
+   "rango": [
+    0,
+    10000000000000.0
+   ],
+   "politica_na": "na",
+   "alta": "2026-12-23"
+  },
+  "super_prov_chaco": {
+   "nombre": "Ventas en supermercados a precios corrientes, Chaco (miles de pesos)",
+   "f": "M",
+   "fuentes": [
+    {
+     "fuente": "indec",
+     "id": "serie_supermercados.xlsx#Cuadro 6.#41#chaco",
+     "sin_respaldo": "datos.gob.ar no publica las ventas de supermercados por jurisdicción"
+    }
+   ],
+   "tipo": "flujo",
+   "unidad": "miles de pesos",
+   "unidad_fuente": "Miles de pesos",
+   "categoria": "Consumo",
+   "etiquetas": [
+    "supermercados",
+    "provincias",
+    "actividad provincial",
+    "Chaco"
+   ],
+   "licencia": "INDEC (datos públicos)",
+   "fuente_texto": "Instituto Nacional de Estadística y Censos (INDEC), Encuesta de supermercados, cuadro 6",
+   "rango": [
+    0,
+    10000000000000.0
+   ],
+   "politica_na": "na",
+   "alta": "2026-12-23"
+  },
+  "super_prov_chubut": {
+   "nombre": "Ventas en supermercados a precios corrientes, Chubut (miles de pesos)",
+   "f": "M",
+   "fuentes": [
+    {
+     "fuente": "indec",
+     "id": "serie_supermercados.xlsx#Cuadro 6.#49#chubut",
+     "sin_respaldo": "datos.gob.ar no publica las ventas de supermercados por jurisdicción"
+    }
+   ],
+   "tipo": "flujo",
+   "unidad": "miles de pesos",
+   "unidad_fuente": "Miles de pesos",
+   "categoria": "Consumo",
+   "etiquetas": [
+    "supermercados",
+    "provincias",
+    "actividad provincial",
+    "Chubut"
+   ],
+   "licencia": "INDEC (datos públicos)",
+   "fuente_texto": "Instituto Nacional de Estadística y Censos (INDEC), Encuesta de supermercados, cuadro 6",
+   "rango": [
+    0,
+    10000000000000.0
+   ],
+   "politica_na": "na",
+   "alta": "2026-12-23"
+  },
+  "super_prov_cordoba": {
+   "nombre": "Ventas en supermercados a precios corrientes, Córdoba (miles de pesos)",
+   "f": "M",
+   "fuentes": [
+    {
+     "fuente": "indec",
+     "id": "serie_supermercados.xlsx#Cuadro 6.#57#cordoba",
+     "sin_respaldo": "datos.gob.ar no publica las ventas de supermercados por jurisdicción"
+    }
+   ],
+   "tipo": "flujo",
+   "unidad": "miles de pesos",
+   "unidad_fuente": "Miles de pesos",
+   "categoria": "Consumo",
+   "etiquetas": [
+    "supermercados",
+    "provincias",
+    "actividad provincial",
+    "Córdoba"
+   ],
+   "licencia": "INDEC (datos públicos)",
+   "fuente_texto": "Instituto Nacional de Estadística y Censos (INDEC), Encuesta de supermercados, cuadro 6",
+   "rango": [
+    0,
+    10000000000000.0
+   ],
+   "politica_na": "na",
+   "alta": "2026-12-23"
+  },
+  "super_prov_corrientes": {
+   "nombre": "Ventas en supermercados a precios corrientes, Corrientes (miles de pesos)",
+   "f": "M",
+   "fuentes": [
+    {
+     "fuente": "indec",
+     "id": "serie_supermercados.xlsx#Cuadro 6.#65#corrientes",
+     "sin_respaldo": "datos.gob.ar no publica las ventas de supermercados por jurisdicción"
+    }
+   ],
+   "tipo": "flujo",
+   "unidad": "miles de pesos",
+   "unidad_fuente": "Miles de pesos",
+   "categoria": "Consumo",
+   "etiquetas": [
+    "supermercados",
+    "provincias",
+    "actividad provincial",
+    "Corrientes"
+   ],
+   "licencia": "INDEC (datos públicos)",
+   "fuente_texto": "Instituto Nacional de Estadística y Censos (INDEC), Encuesta de supermercados, cuadro 6",
+   "rango": [
+    0,
+    10000000000000.0
+   ],
+   "politica_na": "na",
+   "alta": "2026-12-23"
+  },
+  "super_prov_entre_rios": {
+   "nombre": "Ventas en supermercados a precios corrientes, Entre Ríos (miles de pesos)",
+   "f": "M",
+   "fuentes": [
+    {
+     "fuente": "indec",
+     "id": "serie_supermercados.xlsx#Cuadro 6.#73#entre rios",
+     "sin_respaldo": "datos.gob.ar no publica las ventas de supermercados por jurisdicción"
+    }
+   ],
+   "tipo": "flujo",
+   "unidad": "miles de pesos",
+   "unidad_fuente": "Miles de pesos",
+   "categoria": "Consumo",
+   "etiquetas": [
+    "supermercados",
+    "provincias",
+    "actividad provincial",
+    "Entre Ríos"
+   ],
+   "licencia": "INDEC (datos públicos)",
+   "fuente_texto": "Instituto Nacional de Estadística y Censos (INDEC), Encuesta de supermercados, cuadro 6",
+   "rango": [
+    0,
+    10000000000000.0
+   ],
+   "politica_na": "na",
+   "alta": "2026-12-23"
+  },
+  "super_prov_formosa": {
+   "nombre": "Ventas en supermercados a precios corrientes, Formosa (miles de pesos)",
+   "f": "M",
+   "fuentes": [
+    {
+     "fuente": "indec",
+     "id": "serie_supermercados.xlsx#Cuadro 6.#81#formosa",
+     "sin_respaldo": "datos.gob.ar no publica las ventas de supermercados por jurisdicción"
+    }
+   ],
+   "tipo": "flujo",
+   "unidad": "miles de pesos",
+   "unidad_fuente": "Miles de pesos",
+   "categoria": "Consumo",
+   "etiquetas": [
+    "supermercados",
+    "provincias",
+    "actividad provincial",
+    "Formosa"
+   ],
+   "licencia": "INDEC (datos públicos)",
+   "fuente_texto": "Instituto Nacional de Estadística y Censos (INDEC), Encuesta de supermercados, cuadro 6",
+   "rango": [
+    0,
+    10000000000000.0
+   ],
+   "politica_na": "na",
+   "alta": "2026-12-23"
+  },
+  "super_prov_jujuy": {
+   "nombre": "Ventas en supermercados a precios corrientes, Jujuy (miles de pesos)",
+   "f": "M",
+   "fuentes": [
+    {
+     "fuente": "indec",
+     "id": "serie_supermercados.xlsx#Cuadro 6.#89#jujuy",
+     "sin_respaldo": "datos.gob.ar no publica las ventas de supermercados por jurisdicción"
+    }
+   ],
+   "tipo": "flujo",
+   "unidad": "miles de pesos",
+   "unidad_fuente": "Miles de pesos",
+   "categoria": "Consumo",
+   "etiquetas": [
+    "supermercados",
+    "provincias",
+    "actividad provincial",
+    "Jujuy"
+   ],
+   "licencia": "INDEC (datos públicos)",
+   "fuente_texto": "Instituto Nacional de Estadística y Censos (INDEC), Encuesta de supermercados, cuadro 6",
+   "rango": [
+    0,
+    10000000000000.0
+   ],
+   "politica_na": "na",
+   "alta": "2026-12-23"
+  },
+  "super_prov_la_pampa": {
+   "nombre": "Ventas en supermercados a precios corrientes, La Pampa (miles de pesos)",
+   "f": "M",
+   "fuentes": [
+    {
+     "fuente": "indec",
+     "id": "serie_supermercados.xlsx#Cuadro 6.#97#la pampa",
+     "sin_respaldo": "datos.gob.ar no publica las ventas de supermercados por jurisdicción"
+    }
+   ],
+   "tipo": "flujo",
+   "unidad": "miles de pesos",
+   "unidad_fuente": "Miles de pesos",
+   "categoria": "Consumo",
+   "etiquetas": [
+    "supermercados",
+    "provincias",
+    "actividad provincial",
+    "La Pampa"
+   ],
+   "licencia": "INDEC (datos públicos)",
+   "fuente_texto": "Instituto Nacional de Estadística y Censos (INDEC), Encuesta de supermercados, cuadro 6",
+   "rango": [
+    0,
+    10000000000000.0
+   ],
+   "politica_na": "na",
+   "alta": "2026-12-23"
+  },
+  "super_prov_la_rioja": {
+   "nombre": "Ventas en supermercados a precios corrientes, La Rioja (miles de pesos)",
+   "f": "M",
+   "fuentes": [
+    {
+     "fuente": "indec",
+     "id": "serie_supermercados.xlsx#Cuadro 6.#105#la rioja",
+     "sin_respaldo": "datos.gob.ar no publica las ventas de supermercados por jurisdicción"
+    }
+   ],
+   "tipo": "flujo",
+   "unidad": "miles de pesos",
+   "unidad_fuente": "Miles de pesos",
+   "categoria": "Consumo",
+   "etiquetas": [
+    "supermercados",
+    "provincias",
+    "actividad provincial",
+    "La Rioja"
+   ],
+   "licencia": "INDEC (datos públicos)",
+   "fuente_texto": "Instituto Nacional de Estadística y Censos (INDEC), Encuesta de supermercados, cuadro 6",
+   "rango": [
+    0,
+    10000000000000.0
+   ],
+   "politica_na": "na",
+   "alta": "2026-12-23"
+  },
+  "super_prov_mendoza": {
+   "nombre": "Ventas en supermercados a precios corrientes, Mendoza (miles de pesos)",
+   "f": "M",
+   "fuentes": [
+    {
+     "fuente": "indec",
+     "id": "serie_supermercados.xlsx#Cuadro 6.#113#mendoza",
+     "sin_respaldo": "datos.gob.ar no publica las ventas de supermercados por jurisdicción"
+    }
+   ],
+   "tipo": "flujo",
+   "unidad": "miles de pesos",
+   "unidad_fuente": "Miles de pesos",
+   "categoria": "Consumo",
+   "etiquetas": [
+    "supermercados",
+    "provincias",
+    "actividad provincial",
+    "Mendoza"
+   ],
+   "licencia": "INDEC (datos públicos)",
+   "fuente_texto": "Instituto Nacional de Estadística y Censos (INDEC), Encuesta de supermercados, cuadro 6",
+   "rango": [
+    0,
+    10000000000000.0
+   ],
+   "politica_na": "na",
+   "alta": "2026-12-23"
+  },
+  "super_prov_misiones": {
+   "nombre": "Ventas en supermercados a precios corrientes, Misiones (miles de pesos)",
+   "f": "M",
+   "fuentes": [
+    {
+     "fuente": "indec",
+     "id": "serie_supermercados.xlsx#Cuadro 6.#121#misiones",
+     "sin_respaldo": "datos.gob.ar no publica las ventas de supermercados por jurisdicción"
+    }
+   ],
+   "tipo": "flujo",
+   "unidad": "miles de pesos",
+   "unidad_fuente": "Miles de pesos",
+   "categoria": "Consumo",
+   "etiquetas": [
+    "supermercados",
+    "provincias",
+    "actividad provincial",
+    "Misiones"
+   ],
+   "licencia": "INDEC (datos públicos)",
+   "fuente_texto": "Instituto Nacional de Estadística y Censos (INDEC), Encuesta de supermercados, cuadro 6",
+   "rango": [
+    0,
+    10000000000000.0
+   ],
+   "politica_na": "na",
+   "alta": "2026-12-23"
+  },
+  "super_prov_neuquen": {
+   "nombre": "Ventas en supermercados a precios corrientes, Neuquén (miles de pesos)",
+   "f": "M",
+   "fuentes": [
+    {
+     "fuente": "indec",
+     "id": "serie_supermercados.xlsx#Cuadro 6.#129#neuquen",
+     "sin_respaldo": "datos.gob.ar no publica las ventas de supermercados por jurisdicción"
+    }
+   ],
+   "tipo": "flujo",
+   "unidad": "miles de pesos",
+   "unidad_fuente": "Miles de pesos",
+   "categoria": "Consumo",
+   "etiquetas": [
+    "supermercados",
+    "provincias",
+    "actividad provincial",
+    "Neuquén"
+   ],
+   "licencia": "INDEC (datos públicos)",
+   "fuente_texto": "Instituto Nacional de Estadística y Censos (INDEC), Encuesta de supermercados, cuadro 6",
+   "rango": [
+    0,
+    10000000000000.0
+   ],
+   "politica_na": "na",
+   "alta": "2026-12-23"
+  },
+  "super_prov_rio_negro": {
+   "nombre": "Ventas en supermercados a precios corrientes, Río Negro (miles de pesos)",
+   "f": "M",
+   "fuentes": [
+    {
+     "fuente": "indec",
+     "id": "serie_supermercados.xlsx#Cuadro 6.#137#rio negro",
+     "sin_respaldo": "datos.gob.ar no publica las ventas de supermercados por jurisdicción"
+    }
+   ],
+   "tipo": "flujo",
+   "unidad": "miles de pesos",
+   "unidad_fuente": "Miles de pesos",
+   "categoria": "Consumo",
+   "etiquetas": [
+    "supermercados",
+    "provincias",
+    "actividad provincial",
+    "Río Negro"
+   ],
+   "licencia": "INDEC (datos públicos)",
+   "fuente_texto": "Instituto Nacional de Estadística y Censos (INDEC), Encuesta de supermercados, cuadro 6",
+   "rango": [
+    0,
+    10000000000000.0
+   ],
+   "politica_na": "na",
+   "alta": "2026-12-23"
+  },
+  "super_prov_salta": {
+   "nombre": "Ventas en supermercados a precios corrientes, Salta (miles de pesos)",
+   "f": "M",
+   "fuentes": [
+    {
+     "fuente": "indec",
+     "id": "serie_supermercados.xlsx#Cuadro 6.#145#salta",
+     "sin_respaldo": "datos.gob.ar no publica las ventas de supermercados por jurisdicción"
+    }
+   ],
+   "tipo": "flujo",
+   "unidad": "miles de pesos",
+   "unidad_fuente": "Miles de pesos",
+   "categoria": "Consumo",
+   "etiquetas": [
+    "supermercados",
+    "provincias",
+    "actividad provincial",
+    "Salta"
+   ],
+   "licencia": "INDEC (datos públicos)",
+   "fuente_texto": "Instituto Nacional de Estadística y Censos (INDEC), Encuesta de supermercados, cuadro 6",
+   "rango": [
+    0,
+    10000000000000.0
+   ],
+   "politica_na": "na",
+   "alta": "2026-12-23"
+  },
+  "super_prov_san_juan": {
+   "nombre": "Ventas en supermercados a precios corrientes, San Juan (miles de pesos)",
+   "f": "M",
+   "fuentes": [
+    {
+     "fuente": "indec",
+     "id": "serie_supermercados.xlsx#Cuadro 6.#153#san juan",
+     "sin_respaldo": "datos.gob.ar no publica las ventas de supermercados por jurisdicción"
+    }
+   ],
+   "tipo": "flujo",
+   "unidad": "miles de pesos",
+   "unidad_fuente": "Miles de pesos",
+   "categoria": "Consumo",
+   "etiquetas": [
+    "supermercados",
+    "provincias",
+    "actividad provincial",
+    "San Juan"
+   ],
+   "licencia": "INDEC (datos públicos)",
+   "fuente_texto": "Instituto Nacional de Estadística y Censos (INDEC), Encuesta de supermercados, cuadro 6",
+   "rango": [
+    0,
+    10000000000000.0
+   ],
+   "politica_na": "na",
+   "alta": "2026-12-23"
+  },
+  "super_prov_san_luis": {
+   "nombre": "Ventas en supermercados a precios corrientes, San Luis (miles de pesos)",
+   "f": "M",
+   "fuentes": [
+    {
+     "fuente": "indec",
+     "id": "serie_supermercados.xlsx#Cuadro 6.#161#san luis",
+     "sin_respaldo": "datos.gob.ar no publica las ventas de supermercados por jurisdicción"
+    }
+   ],
+   "tipo": "flujo",
+   "unidad": "miles de pesos",
+   "unidad_fuente": "Miles de pesos",
+   "categoria": "Consumo",
+   "etiquetas": [
+    "supermercados",
+    "provincias",
+    "actividad provincial",
+    "San Luis"
+   ],
+   "licencia": "INDEC (datos públicos)",
+   "fuente_texto": "Instituto Nacional de Estadística y Censos (INDEC), Encuesta de supermercados, cuadro 6",
+   "rango": [
+    0,
+    10000000000000.0
+   ],
+   "politica_na": "na",
+   "alta": "2026-12-23"
+  },
+  "super_prov_santa_cruz": {
+   "nombre": "Ventas en supermercados a precios corrientes, Santa Cruz (miles de pesos)",
+   "f": "M",
+   "fuentes": [
+    {
+     "fuente": "indec",
+     "id": "serie_supermercados.xlsx#Cuadro 6.#169#santa cruz",
+     "sin_respaldo": "datos.gob.ar no publica las ventas de supermercados por jurisdicción"
+    }
+   ],
+   "tipo": "flujo",
+   "unidad": "miles de pesos",
+   "unidad_fuente": "Miles de pesos",
+   "categoria": "Consumo",
+   "etiquetas": [
+    "supermercados",
+    "provincias",
+    "actividad provincial",
+    "Santa Cruz"
+   ],
+   "licencia": "INDEC (datos públicos)",
+   "fuente_texto": "Instituto Nacional de Estadística y Censos (INDEC), Encuesta de supermercados, cuadro 6",
+   "rango": [
+    0,
+    10000000000000.0
+   ],
+   "politica_na": "na",
+   "alta": "2026-12-23"
+  },
+  "super_prov_santa_fe": {
+   "nombre": "Ventas en supermercados a precios corrientes, Santa Fe (miles de pesos)",
+   "f": "M",
+   "fuentes": [
+    {
+     "fuente": "indec",
+     "id": "serie_supermercados.xlsx#Cuadro 6.#177#santa fe",
+     "sin_respaldo": "datos.gob.ar no publica las ventas de supermercados por jurisdicción"
+    }
+   ],
+   "tipo": "flujo",
+   "unidad": "miles de pesos",
+   "unidad_fuente": "Miles de pesos",
+   "categoria": "Consumo",
+   "etiquetas": [
+    "supermercados",
+    "provincias",
+    "actividad provincial",
+    "Santa Fe"
+   ],
+   "licencia": "INDEC (datos públicos)",
+   "fuente_texto": "Instituto Nacional de Estadística y Censos (INDEC), Encuesta de supermercados, cuadro 6",
+   "rango": [
+    0,
+    10000000000000.0
+   ],
+   "politica_na": "na",
+   "alta": "2026-12-23"
+  },
+  "super_prov_santiago": {
+   "nombre": "Ventas en supermercados a precios corrientes, Santiago del Estero (miles de pesos)",
+   "f": "M",
+   "fuentes": [
+    {
+     "fuente": "indec",
+     "id": "serie_supermercados.xlsx#Cuadro 6.#185#santiago del estero",
+     "sin_respaldo": "datos.gob.ar no publica las ventas de supermercados por jurisdicción"
+    }
+   ],
+   "tipo": "flujo",
+   "unidad": "miles de pesos",
+   "unidad_fuente": "Miles de pesos",
+   "categoria": "Consumo",
+   "etiquetas": [
+    "supermercados",
+    "provincias",
+    "actividad provincial",
+    "Santiago del Estero"
+   ],
+   "licencia": "INDEC (datos públicos)",
+   "fuente_texto": "Instituto Nacional de Estadística y Censos (INDEC), Encuesta de supermercados, cuadro 6",
+   "rango": [
+    0,
+    10000000000000.0
+   ],
+   "politica_na": "na",
+   "alta": "2026-12-23"
+  },
+  "super_prov_tierra_del_fuego": {
+   "nombre": "Ventas en supermercados a precios corrientes, Tierra del Fuego (miles de pesos)",
+   "f": "M",
+   "fuentes": [
+    {
+     "fuente": "indec",
+     "id": "serie_supermercados.xlsx#Cuadro 6.#193#tierra del fuego",
+     "sin_respaldo": "datos.gob.ar no publica las ventas de supermercados por jurisdicción"
+    }
+   ],
+   "tipo": "flujo",
+   "unidad": "miles de pesos",
+   "unidad_fuente": "Miles de pesos",
+   "categoria": "Consumo",
+   "etiquetas": [
+    "supermercados",
+    "provincias",
+    "actividad provincial",
+    "Tierra del Fuego"
+   ],
+   "licencia": "INDEC (datos públicos)",
+   "fuente_texto": "Instituto Nacional de Estadística y Censos (INDEC), Encuesta de supermercados, cuadro 6",
+   "rango": [
+    0,
+    10000000000000.0
+   ],
+   "politica_na": "na",
+   "alta": "2026-12-23"
+  },
+  "super_prov_tucuman": {
+   "nombre": "Ventas en supermercados a precios corrientes, Tucumán (miles de pesos)",
+   "f": "M",
+   "fuentes": [
+    {
+     "fuente": "indec",
+     "id": "serie_supermercados.xlsx#Cuadro 6.#201#tucuman",
+     "sin_respaldo": "datos.gob.ar no publica las ventas de supermercados por jurisdicción"
+    }
+   ],
+   "tipo": "flujo",
+   "unidad": "miles de pesos",
+   "unidad_fuente": "Miles de pesos",
+   "categoria": "Consumo",
+   "etiquetas": [
+    "supermercados",
+    "provincias",
+    "actividad provincial",
+    "Tucumán"
+   ],
+   "licencia": "INDEC (datos públicos)",
+   "fuente_texto": "Instituto Nacional de Estadística y Censos (INDEC), Encuesta de supermercados, cuadro 6",
+   "rango": [
+    0,
+    10000000000000.0
+   ],
+   "politica_na": "na",
+   "alta": "2026-12-23"
   }
  }
 }

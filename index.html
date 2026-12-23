@@ -494,6 +494,11 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
       <div class="card"><h3>Pobreza por región</h3><p class="note">Porcentaje de personas bajo la línea de pobreza, calculado con los microdatos de la EPH. Último trimestre y un año antes.</p><div class="cv"><canvas id="regC1"></canvas></div></div>
       <div class="card"><h3>Desocupación por región</h3><p class="note">Tasa de desocupación de la EPH, % de la población activa, por trimestre.</p><div class="cv"><canvas id="regC2"></canvas></div></div>
     </div>
+  <div id="provAct" hidden>
+  <h3 class="subt">Actividad por provincia</h3>
+    <div class="tiles" id="provActTiles"></div>
+    <div class="card"><h3 id="provActT">Ventas en supermercados por provincia, descontada la inflación</h3><p class="note" id="provActN"></p><div class="cv" style="height:640px"><canvas id="provActC1"></canvas></div></div>
+  </div>
   <h3 class="subt">Empleo registrado privado por provincia</h3>
   <div class="grid" id="obsProvEmp">
     <div class="ctl">
@@ -516,16 +521,14 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
       <div class="card"><h3 id="infT3">Inflación por rubro</h3><p class="note">Variación interanual de las 12 divisiones del IPC nacional, último mes publicado.</p><div class="cv"><canvas id="infC3"></canvas></div></div>
     </div>
   <h3 class="subt">Expectativas de inflación</h3>
-    <details class="card guia" id="expGuia"><summary>¿Qué miden el REM y la encuesta de hogares de la UTDT?</summary><div class="guiaCuerpo">
-      <p><b>REM del BCRA.</b> El Relevamiento de Expectativas de Mercado es una encuesta mensual que el Banco Central hace a entre 40 y 47 consultoras, bancos y centros de investigación. Se toma la mediana de sus pronósticos de inflación, tipo de cambio, tasas y actividad.</p>
-      <p><b>Expectativas de los hogares (UTDT).</b> El Centro de Investigación en Finanzas de la Universidad Torcuato Di Tella pregunta todos los meses a unos 1.000 hogares de todo el país qué inflación esperan para los próximos 12 meses. Se informa la mediana de las respuestas.</p>
-      <p>Los hogares suelen esperar más inflación que los analistas, porque toman como referencia los precios que pagan a diario. Seguir las dos encuestas ayuda a ver si las expectativas se están acomodando a la inflación observada.</p>
+    <details class="card guia" id="expGuia"><summary>¿Qué mide el REM del BCRA?</summary><div class="guiaCuerpo">
+      <p><b>Relevamiento de Expectativas de Mercado.</b> Es una encuesta mensual que el Banco Central hace a entre 40 y 47 consultoras, bancos y centros de investigación. Se toma la mediana de sus pronósticos de inflación, tipo de cambio, tasas y actividad.</p>
+      <p>Comparar lo que se esperaba con la inflación que efectivamente ocurrió muestra cuándo el mercado se adelantó o se quedó atrás, y si las expectativas se están acomodando a la inflación observada.</p>
     </div></details>
   <div class="grid" id="obsExpRem">
     <div class="ctl">
       <p class="note" style="margin:0">Relevamiento de Expectativas de Mercado (REM) del BCRA, mediana de 40 a 47 consultoras y bancos, comparado con la inflación que efectivamente ocurrió.</p>
       <label>Horizonte<select id="exH"><option value="12">Próximos 12 meses</option><option value="1">Mes siguiente</option></select></label>
-      <div class="chk"><label><input type="checkbox" id="exU" checked>Mostrar la expectativa de los hogares (UTDT)</label></div>
     </div>
     <div><div class="tiles" id="exTiles2"></div>
       <div class="card"><h3 id="exT1">Inflación esperada y efectiva</h3><p class="note" id="exS1"></p><div class="cv"><canvas id="exC1"></canvas></div></div>
