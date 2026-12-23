@@ -344,7 +344,10 @@
     if (!pasos.length) return { pasos: [{ herramienta: "preguntar", argumentos: { pregunta: "No entendí la consulta. ¿Querés buscar series, consultar un dato, comparar, estimar o armar un informe?" } }] };
     return { pasos };
   };
-  const buscarPuntaje = (frag, c, X) => { const q = norm(frag), n = norm(c.nombre + " " + c.id); return q.split(" ").filter(t => t.length > 2 && n.includes(t)).reduce((a, t) => a + t.length, 0) + (norm(c.id) === q ? 50 : 0); };
+  // v34.3: las palabras cortas (3 o 4 letras) cuentan solo como palabra entera o, las de 4, como comienzo de palabra; así «mis» no
+  // coincide con «Misiones». Las de 5 letras o más siguen contando como parte de una palabra.
+  const coincide = (t, n, ws) => t.length >= 5 ? n.includes(t) : ws.some(w => w === t || (t.length === 4 && w.startsWith(t)));
+  const buscarPuntaje = (frag, c, X) => { const q = norm(frag), n = norm(c.nombre + " " + c.id), ws = n.split(/[^a-z0-9ñ]+/); return q.split(" ").filter(t => t.length > 2 && coincide(t, n, ws)).reduce((a, t) => a + t.length, 0) + (norm(c.id) === q ? 50 : 0); };
 
   /* ---------- planificación con un proveedor (a través del motor local) ---------- */
   /* Revisión v27 (157): en modo conectado solo sale el texto de la consulta, sin datos ni resultados, y antes se le quitan
