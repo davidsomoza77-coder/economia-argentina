@@ -1,3 +1,4 @@
-Atestación técnica del 2026-12-23 14:54 UTC para el paquete 61eab022b5781a07f01c (manifiesto b765b135e7de6248…), release de datos 20261223T130749.
-- Decisión (completo): aprobado (datos ok, paquete ok, arima ok, vecm ok, pruebas ok).
-- Historial de operación (informativo, no es condición): 5 días observados, 3 exitosos, 2 degradados, 0 con falla; 3 incidentes registrados.
+Atestación técnica del 2026-12-23 15:29 UTC para el paquete b8c7254e87befa6bdad5 (manifiesto ecce66582c29058b…), release de datos 20261223T130749.
+- Decisión (datos y modelos): aprobado con degradaciones (datos degradado, paquete ok, arima ok, vecm ok, pruebas ok).
+- Degradaciones aceptadas: datos: degradadas: .
+- Historial de operación (informativo, no es condición): 5 días observados, 2 exitosos, 3 degradados, 0 con falla; 4 incidentes registrados.
