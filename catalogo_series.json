@@ -19548,7 +19548,7 @@
    ],
    "tipo": "flujo",
    "unidad": "millones de pesos",
-   "unidad_fuente": "Millones de pesos",
+   "unidad_fuente": "En millones de pesos",
    "categoria": "Monetario",
    "etiquetas": [
     "cuasifiscal",

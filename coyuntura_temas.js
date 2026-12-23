@@ -137,7 +137,7 @@ A.OBR.fm = () => { fisRun(); try { fiscalExtra(); } catch (e) { console.error(e)
 const sumaQ = (k, i, n = 4) => { let s = 0, c = 0; for (let j = i; j >= 0 && c < n; j--) { const x = at(k, j); if (x != null) { s += x; c++; } } return c === n ? s : null; };
 function monExtra() {
   const T = [], tc = last("itcrm"), sa = last("saldo"), cc = last("bp_cuenta_corriente"), rv = last("bp_reservas"), ti = last("iti"), bd = last("badlar");
-  if (tc) T.push(tarjeta("Tipo de cambio real multilateral, " + lab(tc.t), nf(tc.v, 1), (at("itcrm", tc.i - 12) ? sg((tc.v / at("itcrm", tc.i - 12) - 1) * 100, 1) + "% en un año. " : "") + "Índice, 17/12/2015 = 100. Más alto es un peso más barato frente a los socios comerciales", { k: "itcrm" }));
+  if (tc) { const x = E.textoTcr(tc); if (x) T.push(tarjeta(x.l, x.v, x.d, { k: "itcrm" })); }
   if (sa) { let s12 = 0; for (let j = sa.i - 11; j <= sa.i; j++) s12 += at("saldo", j) || 0;
     T.push(tarjeta("Balanza comercial (USD millones), " + lab(sa.t), nf(sa.v, 0), "Exportaciones: " + nf(at("expo", sa.i), 0) + " (" + sg(ia("expo", sa.i), 1) + "% interanual). Importaciones: " + nf(at("impo", sa.i), 0) + ". Saldo de 12 meses: " + nf(s12, 0), { k: "saldo" })); }
   if (cc) T.push(tarjeta("Cuenta corriente (USD millones), " + labQ(cc.t), nf(cc.v, 0), "Bienes " + nf(at("bp_bienes", cc.i), 0) + ", servicios " + nf(at("bp_servicios", cc.i), 0) + ". Últimos 4 trimestres: " + nf(sumaQ("bp_cuenta_corriente", cc.i), 0), { k: "bp_cuenta_corriente" }));

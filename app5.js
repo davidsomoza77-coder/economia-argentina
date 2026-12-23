@@ -44,6 +44,14 @@ const estado = (k, L, lag) => {
   const per = S[k].f === "T" ? 3 : 1, dem = Math.max(0, NOW - L.t - lag - (per - 1));
   return dem <= 0 ? { t: "Al día", c: "up", d: 0 } : dem <= 2 ? { t: "Demora de " + dem + (dem > 1 ? " meses" : " mes"), c: "", d: dem } : { t: "Desactualizada (" + dem + " meses)", c: "dn", d: dem };
 };
+// v34.3: en la tarjeta del tipo de cambio real la cifra grande es la variación en un año (el valor del índice dice poco a quien no
+// es especialista); la variación mensual y el índice van en el texto. Sin color: un peso más caro o más barato no es bueno ni malo en sí.
+E.textoTcr = L => {
+  const a = S.itcrm.v[L.i - 12], m = S.itcrm.v[L.i - 1]; if (!a) return null;
+  const vy = (L.v / a - 1) * 100, vm = m ? (L.v / m - 1) * 100 : null;
+  return { l: "Tipo de cambio real multilateral, variación en un año a " + E.lab(L.t), v: sg(vy, 1) + "%",
+    d: (vm != null ? "Frente a " + E.lab(SR.idx[L.i - 1]) + ": " + sg(vm, 1) + "%. " : "") + "Una caída indica que el peso se encareció frente a los países con los que se comercia; una suba, que se abarató. Índice: " + nf(L.v, 1) + " (17/12/2015 = 100)" };
+};
 function coyRun() {
   const tc = last("tc"), bp = last("bandpos"), im = last("infm"), inu = last("infnuc"), ia = last("infa"), r12 = last("rem12"), bd = last("badlar"), tr = last("trealx"), em = last("embi"), rs = last("res"), ea = last("emaea"), de = last("desoc"), sr = last("salra"), rp = last("rprimp"), rf = last("rfinp");
   const D = E.DEUDA;
@@ -74,7 +82,7 @@ function coyRun() {
     tile("Reservas brutas del BCRA (USD millones), " + E.lab(rs.t), nf(rs.v, 0), sg(rs.v - S.res.v[rs.i - 12], 0) + " millones en un año; incluyen swap, encajes y repos"),
     E.tarjetaRiesgoDiario(),
     mvT ? tile("MSCI MERVAL, cierre del " + mvT.fecha, nf(mvT.cierre, 0), (mvT.variacion != null ? sg(mvT.variacion) + "% en la rueda. " : "") + "Índice de las acciones líderes de BYMA, en pesos. Reemplazó al S&P Merval desde el 19/10/2026") :
-    tcr ? tile("Tipo de cambio real multilateral, " + E.lab(tcr.t), nf(tcr.v, 1), (S.itcrm.v[tcr.i - 12] ? sg((tcr.v / S.itcrm.v[tcr.i - 12] - 1) * 100) + "% en un año. " : "") + "Índice, 17/12/2015 = 100. Más alto es un peso más barato frente a los socios comerciales") : "",
+    tcr && E.textoTcr(tcr) ? tile(E.textoTcr(tcr).l, E.textoTcr(tcr).v, E.textoTcr(tcr).d) : "",
     tile("Resultado primario (% del PIB), 12 meses a " + E.labQ(rp.t), sg(rp.v, 2) + "%", (S.rprimp.v[rp.i - 12] != null ? sg(rp.v - S.rprimp.v[rp.i - 12], 2) + " p.p. en un año. " : "") + "Resultado financiero: " + sg(rf.v, 2) + "% del PIB. Sector Público Nacional, base caja")
   ].join("");
   let nAl = 0, nTot = 0;
