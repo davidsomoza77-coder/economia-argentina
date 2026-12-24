@@ -10,7 +10,9 @@ Reglas documentadas que se aplican (las mismas que declara el catálogo, impleme
 - cobertura: con fuente diaria, o trimestral armada con meses, un período cerrado necesita al menos la cobertura mínima de
   observaciones (75% de los días hábiles o de los meses); el período abierto queda fuera (dato parcial);
 - solo períodos cerrados: nada del mes en curso ni posterior;
-- empalme: la primera fuente manda; las siguientes solo agregan períodos posteriores al último de la principal.
+- empalme: la primera fuente manda; las siguientes solo agregan períodos posteriores al último de la principal;
+- hueco interior (v35.1): un período que le falta a la principal se toma de otra fuente declarada solo si sus dos vecinos
+  están en la principal y en esa fuente, y coinciden dentro de la tolerancia del empalme del catálogo. Dos faltantes seguidos no.
 
 Cada período publicado queda en una de estas clases: coincide, tramo manual declarado, valor retenido por la protección de la
 historia, retiro oficial, anterior a la cobertura de la fuente, o SIN EXPLICAR. Una diferencia numérica o un período sin
@@ -266,6 +268,28 @@ def recalcular(cat, s, src, corte):
     return out
 
 
+def unir_fuentes(partes, paso, tol):
+    """partes: [(nombre, {período: valor})], la principal primero. Devuelve (valores, origen) con la regla documentada:
+    las demás fuentes extienden después del último período de la principal y completan sus huecos interiores aislados."""
+    nombre0, principal = partes[0]
+    rec, origen = dict(principal), dict.fromkeys(principal, nombre0)
+    for nombre, extra in partes[1:]:
+        if principal:
+            lo, hi = min(principal), max(principal)
+            huecos = sorted(set(range(lo, hi + 1, paso)) - set(principal))
+            for t in huecos:
+                a, b = t - paso, t + paso
+                if t in rec or t not in extra or not {a, b} <= set(principal) or not {a, b} <= set(extra):
+                    continue
+                if all(abs(extra[u] - principal[u]) <= tol * max(1.0, abs(principal[u])) for u in (a, b)):
+                    rec[t], origen[t] = extra[t], nombre
+        u = max(rec) if rec else -1
+        for t, v in extra.items():
+            if t > u:
+                rec[t], origen[t] = v, nombre
+    return rec, origen
+
+
 def auditar(crudos, data_js, rid, series=None, revs=None, ahora=None, catalogo=None, fallidas=None, plan=None, rechazadas=None):
     """Revisión 08, punto 86: separa exactitud (los valores coinciden) de completitud (no falta ningún período que la fuente
     ya tiene). Una omisión al final o un hueco interior sin excepción declarada bloquean; una serie cuya fuente falló queda
@@ -330,12 +354,7 @@ def auditar(crudos, data_js, rid, series=None, revs=None, ahora=None, catalogo=N
             if com:
                 mx = max(abs(extra[t] - partes[0][1][t]) / max(1.0, abs(partes[0][1][t])) for t in com)
                 empalmes.append({"fuente": nombre, "periodos_superpuestos": len(com), "max_dif_relativa": mx})
-        rec, origen = dict(partes[0][1]), {t: partes[0][0] for t in partes[0][1]}
-        for nombre, extra, _ in partes[1:]:
-            u = max(rec) if rec else -1
-            for t, v in extra.items():
-                if t > u:
-                    rec[t] = v; origen[t] = nombre
+        rec, origen = unir_fuentes([(n, x) for n, x, _ in partes], paso, (c.get("empalme") or {}).get("tolerancia", 0.01))
         ini_fuente = min(rec) if rec else None
         fin_fuente = max(rec) if rec else None
         retiros = {k: v for k, v in (c.get("retiros") or {}).items()}

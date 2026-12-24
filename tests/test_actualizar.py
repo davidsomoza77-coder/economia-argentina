@@ -131,6 +131,12 @@ check("si la otra fuente no coincide con la principal, se rechaza el empalme y n
 per, org = ad.combinar(cm, [("datosgob:x", {24299: 99.0, 24300: 100.0, 24303: 103.0, 24304: 104.0}), ("bcra:15", {24299: 99.0, 24300: 100.0, 24301: 101.0, 24302: 102.0, 24303: 103.0, 24304: 104.0})])
 check("dos meses seguidos faltantes no se completan (cada uno necesita sus dos vecinos de la principal)", 24301 not in per and 24302 not in per, per)
 
+import auditar_historia as _ah
+casos_ah = [[("datosgob:x", pri), ("bcra:15", sec)], [("datosgob:x", {24299: 99.0, 24300: 100.0, 24303: 103.0, 24304: 104.0}), ("bcra:15", {24299: 99.0, 24300: 100.0, 24301: 101.0, 24302: 102.0, 24303: 103.0, 24304: 104.0, 24305: 105.0})]]
+check("la auditoría independiente aplica la misma regla del hueco interior (mismo resultado y mismo origen que el actualizador)", all(_ah.unir_fuentes(cc, 1, 0.01) == ad.combinar(cm, cc) for cc in casos_ah), [(_ah.unir_fuentes(cc, 1, 0.01), ad.combinar(cm, cc)) for cc in casos_ah])
+r_, o_ = _ah.unir_fuentes([("datosgob:x", pri), ("bcra:15", {**sec, 24301: 98.0})], 1, 0.01)
+check("en la auditoría, un vecino fuera de tolerancia deja el hueco sin completar (queda sin explicar y bloquea)", 24302 not in r_, r_)
+
 print("54 · empalmes")
 d, pub, ad = entorno()
 pubv = pubserie(ad, pub, "tc"); cat = json.load(open(ad.CATALOGO, encoding="utf-8"))["series"]["tc"]
