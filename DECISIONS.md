@@ -2,6 +2,19 @@
 
 Registro breve de las decisiones que condicionan el trabajo. Las más nuevas, arriba.
 
+## 24/12/2026 · etapa 7 · Simulación con datos de Argentina (versión 37)
+
+- **Verificación.** Los 38 modelos abren sin errores y resisten cada control en su mínimo y en su máximo. Los 7 que no tenían contraste con fórmulas cerradas ahora lo tienen: Mercado sectorial, Macro de 3 ecuaciones, Mundell-Fleming, frontera eficiente, Diamond-Dybvig, estrés bancario y cuenta corriente.
+- **Correcciones de motor.** La frontera eficiente ya no informa un «portafolio tangente» cuando la tasa libre de riesgo supera el retorno de la cartera de mínima varianza: ahí no existe, y la vista lo explica. En cuenta corriente, el shock pasa a ser una sorpresa en el período en que ocurre; antes los hogares lo anticipaban desde el principio y el consumo no caía al impacto, aunque la vista lo dijera.
+- **Calibración con datos de la plataforma** (`calibracion.js`), con selector «De manual / Argentina» y la fuente de cada parámetro. Si se mueve un parámetro estimado, se marca como supuesto propio.
+  - Señoreaje e inflación: base/PIB y semielasticidad estimadas, señoreaje de 12 meses y crecimiento promedio desde 2017. Se compara con la inflación observada.
+  - Portafolio: rendimientos reales mensuales de plazo fijo, dólar MEP, dólar contado con liquidación y acciones del panel líder, con ventana elegible.
+  - Devaluación y Marshall-Lerner: elasticidades de importaciones a 3 y 12 meses, traspaso a 12 meses y X/M de los últimos 12 meses. La elasticidad de las exportaciones no es significativa y se usa 0 con aviso.
+  - Economía dependiente: propensión a importar (elasticidad ingreso por M/PIB) y contenido importado de insumos y bienes de capital.
+  - Macro de 3 ecuaciones: desinflación desde la inflación de hoy hacia una meta supuesta (5%), con la tasa real ex ante actual como referencia.
+  - Crisis de balanza de pagos: reservas iniciales con la cobertura real de la base.
+- **Rótulos.** Estos modelos y Restricción intertemporal pasan a «Datos y supuestos», con sus pasos de datos, supuestos y resultado. El resto sigue como teórico.
+
 ## 24/12/2026 · etapa 6 · organización por lo que hace el usuario (versión 36)
 
 - **Mirar, estimar o simular.** El menú principal suma «Empleo e ingresos» (ruta `#microdatos`), con cinco vistas para mirar: Evolución 2016-2026, Mercado laboral, Transiciones laborales, Ingresos y desigualdad, y Pobreza e indigencia. «Análisis» queda como una sola sección, sin subpestañas.

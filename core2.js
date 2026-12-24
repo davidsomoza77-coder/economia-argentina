@@ -373,7 +373,8 @@
   /* ---------- Cuenta corriente intertemporal y frenazo súbito ---------- */
   C.currentAccount = function (o) { // o: {r, b0, ybar, shock, rho, t0, H, stop, limit}
     const r = o.r / 100, H = o.H, Y = Array.from({ length: H }, (_, t) => o.ybar * (1 + (t >= o.t0 ? o.shock / 100 * Math.pow(o.rho, t - o.t0) : 0)));
-    const pv = t => { let s = 0; for (let j = t; j < H + 400; j++) { const yj = j < H ? Y[j] : o.ybar * (1 + (j >= o.t0 ? o.shock / 100 * Math.pow(o.rho, j - o.t0) : 0)); s += yj / Math.pow(1 + r, j - t); } return s; };
+    // v37: el shock es una sorpresa en t0. Antes de t0 los hogares esperan el ingreso de siempre; desde t0 conocen la trayectoria.
+    const pv = t => { let s = 0; for (let j = t; j < H + 400; j++) { const yj = t < o.t0 ? o.ybar : j < H ? Y[j] : o.ybar * (1 + (j >= o.t0 ? o.shock / 100 * Math.pow(o.rho, j - o.t0) : 0)); s += yj / Math.pow(1 + r, j - t); } return s; };
     let B = o.b0; const out = [];
     for (let t = 0; t < H; t++) {
       let c = r / (1 + r) * ((1 + r) * B + pv(t)), bind = false;
@@ -398,9 +399,12 @@
     const one = mu.map(() => 1), A = dot(one, Si.map(r => dot(r, one))), B = dot(one, Si.map(r => dot(r, mu))), Cc = dot(mu, Si.map(r => dot(r, mu))), D = A * Cc - B * B;
     const pts = []; for (let i = 0; i <= 60; i++) { const m = Math.min(...mu) - 4 + i * (Math.max(...mu) - Math.min(...mu) + 8) / 60; pts.push({ m, s: Math.sqrt((A * m * m - 2 * B * m + Cc) / D) }); }
     const ex = mu.map(v => v - rf), wt = Si.map(r => dot(r, ex)), sw = wt.reduce((a, b) => a + b, 0), w = wt.map(v => v / sw);
+    const wmv = Si.map(r => dot(r, one)).map(v => v / A), mv = { w: wmv, m: B / A, s: Math.sqrt(1 / A) };
+    // v37: el portafolio tangente existe solo si la tasa libre de riesgo es menor que el retorno de la cartera de mínima
+    // varianza (rf < B/A). Si no, Σ⁻¹(μ − rf) suma no positivo y la «tangente» cae en la rama ineficiente.
+    if (!(rf < mv.m - 1e-12) || !(sw > 0)) return { pts, tan: { existe: false, w: null, m: null, s: null, sharpe: null }, mv };
     const mt = dot(w, mu), st = Math.sqrt(dot(w, S.map(r => dot(r, w))));
-    const wmv = Si.map(r => dot(r, one)).map(v => v / A);
-    return { pts, tan: { w, m: mt, s: st, sharpe: (mt - rf) / st }, mv: { w: wmv, m: B / A, s: Math.sqrt(1 / A) } };
+    return { pts, tan: { existe: true, w, m: mt, s: st, sharpe: (mt - rf) / st }, mv };
   };
   C.diamondDybvig = function (o) { // o: {pi (impacientes), R, L (valor de liquidación en t1), r1 (pago prometido en t1)}
     const c2 = f => { const need = f * o.r1; if (need >= o.L) return 0; return (1 - need / o.L) * o.R / (1 - f); };

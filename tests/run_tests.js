@@ -6,7 +6,7 @@ const ROOT = path.resolve(__dirname, "..");
 const ctx = { console, Math, Date, JSON, Number, String, Array, Object, Map, Set, isFinite, isNaN, parseFloat, parseInt, TextEncoder, crypto: require("crypto").webcrypto };
 ctx.window = ctx; ctx.globalThis = ctx; vm.createContext(ctx);
 const load = f => vm.runInContext(fs.readFileSync(path.join(ROOT, f), "utf8"), ctx, { filename: f });
-["data.js", "catalogo.js", "nucleo_series.js", "core.js", "core2.js", "core3.js", "core4.js", "core5.js", "core6.js", "esquemas.js", "contrato.js", "informes.js", "registro.js", "datos_meta.js", "manifiesto_datos.js", "eph_pobreza.js", "mercado.js"].forEach(load);
+["data.js", "catalogo.js", "nucleo_series.js", "core.js", "core2.js", "core3.js", "core4.js", "core5.js", "core6.js", "esquemas.js", "contrato.js", "informes.js", "registro.js", "datos_meta.js", "manifiesto_datos.js", "eph_pobreza.js", "mercado.js", "cotizaciones.js", "calibracion.js"].forEach(load);
 const E = ctx.ECO, SR = E.buildSeries(ctx.ECO_DATA), G = JSON.parse(fs.readFileSync(path.join(__dirname, "golden.json"), "utf8"));
 
 let pass = 0, fail = 0; const out = [];
@@ -735,6 +735,86 @@ ta("131", "proyecto con datos propios: el análisis que depende de un CSV import
   const paq = JSON.parse(JSON.stringify(sin)); paq.registros[0].contenido.resultado.modelo.aic += 1;
   const imp = await E.registroMemoria().importarProyecto(paq);
   return sin.registros.length === 1 && sin.omitidos_por_datos_propios[0] === priv.id && !sin.privados_incluidos && con.registros.length === 2 && con.privados_incluidos && imp.rechazados.length === 1 && imp.importados.length === 0 || JSON.stringify([sin.omitidos_por_datos_propios, con.registros.length, imp]);
+});
+
+/* ---------- N37 · Etapa 7: modelos sin contraste propio y calibración con datos ---------- */
+const cerca = (a, b, tol = 1e-9) => Math.abs(a - b) <= tol * Math.max(1, Math.abs(b));
+t("N37", "mercado sectorial: precios, cantidad, recaudación y pérdida de eficiencia coinciden con las fórmulas lineales; el precio máximo genera la escasez exacta", () => {
+  const p = { a: 100, b: 1.5, c: 10, d: 0.8, t: 6, pmax: null }, r = E.mercado(p), P0 = (p.a - p.c) / (p.b + p.d), Q0 = p.a - p.b * P0, Pc = (p.a - p.c + p.d * p.t) / (p.b + p.d), Q = p.a - p.b * Pc;
+  if (![cerca(r.P0, P0), cerca(r.Q0, Q0), cerca(r.Pc, Pc), cerca(r.Pv, Pc - p.t), cerca(r.Q, Q), cerca(r.rec, p.t * Q), cerca(r.PIM, p.t * (Q0 - Q) / 2, 1e-7)].every(Boolean)) return JSON.stringify(r);
+  const m = E.mercado({ ...p, t: 0, pmax: 20 }), esc = (p.a - p.b * 20) - (p.c + p.d * 20);
+  return cerca(m.esc, esc) && cerca(m.Q, p.c + p.d * 20) || JSON.stringify(m);
+});
+t("N37", "macro de 3 ecuaciones: desde el período 1 vale la regla monetaria y = −αβ(π − π*) y la curva de Phillips π = π₋₁ + α y; la inflación converge a la meta", () => {
+  for (const shock of ["inf", "dem", "meta"]) { const p = { al: 0.8, be: 1.5, a: 1, piT: 4, shock, size: 3 }, r = E.cs3(p, 40), P = r.path;
+    for (let k = 1; k < P.length; k++) { const z = P[k]; if (!cerca(z.y, -p.al * p.be * (z.pi - r.piStar), 1e-9) || !cerca(z.pi, z.piPrev + p.al * z.y, 1e-9)) return shock + " período " + k; }
+    if (Math.abs(P[P.length - 1].pi - r.piStar) > 1e-3) return shock + " no converge"; }
+  return true;
+});
+t("N37", "Mundell-Fleming: las soluciones cumplen las tres ecuaciones; con movilidad perfecta la política fiscal no mueve el producto con cambio flexible y la monetaria no lo mueve con cambio fijo", () => {
+  const B = { A: 60, G: 20, b: 2, n: 10, k: 0.5, h: 2, x: 10, m: 0.2, is: 5, e: 1, M: 30 };
+  for (const regimen of ["flex", "fijo"]) for (const kap of [1, 50]) { const p = { ...B, kap, regimen }, r = E.mfSolve(p);
+    const IS = r.Y - (p.A + p.G - p.b * r.i + p.n * r.e), LM = p.k * r.Y - p.h * r.i - r.M, BP = p.x * r.e - p.m * r.Y + p.kap * (r.i - p.is);
+    if (![IS, LM, BP].every(v => Math.abs(v) < 1e-8)) return regimen + " " + kap + " residuos " + [IS, LM, BP].map(v => v.toExponential(1)); }
+  const big = 1e7, f0 = E.mfSolve({ ...B, kap: big, regimen: "flex" }), f1 = E.mfSolve({ ...B, kap: big, regimen: "flex", G: B.G + 5 });
+  const x0 = E.mfSolve({ ...B, kap: big, regimen: "fijo" }), x1 = E.mfSolve({ ...B, kap: big, regimen: "fijo", M: B.M + 5 });
+  return Math.abs(f1.Y - f0.Y) < 1e-4 && Math.abs(x1.Y - x0.Y) < 1e-9 || [f1.Y - f0.Y, x1.Y - x0.Y].join(" ");
+});
+t("N37", "frontera eficiente: el portafolio tangente maximiza el ratio de Sharpe y el de mínima varianza minimiza la varianza frente a 3000 carteras al azar; con rf ≥ retorno de mínima varianza no hay tangente", () => {
+  const mu = [8, 12, 15], sd = [10, 18, 25], cor = [[1, 0.3, 0.1], [0.3, 1, 0.4], [0.1, 0.4, 1]], rf = 3, F = E.frontier(mu, sd, cor, rf), R = E.rng(37);
+  const S = sd.map((a, i) => sd.map((b, j) => a * b * cor[i][j])), st = w => Math.sqrt(w.reduce((s, wi, i) => s + w.reduce((u, wj, j) => u + wi * wj * S[i][j], 0), 0)), mm = w => w.reduce((s, v, i) => s + v * mu[i], 0);
+  if (!F.tan.existe) return "debería existir";
+  for (let k = 0; k < 3000; k++) { const a = [R.u() * 4 - 1.5, R.u() * 4 - 1.5], w = [a[0], a[1], 1 - a[0] - a[1]];
+    if ((mm(w) - rf) / st(w) > F.tan.sharpe + 1e-9) return "Sharpe mayor en " + w; if (st(w) < F.mv.s - 1e-9) return "varianza menor en " + w; }
+  const G = E.frontier(mu, sd, cor, F.mv.m + 0.5);
+  return !G.tan.existe && G.tan.w === null && cerca(G.mv.m, F.mv.m) || "con rf alto informa tangente";
+});
+t("N37", "Diamond-Dybvig: pago a quien espera = (1 − f r₁/L) R/(1 − f), el umbral de corrida cruza el pago prometido y se atiende L/r₁ de los depósitos", () => {
+  const o = { pi: 0.25, R: 1.5, L: 1, r1: 1.1 }, r = E.diamondDybvig(o), c2 = f => (1 - f * o.r1 / o.L) * o.R / (1 - f);
+  if (!cerca(r.good, c2(o.pi))) return "pago " + r.good;
+  const th = r.th; if (th == null) return "sin umbral"; const i = r.curve.findIndex(z => z.f === th);
+  return r.curve[i - 1].c2 >= o.r1 && r.curve[i].c2 < o.r1 && cerca(r.served, Math.min(1, o.L / o.r1)) || "umbral o servicio";
+});
+t("N37", "estrés bancario: pérdida, capital sobre activos ponderados, apalancamiento y liquidez con las fórmulas del balance estilizado", () => {
+  const o = { A: 1000, liq: 20, rwaD: 70, cap: 90, dep: 800, npl: 8, lgd: 45, run: 30 }, r = E.bankStress(o), pres = o.A * (1 - o.liq / 100), loss = pres * o.npl / 100 * o.lgd / 100, rwa = pres * o.rwaD / 100;
+  return [cerca(r.loss, loss), cerca(r.cet1, (o.cap - loss) / rwa * 100), cerca(r.lev, (o.cap - loss) / o.A * 100), cerca(r.gap, Math.max(0, o.dep * o.run / 100 - o.A * o.liq / 100)), cerca(r.lcr, o.A * o.liq / (o.dep * o.run) * 100)].every(Boolean) || JSON.stringify(r);
+});
+t("N37", "cuenta corriente: cierra la restricción b' = (1 + r) b + y − c; un shock transitorio se suaviza con la cuenta corriente y uno permanente baja el consumo de una vez; el frenazo respeta el límite de deuda", () => {
+  const base = { r: 4, b0: 0, ybar: 100, shock: -10, t0: 2, H: 20, stop: false, limit: 5 };
+  for (const rho of [0.5, 1]) { const P = E.currentAccount({ ...base, rho }); let b = base.b0;
+    for (const z of P) { const bn = (1 + base.r / 100) * b + z.y - z.c; if (!cerca(z.b, bn, 1e-9)) return "restricción en t=" + z.t; b = z.b; }
+    const dc = P[2].c / P[1].c - 1; if (rho === 1 && Math.abs(dc + 0.10) > 1e-6) return "permanente: cae " + dc; if (rho === 0.5 && !(Math.abs(dc) < 0.05 && P[2].ca < 0)) return "transitorio: " + dc; }
+  const Q = E.currentAccount({ ...base, rho: 0.5, stop: true });
+  return Q.every(z => z.t < base.t0 || z.b >= -base.limit - 1e-9) && Q.some(z => z.bind) || "frenazo";
+});
+t("N37", "calibración del señoreaje: κ y α coinciden con una regresión independiente de ln(base/PIB) contra la inflación continua, y el señoreaje es la suba de la base en 12 meses sobre el PIB", () => {
+  const c = E.calib.cagan(SR); if (c.err) return c.err; const S = SR.S, x = [], y = [];
+  SR.idx.forEach((tt, i) => { const b = S.base.v[i], p = S.pibn.v[i], f = S.infa.v[i]; if (b > 0 && p > 0 && f != null) { x.push(Math.log(1 + f / 100)); y.push(Math.log(b / p)); } });
+  const n = x.length, mx = x.reduce((a, v) => a + v, 0) / n, my = y.reduce((a, v) => a + v, 0) / n, bb = x.reduce((s, v, i) => s + (v - mx) * (y[i] - my), 0) / x.reduce((s, v) => s + (v - mx) ** 2, 0);
+  let k = S.base.v.length - 1; while (S.base.v[k] == null) k--; let q = S.pibn.v.length - 1; while (S.pibn.v[q] == null) q--;
+  const d = (S.base.v[k] - S.base.v[k - 12]) / S.pibn.v[q] * 100;
+  return n === c.n && cerca(c.alpha, -bb, 1e-9) && cerca(c.kap, Math.exp(my - bb * mx) * 100, 1e-9) && cerca(c.d, d, 1e-12) && c.alpha > 0 || JSON.stringify(c);
+});
+t("N37", "calibración del comercio: la elasticidad interanual de las importaciones coincide con MCO y una elasticidad no significativa se informa como 0; X/M usa los últimos 12 meses", () => {
+  const c = E.calib.comercio(SR); if (c.err) return c.err; const S = SR.S, Y = [], X = [];
+  for (let i = 12; i < SR.idx.length; i++) { const g = k => S[k].v[i] > 0 && S[k].v[i - 12] > 0 ? Math.log(S[k].v[i] / S[k].v[i - 12]) : null, m = g("impo"), q = g("itcrm"), yy = g("emae"); if (m != null && q != null && yy != null) { Y.push(m); X.push([1, q, yy]); } }
+  const r = E.ols(Y, X); if (!cerca(c.emLraw, -r.b[1], 1e-9) || !cerca(c.ey, r.b[2], 1e-9)) return "elasticidades " + c.emLraw + " " + c.ey;
+  const sig = (b, se) => Math.abs(b / se) >= 1.96;
+  if ((sig(c.exLraw, c.exLse) && c.exLraw > 0) !== (c.exL > 0)) return "regla de significatividad";
+  let k = S.expo.v.length - 1; while (S.expo.v[k] == null) k--; let sx = 0, sm = 0; for (let j = 0; j < 12; j++) { sx += S.expo.v[k - j]; sm += S.impo.v[k - j]; }
+  return cerca(c.xm, sx / sm, 1e-12) || "X/M " + c.xm;
+});
+t("N37", "calibración del portafolio: rendimiento real del dólar MEP = cierre de cada mes sobre el anterior, descontado el IPC, anualizado ×12; la ventana recorta los últimos meses", () => {
+  const C = ctx.ECO_COT, c = E.calib.portafolio(SR, C, ["mep", "panel", "pf"]), c12 = E.calib.portafolio(SR, C, ["mep", "panel", "pf"], 12); if (c.err) return c.err;
+  const b = Date.parse(C.base + "T00:00:00Z"), m = {}, d = C.dolar.casas.bolsa.d, v = C.dolar.casas.bolsa.v;
+  for (let j = 0; j < d.length; j++) { const f = new Date(b + d[j] * 864e5); if (v[j] > 0) m[f.getUTCFullYear() * 12 + f.getUTCMonth()] = v[j]; }
+  const inf = {}; SR.idx.forEach((tt, i) => { if (SR.S.infm.v[i] != null) inf[tt] = SR.S.infm.v[i] / 100; });
+  const desde = E.mi(c.desde.replace(/^(\w+) (\d+)$/, (_, mes, a) => a + "-" + String(["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"].indexOf(mes) + 1).padStart(2, "0")));
+  const rr = []; for (let t2 = desde; rr.length < c.n; t2++) rr.push((m[t2] / m[t2 - 1]) / (1 + inf[t2]) - 1);
+  return c12.n === 12 && cerca(c.mu[0], rr.reduce((a, x) => a + x, 0) / rr.length * 1200, 1e-9) && c.cor[0][0] > 0.999999 || [c.mu[0], c12.n].join(" ");
+});
+t("N37", "calibración de la crisis de balanza de pagos: la cobertura es reservas × tipo de cambio / base monetaria del mismo mes", () => {
+  const c = E.calib.krugman(SR); if (c.err) return c.err; return cerca(c.cobertura, c.reservas * c.tc / c.base * 100, 1e-12) && c.cobertura > 0 || JSON.stringify(c);
 });
 
 (async () => {
