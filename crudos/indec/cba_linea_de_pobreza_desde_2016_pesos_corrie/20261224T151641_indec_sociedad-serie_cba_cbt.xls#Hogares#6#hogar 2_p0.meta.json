@@ -1,0 +1,14 @@
+{
+ "serie": "cba_linea_de_pobreza_desde_2016_pesos_corrie",
+ "fuente": "indec",
+ "id": "sociedad/serie_cba_cbt.xls#Hogares#6#hogar 2",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/sociedad/serie_cba_cbt.xls",
+ "consulta": "2026-12-24T15:16:41",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 1425,
+ "bytes": 3884,
+ "sha256": "6dc3e2c7955c829cf3910f03a3affbe772879db5e22d19f64d05bc4d77456fe8",
+ "archivo": "20261224T151641_indec_sociedad-serie_cba_cbt.xls#Hogares#6#hogar 2_p0.json"
+}

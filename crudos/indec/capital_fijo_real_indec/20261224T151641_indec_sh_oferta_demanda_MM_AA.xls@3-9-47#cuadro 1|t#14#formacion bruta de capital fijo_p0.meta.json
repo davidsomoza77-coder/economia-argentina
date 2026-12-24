@@ -1,0 +1,14 @@
+{
+ "serie": "capital_fijo_real_indec",
+ "fuente": "indec",
+ "id": "sh_oferta_demanda_MM_AA.xls@3-9-47#cuadro 1|t#14#formacion bruta de capital fijo",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/sh_oferta_demanda_12_26.xls",
+ "consulta": "2026-12-24T15:16:41",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 2035,
+ "bytes": 3435,
+ "sha256": "c3c4753af783527b09d04c6c39d8768a346684597f340c89a5c80d63d73337f6",
+ "archivo": "20261224T151641_indec_sh_oferta_demanda_MM_AA.xls@3-9-47#cuadro 1|t#14#formacion bruta de capital fijo_p0.json"
+}

@@ -1,0 +1,14 @@
+{
+ "serie": "emae_servicios_sociales_salud",
+ "fuente": "indec",
+ "id": "sh_emae_actividad_base2004.xls#N",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/sh_emae_actividad_base2004.xls",
+ "consulta": "2026-12-24T15:16:41",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 1499,
+ "bytes": 9994,
+ "sha256": "f981fcf55ea68dbb47e80a926f47e683e5d2ebc747d94270789bf28fe494f12e",
+ "archivo": "20261224T151641_indec_sh_emae_actividad_base2004.xls#N_p0.json"
+}

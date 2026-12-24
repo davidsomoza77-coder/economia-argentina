@@ -1,0 +1,14 @@
+{
+ "serie": "ipc_bien_nia",
+ "fuente": "indec",
+ "id": "serie_ipc_divisiones.csv#B#Patagonia#indice",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/serie_ipc_divisiones.csv",
+ "consulta": "2026-12-24T15:16:41",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 2082,
+ "bytes": 3346,
+ "sha256": "ba405e0136e349dc14da35e0ec973229b20919a8421dd0a2e08d00779a4bafef",
+ "archivo": "20261224T151641_indec_serie_ipc_divisiones.csv#B#Patagonia#indice_p0.json"
+}

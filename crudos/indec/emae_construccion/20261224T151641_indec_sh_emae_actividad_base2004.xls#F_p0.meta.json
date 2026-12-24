@@ -1,0 +1,14 @@
+{
+ "serie": "emae_construccion",
+ "fuente": "indec",
+ "id": "sh_emae_actividad_base2004.xls#F",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/sh_emae_actividad_base2004.xls",
+ "consulta": "2026-12-24T15:16:41",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 1499,
+ "bytes": 9972,
+ "sha256": "7bd196e207016d9fa01ededc0576db1482e8c3e939ce6399b19066cd2d4ccfa8",
+ "archivo": "20261224T151641_indec_sh_emae_actividad_base2004.xls#F_p0.json"
+}

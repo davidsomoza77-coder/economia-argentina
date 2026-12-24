@@ -1,0 +1,14 @@
+{
+ "serie": "ipc_nuc_uyo",
+ "fuente": "indec",
+ "id": "serie_ipc_divisiones.csv#Núcleo#Cuyo#indice",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/serie_ipc_divisiones.csv",
+ "consulta": "2026-12-24T15:16:41",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 2082,
+ "bytes": 3342,
+ "sha256": "84821d686c770006fdf386fae323f85166be6ecfe495891d0b06d81e6cad5f12",
+ "archivo": "20261224T151641_indec_serie_ipc_divisiones.csv#Núcleo#Cuyo#indice_p0.json"
+}

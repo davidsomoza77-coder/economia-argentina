@@ -1,0 +1,14 @@
+{
+ "serie": "salpu",
+ "fuente": "indec",
+ "id": "sociedad/indice_salarios.csv#csv#2#is_sector_publico",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/sociedad/indice_salarios.csv",
+ "consulta": "2026-12-24T15:16:41",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 934,
+ "bytes": 3404,
+ "sha256": "582de7192da5bceb66967c68443f0a248242f3f9925ac74f1f9439e0e8fee6e8",
+ "archivo": "20261224T151641_indec_sociedad-indice_salarios.csv#csv#2#is_sector_publico_p0.json"
+}

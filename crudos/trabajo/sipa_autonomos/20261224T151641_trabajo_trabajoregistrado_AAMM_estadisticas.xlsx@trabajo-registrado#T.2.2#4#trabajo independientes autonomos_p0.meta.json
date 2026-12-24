@@ -1,0 +1,14 @@
+{
+ "serie": "sipa_autonomos",
+ "fuente": "trabajo",
+ "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#T.2.2#4#trabajo independientes autonomos",
+ "url": "https://www.argentina.gob.ar/sites/default/files/trabajoregistrado_2609_estadisticas.xlsx",
+ "consulta": "2026-12-24T15:16:41",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 166,
+ "bytes": 4664,
+ "sha256": "380d498b0c689d292d305de00a7c1d542252f110de333d81c4bd763bccce1460",
+ "archivo": "20261224T151641_trabajo_trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#T.2.2#4#trabajo independientes autonomos_p0.json"
+}
