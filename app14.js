@@ -44,7 +44,7 @@ const ECO_D = {
   ari: "Pronósticos estadísticos más completos (ARIMA y SARIMA, con estacionalidad), comparados contra un pronóstico ingenuo y contra el REM. Los modelos publicados se recalculan en cada actualización; con Python en tu computadora podés estimar cualquier serie.",
   ts: "Regresión entre series mensuales con rezagos, por ejemplo cuánto del aumento del dólar pasa a la inflación y en cuántos meses. Muestra los coeficientes, su precisión y si los residuos cumplen los supuestos.",
   var: "Analiza la dinámica conjunta de varias series: cómo responde cada una a lo largo del tiempo cuando otra recibe un shock (funciones de impulso-respuesta con identificación de Cholesky).",
-  coi: "Prueba si dos o más series se mueven juntas en el largo plazo, como el CCL y el MEP, y cómo corrigen los desvíos (contraste de Johansen y VECM).",
+  coi: "Un solo flujo para dos a cuatro series: orden de integración de cada una (ADF y KPSS), si comparten una tendencia de largo plazo (Engle y Granger, y Johansen), si una ayuda a anticipar a otra (causalidad de Granger y Toda y Yamamoto) y, si corresponde, el modelo de corrección de error (VECM). Incluye el caso guía de inflación y emisión.",
   now: "Estima la inflación o la actividad del período en curso con datos que ya se conocen y compara el error con el que tuvo el REM.",
   mc: "Simula miles de trayectorias de inflación a partir de la depreciación esperada y su incertidumbre, y calcula la probabilidad de superar un umbral.",
   did: "Estima un efecto causal bajo supuestos de identificación (tendencias paralelas), comparando cómo cambió un grupo afectado contra uno que no lo fue, antes y después. Con datos reales de la EPH o simulados con el efecto verdadero conocido.",

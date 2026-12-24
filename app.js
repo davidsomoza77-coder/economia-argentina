@@ -230,7 +230,7 @@ function tsPreset() {
 }
 function tsRun() {
   E.invalidarComun?.("ecoTs");
-  window.APP && (window.APP.tsResultado=null);
+  window.APP && (window.APP.tsResultado=null); window.APP && (window.APP.tsUltimo=null);
   if($("tsDiag"))$("tsDiag").replaceChildren();
   E.limpiarDiagnosticosLineales("tsLineal");
   const se = $("tsSe").value, ponderado = se === "mcpf", orden = $("tsBgOrder");
@@ -269,6 +269,8 @@ function tsRun() {
     return;
   }
   const ids = r.lab.map(r.step === 3 ? E.labQ : E.lab);
+  // v35: residuos y dependiente para el correlograma (econometria_flujo.js)
+  window.APP.tsUltimo = { lab: r.lab.slice(), step: r.step, y: r.yv.slice(), res: r.yv.map((v, i) => v - r.X[i].reduce((s, x, j) => s + x * r.b[j], 0)) }; document.dispatchEvent(new Event("eco:ts"));
   const diag = { vif: E.vif(r.X, r.names, { w: r.w }) };
   if (!ponderado) {
     const maxOrder = E.bgMaxOrder(r.lab, r.step, r.k);

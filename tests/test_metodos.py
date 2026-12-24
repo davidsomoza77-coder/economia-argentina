@@ -49,6 +49,8 @@ PRUEBAS = [
     ("malla única: extensión hacia atrás e historia empalmada sin pisar datos", ["node", "pruebas_metodos/malla_larga.cjs"]),
     ("indicadores trimestrales de la EPH: estimadores, estructura y contraste independiente", [sys.executable, "pruebas_metodos/eph_indicadores_prueba.py"]),
     ("constructor EPH del navegador contra el catálogo en Python", ["node", "pruebas_metodos/eph_constructor.cjs"]),
+    ("etapa 5: orden de integración, correlograma, Engle y Granger, Johansen, Granger, Toda-Yamamoto y VECM contra statsmodels", [PY, "pruebas_metodos/series_pruebas_reference.py"]),
+    ("etapa 5: AR(p), regresión discontinua, potencia y efectos aleatorios contra statsmodels y linearmodels", [PY, "-W", "ignore", "pruebas_metodos/modelos_etapa5_reference.py"]),
     ("lectura directa de planillas del INDEC: lector, emparejamiento, auditoría independiente y nombres por informe", [sys.executable, "pruebas_metodos/planillas_prueba.py"]),
 ]
 

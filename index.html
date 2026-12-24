@@ -545,7 +545,7 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
 <section id="econometria">
   <div class="head"><div><h2>Econometría</h2><p class="mute">Herramientas para estimar relaciones entre variables con las series oficiales o con tus propios datos: pronosticar una serie, ver cómo se transmite un shock, medir el efecto de una política y revisar si los supuestos se cumplen. Cada modelo muestra sus diagnósticos y avisa cuándo un resultado no es confiable.</p></div></div>
   <div class="card" style="margin-bottom:16px"><div class="exbar"><label class="grow">Elegí un modelo<select id="ecoMenu"></select></label></div><p id="ecoDesc" style="margin:8px 0 0"></p></div>
-  <div class="sub" id="ecoSub" hidden><button aria-pressed="true" data-v="ts">Regresión de series de tiempo (MCO con rezagos)</button><button aria-pressed="false" data-v="var">VAR e impulso-respuesta</button><button aria-pressed="false" data-v="fc">Pronóstico autorregresivo AR(p)</button><button aria-pressed="false" data-v="ari">ARIMA y SARIMA</button><button aria-pressed="false" data-v="coi">Cointegración y VECM</button><button aria-pressed="false" data-v="did">Diferencias en diferencias</button><button aria-pressed="false" data-v="bin">Probit y logit</button><button aria-pressed="false" data-v="mc">Monte Carlo de inflación</button><button aria-pressed="false" data-v="pan">Datos de panel</button><button aria-pressed="false" data-v="stg">DiD escalonado</button><button aria-pressed="false" data-v="rd">Regresión discontinua</button><button aria-pressed="false" data-v="exp">Experimentos: potencia y balance</button><button aria-pressed="false" data-v="iv">Variables instrumentales</button><button aria-pressed="false" data-v="csv">Datos propios (CSV)</button><button aria-pressed="false" data-v="now">Nowcast contra el REM</button><button aria-pressed="false" data-v="ej">Ejercicios guiados</button></div>
+  <div class="sub" id="ecoSub" hidden><button aria-pressed="true" data-v="ts">Regresión de series de tiempo (MCO con rezagos)</button><button aria-pressed="false" data-v="var">VAR e impulso-respuesta</button><button aria-pressed="false" data-v="fc">Pronóstico autorregresivo AR(p)</button><button aria-pressed="false" data-v="ari">ARIMA y SARIMA</button><button aria-pressed="false" data-v="coi">Integración, cointegración y causalidad</button><button aria-pressed="false" data-v="did">Diferencias en diferencias</button><button aria-pressed="false" data-v="bin">Probit y logit</button><button aria-pressed="false" data-v="mc">Monte Carlo de inflación</button><button aria-pressed="false" data-v="pan">Datos de panel</button><button aria-pressed="false" data-v="stg">DiD escalonado</button><button aria-pressed="false" data-v="rd">Regresión discontinua</button><button aria-pressed="false" data-v="exp">Experimentos: potencia y balance</button><button aria-pressed="false" data-v="iv">Variables instrumentales</button><button aria-pressed="false" data-v="csv">Datos propios (CSV)</button><button aria-pressed="false" data-v="now">Nowcast contra el REM</button><button aria-pressed="false" data-v="ej">Ejercicios guiados</button></div>
 
   <div id="ecoTs" class="grid">
     <div class="ctl">
@@ -1694,6 +1694,7 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
 <script src="core6.js"></script>
 <script src="malla.js"></script>
 <script src="core7.js"></script>
+<script src="series_pruebas.js"></script>
 <script src="busqueda.js"></script>
 <script src="estructura_datos.js"></script>
 <script src="micro_laboratorio.js"></script>
@@ -1738,6 +1739,7 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
 <script src="app20.js"></script>
 <script src="coyuntura_temas.js"></script>
 <script src="monitor.js"></script>
+<script src="econometria_flujo.js"></script>
 <script src="acceso_masivo.js"></script>
 <script src="masivo_puente.js"></script>
 <script src="denton.js"></script>

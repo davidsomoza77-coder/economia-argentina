@@ -232,12 +232,23 @@ def chromium():
             pT.select_option("#arS", k); pT.wait_for_timeout(500); msgs[k] = (pT.inner_text("#arMsg"), pT.is_visible("#arTiles"))
         check("revisión 11 · un resultado ARIMA publicado y alterado no se muestra (RMSE sin respaldo, error estándar con la huella vieja); los demás sí",
               "rmse_modelo" in msgs["badlar"][0] and not msgs["badlar"][1] and "huella_resultado" in msgs["infm"][0] and not msgs["infm"][1] and msgs["emae"][1] and not msgs["emae"][0].strip(), msgs)
-        pT.select_option("#ecoMenu", "coi"); pT.wait_for_timeout(300); pT.select_option("#ciS", "ccl_mep"); pT.wait_for_timeout(600)
+        pT.select_option("#ecoMenu", "coi"); pT.wait_for_timeout(300); pT.click("#ecoCoi button[data-cm=pub]"); pT.wait_for_timeout(300); pT.select_option("#ciS", "ccl_mep"); pT.wait_for_timeout(600)
         cT = pT.inner_text("#ciConc"); vT = pT.is_visible("#ciTiles")
         pT.select_option("#ciS", "tasas"); pT.wait_for_timeout(600)
         check("revisión 11 · un VECM publicado con límites invertidos no se muestra; un exploratorio válido sí", "límites invertidos" in cT and not vT and pT.is_visible("#ciTiles"), (cT, vT))
         ctxT.close()
         pg.select_option("#ecoMenu", "coi"); pg.wait_for_timeout(300)
+        # Etapa 5: el flujo de integración, cointegración y causalidad abre por defecto con el caso guía de inflación y emisión
+        txtF = pg.inner_text("#ciFlujo")
+        check("etapa 5 · el flujo abre con el caso guía y muestra orden de integración, Johansen, Granger y correlograma", pg.is_visible("#ciFlujo") and "Paso 1" in txtF and "Paso 3" in txtF
+              and pg.eval_on_selector_all("#cfInt tbody tr", "r=>r.length") == 2 and pg.eval_on_selector_all("#cfJo tbody tr", "r=>r.length") == 2 and pg.eval_on_selector_all("#cfGr tbody tr", "r=>r.length") == 2
+              and "Toda" in txtF and bool(pg.evaluate("!!APP.CH.cfC1")), txtF[:400])
+        pg.select_option("#cfCaso", "ccl"); pg.wait_for_timeout(500)
+        check("etapa 5 · CCL y MEP: variables I(1) cointegradas con VECM estimado en el navegador", "relación" in pg.inner_text("#cfConc").lower() and pg.is_visible("#cfVecm table"), pg.inner_text("#cfConc"))
+        pg.select_option("#ecoMenu", "ts"); pg.wait_for_timeout(500); pg.click("#tsTabBtn_corr"); pg.wait_for_timeout(500)
+        check("etapa 5 · la regresión de series muestra el correlograma de los residuos con Ljung-Box", pg.is_visible("#tsPanel_corr") and pg.eval_on_selector_all("#tsCorrLB tbody tr", "r=>r.length") >= 3 and bool(pg.evaluate("!!APP.CH.tsCorrC1")), pg.inner_text("#tsCorrN"))
+        pg.click("#tsTabBtn_res"); pg.select_option("#ecoMenu", "coi"); pg.wait_for_timeout(400)
+        pg.click("#ecoCoi button[data-cm=pub]"); pg.wait_for_timeout(300)
         vig = []
         for k in pg.eval_on_selector_all("#ciS option", "o=>o.map(x=>x.value)"):
             pg.select_option("#ciS", k); pg.wait_for_function("!/Verificando/.test(document.querySelector('#ciVig').textContent)", timeout=10000); vig.append((k, pg.inner_text("#ciVig")[:9]))
