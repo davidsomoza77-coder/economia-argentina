@@ -2,6 +2,16 @@
 
 Registro breve de las decisiones que condicionan el trabajo. Las más nuevas, arriba.
 
+## 24/12/2026 · etapa 6 · organización por lo que hace el usuario (versión 36)
+
+- **Mirar, estimar o simular.** El menú principal suma «Empleo e ingresos» (ruta `#microdatos`), con cinco vistas para mirar: Evolución 2016-2026, Mercado laboral, Transiciones laborales, Ingresos y desigualdad, y Pobreza e indigencia. «Análisis» queda como una sola sección, sin subpestañas.
+- **Especificación editable en las vistas.** En Mercado laboral e Ingresos y desigualdad se pueden elegir el trimestre, otro trimestre para comparar, la región, el sexo, la edad y el nivel educativo. Mercado laboral suma el detalle de las tasas por sexo, edad, nivel educativo y región. Evolución corta las tasas por sexo, edad y nivel educativo con las bases individuales de cada trimestre; los indicadores de ingresos y de desigualdad quedan para el total, porque se publican así.
+- **Estimación de modelos.** Es el nuevo nombre del constructor. Cada vista de Empleo e ingresos lleva «Estimar un modelo con estos datos», que abre la estimación con la misma especificación. La ecuación de Mincer y la regresión por cuantiles pasan a ser aplicaciones editables. Para no perder nada de la vista anterior, la estimación con microdatos suma el VIF ponderado (MCO), los cuantiles 10 a 90 con su gráfico y un script de Python. Los cuantiles que no llegan a la tolerancia se muestran marcados como aproximados.
+- **Estimaciones con método propio.** Estados laborales (logit multinomial), Brechas y descomposiciones, Selección y censura, y Duración del desempleo se abren desde Aplicaciones empíricas con sus controles actuales, hasta que sus métodos se sumen a la estimación (paso 2). Estados laborales resultó ser una estimación y se movió a Aplicaciones empíricas. Transiciones laborales es una matriz descriptiva y se quedó en Empleo e ingresos.
+- **Transferencias y pobreza** pasa a Simulación → Simulación de políticas. Pobreza e indigencia lleva el botón «Simular una transferencia».
+- **Constructor anterior retirado.** Sus pruebas de interfaz se quitaron. Su motor sigue disponible para abrir proyectos guardados con él.
+- **Enlaces viejos.** `#microdatos/tr`, `/ml`, `/dec`, `/hk`, `/dur`, `/msim`, `/micro` y `/constructor` llevan al lugar nuevo.
+
 ## 24/12/2026 · etapa 6 · pestaña Microdatos EPH
 
 - **Un solo lugar para los modelos propios.** La pestaña Microdatos EPH queda para las vistas armadas, agrupadas en Mercado laboral, Ingresos y Pobreza. Los modelos propios se arman en el constructor de Econometría, al que se llega desde «Modelos propios». El constructor anterior sigue disponible como «Constructor anterior» hasta retirarlo.

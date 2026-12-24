@@ -111,7 +111,7 @@ async function restore(p) {
   } else msgs.push("El proyecto es de una versión anterior y no tiene identificador de datos: no se puede comprobar si cambiaron las observaciones.");
   if (p.version && p.version !== VERSION) msgs.push(`Se guardó con la versión ${p.version} del código; esta es la ${VERSION}.`);
   if (last.miss) msgs.push(`${last.miss} controles del proyecto no existen en esta versión: la restauración es parcial.`);
-  if(microGuardado) { await A.microRestaurar(p.resultado.spec); if(!A.microResultado) { last.miss++; msgs.push("No se completó la reestimación del constructor EPH; revisá su mensaje."); } }
+  if(microGuardado) { await A.microRestaurar(p.resultado.spec); if(!A.microResultado) { last.miss++; msgs.push("No se completó la reestimación de este análisis EPH guardado; revisá su mensaje."); } }
   const now = resumen(), same = !last.miss && p.res && now === p.res;
   if (!same && p.res) msgs.push("Resumen guardado: " + p.res.slice(0, 300) + (p.res.length > 300 ? "…" : ""));
   msgs.unshift(same ? "Proyecto restaurado: los resultados coinciden con los guardados." : last.miss || (p.csv && p.csv.hash) ? "Restauración parcial." : "Configuración restaurada, pero los resultados no coinciden con los guardados (cambiaron los datos o la versión).");

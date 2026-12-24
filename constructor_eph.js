@@ -19,13 +19,13 @@
   const MDESC = { mco: "Mínimos cuadrados ordinarios ponderados. Con una dependiente 0/1 es un modelo lineal de probabilidad.", logit: "Probabilidad de un resultado 0/1 con la función logística. Se informan los efectos marginales promedio.", probit: "Probabilidad de un resultado 0/1 con la normal acumulada. Se informan los efectos marginales promedio.", cuantil: "Relación con un cuantil de la dependiente (por ejemplo, la mediana del ingreso) en lugar de la media." };
   // Aplicaciones empíricas con microdatos (se listan en la subsección del constructor)
   const CASOS = [
-    { k: "mincer", tema: "Mercado de trabajo e ingresos", n: "Ecuación de Mincer (retornos a la educación)", tag: "MCO", d: "Log del ingreso de la ocupación principal contra los años de educación, la edad y la edad al cuadrado (experiencia), y el sexo. El coeficiente de educación aproxima el retorno de un año más de estudio.", metodo: "mco", y: "lny", x: [["ae"], ["edad", "cuadratica"], ["mujer"]], alt: { ae: ["ne"] } },
+    { k: "mincer", tema: "Mercado de trabajo e ingresos", n: "Ecuación de Mincer (retornos a la educación)", tag: "MCO", d: "Log del ingreso de la ocupación principal contra los años de educación, la edad y la edad al cuadrado (experiencia), el sexo, la categoría ocupacional y las horas trabajadas. El coeficiente de educación aproxima el retorno de un año más de estudio. En los resultados, «Colinealidad (VIF)» muestra el diagnóstico de cada regresor.", metodo: "mco", y: "lny", x: [["ae"], ["edad", "cuadratica"], ["mujer"], ["co", "cat"], ["h"]], alt: { ae: ["ne"] }, filtro: { peso: "pondiio" } },
     { k: "genero", tema: "Mercado de trabajo e ingresos", n: "Brecha salarial de género", tag: "MCO", d: "Log del ingreso de las mujeres frente al de los varones, con controles de educación, edad, región y horas trabajadas. El coeficiente de «Mujer» es la brecha condicional (no identifica discriminación).", metodo: "mco", y: "lny", x: [["mujer"], ["ne", "cat"], ["edad", "cuadratica"], ["rg", "cat"], ["h"]] },
     { k: "retgen", tema: "Mercado de trabajo e ingresos", n: "Retornos a la educación por sexo (interacción)", tag: "MCO", d: "Mincer con una interacción entre años de educación y sexo: ¿el retorno de un año más de estudio es distinto para mujeres y varones?", metodo: "mco", y: "lny", x: [["ae"], ["mujer"], ["edad", "cuadratica"]], inter: [["ae", "mujer"]], alt: { ae: ["ne"] } },
     { k: "desoc", tema: "Mercado de trabajo e ingresos", n: "Probabilidad de estar desocupado", tag: "logit", d: "Entre los activos, la probabilidad de estar desocupado según edad, sexo, nivel educativo y región, con efectos marginales promedio.", metodo: "logit", y: "desocupado", x: [["edad", "cuadratica"], ["mujer"], ["ne", "cat"], ["rg", "cat"]] },
     { k: "informal", tema: "Mercado de trabajo e ingresos", n: "Informalidad asalariada", tag: "probit", d: "Probabilidad de que un asalariado no tenga descuento jubilatorio según edad, sexo, educación, rama de actividad y tamaño del establecimiento.", metodo: "probit", y: "informal", x: [["edad", "cuadratica"], ["mujer"], ["ne", "cat"], ["rm", "cat"], ["tm", "cat"]] },
     { k: "partic", tema: "Mercado de trabajo e ingresos", n: "Participación laboral femenina", tag: "probit", d: "Mujeres de 25 a 60 años: probabilidad de estar activas según edad, educación, menores en el hogar, jefatura y estado civil.", metodo: "probit", y: "activo", x: [["edad", "cuadratica"], ["ne", "cat"], ["mn"], ["jf"], ["ec", "cat"]], filtro: { sexo: 2, edadMin: 25, edadMax: 60 } },
-    { k: "mediana", tema: "Mercado de trabajo e ingresos", n: "Mediana condicional del ingreso", tag: "cuantiles", d: "Regresión por cuantiles en la mediana del log del ingreso: cómo cambia el ingreso típico con la educación, la edad y el sexo, menos sensible a los ingresos extremos que MCO.", metodo: "cuantil", y: "lny", x: [["ne", "cat"], ["edad", "cuadratica"], ["mujer"]] }
+    { k: "mediana", tema: "Mercado de trabajo e ingresos", n: "Regresión por cuantiles del ingreso", tag: "cuantiles", d: "Regresión por cuantiles del log del ingreso, empezando por la mediana: cómo cambia el ingreso típico con la educación, la edad y el sexo, menos sensible a los ingresos extremos que MCO. En los resultados, «Otros cuantiles» estima los cuantiles 10, 25, 50, 75 y 90 y grafica cómo cambia cada coeficiente a lo largo de la distribución.", metodo: "cuantil", y: "lny", x: [["ne", "cat"], ["edad", "cuadratica"], ["mujer"]] }
   ];
   const st = { host: null, vars: [], metodo: "mco", tau: 0.5, y: null, xOn: {}, inter: [], constante: true, peso: "auto", se: "hogar", efTrimestre: false, deflactor: "ipc", universo: "auto", edadMin: 14, edadMax: 120, sexo: 0, region: 0, q0: MICRO_Q.at(-1), q1: MICRO_Q.at(-1), caso: "", res: null, panel: "", amp: null, ampErr: "", macro: [] };
   // variables macro: series nacionales mensuales o trimestrales, llevadas a cada trimestre con su regla (N.macroEPH)
@@ -89,7 +89,6 @@
           <label class="cmModSel"><span>Modelo</span><select id="ceModelo">${Object.entries(MODELOS).map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join("")}</select></label>
           <p class="small mute" id="ceModeloTxt" style="margin:6px 0 0"></p>
           <p class="note" id="ceCasoTxt" hidden></p>
-          <p class="small mute" style="margin:6px 0 0">La versión anterior de este constructor sigue en Análisis → Microdatos EPH → Modelos propios → «Constructor anterior».</p>
           <div id="ceCfg"></div>
           <p style="margin:12px 0 0"><button class="btn" type="button" id="ceRun">Estimar</button> <span class="small mute" id="ceEstado" role="status" aria-live="polite"></span></p>
         </div>
@@ -103,7 +102,8 @@
   }
   const estado = (t, mal) => { const e = $("ceEstado"); if (!e) return; e.textContent = t || ""; e.style.color = mal ? "var(--bad,#b00)" : ""; };
   const trimestres = () => { const a = MICRO_Q.indexOf(st.q0), b = MICRO_Q.indexOf(st.q1); return MICRO_Q.slice(Math.min(a, b), Math.max(a, b) + 1); };
-  const hayAmp = () => !!manAmp;
+  const hayAmp = () => !!manAmp && Object.keys(manAmp.archivos || {}).length > 0;
+  const ampCubre = qs => hayAmp() && qs.every(k => manAmp.archivos[k]);  // v36: el caso usa las ampliadas solo si cubren los trimestres elegidos
   const porK = k => st.vars.find(v => v.k === k);
   function nuevaVar(k, forma, base) { if (porK(k)) return porK(k); if (st.vars.length >= MAXV) { estado("Hasta " + MAXV + " variables.", true); return null; } const v = V[k]; const z = { k, forma: forma || (v.cat ? "cat" : "lineal"), base: base != null ? base : v.base }; st.vars.push(z); return z; }
   const nombreCat = (v, c) => v.cat === "ag" ? (A.AGN && A.AGN[c]) || "Aglomerado " + c : v.cat[c];
@@ -202,13 +202,14 @@
     } catch (er) { estado(er.message, true); }
   }
 
-  async function cargarCaso(k) {
+  async function cargarCaso(k, extra) {
     const c = CASOS.find(z => z.k === k); if (!c) return;
     await manifiestoAmp();
-    Object.assign(st, { vars: [], xOn: {}, inter: [], macro: [], metodo: c.metodo, tau: 0.5, y: c.y, constante: true, peso: "auto", se: "hogar", efTrimestre: false, universo: "auto", edadMin: 14, edadMax: 120, sexo: 0, region: 0, caso: k, ...(c.filtro || {}) });
+    Object.assign(st, { vars: [], xOn: {}, inter: [], macro: [], metodo: c.metodo, tau: 0.5, y: c.y, constante: true, peso: "auto", se: "hogar", efTrimestre: false, universo: "auto", edadMin: 14, edadMax: 120, sexo: 0, region: 0, caso: k, ...(c.filtro || {}), ...(extra || {}) });
     const cambios = [];
     nuevaVar(c.y);
-    for (const [vk, forma] of c.x) { if (V[vk].amp && !hayAmp()) { const alt = c.alt && c.alt[vk]; if (alt) { nuevaVar(alt[0], "cat"); cambios.push(V[vk].n + " se reemplazó por " + V[alt[0]].n); } else cambios.push(V[vk].n + " queda afuera"); continue; } nuevaVar(vk, forma); }
+    const cubre = ampCubre(trimestres());
+    for (const [vk, forma] of c.x) { if (V[vk].amp && !cubre) { const alt = c.alt && c.alt[vk]; if (alt) { nuevaVar(alt[0], "cat"); cambios.push(V[vk].n + " se reemplazó por " + V[alt[0]].n); } else cambios.push(V[vk].n + " queda afuera"); continue; } nuevaVar(vk, forma); }
     for (const [a, b] of c.inter || []) { const a2 = porK(a) ? a : c.alt && c.alt[a] && porK(c.alt[a][0]) ? c.alt[a][0] : null; if (a2 && porK(b)) st.inter.push([a2, b]); }
     $("ceCasoTxt").hidden = false; $("ceCasoTxt").innerHTML = "<b>" + esc(c.n) + ".</b> " + esc(c.d) + (cambios.length ? " <span class='mute'>Sin las bases ampliadas: " + esc(cambios.join("; ")) + ".</span>" : "");
     todo(); estimar();
@@ -233,7 +234,7 @@
       const r = C.ephModelo(E, spec, bases, { nomCat: { ag: A.AGN || {} } });
       r.deflactado = !!fac; r.baseReal = fac ? qs.at(-1) : null; r.conAmp = bases.every(b => b.a); r.macro = st.macro.map(m => ({ titulo: m.titulo, origen: m.origen, regla: m.f === "T" ? "trimestral nativa" : REGLAS_MACRO[m.regla] }));
       st.res = r; estado(nf(r.n, 0) + " personas · " + (qs.length === 1 ? qLab(qs[0]) : qLab(qs[0]) + " a " + qLab(qs.at(-1)))); pintarRes(r); if (st.panel) pintarPanel();
-      if (E.capturarComun) try { E.capturarComun("ecoMod", { metodo: "Constructor EPH · " + r.metodo.toUpperCase(), nombre: r.yNombre, especificacion: { ...spec, ponderador: r.peso, errores: r.tipoSE }, muestra: { n: r.n, desde: qs[0], hasta: qs.at(-1), frecuencia: "T" }, bloques: [{ nombre: r.metodo.toUpperCase(), n: r.n, coeficientes: r.coef.map(c => ({ nombre: c.nombre, b: c.b, ee: c.ee, t: c.ee ? c.b / c.ee : null, p: c.p, efectoMarginal: c.mg })), metricas: { r2: r.r2, errores: r.tipoSE }, avisos: [] }], insumos: [r.trimestres, [r.n]], privado: false, avisos: r.avisos }); } catch (_) {}
+      if (E.capturarComun) try { E.capturarComun("ecoMod", { metodo: "Estimación de modelos EPH · " + r.metodo.toUpperCase(), nombre: r.yNombre, especificacion: { ...spec, ponderador: r.peso, errores: r.tipoSE }, muestra: { n: r.n, desde: qs[0], hasta: qs.at(-1), frecuencia: "T" }, bloques: [{ nombre: r.metodo.toUpperCase(), n: r.n, coeficientes: r.coef.map(c => ({ nombre: c.nombre, b: c.b, ee: c.ee, t: c.ee ? c.b / c.ee : null, p: c.p, efectoMarginal: c.mg })), metricas: { r2: r.r2, errores: r.tipoSE }, avisos: [] }], insumos: [r.trimestres, [r.n]], privado: false, avisos: r.avisos }); } catch (_) {}
     } catch (er) { if (t === ticket) { estado(er.message, true); } }
   }
   const tabla = (cab, filas) => `<div class="scroll"><table class="stack"><thead><tr>${cab.map(c => `<th>${c}</th>`).join("")}</tr></thead><tbody>${filas.map(f => `<tr>${f.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
@@ -256,7 +257,8 @@
       `<div class="tiles">${[["Personas", nf(r.n, 0), qs.length === 1 ? qLab(qs[0]) : qs.length + " trimestres"], [r.metrica, r.r2 != null ? nf(r.r2, 3) : "–", r.metodo === "cuantil" ? "sin medida de ajuste" : ""], ["Errores", r.tipoSE.startsWith("agrupados por hogar") ? "Por hogar" : r.tipoSE.startsWith("agrupados por trimestre") ? "Por trimestre" : r.tipoSE.startsWith("agrupados por aglomerado") ? "Por aglomerado" : r.tipoSE.startsWith("robustos") ? "Robustos" : r.tipoSE.charAt(0).toUpperCase() + r.tipoSE.slice(1), (r.peso === "none" ? "sin ponderar" : r.peso.toUpperCase()) + (r.tipoSE.includes("grupos") ? " · " + r.tipoSE.split("(")[1].replace(")", "") : "")]].concat(bin ? [["Proporción de 1", nf(r.extra.proporcion * 100, 1) + "%", "exactitud " + nf(r.extra.exactitud * 100, 1) + "%"]] : []).map(t => A.tile(esc(t[0]), esc(t[1]), esc(t[2] || ""))).join("")}</div>` +
       tabla(cab, r.coef.map(c => [esc(c.nombre), num(c.b, 4) + estrellas(c.p), num(c.ee, 4), pTxt(c.p), c.li == null ? "–" : num(c.li, 3) + " a " + num(c.ls, 3)].concat(bin ? [c.mg == null ? "–" : nf(c.mg * 100, 2)] : logY ? [c.pct == null ? "–" : nf(c.pct, 1)] : []))) +
       `<p class="note">*** p < 0,01, ** p < 0,05, * p < 0,1. Intervalos del 95% con la aproximación normal.${logY ? " Con la dependiente en logaritmo, el efecto aproximado es 100 × (e^β − 1)." : ""}${bin ? " Efecto marginal promedio: cambio en la probabilidad, en puntos porcentuales (diferencia discreta para las dummies)." : ""}</p>` +
-      `<div class="cmResB">${[["trim", "Por trimestre"], ["desc", "Estadística descriptiva de la muestra"], ["graf", "Ajuste y residuos"], ["exp", "Exportar"]].map(([k, t]) => `<button type="button" class="btn alt" data-esec="${k}" aria-pressed="false">${t}</button>`).join("")}</div>` + ["trim", "desc", "graf", "exp"].map(k => `<div class="cmSub" data-es="${k}" hidden></div>`).join("") + `</div>`;
+      (() => { const sec = [["trim", "Por trimestre"], ["desc", "Estadística descriptiva de la muestra"], ["graf", "Ajuste y residuos"]].concat(r.metodo === "mco" && r.nombres.length > (r.nombres[0] === "Constante" ? 2 : 1) ? [["vif", "Colinealidad (VIF)"]] : []).concat(r.metodo === "cuantil" ? [["cuant", "Otros cuantiles"]] : []).concat([["exp", "Exportar"]]);
+        return `<div class="cmResB">${sec.map(([k, t]) => `<button type="button" class="btn alt" data-esec="${k}" aria-pressed="false">${t}</button>`).join("")}</div>` + sec.map(([k]) => `<div class="cmSub" data-es="${k}" hidden></div>`).join(""); })() + `</div>`;
     secciones = {
       trim: s => { s.innerHTML = tabla(["Trimestre", "Personas en la población elegida", "Con todos los datos"], qs.map(k => [esc(qLab(k)), nf(r.porQ[k].filtrado, 0), nf(r.porQ[k].efectivo, 0)])); },
       desc: s => { s.innerHTML = descriptiva(r); },
@@ -265,7 +267,20 @@
         chart("ceG1", { type: "bar", data: { labels: lab(h1), datasets: [Object.assign(ds("Personas", h1.cuenta, 0), { type: "bar", borderWidth: 0 })] }, options: { plugins: { legend: { display: false } } } });
         const z = bin ? r.fitted : y.map((v, i) => v - r.fitted[i]), h2 = C.histograma(z);
         chart("ceG2", { type: "bar", data: { labels: lab(h2), datasets: [Object.assign(ds("Personas", h2.cuenta, 1), { type: "bar", borderWidth: 0 })] }, options: { plugins: { legend: { display: false } } } }); },
-      exp: s => { s.innerHTML = `<p class="rev18-actions"><button class="btn alt" type="button" data-eexp="coef">Coeficientes (CSV)</button><button class="btn alt" type="button" data-eexp="muestra">Muestra usada (CSV)</button><button class="btn alt" type="button" data-eexp="json">Resultado (JSON)</button></p><p class="note">La muestra trae cada persona con sus variables, su ponderador, el trimestre, el aglomerado y el hogar, para reproducir la estimación en Stata, R o Python.</p>`; }
+      vif: s => { const cte = r.nombres[0] === "Constante", d = r.datos, X = d.w.map((_, i) => (cte ? [1] : []).concat(d.columnas.slice(1).map(c => c[i]))); s.innerHTML = `<div id="ceVif"></div>`;
+        try { E.mostrarDiagnosticosLineales("ceVif", { vif: E.vif(X, r.nombres, { w: r.peso === "none" ? null : d.w, intercept: cte ? 0 : -1 }) }, { eph: true }); $("ceVif").hidden = false; } catch (er) { s.innerHTML = `<p class="msg warn">${esc(er.message)}</p>`; } },
+      cuant: s => { s.innerHTML = `<p class="small mute" id="ceQEst">Estimando los cuantiles 10, 25, 50, 75 y 90…</p><div class="cv"><canvas id="ceQp"></canvas></div><div id="ceQt"></div><p class="note">${logY ? "Efecto aproximado en %, 100 × (e^β − 1)." : "Coeficientes en las unidades de la dependiente."} Cada cuantil usa la misma muestra, los mismos ponderadores y la misma especificación; la regresión por cuantiles no informa errores estándar.</p>`;
+        setTimeout(() => { try { const T = [0.1, 0.25, 0.5, 0.75, 0.9], d = r.datos, cte = r.nombres[0] === "Constante", Y = d.columnas[0], X = Y.map((_, i) => (cte ? [1] : []).concat(d.columnas.slice(1).map(c => c[i]))), w = r.peso === "none" ? null : d.w;
+          const W = w || Y.map(() => 1), sw = W.reduce((a, v) => a + v, 0), e = Math.max(1, Math.sqrt(Y.reduce((a, v, i) => a + W[i] * v * v, 0) / sw)), Ys = Y.map(z => z / e);
+          const R = T.map(tau => { const v = E.qreg(Ys, X, tau, w); return v && Array.from(v).every(isFinite) ? { b: Array.from(v, z => z * e), conv: !!v.conv } : null; }), ok = R.find(Boolean);
+          if (!ok) throw Error("La regresión por cuantiles no se pudo calcular con esta especificación.");
+          const ks = r.nombres.map((n, j) => j).filter(j => r.nombres[j] !== "Constante"), val = (x, j) => x ? (logY ? 100 * (Math.exp(x.b[j]) - 1) : x.b[j]) : null, lab = T.map((t, i) => "p" + Math.round(t * 100) + (R[i] && !R[i].conv ? " ≈" : ""));
+          chart("ceQp", { type: "line", data: { labels: lab, datasets: ks.map((j, i) => ds(r.nombres[j], R.map(x => val(x, j)), i % 8)) }, options: { scales: { x: { title: { display: true, text: "Cuantil del ingreso" } }, y: { title: { display: true, text: logY ? "Efecto aproximado (%)" : "Coeficiente" } } } } });
+          $("ceQt").innerHTML = tabla(["Variable"].concat(lab), ks.map(j => [esc(r.nombres[j])].concat(R.map(x => x ? num(val(x, j), logY ? 1 : 3) : "–"))));
+          const aprox = T.filter((t, i) => R[i] && !R[i].conv).map(t => "p" + Math.round(t * 100));
+          $("ceQEst").textContent = nf(Y.length, 0) + " personas en cada cuantil." + (aprox.length ? " En " + aprox.join(", ") + " (marcados con ≈) el método no llegó a la tolerancia en 200 iteraciones: los coeficientes son aproximados." : "");
+        } catch (er) { $("ceQEst").textContent = er.message; } }, 0); },
+      exp: s => { s.innerHTML = `<p class="rev18-actions"><button class="btn alt" type="button" data-eexp="coef">Coeficientes (CSV)</button><button class="btn alt" type="button" data-eexp="muestra">Muestra usada (CSV)</button><button class="btn alt" type="button" data-eexp="py">Script de Python (statsmodels)</button><button class="btn alt" type="button" data-eexp="json">Resultado (JSON)</button></p><p class="note">La muestra trae cada persona con sus variables, su ponderador, el trimestre, el aglomerado y el hogar, para reproducir la estimación en Stata, R o Python. El script de Python lee esa muestra y repite la estimación.</p>`; }
     };
   }
   function descriptiva(r) {
@@ -281,12 +296,26 @@
     const draw = () => { const j = +$("ceGv").value, x = r.datos.columnas[j], h = C.histograma(x), d = C.descriptiva(x); chart("ceGp", { type: "bar", data: { labels: h.cuenta.map((_, i) => num(h.bordes[i], 2) + " a " + num(h.bordes[i + 1], 2)), datasets: [Object.assign(ds("Personas", h.cuenta, 0), { type: "bar", borderWidth: 0 })] }, options: { plugins: { legend: { display: false } }, scales: { y: { title: { display: true, text: "personas (sin ponderar)" } } } } }); $("ceGpn").textContent = "Histograma · " + nf(d.n, 0) + " personas · media " + num(d.media) + " · mediana " + num(d.mediana) + " · desvío " + num(d.desvio) + "."; };
     $("ceGv").addEventListener("change", draw); draw();
   }
+  function scriptPython(r, archivo) {
+    const cte = r.nombres[0] === "Constante", pesos = r.peso !== "none", grupo = r.tipoSE.startsWith("agrupados por hogar") ? "hogar" : r.tipoSE.startsWith("agrupados por trimestre") ? "trimestre" : r.tipoSE.startsWith("agrupados por aglomerado") ? "aglomerado" : null;
+    const L = ["# Repite en Python la estimación de Economía Argentina: " + r.yNombre + " (" + MODELOS[r.metodo] + ")", "# Requiere pandas y statsmodels. Primero descargá la muestra usada (CSV) con el nombre " + archivo, "import pandas as pd", "import statsmodels.api as sm", "", 'd = pd.read_csv("' + archivo + '")',
+      "y = d.iloc[:, 4]  # " + r.yNombre, "X = d.iloc[:, 5:]  # " + r.nombres.filter(n => n !== "Constante").join(", ")];
+    if (cte) L.push("X = sm.add_constant(X)");
+    L.push(pesos ? 'w = d["ponderador"]' : "w = None");
+    const cov = grupo ? 'cov_type="cluster", cov_kwds={"groups": pd.factorize(d["' + grupo + '"])[0]}' : r.tipoSE === "clásicos" ? 'cov_type="nonrobust"' : 'cov_type="HC1"';
+    if (r.metodo === "mco") L.push("m = (sm.WLS(y, X, weights=w) if w is not None else sm.OLS(y, X)).fit(" + cov + ")");
+    else if (r.metodo === "logit" || r.metodo === "probit") L.push("enlace = sm.families.links." + (r.metodo === "logit" ? "Logit" : "Probit") + "()", "m = sm.GLM(y, X, family=sm.families.Binomial(link=enlace), freq_weights=w).fit(cov_type=\"HC0\")", "# Los coeficientes coinciden; los errores pueden diferir levemente por la normalización de los ponderadores.");
+    else L.push("m = sm.QuantReg(y, X).fit(q=" + r.tau + ")", "# QuantReg no admite ponderadores: " + (pesos ? "con ponderadores, la plataforma usa una aproximación ponderada y los coeficientes pueden diferir." : "sin ponderadores, el resultado es comparable."));
+    L.push("print(m.summary())", "");
+    return L.join("\n");
+  }
   function bajar(nombre, contenido, tipo) { const u = URL.createObjectURL(new Blob([contenido], { type: tipo })), a = document.createElement("a"); a.href = u; a.download = nombre; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(u); a.remove(); }, 500); }
   function exportar(k) {
     const r = st.res; if (!r) return; const base = "eph_" + r.metodo + "_" + r.y, q = s => '"' + String(s).replace(/"/g, "'") + '"';
     if (k === "coef") bajar(base + "_coeficientes.csv", "variable,coeficiente,ee,p,ic95_inf,ic95_sup,efecto_marginal,efecto_pct\n" + r.coef.map(c => [q(c.nombre), c.b, c.ee ?? "", c.p ?? "", c.li ?? "", c.ls ?? "", c.mg ?? "", c.pct ?? ""].join(",")).join("\n") + "\n\nn," + r.n + "\nponderador," + r.peso + "\nerrores," + q(r.tipoSE), "text/csv;charset=utf-8");
     if (k === "muestra") { const d = r.datos; bajar(base + "_muestra.csv", ["trimestre", "aglomerado", "hogar", "ponderador"].concat(d.nombres.map(q)).join(",") + "\n" + d.w.map((w, i) => [d.trimestre[i], d.aglomerado[i], d.hogar[i] ?? "", w].concat(d.columnas.map(c => c[i])).join(",")).join("\n"), "text/csv;charset=utf-8"); }
     if (k === "json") { const { datos, fitted, ...resto } = r; bajar(base + ".json", JSON.stringify(resto, null, 1), "application/json"); }
+    if (k === "py") bajar(base + ".py", scriptPython(r, base + "_muestra.csv"), "text/x-python;charset=utf-8");
   }
   // otras vistas (Un trimestre en detalle) usan las columnas ampliadas verificadas: guardada() es sincrónica, cargar() las trae
   const guardada = (k, base) => cacheAmp[k] && base && base.ed && cacheAmp[k].hg.length === base.ed.length ? cacheAmp[k] : null;

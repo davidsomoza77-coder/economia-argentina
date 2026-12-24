@@ -102,9 +102,10 @@
   <div id="cmEph" hidden><div id="cmEphHost"></div></div>
   <div id="cmApl" hidden class="card">
     <h3 style="margin-top:0">Aplicaciones empíricas</h3>
-    <p class="small mute" style="margin:0 0 10px">Especificaciones conocidas de la literatura aplicada a la Argentina. «Abrir» las carga en Series de tiempo o en Microdatos EPH, con las variables y el modelo listos para modificar.</p>
+    <div id="cmAplLista"><p class="small mute" style="margin:0 0 10px">Especificaciones conocidas de la literatura aplicada a la Argentina. «Abrir» las carga en Series de tiempo o en Microdatos EPH, con las variables y el modelo listos para modificar. Las estimaciones armadas con la EPH que tienen su propio método (estados laborales, brechas y descomposiciones, selección y censura, duración del desempleo) se abren con sus controles.</p>
     <div class="cmIn" style="margin-bottom:6px"><input type="search" id="cmAplQ" placeholder="Buscar por tema o autor (Phillips, Mincer, Taylor…)" aria-label="Buscar aplicaciones empíricas" style="flex:1;min-width:240px"><select id="cmAplF" aria-label="Tipo de datos"><option value="">Todos los datos</option><option value="series">Series de tiempo</option><option value="eph">Microdatos EPH</option></select></div>
-    <div id="cmAplL"></div>
+    <div id="cmAplL"></div></div>
+    <div id="cmAplVista" hidden></div>
   </div>`;
   const css = document.createElement("style");
   css.textContent = ".cmBar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px}.cmBar>button{min-height:40px;border:1px solid var(--line);background:var(--panel);color:inherit;border-radius:20px;padding:6px 14px;cursor:pointer;font:inherit;font-size:14px}.cmBar>button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}" +
@@ -543,7 +544,7 @@
   });
   function captura(r) {
     if (!E.capturarComun) return; const privado = usadasReg().some(v => v.origen === "tu archivo");
-    try { E.capturarComun("ecoMod", { metodo: "Constructor · " + r.metodo.toUpperCase(), nombre: etiquetaVar(porId(st.reg.y)), especificacion: { metodo: r.metodo, frecuencia: r.frecuencia, columnas: r.cols, errores: r.tipoErrores, constante: r.nombres[0] === "Constante" }, muestra: { n: r.n, desde: r.fechas[0].slice(0, 7), hasta: r.fechas.at(-1).slice(0, 7), frecuencia: r.frecuencia }, bloques: [{ nombre: r.metodo.toUpperCase(), n: r.n, coeficientes: r.coef.map(c => ({ nombre: c.nombre, b: c.b, ee: c.ee, t: c.t, p: c.p, efectoMarginal: null })), metricas: { r2: r.r2, errores: r.tipoErrores }, avisos: [] }], insumos: [r.fechas, r.datos.columnas], privado, avisos: r.avisos, diagnosticos: { bg: r.diag.bg || null, jb: r.diag.jb || null } }); } catch (_) {}
+    try { E.capturarComun("ecoMod", { metodo: "Estimación de modelos · " + r.metodo.toUpperCase(), nombre: etiquetaVar(porId(st.reg.y)), especificacion: { metodo: r.metodo, frecuencia: r.frecuencia, columnas: r.cols, errores: r.tipoErrores, constante: r.nombres[0] === "Constante" }, muestra: { n: r.n, desde: r.fechas[0].slice(0, 7), hasta: r.fechas.at(-1).slice(0, 7), frecuencia: r.frecuencia }, bloques: [{ nombre: r.metodo.toUpperCase(), n: r.n, coeficientes: r.coef.map(c => ({ nombre: c.nombre, b: c.b, ee: c.ee, t: c.t, p: c.p, efectoMarginal: null })), metricas: { r2: r.r2, errores: r.tipoErrores }, avisos: [] }], insumos: [r.fechas, r.datos.columnas], privado, avisos: r.avisos, diagnosticos: { bg: r.diag.bg || null, jb: r.diag.jb || null } }); } catch (_) {}
   }
 
   /* ---------- modo: series de tiempo o microdatos EPH ---------- */
@@ -552,18 +553,21 @@
     host.querySelectorAll("[data-cmf]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.cmf === st.modo)));
     $("cmSeries").hidden = st.modo !== "series"; $("cmEph").hidden = st.modo !== "eph"; $("cmApl").hidden = st.modo !== "apl";
     if (st.modo === "apl") pintarApl();
+    A.__aplVista = null; $("cmAplVista").hidden = true; $("cmAplLista").hidden = false;  // la vista armada se abre después, desde A.abrirAplVista
     if (st.modo === "eph") { if (A.constructorEPH) A.constructorEPH.abrir($("cmEphHost")); else { const lab = document.getElementById("microLab"); if (lab && lab.parentElement !== $("cmEphHost")) { A.__microCasa = A.__microCasa || { padre: lab.parentElement, sig: lab.nextSibling }; $("cmEphHost").append(lab); } if (lab) { lab.hidden = false; lab.open = true; } } }
   }
   /* ---------- aplicaciones empíricas: series de tiempo y microdatos EPH ---------- */
   const aplicaciones = () => CASOS.map(c => ({ k: c.k, datos: "series", tema: c.tema || "Otras", n: c.n, d: c.d, tag: "Series · " + MODELOS[c.m].n.split(" (")[0] }))
-    .concat(A.constructorEPH && A.constructorEPH.CASOS ? A.constructorEPH.CASOS.map(c => ({ k: c.k, datos: "eph", tema: c.tema, n: c.n, d: c.d, tag: "EPH · " + c.tag })) : []);
+    .concat(A.constructorEPH && A.constructorEPH.CASOS ? A.constructorEPH.CASOS.map(c => ({ k: c.k, datos: "eph", tema: c.tema, n: c.n, d: c.d, tag: "EPH · " + c.tag })) : [])
+    // v36: estimaciones armadas con la EPH que conservan sus propios controles (app21: A.APL_VISTAS)
+    .concat((A.APL_VISTAS || []).map(c => ({ k: c.k, datos: "vista", tema: c.tema, n: c.n, d: c.d, tag: "EPH · " + c.tag })));
   function pintarApl() {
     const q = norm($("cmAplQ").value).trim().split(/\s+/).filter(Boolean), f = $("cmAplF").value, temas = {};
-    aplicaciones().filter(a => (!f || a.datos === f) && q.every(t => norm(a.n + " " + a.d + " " + a.tema + " " + a.tag).includes(t))).forEach(a => (temas[a.tema] = temas[a.tema] || []).push(a));
+    aplicaciones().filter(a => (!f || a.datos === f || (f === "eph" && a.datos === "vista")) && q.every(t => norm(a.n + " " + a.d + " " + a.tema + " " + a.tag).includes(t))).forEach(a => (temas[a.tema] = temas[a.tema] || []).push(a));
     $("cmAplL").innerHTML = Object.entries(temas).map(([t, l]) => `<h4 class="cmApG">${esc(t)}</h4>` + l.map(a => `<div class="cmApR"><div><b>${esc(a.n)}</b><span class="cmTag">${esc(a.tag)}</span><p>${esc(a.d)}</p></div><button type="button" class="btn alt" data-abrir="${a.datos}:${a.k}" aria-label="Abrir ${esc(a.n)}">Abrir</button></div>`).join("")).join("") || `<p class="small mute">Sin coincidencias. Probá otro término.</p>`;
   }
   $("cmAplQ").addEventListener("input", pintarApl); $("cmAplF").addEventListener("change", pintarApl);
-  $("cmAplL").addEventListener("click", e => { const b = e.target.closest("[data-abrir]"); if (!b) return; const [d, k] = b.dataset.abrir.split(":"); if (d === "eph") { modo("eph"); A.constructorEPH.cargarCaso(k); } else { modo("series"); cargarCaso(k); } host.scrollIntoView({ block: "start" }); });
+  $("cmAplL").addEventListener("click", e => { const b = e.target.closest("[data-abrir]"); if (!b) return; const [d, k] = b.dataset.abrir.split(":"); if (d === "vista") { if (A.abrirAplVista) A.abrirAplVista(k); return; } if (d === "eph") { modo("eph"); A.constructorEPH.cargarCaso(k); } else { modo("series"); cargarCaso(k); } host.scrollIntoView({ block: "start" }); });
   if (A.MDR && A.MDR.micro) { const orig = A.MDR.micro; A.MDR.micro = (...a) => { const lab = document.getElementById("microLab"), c = A.__microCasa; if (lab && c && lab.parentElement !== c.padre) c.padre.insertBefore(lab, c.sig && c.sig.parentElement === c.padre ? c.sig : null); return orig(...a); }; }
   // otras vistas abren el constructor con variables ya cargadas: lista [[clave de la plataforma, "base|tr", regla]], la primera es Y
   function cargarVariables(lista, modelo = "mco", rz = "0") {
@@ -573,7 +577,7 @@
     ids.slice(1).forEach(id => { st.reg.x[id] = { on: true, rz, rol: "ex" }; });
     modo("series"); pintarVars(); pintarCfg(); estimar(true);
   }
-  A.constructor = { estado: () => st, cargarCaso, cargarVariables, modo, fuente: modo, estimar, CASOS, deSR, agregar: (v, trv, regla) => { const z = nuevaVar(v, trv, regla); todo(); return z; }, setModelo: m => { st.modelo = m; todo(); } };
+  A.constructor = { pintarApl, estado: () => st, cargarCaso, cargarVariables, modo, fuente: modo, estimar, CASOS, deSR, agregar: (v, trv, regla) => { const z = nuevaVar(v, trv, regla); todo(); return z; }, setModelo: m => { st.modelo = m; todo(); } };
   A.ECOR.mod = () => { if (st.modo === "series") estimar(true); };
   A.ECOB.mod = "ecoMod";
   // el constructor tiene su propio «Estimar»: el general de Econometría se oculta en esta vista

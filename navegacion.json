@@ -61,8 +61,26 @@
    ]
   },
   {
+   "nombre": "Empleo e ingresos",
+   "subtitulo": "Mercado laboral, ingresos y pobreza",
+   "secciones": [
+    {
+     "ruta": "#microdatos",
+     "nombre": "Empleo e ingresos",
+     "vistas": [
+      "Evolución 2016-2026",
+      "Mercado laboral",
+      "Transiciones laborales",
+      "Ingresos y desigualdad",
+      "Pobreza e indigencia"
+     ],
+     "descripcion": "Mercado laboral, ingresos y pobreza con los microdatos de la EPH, con el trimestre, la región y el grupo de población editables"
+    }
+   ]
+  },
+  {
    "nombre": "Análisis",
-   "subtitulo": "Econometría y microdatos EPH",
+   "subtitulo": "Econometría y estimación de modelos",
    "secciones": [
     {
      "ruta": "#econometria",
@@ -77,17 +95,6 @@
       "Versión anterior"
      ],
      "descripcion": "Métodos agrupados por objetivo"
-    },
-    {
-     "ruta": "#microdatos",
-     "nombre": "Microdatos EPH",
-     "vistas": [
-      "Mercado laboral",
-      "Ingresos",
-      "Pobreza",
-      "Modelos propios"
-     ],
-     "descripcion": "Encuesta Permanente de Hogares por fenómeno"
     }
    ]
   },

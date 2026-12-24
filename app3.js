@@ -286,7 +286,7 @@ $("ycCsv").addEventListener("click", () => {
 Object.assign(A.FINR, { cur: curRun, rf: curRun, dol: curRun }); Object.assign(A.FINB, { cur: "finCur", rf: "finRf", dol: "finDol" });
 
 /* Ejercicios guiados nuevos */
-const ej = $("ejList"), add = [["Pobreza y transferencias", "Simulá un aumento de la AUH o un bono por hijo y mirá cuánto baja la pobreza y cuánto cuesta.", () => { location.hash = "#microdatos"; setTimeout(() => document.querySelector('#mdSub button[data-v="pob"]').click(), 30); }],
+const ej = $("ejList"), add = [["Pobreza y transferencias", "Simulá un aumento de la AUH o un bono por hijo y mirá cuánto baja la pobreza y cuánto cuesta.", () => A.abrirModelo("tph")],
   ["¿Le gana un modelo al REM?", "Pronóstico fuera de muestra de la inflación mensual con prueba de Diebold-Mariano.", () => { location.hash = "#econometria"; setTimeout(() => document.querySelector('#ecoSub button[data-v="now"]').click(), 30); }]];
 const n0 = ej.children.length;
 ej.insertAdjacentHTML("beforeend", add.map(([t, d], i) => `<div class="tile"><div class="l">Ejercicio ${n0 + i + 1}</div><h3 style="margin:4px 0 6px">${t}</h3><p class="small" style="margin:0 0 10px">${d}</p><button class="btn alt" data-ej3="${i}">Abrir</button></div>`).join(""));

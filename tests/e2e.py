@@ -13,8 +13,8 @@ BASE = f"http://127.0.0.1:{PORT}/index.html"
 
 VISTAS = [("observatorio", "obsSub", v) for v in ["coy", "cat", "act", "exp", "fm", "mon", "prov"]] + [(h, None, None) for h in ("informes", "proyectos", "ayuda")] + \
     [("econometria", "ecoSub", v) for v in ["ts", "var", "fc", "ari", "coi", "did", "bin", "mc", "pan", "stg", "rd", "exp", "iv", "csv", "now", "ej"]] + \
-    [("microdatos", "mdSub", v) for v in ["ev", "tr", "ml", "hk", "dur", "trn", "dec", "pob", "msim", "micro"]] + \
-    [("modelos", "modSub", v) for v in ["sim", "deu", "pf", "dd", "st", "mer", "cou", "olig", "islm", "oada", "tri", "dsge", "cag", "mf", "ml", "dorn", "kru", "ca", "dep", "ric", "ho", "fe", "est", "ntc", "mel", "sol", "ram", "samu", "lind", "pig", "coa", "mon", "inc", "exc", "rms", "oat", "ibc"]] + \
+    [("microdatos", "mdSub", v) for v in ["ev", "lab", "trn", "ing", "pob"]] + [("econometria", "apl", v) for v in ["ml", "hk", "dur", "dec"]] + \
+    [("modelos", "modSub", v) for v in ["sim", "deu", "tph", "pf", "dd", "st", "mer", "cou", "olig", "islm", "oada", "tri", "dsge", "cag", "mf", "ml", "dorn", "kru", "ca", "dep", "ric", "ho", "fe", "est", "ntc", "mel", "sol", "ram", "samu", "lind", "pig", "coa", "mon", "inc", "exc", "rms", "oat", "ibc"]] + \
     [("finanzas", "finSub", v) for v in ["cot", "cur", "rf", "acc", "dol", "est"]] + [("empresas", None, None)]
 
 def _dolarapi_simulada():
@@ -54,6 +54,8 @@ def chromium():
                   else (riesgos.append(r.request.url), r.fulfill(status=200, content_type="application/json", headers={"Access-Control-Allow-Origin": "*"}, body=RESP_RIESGO)) if r.request.url.startswith(RIESGO)
                   else (externas.append(r.request.url), r.abort()))
         # las bases ampliadas de la EPH se arman solo al publicar: si la copia local no las tiene, el sitio se comporta como sin bases ampliadas (manifiesto vacío) en vez de registrar un 404
+        if not os.path.exists(os.path.join(ROOT, "eph-historica", "manifiesto.json")):
+            ctx.route("**/eph-historica/manifiesto.json", lambda r: r.fulfill(status=200, content_type="application/json", body='{"version":1,"id":"' + '0' * 64 + '","archivos":{}}'))
         if not os.path.exists(os.path.join(ROOT, "eph-ampliada", "manifiesto.json")):
             ctx.route("**/eph-ampliada/manifiesto.json", lambda r: r.fulfill(status=200, content_type="application/json", body='{"version":1,"archivos":{}}'))
         pg = ctx.new_page()
@@ -68,6 +70,7 @@ def chromium():
             if nav == "modSub": pg.select_option("#modSel", v)  # v27: biblioteca de modelos con buscador y selector
             elif nav == "ecoSub": pg.select_option("#ecoMenu", v)  # v26: econometría se elige en un menú desplegable
             elif nav == "obsSub" and v == "cat": pg.evaluate("location.hash='#observatorio/cat'")  # v33: el Explorador es una entrada propia del menú
+            elif nav == "apl": pg.evaluate(f"APP.abrirAplVista('{v}')"); pg.wait_for_timeout(600)  # v36: estimaciones de la EPH en Aplicaciones empíricas
             elif nav: pg.click(f"#{nav} button[data-v={v}]")
             pg.wait_for_timeout(300)
             for _ in range(80):
@@ -252,8 +255,8 @@ def chromium():
         pg.click("#tsTabBtn_corr"); pg.wait_for_timeout(500)
         check("etapa 5 · la regresión de series muestra el correlograma de los residuos con Ljung-Box", pg.is_visible("#tsPanel_corr") and pg.eval_on_selector_all("#tsCorrLB tbody tr", "r=>r.length") >= 3 and bool(pg.evaluate("!!APP.CH.tsCorrC1")), pg.inner_text("#tsCorrN"))
         # Etapa 6: constructor de modelos (espacio de variables, desplegable de modelo, aplicaciones empíricas y microdatos EPH)
-        pg.select_option("#ecoMenu", "mod"); pg.wait_for_timeout(600)
-        check("etapa 6 · el constructor abre vacío, con las tres subsecciones y sin el «Estimar» general duplicado", pg.is_visible("#cmSeries") and pg.eval_on_selector_all("#ecoMod .cmBar button", "b=>b.map(x=>x.textContent).join('|')") == "Series de tiempo|Microdatos EPH|Aplicaciones empíricas"
+        pg.select_option("#ecoMenu", "mod"); pg.wait_for_timeout(600); pg.click("#ecoMod [data-cmf=series]"); pg.wait_for_timeout(200)
+        check("etapa 6 · Estimación de modelos abre vacía, con las tres subsecciones y sin el «Estimar» general duplicado", pg.is_visible("#cmSeries") and pg.eval_on_selector_all("#ecoMod .cmBar button", "b=>b.map(x=>x.textContent).join('|')") == "Series de tiempo|Microdatos EPH|Aplicaciones empíricas"
               and pg.evaluate("document.getElementById('ecoEstimar').parentElement.hidden") and "Agregá series" in pg.inner_text("#cmVars"), pg.inner_text("#cmVars")[:200])
         pg.click("#ecoMod [data-cmf=apl]"); pg.wait_for_timeout(300)
         nApl = pg.eval_on_selector_all("#cmAplL [data-abrir]", "b=>b.length"); pg.fill("#cmAplQ", "mincer"); pg.wait_for_timeout(200)
@@ -282,21 +285,55 @@ def chromium():
         check("etapa 6 · EPH: variable macro por trimestre con errores agrupados por trimestre y aviso de pocos grupos", "Inflación mensual" in pg.inner_text("#ceRes table") and "Por trimestre" in pg.inner_text("#ceRes .tiles") and "poco confiable" in pg.inner_text("#ceRes"), pg.inner_text("#ceEstado"))
         pg.select_option("#ecoMenu", "ts"); pg.wait_for_timeout(300)
         pg.evaluate("location.hash='#microdatos'"); pg.wait_for_timeout(1500)
-        check("etapa 6 · Microdatos EPH: menú por tema con Modelos propios (constructor nuevo y el anterior)", [x.strip() for x in pg.eval_on_selector_all("#mdSub span.subl", "e=>e.map(x=>x.textContent)")] == ["Mercado laboral", "Ingresos", "Pobreza", "Modelos propios"] and pg.is_visible("#mdSub [data-ir=constructor]") and pg.is_visible("#mdSub [data-v=micro]"), pg.inner_text("#mdSub"))
+        check("etapa 6 · Empleo e ingresos: cinco vistas para mirar, sin constructores ni estimaciones en el menú", [x.strip() for x in pg.eval_on_selector_all("#mdSub button[data-v]", "e=>e.filter(b=>!b.hidden).map(x=>x.textContent)")] == ["Evolución 2016-2026", "Mercado laboral", "Transiciones laborales", "Ingresos y desigualdad", "Pobreza e indigencia"] and pg.locator("#mdSub [data-v=micro]").count() == 0 and "Empleo e ingresos" in pg.inner_text("#microdatos .head"), pg.inner_text("#mdSub"))
+        check("etapa 6 · el menú principal tiene Empleo e ingresos y Análisis sin subpestañas", "Empleo e ingresos" in pg.inner_text("#nav") and pg.locator("#econometria > .partes, #microdatos > .partes").count() == 0)
         pg.click("#mdSub [data-v=ev]"); pg.wait_for_timeout(1200)
         check("etapa 6 · «Relacionar EPH con otras fuentes» solo en Evolución, al pie", pg.is_visible("#ephPuenteEco") and pg.evaluate("document.getElementById('mdEv').contains(document.getElementById('ephPuenteEco'))") and pg.is_hidden("#evNotaIng"))
+        pg.select_option("#evSx", "2"); pg.wait_for_function("/Serie de mujeres/.test(document.getElementById('evNotaCorte').textContent)", timeout=120000)
+        check("etapa 6 · Evolución: la desocupación se corta por sexo con las bases individuales y conserva el total como referencia", "mujeres" in pg.inner_text("#evTiles") and pg.evaluate("APP.CH.evChart.data.datasets.length") == 2 and "total de 14 años y más" in pg.evaluate("APP.CH.evChart.data.datasets[1].label"), pg.inner_text("#evNotaCorte"))
+        pg.select_option("#evSx", ""); pg.wait_for_timeout(600)
+        tot = pg.evaluate("(()=>{const Q=window.EPH_Q['2026T2'],t=APP.tasasEPH(Q,{rg:0,sx:0,e0:14,e1:200,neG:null}),s=window.EPH_SERIES.nat.at(-1);return ['des','inf'].map(k=>Math.abs(t[k]-s[k]))})()")
+        check("etapa 6 · la desocupación y la informalidad calculadas en el navegador coinciden con las series publicadas del 2T2026 (menos de 0,05 p.p.)", max(tot) < 0.05, tot)
         pg.click("#mdSub [data-v=trn]"); pg.wait_for_timeout(1500)
         check("etapa 6 · el bloque de relacionar no aparece en las demás vistas", pg.is_hidden("#ephPuenteEco"))
-        pg.click("#mdSub [data-v=tr]"); pg.wait_for_function("document.querySelector('#mdOax .tile')", timeout=60000); pg.wait_for_timeout(800)
-        check("etapa 6 · Oaxaca en puntos de log y en palabras, valores p «<0,001» y VIF con lectura", " log" in pg.inner_text("#mdOax .tiles") and "ganan" in pg.inner_text("#mdOax") and "<0,001" in pg.inner_text("#mdMin") and "Observaciones / R²" not in pg.inner_text("#mdMin") and "esperable" in pg.inner_text("#mdMinLineal"), pg.inner_text("#mdOax")[:300])
+        pg.click("#mdSub [data-v=lab]"); pg.wait_for_function("document.querySelector('#mdLab .lab-tabla')", timeout=60000); pg.wait_for_timeout(1500)
+        check("etapa 6 · Mercado laboral: tasas del trimestre, comparación con otro trimestre y detalle por sexo, edad, nivel educativo y región", "Tasa de desocupación" in pg.inner_text("#mdLabT") and " p.p.)" in pg.inner_text("#mdLabT") and all(g in pg.inner_text("#mdLab .lab-tabla") for g in ["Sexo", "Edad", "Nivel educativo", "Región", "Patagonia"]) and pg.is_hidden("#mdTiles") and pg.is_hidden("#mdMin") and "PONDERA" in pg.inner_text("#mdCtx"), pg.inner_text("#mdLabT")[:200])
+        pg.select_option("#mdNe", "6"); pg.wait_for_timeout(1500)
+        check("etapa 6 · el filtro de nivel educativo cambia la población de la vista", "superior completa" in pg.inner_text("#mdCtx").lower())
+        pg.select_option("#mdNe", "")
+        pg.click("#mdSub [data-v=ing]"); pg.wait_for_function("/Mediana real/.test(document.getElementById('mdIngCmp').textContent)", timeout=60000)
+        check("etapa 6 · Ingresos y desigualdad: distribución y Gini sin la ecuación de Mincer, con comparación descontada la inflación", pg.is_visible("#mdDec") and pg.is_visible("#mdLor") and pg.is_hidden("#mdMin") and pg.is_hidden("#mdOax") and "Coeficiente de Gini" in pg.inner_text("#mdTiles") and "Tasa de desocupación" not in pg.inner_text("#mdTr") , pg.inner_text("#mdIngCmp")[:200])
+        pg.click("#mdIngEst")
+        try: pg.wait_for_function("(()=>{const r=APP.constructorEPH.estado().res;return !!r && r.coef.some(c=>/Categoría ocupacional/.test(c.nombre))})()", timeout=90000)
+        except Exception: print("DIAG", pg.evaluate("location.hash"), pg.inner_text("#ceEstado"), pg.evaluate("JSON.stringify({caso:APP.constructorEPH.estado().caso,q0:APP.constructorEPH.estado().q0,q1:APP.constructorEPH.estado().q1,vars:APP.constructorEPH.estado().vars.map(v=>v.k)})"), flush=True)
+        check("etapa 6 · «Estimar un modelo con estos datos» abre la ecuación de Mincer del trimestre en Estimación de modelos", pg.evaluate("location.hash") == "#econometria" and pg.is_visible("#cmEph") and "Mincer" in pg.inner_text("#ceCasoTxt") and "Categoría ocupacional" in pg.inner_text("#ceRes table"))
+        pg.click("#ceRes [data-esec=vif]"); pg.wait_for_timeout(600)
+        check("etapa 6 · la ecuación de Mincer en Estimación de modelos trae el VIF con lectura", "esperable" in pg.inner_text("#ceVif"), pg.inner_text("#ceVif")[:200])
+        pg.click("#ceRes [data-esec=exp]")
+        with pg.expect_download() as dl: pg.click("[data-eexp=py]")
+        py = open(dl.value.path(), encoding="utf-8").read()
+        check("etapa 6 · el script de Python repite la estimación con statsmodels sobre la muestra exportada", dl.value.suggested_filename == "eph_mco_lny.py" and "sm.WLS" in py and "eph_mco_lny_muestra.csv" in py, py[:200])
+        pg.click("[data-cmf=apl]"); pg.wait_for_timeout(300); pg.click("[data-abrir='eph:mediana']"); pg.wait_for_function("/personas/.test(document.getElementById('ceEstado').textContent)", timeout=90000)
+        pg.click("#ceRes [data-esec=cuant]"); pg.wait_for_function("/personas en cada cuantil/.test(document.getElementById('ceQEst').textContent)", timeout=120000)
+        check("etapa 6 · regresión por cuantiles: «Otros cuantiles» estima p10 a p90 y grafica cada coeficiente", pg.evaluate("APP.CH.ceQp.data.labels.length") == 5 and "p90" in pg.inner_text("#ceQt"), pg.inner_text("#ceQEst"))
+        pg.click("[data-cmf=apl]"); pg.wait_for_timeout(300)
+        check("etapa 6 · Aplicaciones empíricas lista las estimaciones armadas con la EPH", all(f"vista:{k}" in pg.inner_html("#cmAplL") for k in ["ml", "dec", "hk", "dur"]))
+        pg.click("[data-abrir='vista:dec']"); pg.wait_for_function("document.querySelector('#dcTiles .tile')", timeout=90000); pg.wait_for_timeout(500)
+        check("etapa 6 · Brechas y descomposiciones abre dentro de Estimación de modelos con sus controles y su contexto", pg.is_visible("#mdDec2") and pg.is_hidden("#cmAplLista") and "Brechas" in pg.inner_text("#aplVT") and "ocupados" in pg.inner_text("#aplCtx") and pg.evaluate("document.getElementById('econometria').contains(document.getElementById('mdDec2'))"))
+        pg.click("#aplVolver"); pg.wait_for_timeout(300)
+        check("etapa 6 · «Volver a las aplicaciones» muestra la lista", pg.is_visible("#cmAplL") and pg.is_hidden("#cmAplVista"))
+        pg.evaluate("location.hash='#microdatos/hk'"); pg.wait_for_function("document.querySelector('#hkTiles .tile')", timeout=90000)
+        check("etapa 6 · los enlaces viejos a estimaciones de la EPH llevan a Aplicaciones empíricas", pg.evaluate("location.hash") == "#econometria" and pg.is_visible("#mdHk") and pg.locator("#microdatos .ruta-invalida").count() == 0)
+        pg.evaluate("location.hash='#microdatos/tr'"); pg.wait_for_timeout(1500)
+        check("etapa 6 · el enlace viejo «Un trimestre en detalle» lleva a Ingresos y desigualdad", pg.evaluate("location.hash") == "#microdatos/ing" and pg.get_attribute("#mdSub [data-v=ing]", "aria-pressed") == "true")
         pg.click("#mdSub [data-v=pob]"); pg.wait_for_timeout(2500)
         sinCosto = "Costo directo" not in pg.inner_text("#pbTiles")
-        pg.click("#mdSub [data-v=msim]"); pg.wait_for_timeout(2500)
-        check("etapa 6 · el costo de las políticas solo aparece en Transferencias hipotéticas", sinCosto and "Costo directo" in pg.inner_text("#pbTiles"), pg.inner_text("#pbTiles")[:200])
+        pg.click("#pbIrSim"); pg.wait_for_function("document.getElementById('mod-tph').contains(document.getElementById('mdPob')) && /Costo directo/.test(document.getElementById('pbTiles').textContent)", timeout=60000)
+        check("etapa 6 · Transferencias y pobreza vive en Simulación; el costo solo aparece ahí", sinCosto and pg.evaluate("location.hash") == "#modelos/tph" and "transferencia" in pg.inner_text("#modFicha") and "Trimestre" in pg.inner_text("#tphCtx"), [pg.inner_text("#modFicha")[:120], pg.inner_text("#tphCtx")[:120]])
+        pg.evaluate("location.hash='#microdatos/pob'"); pg.wait_for_timeout(2000)
+        check("etapa 6 · Pobreza e indigencia recupera su vista en Empleo e ingresos", pg.evaluate("document.getElementById('microdatos').contains(document.getElementById('mdPob'))") and pg.is_visible("#pbIrSim"))
         pg.click("#mdSub [data-v=ev]"); pg.wait_for_timeout(800); pg.click("#ephPuenteEco"); pg.wait_for_timeout(2500)
-        check("etapa 6 · «Abrir en el constructor» carga el indicador EPH y la inflación en el espacio de variables", pg.evaluate("location.hash") == "#econometria" and pg.is_visible("#cmSeries") and "Tasa de desocupación (EPH" in pg.inner_text("#cmVars") and "Inflación" in pg.inner_text("#cmVars") and "observaciones" in pg.inner_text("#cmEstado"), pg.inner_text("#cmEstado"))
-        pg.evaluate("location.hash='#microdatos'"); pg.wait_for_timeout(800); pg.click("#mdSub [data-ir=constructor]"); pg.wait_for_timeout(1200)
-        check("etapa 6 · «Constructor de modelos EPH» abre el constructor de Econometría en el modo Microdatos EPH", pg.evaluate("location.hash") == "#econometria" and pg.is_visible("#cmEph"))
+        check("etapa 6 · «Estimar un modelo con estos datos» desde Evolución carga el indicador EPH y la inflación en el espacio de variables", pg.evaluate("location.hash") == "#econometria" and pg.is_visible("#cmSeries") and "Tasa de desocupación (EPH" in pg.inner_text("#cmVars") and "Inflación" in pg.inner_text("#cmVars") and "observaciones" in pg.inner_text("#cmEstado"), pg.inner_text("#cmEstado"))
         pg.select_option("#ecoMenu", "ts"); pg.wait_for_timeout(300)
         for ancho in (600, 800):
             pg.set_viewport_size({"width": ancho, "height": 800}); pg.wait_for_timeout(400)
@@ -556,10 +593,10 @@ wb.save({xl!r})"""], check=True)
               vr == ["var malo:+1,7 p.p.", "var bueno:+7.099 millones", "var bueno:-0,6 p.p.", "var neutro:-9,6 p.p.", "var malo:-0,5%", "var neutro:-7,7%"], vr)
         pg.fill("#gq", "desocupación"); pg.wait_for_timeout(200); pg.keyboard.press("Enter"); pg.wait_for_timeout(600)
         check("T02 · el buscador global encuentra una serie y abre su ficha en el explorador", "observatorio" in pg.evaluate("location.hash") and pg.is_visible("#obsCat"), pg.evaluate("location.hash"))
-        pg.evaluate("location.hash='#microdatos'"); pg.click("#mdSub button[data-v=msim]"); pg.wait_for_timeout(2500)
+        pg.evaluate("location.hash='#modelos/tph'"); pg.wait_for_timeout(2500)
         pg.evaluate("(()=>{const e=document.getElementById('pbA');e.value=100000;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))})()"); pg.wait_for_timeout(1500)
         con = pg.inner_text("#pbTiles")
-        pg.click("#mdSub button[data-v=pob]"); pg.wait_for_timeout(1500)
+        pg.evaluate("location.hash='#microdatos/pob'"); pg.wait_for_timeout(1500)
         sin = pg.inner_text("#pbTiles")
         check("T15 · una transferencia hipotética cambia la microsimulación pero no la vista de pobreza e indigencia", "→" in con and "→" not in sin and pg.is_visible("#pbTab") and "Trimestre" in pg.inner_text("#mdCtx"), (con[:120], sin[:120]))
         pg.evaluate("(()=>{const e=document.getElementById('pbA');e.value=0;e.dispatchEvent(new Event('input',{bubbles:true}))})()")
@@ -575,7 +612,7 @@ wb.save({xl!r})"""], check=True)
         nav = json.load(open(os.path.join(ROOT, "navegacion.json"), encoding="utf-8"))
         vivo = pg.evaluate("""(()=>{const t=e=>e?e.textContent.trim():'';
           const V={'#observatorio':[...document.querySelectorAll('#obsSub button[data-v]:not([data-v=cat])')].map(t),'#finanzas':[...document.querySelectorAll('#finSub button[data-v]')].map(t),'#empresas':[...document.querySelectorAll('#emPasos button')].map(b=>t(b).replace(/^\\d+\\.\\s*/,'')),
-            '#econometria':[...document.querySelectorAll('#ecoMenu optgroup')].map(o=>o.label),'#microdatos':[...document.querySelectorAll('#mdSub .subl')].map(t),'#modelos':[...document.querySelectorAll('#modGrp button')].map(t)};
+            '#econometria':[...document.querySelectorAll('#ecoMenu optgroup')].map(o=>o.label),'#microdatos':[...document.querySelectorAll('#mdSub button[data-v]')].filter(b=>!b.hidden).map(t),'#modelos':[...document.querySelectorAll('#modGrp button')].map(t)};
           const g=[...document.querySelectorAll('#nav > a')].map(a=>{const rutas=[a.getAttribute('href'),...(a.dataset.incluye||'').split(' ').filter(Boolean)];
             const partes=rutas.length>1?[...document.querySelectorAll(rutas[0].split('/')[0]+' > .partes a')].map(x=>({ruta:x.getAttribute('href'),nombre:t(x)})):null;
             return {nombre:t(a.querySelector('b')),subtitulo:t(a.querySelector('small')),rutas,partes,vistas:rutas.map(r=>V[r]||[])}});
@@ -620,7 +657,7 @@ wb.save({xl!r})"""], check=True)
         tse = pg.evaluate("(()=>({y:document.getElementById('tsY').value,msg:document.getElementById('tsMsg').textContent}))()")
         check("P01 · el análisis pasa a econometría con la transformación de cada serie", tse["y"] == "esp1" and "variación % interanual" in tse["msg"] and "nivel" in tse["msg"], tse)
         # 158 · contexto efectivo de EPH: N reconciliado con las filas usadas; filtro vacío = 0
-        pg.evaluate("location.hash='#microdatos'"); pg.click("#mdSub button[data-v=tr]"); pg.wait_for_timeout(2500)
+        pg.evaluate("location.hash='#microdatos'"); pg.click("#mdSub button[data-v=ing]"); pg.wait_for_timeout(2500)
         regs = pg.eval_on_selector_all("#mdReg option", "o=>o.map(x=>x.value)")
         pg.select_option("#mdReg", regs[2]); pg.select_option("#mdEdad", index=2); pg.wait_for_timeout(1500)
         rec = pg.evaluate("""(()=>{const Q=window.EPH_Q[document.getElementById('mdQ').value],rg=+document.getElementById('mdReg').value,[a,b]=document.getElementById('mdEdad').value.split('-').map(Number);let n=0;for(let i=0;i<Q.ed.length;i++)if(Q.rg[i]===rg&&Q.ed[i]>=a&&Q.ed[i]<=b)n++;const c=APP.EPHCTX.tr;return {n, f:c.n_filtrado, e:c.n_efectivo, bar:document.getElementById('mdCtx').textContent}})()""")
@@ -842,7 +879,8 @@ def webkit():
         check("WebKit: carga la página y dibuja gráficos", d.execute_script("return document.querySelectorAll('#coyTiles .tile').length>0 && !!window.Chart"), "")
         for h, nav, v in VISTAS:
             d.execute_script(f"location.hash='#{h}'"); time.sleep(0.2)
-            if nav: d.execute_script(f"document.querySelector('#{nav} button[data-v={v}]').click()")
+            if nav == "apl": d.execute_script(f"APP.abrirAplVista('{v}')")
+            elif nav: d.execute_script(f"document.querySelector('#{nav} button[data-v={v}]').click()")
             time.sleep(1.2)
             errs = d.execute_script("const e=__errs.slice();__errs.length=0;return e")
             vis = d.execute_script("const s=document.querySelector('main section.on');return [...s.querySelectorAll('canvas, .tiles .tile, table tbody tr, .msg, .card')].filter(e=>e.offsetParent).length")

@@ -13,7 +13,7 @@ with sync_playwright() as p:
   nav(route)
   for w in (320,360,390,430,768,1024,1440):
    pg.set_viewport_size({'width':w,'height':844});pg.wait_for_timeout(100);s=pg.evaluate('document.documentElement.scrollWidth');measure.append(dict(route=route,width=w,scroll=s));tests.append(check(s<=w,f'{route} {w}px → {s}px'))
- nav('#microdatos/constructor');tests.append(check(pg.locator('#miDesde').is_visible(),'período visible en constructor'))
+ nav('#microdatos/constructor');tests.append(check(pg.locator('#ceQ0').is_visible(),'período visible en Estimación de modelos con microdatos'))
  nav('#econometria/csv');pg.set_viewport_size({'width':1200,'height':900});pg.locator('#cvF').set_input_files({'name':'ok.csv','mimeType':'text/csv','buffer':('y,x\n'+'\n'.join(f'{2+3*i+(i%2)},{i}' for i in range(1,25))).encode()});pg.wait_for_timeout(350)
  pg.locator('#cvY').select_option('y');pg.locator('#cvX input[value="x"]').check();pg.wait_for_timeout(300);tests.append(check(pg.locator('#cvTab tbody tr').count()==2,'CSV válido genera tabla'));tests.append(check(pg.locator('#cvTabRepro').count()==1,'CSV válido ofrece script'))
  pg.locator('#cvF').set_input_files({'name':'bad.csv','mimeType':'text/csv','buffer':b'bad'});pg.wait_for_timeout(350);tests.append(check(pg.locator('#cvTab tbody tr').count()==0,'CSV inválido borra tabla'));tests.append(check(pg.locator('#cvTabRepro').count()==0,'CSV inválido retira script'));tests.append(check(pg.evaluate('!ECO.comunActual("ecoCsv")'),'CSV inválido invalida captura'));tests.append(check(not errs,'sin excepciones JS: '+repr(errs)));

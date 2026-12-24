@@ -286,7 +286,7 @@ const goTo = (hash, navId, v, after) => { location.hash = hash; setTimeout(() =>
 const setV = (id, v, ev = "change") => { const el = $(id); if (!el) return; if (el.type === "checkbox") el.checked = v; else el.value = v; el.dispatchEvent(new Event(ev)); };
 const EJ = [
   ["Logit y probit de participación laboral", "Estimá con la EPH la probabilidad de participar del mercado laboral y compará coeficientes, efectos marginales y el modelo de probabilidad lineal.", () => goTo("#econometria", "ecoSub", "bin", () => setV("bY", "act"))],
-  ["Brecha salarial de género", "Descomposición de Oaxaca-Blinder con distintos grupos de referencia, versión triple y por cuantiles.", () => goTo("#microdatos", "mdSub", "dec", () => setV("dcG", "sx"))],
+  ["Brecha salarial de género", "Descomposición de Oaxaca-Blinder con distintos grupos de referencia, versión triple y por cuantiles.", () => { A.abrirAplVista("dec"); setTimeout(() => setV("dcG", "sx"), 120); }],
   ["Inflación esperada por Monte Carlo", "Simulá 10.000 trayectorias de inflación con un modelo estimado con datos oficiales y compará intervalos de confianza y de predicción.", () => goTo("#econometria", "ecoSub", "mc")],
   ["Traspaso del tipo de cambio a precios", "Regresión con rezagos distribuidos e inercia, errores HAC y traspaso de largo plazo.", () => goTo("#econometria", "ecoSub", "ts", () => setV("tsPreset", "pt"))],
   ["Tendencias paralelas en diferencias en diferencias", "Simulá una tendencia previa y mirá cómo se sesga el estimador y cuánta potencia tiene la prueba de adelantos.", () => goTo("#econometria", "ecoSub", "did", () => { setV("didSrc", "sim"); setV("didP", 0.3, "input"); })],
@@ -294,8 +294,8 @@ const EJ = [
   ["DiD con adopción escalonada", "TWFE contra Callaway y Sant'Anna cuando el efecto crece con el tiempo.", () => goTo("#econometria", "ecoSub", "stg")],
   ["Regresión discontinua en la edad jubilatoria", "Forma reducida, primera etapa, LATE y pruebas de balance con la EPH.", () => goTo("#econometria", "ecoSub", "rd")],
   ["Instrumentos débiles", "Monte Carlo con un instrumento débil: sesgo, colas y cobertura.", () => goTo("#econometria", "ecoSub", "iv", () => { setV("ivPi", 0.04); })],
-  ["Selección muestral: salarios de mujeres", "Heckman en dos etapas y Tobit de horas trabajadas.", () => goTo("#microdatos", "mdSub", "hk")],
-  ["Duración del desempleo", "Tasas de salida por tiempo de búsqueda, supervivencia y modelo de riesgo proporcional con el panel de la EPH.", () => goTo("#microdatos", "mdSub", "dur")],
+  ["Selección muestral: salarios de mujeres", "Heckman en dos etapas y Tobit de horas trabajadas.", () => A.abrirAplVista("hk")],
+  ["Duración del desempleo", "Tasas de salida por tiempo de búsqueda, supervivencia y modelo de riesgo proporcional con el panel de la EPH.", () => A.abrirAplVista("dur")],
   ["Datos de panel", "MCO agrupado, efectos fijos y aleatorios con el panel de aglomerados, y prueba de Hausman.", () => goTo("#econometria", "ecoSub", "pan")]
 ];
 $("ejList").innerHTML = EJ.map(([t, d], i) => `<div class="tile"><div class="l">Ejercicio ${i + 1}</div><h3 style="margin:4px 0 6px">${t}</h3><p class="small" style="margin:0 0 10px">${d}</p><button class="btn alt" data-ej="${i}">Abrir</button></div>`).join("");

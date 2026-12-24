@@ -202,7 +202,7 @@ function regional() {
   const mD = max("d"), mP = max("pb"), mI = max("inf"), T = [];
   if (mD) T.push(tarjeta("Desocupación más alta: " + mD.n + ", " + labQ(dq.t), nf(mD.d, 1) + "%", (mD.d1 != null ? sg(mD.d - mD.d1, 1) + " p.p. en un año. " : "") + "Total del país: " + c(tot.d), { k: mD.r[2] }));
   if (mP) T.push(tarjeta("Pobreza más alta: " + mP.n + ", " + qTxt(P.q[nP - 1]), nf(mP.pb, 1) + "%", (mP.pb1 != null ? sg(mP.pb - mP.pb1, 1) + " p.p. en un año. " : "") + "Total del país: " + c(tot.pb),
-    { arr: P.reg.map(o => o && o[mP.r[3]] ? o[mP.r[3]].p : null), pie: pieTxt("Calculado", qTxt(P.q[nP - 1]), "trimestral · calculado con los microdatos de la EPH (INDEC)", `<button type="button" class="lnk" data-indicador="pob">Ver en Microdatos</button>`) }));
+    { arr: P.reg.map(o => o && o[mP.r[3]] ? o[mP.r[3]].p : null), pie: pieTxt("Calculado", qTxt(P.q[nP - 1]), "trimestral · calculado con los microdatos de la EPH (INDEC)", `<button type="button" class="lnk" data-indicador="pob">Ver en Empleo e ingresos</button>`) }));
   if (mI) T.push(tarjeta("Inflación interanual más alta: " + mI.n + ", " + lab(idx[ir]), nf(mI.inf, 1) + "%", "Total del país: " + c(tot.inf), { k: "ipc_ng_" + mI.r[1], arr: null }));
   $("regTiles").innerHTML = T.join(""); enlazar($("regTiles"));
   const qp = (($("pvT1") || {}).textContent || "").match(/\d T\d{4}|\dT\d{4}/);

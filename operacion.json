@@ -69,7 +69,6 @@
   "tests/test_rev18.js",
   "tests/test_rev18_ui.py",
   "tests/test_rev19.js",
-  "tests/test_rev19_ui.py",
   "tests/test_rev21.js",
   "tests/test_rev21_ui.py",
   "tests/test_recorridos.py",

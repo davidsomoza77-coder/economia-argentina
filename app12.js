@@ -5,7 +5,7 @@
 const A = window.APP, { E, $, esc } = A;
 let ultimo = null, cancelado = false;
 const rutas=document.createElement("div");rutas.id="asRutas";rutas.className="rev18-actions";$("asOut").after(rutas);
-function mostrarRutas(r){rutas.replaceChildren();for(const e of r.evidencias||[]){if(e.error)continue;const dst=e.salida?.destino||({acumular_ipc:"observatorio",convertir_tna:"finanzas",simular_solow:"solow",estimar_mco:"econometria",generar_informe:"informes"})[e.herramienta];if(!dst)continue;const b=document.createElement("button");b.type="button";b.className="btn alt";b.textContent="Abrir "+({empresas:"Empresas",eph:"constructor EPH",solow:"Solow",ramsey:"Ramsey",observatorio:"Coyuntura",finanzas:"Mercados y finanzas",econometria:"Econometría",informes:"Informes"})[dst];b.onclick=()=>{if(A.asAbrir)A.asAbrir(dst,e);};rutas.append(b);}}
+function mostrarRutas(r){rutas.replaceChildren();for(const e of r.evidencias||[]){if(e.error)continue;const dst=e.salida?.destino||({acumular_ipc:"observatorio",convertir_tna:"finanzas",simular_solow:"solow",estimar_mco:"econometria",generar_informe:"informes"})[e.herramienta];if(!dst)continue;const b=document.createElement("button");b.type="button";b.className="btn alt";b.textContent="Abrir "+({empresas:"Empresas",eph:"Estimación de modelos con microdatos",solow:"Solow",ramsey:"Ramsey",observatorio:"Coyuntura",finanzas:"Mercados y finanzas",econometria:"Econometría",informes:"Informes"})[dst];b.onclick=()=>{if(A.asAbrir)A.asAbrir(dst,e);};rutas.append(b);}}
 
 const salida = (t, warn) => { const el = $("asOut"); el.hidden = !t; el.className = "msg" + (warn ? " warn" : " ok"); el.textContent = t || ""; };
 async function preguntar() {

@@ -9,7 +9,7 @@
     series: ["#econometria/ts", "masivoMetodo", "Ir al selector de estimador"],
     ingresos: ["#econometria/ts", "masivoEphEst", "Construir un indicador de ingresos"],
     real: ["#econometria/ts", "masivoEphIndicador", "Elegir indicador y trimestre base"],
-    micro: ["#microdatos/constructor", "miMetodo", "Abrir el constructor individual"],
+    micro: ["#microdatos/constructor", "ceModelo", "Abrir Estimación de modelos con microdatos"],
     pobreza: ["#microdatos/pob", "pbU", "Consultar pobreza e indigencia"],
     panel: ["#econometria/pan", "puMetodo", "Abrir el panel universal"],
     longitudinal: ["#econometria/pan", "duDatos", "Abrir DiD de panel"],
@@ -29,7 +29,7 @@
     "vigencia_ui.js");
   guia("EPH", "Calcular la mediana de ingresos", "salarios PONDIIO Kish percentiles ponderadores series trimestrales", "ingresos",
     "Elegí la población y los filtros. El cálculo incluye ocupados con ingreso positivo declarado de la ocupación principal y peso PONDIIO positivo. La mediana es el primer ingreso ordenado que alcanza el 50 % del peso acumulado.",
-    "El constructor personalizado deja el trimestre sin dato si hay menos de 30 casos válidos o si el tamaño efectivo de Kish, (Σw)² / Σw², es menor que 20. Este control usa los pesos y no reconstruye el diseño muestral completo.",
+    "El indicador deja el trimestre sin dato si hay menos de 30 casos válidos o si el tamaño efectivo de Kish, (Σw)² / Σw², es menor que 20. Este control usa los pesos y no reconstruye el diseño muestral completo.",
     "motor_nativo.js", indec);
   guia("Econometría", "Elegir errores estándar en MCO", "OLS mínimos cuadrados HAC Newey West HC1", "series",
     "Elegí MCO y revisá la muestra común después de transformar las series. HC1 admite heterocedasticidad. HAC también admite dependencia temporal débil y tiene en cuenta la distancia de calendario entre filas completas.",
@@ -66,9 +66,9 @@
     "Cada promedio exige los tres índices mensuales de nivel. Las series en dólares, los índices, las tasas y las que ya están en pesos constantes no se deflactan. Usar el mismo IPC como regresor introduce una relación mecánica.",
     "motor_nativo.js", indec);
   guia("EPH", "Combinar microdatos y variables macro", "cortes repetidos trimestre regresión individual logit probit", "micro",
-    "En el constructor individual podés combinar hasta tres variables macro nacionales con cortes repetidos. Se exigen al menos dos trimestres más que variables macro, cobertura completa y variación temporal.",
-    "La muestra cuenta personas por trimestre en los aglomerados relevados. Un valor nacional repetido en miles de filas aporta una sola observación macro por trimestre. El ajuste conjunto omite inferencia convencional.",
-    "micro_laboratorio.js", indec);
+    "En Análisis → Estimación de modelos → Microdatos EPH podés sumar hasta tres variables macro nacionales a un modelo con varios trimestres apilados. Cada serie se lleva a un valor por trimestre (promedio, cierre, suma o variación compuesta) y se asigna a todas las personas de ese trimestre; hacen falta al menos 3 trimestres.",
+    "Un valor nacional repetido en miles de filas aporta una sola observación macro por trimestre: agrupá los errores por trimestre, y con menos de 20 trimestres leé la inferencia con cautela. La variable macro no se combina con efectos fijos de trimestre, porque son colineales.",
+    "constructor_eph.js", indec);
   guia("EPH", "Leer pobreza e indigencia en hogares y personas", "CBA CBT canastas regionales PONDIH brecha", "pobreza",
     "La réplica compara el ingreso total familiar con el costo regional de la canasta por adulto equivalente multiplicado por los adultos equivalentes del hogar. La CBA define la línea de indigencia y la CBT, la de pobreza.",
     "La tasa por hogares usa PONDIH. Para personas se multiplica ese peso por la cantidad de integrantes incluidos. Las líneas trimestrales usan canastas promedio y cubren los aglomerados urbanos de la EPH. Distinguí la réplica de los puntos oficiales semestrales.",

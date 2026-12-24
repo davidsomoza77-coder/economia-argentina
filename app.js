@@ -616,12 +616,12 @@ function mdCalc(Q) {
   const AEi = i => AMP && AMP.ae[i] >= 0 ? AMP.ae[i] : AE[Q.ne[i]];
   if (!AMP && CE && CE.cargar && !mdCalc.intentado[qk]) { mdCalc.intentado[qk] = 1; CE.cargar(qk, Q).then(a => { if (a && $("mdQ").value === qk) mdRun(); }).catch(() => {}); }
   const rg = $("mdReg").value ? +$("mdReg").value : 0, sx = $("mdSexo").value ? +$("mdSexo").value : 0, edv = $("mdEdad").value, wm = $("mdW").value, pop = $("mdPop").value;
-  const [e0, e1] = edv ? edv.split("-").map(Number) : [14, 200], N = Q.ed.length;
+  const [e0, e1] = edv ? edv.split("-").map(Number) : [14, 200], N = Q.ed.length, neG = NE_GRUPO($("mdNe") ? $("mdNe").value : "");
   let P = 0, A = 0, O = 0, D = 0, AS = 0, ASI = 0, nFil = 0, sinY = 0, sinW = 0, sinEstado=0, sinPeso=0; const inc = [], wts = [], mz = [];
   let sP = 0, wP = 0, sI = 0, wI = 0, sF = 0, wF = 0, sN = 0, wN = 0;
   const wsel = i => wm === "pondiio" ? Q.wi[i] : wm === "pondera" ? Q.w[i] : 1;
   for (let i = 0; i < N; i++) {
-    if ((rg && Q.rg[i] !== rg) || (sx && Q.sx[i] !== sx) || Q.ed[i] < e0 || Q.ed[i] > e1) continue;
+    if ((rg && Q.rg[i] !== rg) || (sx && Q.sx[i] !== sx) || Q.ed[i] < e0 || Q.ed[i] > e1 || (neG && !neG.includes(Q.ne[i]))) continue;
     nFil++; const w = Q.w[i], es = Q.es[i]; if(!E.ephEstadoValido(es)){sinEstado++;continue;} if(!E.ephPesoValido(w)){sinPeso++;continue;} P += w; if (es === 1 || es === 2) A += w; if (es === 1) O += w; if (es === 2) D += w;
     if (es !== 1) continue;
     const asal = Q.co[i] === 3; if (asal && (Q.fo[i] === 1 || Q.fo[i] === 2)) { AS += w; if (Q.fo[i] === 2) ASI += w; }
@@ -635,10 +635,10 @@ function mdCalc(Q) {
   }
   const POPS = { oc: "ocupados", as: "asalariados", asf: "asalariados formales", asi: "asalariados informales", cp: "cuentapropistas" };
   ctxEPH("tr", { trimestre: $("mdQ").value, unidad: "personas", universo: "población de " + (edv ? e0 + " a " + Math.min(e1, 99) : "14 y más") + " años de los 31 aglomerados urbanos", aglomerado: rg ? $("mdReg").selectedOptions[0].textContent : null,
-    filtros: [rg ? "región " + $("mdReg").selectedOptions[0].textContent : null, sx ? (sx === 2 ? "mujeres" : "varones") : null, edv ? "edad " + e0 + " a " + Math.min(e1, 99) : "14 años y más", "distribución de ingresos: " + POPS[pop] + " con ingreso de la ocupación principal"].filter(Boolean),
+    filtros: [rg ? "región " + $("mdReg").selectedOptions[0].textContent : null, sx ? (sx === 2 ? "mujeres" : "varones") : null, neG ? "nivel educativo: " + $("mdNe").selectedOptions[0].textContent.toLowerCase() : null, edv ? "edad " + e0 + " a " + Math.min(e1, 99) : "14 años y más", "distribución de ingresos: " + POPS[pop] + " con ingreso de la ocupación principal"].filter(Boolean),
     n_original: N, n_filtrado: nFil, n_efectivo: inc.length, ponderador: (wm === "pondiio" ? "PONDIIO" : wm === "pondera" ? "PONDERA" : "sin ponderar") + " para ingresos; PONDERA para tasas", poblacion: P,
     exclusiones: [sinEstado ? sinEstado+" con estado laboral no válido (excluidos de las tasas)" : null, sinPeso ? sinPeso+" con PONDERA no positivo" : null, sinY ? sinY + " ocupados sin ingreso declarado" : null, sinW ? sinW + " con ponderador de ingresos nulo" : null].filter(Boolean) });
-  if (inc.length < 30) { for(const id of ["mdDec","mdLor","mdQr"])if(CH[id]){CH[id].destroy();delete CH[id];} $("mdMin").tBodies[0].replaceChildren(); $("mdOax").replaceChildren(); if($("mdMinRepro"))$("mdMinRepro").closest("p").remove(); $("mdTiles").innerHTML = '<p class="msg warn">Muy pocos casos con ese filtro (' + inc.length + " con ingreso).</p>"; return; }
+  if (inc.length < 30) { for(const id of ["mdDec","mdLor","mdQr"])if(CH[id]){CH[id].destroy();delete CH[id];} $("mdMin").tBodies[0].replaceChildren(); $("mdOax").replaceChildren(); if($("mdMinRepro"))$("mdMinRepro").closest("p").remove(); $("mdTiles").innerHTML = '<p class="msg warn">Muy pocos casos con ese filtro (' + inc.length + " con ingreso).</p>"; if (window.APP && window.APP.trDespues) window.APP.trDespues(Q, { rg, sx, e0, e1, neG, wm, pop, inc, wts, poco: true }); return; }
   const med = E.wq(inc, wts, 0.5), mean = inc.reduce((s, x, i) => s + x * wts[i], 0) / wts.reduce((s, x) => s + x, 0), gi = E.gini(inc, wts), dec = E.deciles(inc, wts);
   $("mdTiles").innerHTML = [
     tile("Tasa de actividad", P?nf(A / P * 100) + "%":"–", "Población con estado válido · " + (edv ? e0 + " a " + Math.min(e1, 99) : "14 y más") + " años"),
@@ -652,6 +652,8 @@ function mdCalc(Q) {
   chart("mdDec", { type: "bar", data: { labels: dec.sh.map((_, i) => "D" + (i + 1)), datasets: [ds("% del ingreso total", dec.sh, 0, { borderWidth: 0 })] }, options: { plugins: { legend: { display: false } }, scales: { x: {}, y: { title: { display: true, text: "%" } } } } });
   const lz = gi.lor, step = Math.max(1, Math.floor(lz.length / 80)), pts = lz.filter((_, i) => i % step === 0 || i === lz.length - 1);
   chart("mdLor", { type: "scatter", data: { datasets: [ds("Lorenz", pts.map(p => ({ x: p[0] * 100, y: p[1] * 100 })), 0, { showLine: true }), ds("Igualdad perfecta", [{ x: 0, y: 0 }, { x: 100, y: 100 }], 3, { showLine: true, borderDash: [5, 4] })] }, options: { interaction: { mode: "nearest", intersect: false }, scales: { x: { min: 0, max: 100, title: { display: true, text: "% acumulado de personas" } }, y: { min: 0, max: 100, title: { display: true, text: "% acumulado del ingreso" } } } } });
+  if (window.APP && window.APP.trDespues) window.APP.trDespues(Q, { rg, sx, e0, e1, neG, wm, pop, inc, wts, gi, dec, med, mean, sF, wF, sN, wN });
+  if ($("mdTr").dataset.modo) return;  // v36: Mercado laboral e Ingresos y desigualdad son descriptivas
   const DUM = ["Mujer", "Asalariado sin aportes", "Cuenta propia", "Patrón"];
   const names = ["Constante", "Años de educación", "Experiencia", "Experiencia² / 100", "Mujer", "Asalariado sin aportes", "Log de horas", "Cuenta propia", "Patrón"];
   const rows = mz.filter(i => wm === "none" || wsel(i) > 0);
@@ -698,7 +700,9 @@ function mdCalc(Q) {
   $("mdMin").tBodies[0].innerHTML = m ? nk.map((n, i) => `<tr><td>${esc(n)}</td><td>${nf(m.b[i], 3)}${stars(m.p[i])}</td><td>${nf(m.se[i], 3)}</td><td>${DUM.includes(n) ? sg((Math.exp(m.b[i]) - 1) * 100) + "%" : n === "Años de educación" ? sg(m.b[i] * 100) + "% por año" : n === "Log de horas" ? "elasticidad" : ""}</td><td>${m.p[i] < 0.001 ? "<0,001" : nf(m.p[i], 3)}</td></tr>`).join("") : "";
   if ($("mdMinN")) $("mdMinN").textContent = m ? nf(m.n, 0) + " observaciones · R² " + nf(m.r2, 3) + "." : "";
 }
-["mdQ", "mdReg", "mdSexo", "mdEdad", "mdW", "mdPop", "mdSe"].forEach(id => $(id).addEventListener("change", mdRun));
+["mdQ", "mdReg", "mdSexo", "mdEdad", "mdNe", "mdW", "mdPop", "mdSe"].forEach(id => $(id) && $(id).addEventListener("change", mdRun));
+// v36 (Etapa 6): filtro por nivel educativo; «pri» agrupa sin instrucción y primaria
+const NE_GRUPO = v => !v ? null : v === "pri" ? [7, 1, 2] : [+v];
 let mdCur = "ev";
 // Revisión 14 (158): cada vista de microdatos declara el contexto efectivo de su cálculo (universo, unidad, filtros, N original,
 // N filtrado, N efectivo, ponderador, población expandida y exclusiones). La barra de contexto lo muestra tal cual; no cuenta la base.

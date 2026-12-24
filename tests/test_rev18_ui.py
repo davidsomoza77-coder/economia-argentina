@@ -15,12 +15,6 @@ with sync_playwright() as p:
  for k in ['2025T4','2026T1','2026T2']:page.evaluate('(s)=>{window.EPH_Q=window.EPH_Q||{};window.EPH_Q[s.k]=s.base}',{'k':k,'base':json.loads((root/f'microdatos/eph_{k}.json').read_text())})
  def nav(h):page.evaluate('(h)=>location.hash=h',h);page.wait_for_timeout(350)
  def check(c,name):assert c,name;OK.append(name);print('ok',name,flush=True)
- nav('#microdatos');page.locator('#mdSub [data-v=micro]').click();page.locator('#miRun').click();page.wait_for_function('window.APP.microResultado?.n>0');check(page.locator('#miTable tbody tr').count()==5 and page.evaluate('APP.microResultado.n')==15374,'EPH real: MCO con 15374 casos y 5 coeficientes')
- with page.expect_download() as d:page.locator('#miCsv').click()
- check(d.value.suggested_filename=='eph_coeficientes.csv','Exportación CSV EPH')
- page.locator('#miDesde').select_option('2025T4');page.locator('#miMacro').evaluate('(e)=>e.closest("details").open=true');page.locator('#miMacro').select_option('infm');page.locator('#miRun').click();page.wait_for_function('window.APP.microResultado?.n>40000',timeout=90000);check(page.evaluate('APP.microResultado.n')==45169 and page.evaluate('APP.microResultado.coeficientes.every(c=>c.ee===null&&c.p===null)'),'EPH + macro, tres trimestres, inferencia omitida')
- page.screenshot(path='/tmp/rev18-micro.png',full_page=False)
- page.locator('#miMin').fill('90');check(page.locator('#miResults').is_hidden() and page.evaluate('APP.microResultado===null'),'Edición invalida resultados EPH')
  nav('#econometria');page.locator('#ecoMenu').select_option('ts');page.locator('#tsPreset').select_option('pt') if page.locator('#tsPreset option[value=pt]').count() else None
  page.wait_for_timeout(250);check(page.locator('#tsPanel_res').is_visible() and page.locator('#tsPanel_graf').is_hidden(),'Pestaña inicial resultados')
  page.locator('#tsTabBtn_graf').click();check(page.locator('#tsPanel_graf').is_visible(),'Gráficos accesibles por pestaña')

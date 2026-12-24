@@ -31,7 +31,7 @@ window.addEventListener("hashchange", () => { if (!$("asDrawer").hidden && windo
 const VISTAS = [];
 A.registrarVistaGlobal = v => { if(v && typeof v.t === "string" && typeof v.ir === "function" && !VISTAS.some(x=>x.t===v.t)) VISTAS.push(v); };
 for (const [sec, sub] of [["observatorio", "obsSub"], ["finanzas", "finSub"], ["microdatos", "mdSub"]]) {
-  const secN = { observatorio: "Coyuntura", finanzas: "Mercados y finanzas", microdatos: "Microdatos EPH" }[sec];  // v34: el menú ya no tiene una entrada por sección
+  const secN = { observatorio: "Coyuntura", finanzas: "Mercados y finanzas", microdatos: "Empleo e ingresos" }[sec];  // v34: el menú ya no tiene una entrada por sección
   $(sub).querySelectorAll("button[data-v]").forEach(b => VISTAS.push({ t: b.textContent, alias: sec==="finanzas"&&b.dataset.v==="rf"?"lecap letras capitalizables renta fija": "", d: secN, ir: () => { location.hash = "#" + sec; b.click(); } }));
 }
 document.querySelectorAll("#ecoMenu option").forEach(o => VISTAS.push({ t: o.textContent, d: "Econometría", ir: () => { location.hash = "#econometria"; $("ecoMenu").value = o.value; $("ecoMenu").dispatchEvent(new Event("change")); } }));
@@ -95,7 +95,7 @@ document.addEventListener("click", e => { if (!e.target.closest(".gq")) $("gqRes
 /* ---------- Proyectos: espacio de trabajo (UX-47) ---------- */
 function espacio() {
   const L = A.pjTrabajos?A.pjTrabajos():(()=>{try{return JSON.parse(localStorage.getItem("ecoarg.proyectos.v1")||"[]")}catch(e){return []}})();
-  const MOD = { "#observatorio": "Coyuntura", "#finanzas": "Mercados y finanzas", "#econometria": "Econometría", "#microdatos": "Microdatos EPH", "#modelos": "Modelos y simulación", "#empresas": "Empresas" };
+  const MOD = { "#observatorio": "Coyuntura", "#finanzas": "Mercados y finanzas", "#econometria": "Econometría", "#microdatos": "Empleo e ingresos", "#modelos": "Modelos y simulación", "#empresas": "Empresas" };
   $("wsPj").innerHTML = L.length ? L.map((p, i) => `<li><span><b>${esc(p.nombre)}</b> <span class="small mute">${esc(MOD[p.hash] || p.hash || "")} · ${esc(String(p.fecha).slice(0, 16).replace("T", " "))}</span></span><button class="btn alt" data-ws="${i}">Abrir</button></li>`).join("") : '<li class="mute small">Todavía no guardaste análisis.</li>';
   const emp = A.empresasGuardadas ? A.empresasGuardadas() : [];
   $("wsEmp").innerHTML = emp.length ? emp.map(x => `<li><span><b>${esc(x.nombre)}</b> <span class="small mute">${esc(x.meses[0])} a ${esc(x.meses[x.meses.length - 1])}</span></span><button class="btn alt" type="button" data-wsemp="${esc(x.id)}">Abrir presupuesto</button></li>`).join("") : '<li class="mute small">No hay presupuestos guardados.</li>';
@@ -117,7 +117,8 @@ $("ayudaCont").innerHTML = `
 <div class="two">
   <div class="card"><h3>Cómo está organizada</h3>
     <p class="small"><b>Análisis profesional.</b> Coyuntura (panorama, explorador de series y vistas por tema), Mercados y finanzas (precios diarios de renta fija, dólar y calculadoras) y Empresas (presupuesto bajo escenarios).</p>
-    <p class="small"><b>Investigación.</b> Econometría (regresión, pronósticos, dinámica multivariada y evaluación de impacto), Microdatos EPH (empleo, ingresos, pobreza y microsimulación) y Modelos y simulación (simulación de políticas y biblioteca de modelos).</p>
+    <p class="small"><b>Empleo e ingresos.</b> Mercado laboral, transiciones, ingresos, desigualdad y pobreza calculados con la EPH, con el trimestre, la región y el grupo de población editables.</p>
+    <p class="small"><b>Investigación.</b> Análisis (Estimación de modelos con series de tiempo, microdatos de la EPH y aplicaciones empíricas listas para editar; pronósticos y evaluación de impacto) y Simulación (simulación de políticas, transferencias y pobreza, y biblioteca de modelos).</p>
     <p class="small"><b>Espacio de trabajo.</b> Informes, Proyectos y el Asistente económico (botón de la barra superior), disponibles desde cualquier pantalla.</p></div>
   <div class="card"><h3>Cómo leer cada cifra</h3>
     <p class="small">Cada recuadro muestra el dato con su período y su fuente; debajo, una interpretación breve; y la metodología completa queda en «Metodología», que se despliega a pedido.</p>

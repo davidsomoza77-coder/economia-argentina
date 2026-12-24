@@ -39,10 +39,10 @@ const ECO_G = [
   ["Datos propios", ["csv"]],
   ["Versión anterior", ["ts"]]];
 const ECO_D = {
-  mod: "Elegí tus series a la izquierda (de la plataforma, del catálogo ampliado o propias en CSV), con su transformación, y el modelo en el desplegable: regresión (MCO, MCGF, MC2E, ARDL) con rezagos, dummies y constante a elección; integración, cointegración y causalidad; VAR e impulso-respuesta; o pronóstico con backtesting. Cada resultado trae su receta y la estadística descriptiva. Con «Microdatos EPH», modelos de corte transversal con los datos individuales de la encuesta. En «Aplicaciones empíricas» están las especificaciones conocidas de la literatura, listas para abrir y modificar.",
+  mod: "Regresiones, series de tiempo y microdatos. Elegí tus series a la izquierda (de la plataforma, del catálogo ampliado o propias en CSV), con su transformación, y el modelo en el desplegable: regresión (MCO, MCGF, MC2E, ARDL) con rezagos, dummies y constante a elección; integración, cointegración y causalidad; VAR e impulso-respuesta; o pronóstico con backtesting. Cada resultado trae su receta y la estadística descriptiva. Con «Microdatos EPH», modelos de corte transversal con los datos individuales de la encuesta. En «Aplicaciones empíricas» están las especificaciones conocidas de la literatura y las estimaciones armadas con la EPH, listas para abrir y modificar.",
   fc: "Proyecta una serie con un modelo autorregresivo simple y muestra el rango probable de valores (intervalos de 80% y 95%). Es la forma más rápida de ver hacia dónde va una variable si sigue su propia dinámica.",
   ari: "Pronósticos estadísticos más completos (ARIMA y SARIMA, con estacionalidad), comparados contra un pronóstico ingenuo y contra el REM. Los modelos publicados se recalculan en cada actualización; con Python en tu computadora podés estimar cualquier serie.",
-  ts: "Versión anterior de la regresión, mientras sus funciones pasan al constructor de modelos. Regresión entre series mensuales con rezagos, por ejemplo cuánto del aumento del dólar pasa a la inflación y en cuántos meses. Muestra los coeficientes, su precisión y si los residuos cumplen los supuestos.",
+  ts: "Versión anterior de la regresión, mientras sus funciones pasan a Estimación de modelos. Regresión entre series mensuales con rezagos, por ejemplo cuánto del aumento del dólar pasa a la inflación y en cuántos meses. Muestra los coeficientes, su precisión y si los residuos cumplen los supuestos.",
   var: "Analiza la dinámica conjunta de varias series: cómo responde cada una a lo largo del tiempo cuando otra recibe un shock (funciones de impulso-respuesta con identificación de Cholesky).",
   coi: "Un solo flujo para dos a cuatro series: orden de integración de cada una (ADF y KPSS), si comparten una tendencia de largo plazo (Engle y Granger, y Johansen), si una ayuda a anticipar a otra (causalidad de Granger y Toda y Yamamoto) y, si corresponde, el modelo de corrección de error (VECM). Incluye el caso guía de inflación y emisión.",
   now: "Estima la inflación o la actividad del período en curso con datos que ya se conocen y compara el error con el que tuvo el REM.",
@@ -67,11 +67,14 @@ ecoSel(($("ecoSub").querySelector('[aria-pressed="true"]') || ecoBtn("ts")).data
 
 /* ---------- 3. microdatos: una línea por vista ---------- */
 const MD_D = {
-  ev: "Cómo cambiaron empleo, desocupación, informalidad e ingresos entre 2016 y 2026, trimestre a trimestre.",
+  ev: "Cómo cambiaron empleo, desocupación, informalidad e ingresos entre 2016 y 2026, trimestre a trimestre. Las tasas se pueden cortar por sexo, edad y nivel educativo.",
+  lab: "Actividad, empleo, desocupación e informalidad de un trimestre, para la población que elijas, con el detalle por sexo, edad, nivel educativo y región.",
+  ing: "Ingreso de la ocupación principal de un trimestre: mediana, brecha entre asalariados formales e informales, participación de cada decil, curva de Lorenz y coeficiente de Gini.",
   tr: "Todos los indicadores de un trimestre elegido, por región, sexo, edad y nivel educativo.",
   pob: "Pobreza e indigencia por ingresos, con canastas y simulaciones de cambios en los ingresos.",
   ml: "Cómo se reparte la población entre ocupados, desocupados e inactivos y qué la explica.",
   trn: "Movimientos entre empleo, desempleo e inactividad de las mismas personas de un trimestre al siguiente.",
+  msim: "Cuánto cambiarían la pobreza y la indigencia con una transferencia a los hogares, y cuánto costaría.",
   dur: "Cuánto tiempo tardan los desocupados en conseguir empleo.",
   dec: "Descompone brechas salariales (por ejemplo entre varones y mujeres) en la parte que explican las características y la que no.",
   hk: "Corrige el sesgo de estimar salarios solo con quienes trabajan (Heckman) y trata datos censurados (Tobit)."
