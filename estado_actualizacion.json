@@ -1,22 +1,22 @@
 {
  "tipo": "estado_integral",
  "artefacto": {
-  "paquete_id": "798495ccedc062716466",
-  "sha256_manifiesto": "ad71101eaa53013dda3bd7c405a69a407e94b30274c2d7f272f32df7371475c6"
+  "paquete_id": "24059a1954182637c84e",
+  "sha256_manifiesto": "96b7cdf865deaf9fb2db7c172fb7de243eb1c5b9a06879e1323004a6bb5463f7"
  },
  "verificacion_posterior": "sin divergencias",
- "inicio_utc": "2026-12-24T22:04:43",
+ "inicio_utc": "2026-12-24T22:22:01",
  "release": "20261224T214538",
  "componentes": {
   "datos": {
    "codigo": 0,
-   "estado": "éxito",
+   "estado": "no corresponde a esta corrida",
    "causa": null
   },
   "mercado": {
-   "codigo": 0,
-   "estado": "no corresponde a esta corrida",
-   "causa": null
+   "codigo": 1,
+   "estado": "degradado",
+   "causa": "futuros: se conserva el último válido (respuesta 403; último válido 2026-12-23); spot: se conserva el último válido (sin futuros nuevos no se actualiza el spot de referencia; último válido 2026-12-23)"
   },
   "arima": {
    "codigo": 0,
@@ -39,6 +39,6 @@
    "causa": null
   }
  },
- "codigo": 0,
- "estado": "éxito"
+ "codigo": 1,
+ "estado": "degradado"
 }
