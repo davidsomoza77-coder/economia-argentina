@@ -2,7 +2,7 @@
 - Datos (Explorador de series) › Explorador de series: Buscar cualquier serie por nombre, fuente o sinónimo, combinar hasta 8, cambiar su frecuencia o descontar la inflación, y descargarlas.
 - Mercados (Dólar, bonos y acciones) › Mercados y finanzas: Dólar en vivo e histórico, renta fija en pesos y en dólares, acciones, dólar futuro y expectativas, con calculadoras. Vistas: Dólar hoy, Monitor, Renta fija, Acciones, Dólar futuro y expectativas, Estrategias y calculadoras.
 - Análisis (Econometría y microdatos EPH) › Econometría: Métodos agrupados por objetivo. Vistas: Construir un modelo, Pronósticos, Evaluación de impacto, Microdatos y panel, Diseño y aprendizaje, Datos propios, Versión anterior.
-- Análisis (Econometría y microdatos EPH) › Microdatos EPH: Encuesta Permanente de Hogares por fenómeno. Vistas: Mercado laboral, Ingresos y desigualdad, Pobreza, Dinámica laboral, Investigación microeconométrica, Microsimulación.
+- Análisis (Econometría y microdatos EPH) › Microdatos EPH: Encuesta Permanente de Hogares por fenómeno. Vistas: Mercado laboral, Ingresos, Pobreza, Modelos propios.
 - Simulación (Políticas y modelos económicos) › Modelos y simulación: Simulación de políticas y biblioteca de modelos. Vistas: Simulación de políticas, Mercados y organización industrial, Macro de economía cerrada, Macro de economía abierta, Comercio internacional, Crecimiento, Finanzas públicas, Finanzas teóricas.
 - Empresas (Presupuesto y escenarios) › Empresas: Presupuesto mensual bajo escenarios, en 5 pasos. Vistas: Presupuesto, Validación, Exposición, Escenarios, Resultados.
 - Mis trabajos (Informes y proyectos) › Informes: Informe de coyuntura e informes personalizados.
