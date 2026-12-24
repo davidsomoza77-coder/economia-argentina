@@ -1,0 +1,14 @@
+{
+ "serie": "super_prov_entre_rios",
+ "fuente": "indec",
+ "id": "serie_supermercados.xlsx#Cuadro 6.#73#entre rios",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/serie_supermercados.xlsx",
+ "consulta": "2026-12-24T06:05:15",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 2123,
+ "bytes": 4051,
+ "sha256": "5af48a750c84713254a21b9625b6aae8fbc5f255a5adb66101706a7d2cd9ff10",
+ "archivo": "20261224T060515_indec_serie_supermercados.xlsx#Cuadro 6.#73#entre rios_p0.json"
+}

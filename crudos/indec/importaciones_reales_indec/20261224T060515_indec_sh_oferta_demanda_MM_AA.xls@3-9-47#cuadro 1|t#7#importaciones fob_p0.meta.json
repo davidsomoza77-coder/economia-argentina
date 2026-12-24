@@ -1,0 +1,14 @@
+{
+ "serie": "importaciones_reales_indec",
+ "fuente": "indec",
+ "id": "sh_oferta_demanda_MM_AA.xls@3-9-47#cuadro 1|t#7#importaciones fob",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/sh_oferta_demanda_12_26.xls",
+ "consulta": "2026-12-24T06:05:15",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 1925,
+ "bytes": 3432,
+ "sha256": "a38ac2b4415ccc24f51cd87d132ce11b0ba44ac9cbc507d47b48847602cb64e1",
+ "archivo": "20261224T060515_indec_sh_oferta_demanda_MM_AA.xls@3-9-47#cuadro 1|t#7#importaciones fob_p0.json"
+}

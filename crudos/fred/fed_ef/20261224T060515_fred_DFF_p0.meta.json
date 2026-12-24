@@ -1,0 +1,14 @@
+{
+ "serie": "fed_ef",
+ "fuente": "fred",
+ "id": "DFF",
+ "url": "https://api.stlouisfed.org/fred/series/observations?series_id=DFF&api_key=***&file_type=json&observation_start=2016-01-01",
+ "consulta": "2026-12-24T06:05:15",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 240,
+ "bytes": 381124,
+ "sha256": "6829728c2c31ce52e7319f58cdfa063f47b7067dc00b854962e65939fb6eeb63",
+ "archivo": "20261224T060515_fred_DFF_p0.json"
+}

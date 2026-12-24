@@ -1,0 +1,14 @@
+{
+ "serie": "asal_cba",
+ "fuente": "trabajo",
+ "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.2#6#cordoba",
+ "url": "https://www.argentina.gob.ar/sites/default/files/trabajoregistrado_2609_estadisticas.xlsx",
+ "consulta": "2026-12-24T06:05:15",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 233,
+ "bytes": 5575,
+ "sha256": "ed6464b14c38647262caf5c985bc285c8bb1bcbbd3cbd095eecfbf4cd08a44b6",
+ "archivo": "20261224T060515_trabajo_trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.2#6#cordoba_p0.json"
+}

@@ -1,0 +1,14 @@
+{
+ "serie": "super_prov_la_pampa",
+ "fuente": "indec",
+ "id": "serie_supermercados.xlsx#Cuadro 6.#97#la pampa",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/serie_supermercados.xlsx",
+ "consulta": "2026-12-24T06:05:15",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 2123,
+ "bytes": 4009,
+ "sha256": "9dba73df70d2910f5be1fc0400b114ea7bfb763b4533ded3626aa0bc0d9ad3b6",
+ "archivo": "20261224T060515_indec_serie_supermercados.xlsx#Cuadro 6.#97#la pampa_p0.json"
+}
