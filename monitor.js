@@ -63,7 +63,7 @@ function dolar() {
     const d = dato(k); if (!d) return "";
     const h = C && C.dolar && C.dolar.casas && C.dolar.casas[k], vd = varDia(h), br = k === "mayorista" ? null : E.brechaComparable(d, may);
     const sub = (vd != null ? "Frente a la rueda anterior: " + sg(vd, 1) + "%. " : "") + (br != null ? "Brecha con el mayorista: " + sg(br, 1) + "%" : k === "mayorista" ? "Comunicación A 3500 del BCRA" : "");
-    return tarjeta(n, "$" + nf(d.venta, 0), sub, { arr: h ? h.v.slice(-60) : [], pie: pieDe(V.origen === "vivo" ? "En vivo" : "Vigente", d.fecha ? fdt(d.fecha) : "último dato", "diaria · " + (k === "mayorista" ? "BCRA" : "DolarApi") + "; historia de ArgentinaDatos") });
+    return tarjeta(n, "$" + nf(d.venta, 0), sub, { arr: h ? h.v.slice(-60) : [], pie: pieDe(V.origen === "vivo" ? "En vivo" : "Publicado", d.fecha ? fdt(d.fecha) : "último dato", "diaria · " + (k === "mayorista" ? "BCRA" : "DolarApi") + "; historia de ArgentinaDatos") });
   }).join("");
 }
 function acciones() {
@@ -71,7 +71,7 @@ function acciones() {
   const fila = s => IB && (IB.filas || []).find(f => f.simbolo === s && isFinite(f.cierre));
   const mm = fila("MMSCI"), gg = fila("GMSCI"), hist = s => IB && IB.hist && IB.hist[s];
   const ccl = C && C.dolar && C.dolar.casas && C.dolar.casas.contadoconliqui, cclEn = f => { if (!ccl) return null; for (let i = ccl.d.length - 1; i >= 0; i--) if (diaA(ccl.d[i]) <= f) return ccl.v[i]; return null; };
-  const pieI = IB ? pieDe("Vigente", fdt(IB.rueda), "diaria · BYMA (datos públicos de open.bymadata.com.ar); la plataforma guarda el cierre de cada rueda desde diciembre de 2026") : "";
+  const pieI = IB ? pieDe("Publicado", fdt(IB.rueda), "diaria · BYMA (datos públicos de open.bymadata.com.ar); la plataforma guarda el cierre de cada rueda desde diciembre de 2026") : "";
   if (mm) {
     out.push(tarjeta("MSCI MERVAL, cierre del " + fdt(IB.rueda), nf(mm.cierre, 0), (mm.variacion != null ? sg(mm.variacion, 1) + "% en la rueda. " : "") + "Acciones líderes de BYMA, en pesos", { arr: (hist("MMSCI") || {}).v, pie: pieI }));
     const h = hist("MMSCI"), usd = h ? h.d.map((f, j) => { const c = cclEn(f); return c ? h.v[j] / c : null; }) : [], c0 = cclEn(IB.rueda);
@@ -81,7 +81,7 @@ function acciones() {
   if (gg) out.push(tarjeta("MSCI BYMA Argentina General, " + fdt(IB.rueda), nf(gg.cierre, 0), (gg.variacion != null ? sg(gg.variacion, 1) + "% en la rueda. " : "") + "Índice amplio de las acciones de BYMA, en pesos", { arr: (hist("GMSCI") || {}).v, pie: pieI }));
   const P = (M.acciones && M.acciones.filas) || [];
   if (P.length) { const sub = P.filter(r => r[2] > 0).length, baj = P.filter(r => r[2] < 0).length;
-    out.push(tarjeta("Acciones del panel líder que subieron, " + fdt(M.acciones.rueda), sub + " de " + P.length, baj + " bajaron. Variación del día en pesos", { arr: [], pie: pieDe("Vigente", fdt(M.acciones.rueda), "diaria · data912 (cierre de BYMA)") })); }
+    out.push(tarjeta("Acciones del panel líder que subieron, " + fdt(M.acciones.rueda), sub + " de " + P.length, baj + " bajaron. Variación del día en pesos", { arr: [], pie: pieDe("Publicado", fdt(M.acciones.rueda), "diaria · data912 (cierre de BYMA)") })); }
   $("moAcc").innerHTML = out.join("");
   // ranking del día
   const orden = (L, i) => L.slice().filter(r => r[i] != null).sort((a, b) => b[i] - a[i]);
@@ -105,7 +105,7 @@ function bonos() {
   const hProm = pref => { if (!C || !C.soberanos) return []; const ks = Object.keys(C.soberanos).filter(k => k.startsWith(pref)), m = new Map();
     ks.forEach(k => { const h = C.soberanos[k]; h.d.forEach((d, j) => { const z = m.get(d) || [0, 0]; z[0] += h.v[j]; z[1]++; m.set(d, z); }); });
     return [...m].sort((a, b) => a[0] - b[0]).slice(-60).map(([, z]) => z[0] / z[1]); };
-  const pieB = pieDe("Vigente", fdt(M.soberanos && M.soberanos.rueda), "diaria · data912 (cierre de BYMA); TIR calculada por la plataforma con los flujos de cada bono");
+  const pieB = pieDe("Publicado", fdt(M.soberanos && M.soberanos.rueda), "diaria · data912 (cierre de BYMA); TIR calculada por la plataforma con los flujos de cada bono");
   const g = prom("Nueva York"), b = prom("Argentina");
   if (g != null) out.push(tarjeta("TIR promedio de los Globales, rueda del " + fdt(M.soberanos.rueda), nf(g, 1) + "%", "Bonos en dólares, ley Nueva York. TIR efectiva anual", { arr: hProm("GD"), pie: pieB }));
   if (b != null) out.push(tarjeta("TIR promedio de los Bonares, rueda del " + fdt(M.soberanos.rueda), nf(b, 1) + "%", "Bonos en dólares, ley argentina. TIR efectiva anual", { arr: hProm("A"), pie: pieB }));
@@ -125,7 +125,7 @@ function tasasPesos() {
     $("moTas").querySelectorAll("[data-mo=badlar]").forEach(x => x.remove());
     $("moTas").insertAdjacentHTML("beforeend", '<div data-mo="badlar" style="display:contents">' + tarjeta("Tasa BADLAR de bancos privados (TNA), " + fdt(u[0]), nf(u[1], 2) + "%", (p ? sg(u[1] - p[1], 2) + " pp frente al día anterior. " : "") + "Plazos fijos de más de $1.000 millones", { arr: L.map(r => r[1]), pie: pieDe("Publicado", fdt(u[0]), "diaria · BCRA") }) + "</div>"); enlazar($("moTas")); });
   const R = A.FUT_ROWS || [], lejos = R.filter(r => r.tea != null).pop();
-  if (lejos) out.push(tarjeta("Dólar futuro " + lejos.c.replace("DLR/", "") + ", rueda del " + fdt(M.fechaFut), "$" + nf(lejos.p, 0), "Depreciación implícita al vencimiento: " + sg(lejos.dev, 1) + "% en " + lejos.n + " días (" + nf(lejos.tea, 1) + "% anual)", { arr: R.map(r => r.p), pie: pieDe("Vigente", fdt(M.fechaFut), "diaria · A3 Mercados, precios de ajuste") }));
+  if (lejos) out.push(tarjeta("Dólar futuro " + lejos.c.replace("DLR/", "") + ", rueda del " + fdt(M.fechaFut), "$" + nf(lejos.p, 0), "Depreciación implícita al vencimiento: " + sg(lejos.dev, 1) + "% en " + lejos.n + " días (" + nf(lejos.tea, 1) + "% anual)", { arr: R.map(r => r.p), pie: pieDe("Publicado", fdt(M.fechaFut), "diaria · A3 Mercados, precios de ajuste") }));
   $("moTas").innerHTML = out.join("");
 }
 function eeuu() {
@@ -175,7 +175,7 @@ function decorarCurva() {
     const l = (t.querySelector(".l") || {}).textContent || "", v = t.querySelector(".v"), k = Object.keys(spk).find(x => l.startsWith(x));
     if (v && k && !t.querySelector(".spark")) { const sp = sparkArr(spk[k]); if (sp) { const f = document.createElement("div"); f.className = "vfila"; v.before(f); f.append(v); f.insertAdjacentHTML("beforeend", sp); } }
     const fut = /^Dólar futuro/.test(l), glob = /Globales/.test(l);
-    t.insertAdjacentHTML("beforeend", pieTxt(fut || glob ? "Vigente" : "Calculado", fut ? fdt(M.fechaFut) : glob ? fdt(M.soberanos && M.soberanos.rueda) : fdt(h.fecha),
+    t.insertAdjacentHTML("beforeend", pieTxt(fut || glob ? "Publicado" : "Calculado", fut ? fdt(M.fechaFut) : glob ? fdt(M.soberanos && M.soberanos.rueda) : fdt(h.fecha),
       fut ? "diaria · A3 Mercados, precios de ajuste" : glob ? "diaria · data912 (cierre de BYMA); TIR calculada por la plataforma" : "diaria · calculado por la plataforma con los precios de LECAP, BONCAP y BONCER (data912)"));
   });
 }

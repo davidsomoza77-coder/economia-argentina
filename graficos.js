@@ -89,11 +89,15 @@
     afterInit(ch) {
       const cv = ch.canvas, cont = cv && cv.parentElement;
       if (!cont || cv.dataset.sinAcciones || cont.querySelector(":scope > .gacc")) return;
-      if (getComputedStyle(cont).position === "static") cont.style.position = "relative";
+      // en una tarjeta con título y un solo gráfico, los botones van en la esquina de la tarjeta, al lado del título, para no tapar la leyenda
+      const card = cont.closest(".card"), enCard = card && card.firstElementChild && card.firstElementChild.tagName === "H3" && card.querySelectorAll("canvas").length === 1;
+      const sede = enCard ? card : cont;
+      if (sede.querySelector(":scope > .gacc")) return;
+      if (getComputedStyle(sede).position === "static") sede.style.position = "relative";
       const b = document.createElement("div"); b.className = "gacc";
       b.innerHTML = `<button type="button" data-g="ampliar" title="Ampliar gráfico" aria-label="Ampliar gráfico">${ICONO_AMPLIAR}</button><button type="button" data-g="bajar" title="Descargar imagen (PNG)" aria-label="Descargar imagen del gráfico">${ICONO_BAJAR}</button>`;
       b.addEventListener("click", e => { const x = e.target.closest("button[data-g]"); if (!x) return; const c = Chart.getChart(cv); if (!c) return; x.dataset.g === "ampliar" ? abrir(c) : descargar(c); });
-      cont.append(b);
+      sede.append(b);
     }
   });
 })();
