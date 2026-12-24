@@ -1,0 +1,14 @@
+{
+ "serie": "saldo_comercial",
+ "fuente": "indec",
+ "id": "ica_cuadros_DD_MM_AA.xls@3-2-40#c1#6#millones de usd",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/ica_cuadros_18_12_26.xls",
+ "consulta": "2026-12-24T07:32:53",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 1493,
+ "bytes": 891,
+ "sha256": "5d95e8deeb750707c152fa50db2f99bfa60e16491830242ece9fb3c05a478ffe",
+ "archivo": "20261224T073253_indec_ica_cuadros_DD_MM_AA.xls@3-2-40#c1#6#millones de usd_p0.json"
+}

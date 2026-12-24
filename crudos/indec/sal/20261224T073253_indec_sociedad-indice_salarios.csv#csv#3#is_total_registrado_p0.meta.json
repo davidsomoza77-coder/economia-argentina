@@ -1,0 +1,14 @@
+{
+ "serie": "sal",
+ "fuente": "indec",
+ "id": "sociedad/indice_salarios.csv#csv#3#is_total_registrado",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/sociedad/indice_salarios.csv",
+ "consulta": "2026-12-24T07:32:53",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 601,
+ "bytes": 3398,
+ "sha256": "c2b9e00168a8dcb420f8a0bf65e8fe09516b405b22a693908c2eb16b2b7cae81",
+ "archivo": "20261224T073253_indec_sociedad-indice_salarios.csv#csv#3#is_total_registrado_p0.json"
+}

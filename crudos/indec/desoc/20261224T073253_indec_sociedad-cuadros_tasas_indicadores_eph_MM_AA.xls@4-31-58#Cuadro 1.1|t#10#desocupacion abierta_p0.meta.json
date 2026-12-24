@@ -1,0 +1,14 @@
+{
+ "serie": "desoc",
+ "fuente": "indec",
+ "id": "sociedad/cuadros_tasas_indicadores_eph_MM_AA.xls@4-31-58#Cuadro 1.1|t#10#desocupacion abierta",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/sociedad/cuadros_tasas_indicadores_eph_12_26.xls",
+ "consulta": "2026-12-24T07:32:53",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 1247,
+ "bytes": 1055,
+ "sha256": "6dd646b14ef8941362077c24058f5fb420711032988b9434a55aaab946444568",
+ "archivo": "20261224T073253_indec_sociedad-cuadros_tasas_indicadores_eph_MM_AA.xls@4-31-58#Cuadro 1.1|t#10#desocupacion abierta_p0.json"
+}

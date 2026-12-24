@@ -1,0 +1,14 @@
+{
+ "serie": "asal_sf",
+ "fuente": "trabajo",
+ "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.2#21#santa fe",
+ "url": "https://www.argentina.gob.ar/sites/default/files/trabajoregistrado_2609_estadisticas.xlsx",
+ "consulta": "2026-12-24T07:32:53",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 107,
+ "bytes": 5572,
+ "sha256": "f4e84b1ddd7513ff9e6cf1528ee4564610fb2b550a8d2258cf780b288cda0c2f",
+ "archivo": "20261224T073253_trabajo_trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.2#21#santa fe_p0.json"
+}

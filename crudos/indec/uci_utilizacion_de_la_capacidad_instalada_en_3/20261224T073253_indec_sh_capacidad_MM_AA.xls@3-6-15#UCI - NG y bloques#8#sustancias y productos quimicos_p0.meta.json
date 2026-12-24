@@ -1,0 +1,14 @@
+{
+ "serie": "uci_utilizacion_de_la_capacidad_instalada_en_3",
+ "fuente": "indec",
+ "id": "sh_capacidad_MM_AA.xls@3-6-15#UCI - NG y bloques#8#sustancias y productos quimicos",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/sh_capacidad_12_26.xls",
+ "consulta": "2026-12-24T07:32:53",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 898,
+ "bytes": 3046,
+ "sha256": "d2d63a0fdcae7243873612e0e401691921358e3b7ee124e748a95265c6bed45a",
+ "archivo": "20261224T073253_indec_sh_capacidad_MM_AA.xls@3-6-15#UCI - NG y bloques#8#sustancias y productos quimicos_p0.json"
+}
