@@ -3,12 +3,12 @@
  "release": "20261224T023951",
  "corrida": {
   "tipo": "corrida",
-  "corrida": "20261224T023951",
-  "inicio_utc": "2026-12-24T02:51:27",
-  "duracion_s": 696.1,
-  "codigo_salida": 0,
+  "corrida": "20261224T064627",
+  "inicio_utc": "2026-12-24T06:59:24",
+  "duracion_s": 776.5,
+  "codigo_salida": 2,
   "release_vigente": "20261224T023951",
-  "release_publicado": true,
+  "release_publicado": false,
   "series": 554,
   "resultados": {
    "sin cambios": [
@@ -52,7 +52,6 @@
     "autoserv_corr",
     "autoserv_desest",
     "badlar",
-    "base",
     "bcra_adelantos_en_cuenta_corriente",
     "bcra_adelantos_transitorios_del_bcra_al_gobie",
     "bcra_base_monetaria",
@@ -104,7 +103,6 @@
     "bcra_efecto_monetario_del_resto_de",
     "bcra_financiaciones_mediante_tarjet",
     "bcra_financiaciones_mediante_tarjet_usd",
-    "bcra_indice_para_contratos_de_locacion_base_3",
     "bcra_lebac_nobac_y_otras_letras_emitidas_por_",
     "bcra_lebac_nobac_y_otras_letras_emitidas_por__2",
     "bcra_leliq_y_notaliq",
@@ -144,12 +142,9 @@
     "bcra_prestamos_prendarios_para_comp",
     "bcra_prestamos_prendarios_para_comp_2",
     "bcra_redescuentos_y_adelantos_por_iliquidez_o",
-    "bcra_regimen_de_bandas_cambiarias_limite_infe",
-    "bcra_regimen_de_bandas_cambiarias_limite_supe",
     "bcra_reservas_internacionales_expresadas_en_p",
     "bcra_tasa_de_interes_badlar_de_banc",
     "bcra_tasa_de_interes_badlar_de_bancos_privado",
-    "bcra_tasa_de_interes_comunicado_p_14_290_uso_",
     "bcra_tasa_de_interes_de_adelantos_en_cuenta_c_2",
     "bcra_tasa_de_interes_de_depositos_a_3",
     "bcra_tasa_de_interes_de_depositos_a_plazo_fij_14",
@@ -175,8 +170,6 @@
     "bcra_tasa_de_interes_tamar_de_bancos_privados",
     "bcra_tasa_de_interes_tm20_de_bancos",
     "bcra_tasa_de_interes_tm20_de_bancos_privados",
-    "bcra_tasa_de_intereses_moratorios_tim_ccc_art",
-    "bcra_tasa_pasiva_ley_27_802_art_55_a",
     "bcra_tasas_de_interes_de_depositos_en_cajas_d",
     "bcra_total_de_factores_de_explicaci",
     "bcra_total_de_prestamos_a_personas_me",
@@ -191,7 +184,6 @@
     "bcra_variacion_de_reservas_internac_usd_4",
     "bcra_variacion_de_reservas_internac_usd_5",
     "bcra_variacion_interanual_del_promedio_movil_",
-    "blue",
     "bp_bienes",
     "bp_cartera",
     "bp_cuenta_corriente",
@@ -206,8 +198,6 @@
     "cba_indice_de_coeficiente_de_engel_desde_201",
     "cba_linea_de_indigencia_desde_2016_pesos_cor",
     "cba_linea_de_pobreza_desde_2016_pesos_corrie",
-    "ccl",
-    "cer",
     "circ",
     "consumo_privado_real_indec",
     "consumo_publico_real_indec",
@@ -249,7 +239,6 @@
     "emae_servicios_sociales_salud",
     "emae_subsidios_netos",
     "emae_transporte_almacenamiento_y_comunicacion",
-    "embi",
     "empleo_priv_agro",
     "empleo_priv_comercio",
     "empleo_priv_construccion",
@@ -423,7 +412,6 @@
     "iva",
     "m2",
     "m2p",
-    "mep",
     "mlc_bienes",
     "mlc_fae",
     "mlc_ied",
@@ -563,9 +551,25 @@
     "ust3m",
     "ust5",
     "utdt",
-    "uva",
-    "uvi",
     "vix"
+   ],
+   "release bloqueado por la auditoría histórica": [
+    "base"
+   ],
+   "publicada": [
+    "bcra_indice_para_contratos_de_locacion_base_3",
+    "bcra_regimen_de_bandas_cambiarias_limite_infe",
+    "bcra_regimen_de_bandas_cambiarias_limite_supe",
+    "bcra_tasa_de_interes_comunicado_p_14_290_uso_",
+    "bcra_tasa_de_intereses_moratorios_tim_ccc_art",
+    "bcra_tasa_pasiva_ley_27_802_art_55_a",
+    "blue",
+    "ccl",
+    "cer",
+    "embi",
+    "mep",
+    "uva",
+    "uvi"
    ]
   },
   "consultas": 798,
@@ -573,30 +577,33 @@
    "200": 798
   },
   "reintentos": 0,
-  "bytes": 32289536,
+  "bytes": 32290324,
   "latencia_ms": {
-   "mediana": 316.0,
-   "p95": 3954,
-   "max": 4279
+   "mediana": 326.5,
+   "p95": 2337,
+   "max": 3800
   },
-  "alertas": 1,
-  "revisiones": 1,
-  "auditoria_historica": {
-   "periodos_coinciden": 64936,
-   "bloqueantes": []
-  },
+  "alertas": 2,
+  "revisiones": 0,
+  "auditoria_historica": null,
   "verificacion": "release 20261224T023951 · archivos distintos: ninguno",
   "fuentes_fallidas": [],
   "estado_por_fuente": {
-   "fred": {
-    "consultas": 11,
-    "ok": 11,
-    "fallas": 0,
-    "series_fallidas": []
-   },
    "bcraplanilla": {
     "consultas": 3,
     "ok": 3,
+    "fallas": 0,
+    "series_fallidas": []
+   },
+   "indec": {
+    "consultas": 187,
+    "ok": 187,
+    "fallas": 0,
+    "series_fallidas": []
+   },
+   "fred": {
+    "consultas": 11,
+    "ok": 11,
     "fallas": 0,
     "series_fallidas": []
    },
@@ -606,27 +613,9 @@
     "fallas": 0,
     "series_fallidas": []
    },
-   "trabajo": {
-    "consultas": 33,
-    "ok": 33,
-    "fallas": 0,
-    "series_fallidas": []
-   },
    "argdatos": {
     "consultas": 4,
     "ok": 4,
-    "fallas": 0,
-    "series_fallidas": []
-   },
-   "bcra": {
-    "consultas": 160,
-    "ok": 160,
-    "fallas": 0,
-    "series_fallidas": []
-   },
-   "indec": {
-    "consultas": 187,
-    "ok": 187,
     "fallas": 0,
     "series_fallidas": []
    },
@@ -641,44 +630,31 @@
     "ok": 339,
     "fallas": 0,
     "series_fallidas": []
+   },
+   "bcra": {
+    "consultas": 160,
+    "ok": 160,
+    "fallas": 0,
+    "series_fallidas": []
+   },
+   "trabajo": {
+    "consultas": 33,
+    "ok": 33,
+    "fallas": 0,
+    "series_fallidas": []
    }
   },
-  "degradadas": [],
-  "certificadas": 554,
-  "denominadores": {
-   "esperados": 66343,
-   "comparados": 64936,
-   "omitidos": 0,
-   "retenidos": 1,
-   "excluidos": 7521,
-   "sin_explicar": 0
-  },
-  "universo": {
-   "esperadas": 554,
-   "certificadas": 554,
-   "degradadas": 0,
-   "rechazadas": 0,
-   "ausentes": 0,
-   "fuera_del_catalogo": 0,
-   "bloqueadas": 0,
-   "retiradas": [],
-   "reconcilia": true,
-   "listas": {
-    "degradadas": [],
-    "rechazadas": [],
-    "ausentes": [],
-    "fuera_del_catalogo": [],
-    "bloqueadas": []
-   },
-   "origen": "plan de la corrida"
-  },
+  "degradadas": null,
+  "certificadas": 0,
+  "denominadores": null,
+  "universo": null,
   "huellas": {
-   "codigo": "2d1c45ce0bd52723",
-   "configuracion": "925fa30d5b991c7d",
+   "codigo": "a6ad99846a974a56",
+   "configuracion": "6917f58ececabc5f",
    "catalogo": "393595ce8e7bbe8d"
   },
   "verificacion_ok": true,
-  "clasificacion": "exitosa",
+  "clasificacion": "degradada",
   "evaluacion": null
  }
 }
