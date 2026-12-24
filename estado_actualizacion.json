@@ -1,17 +1,17 @@
 {
  "tipo": "estado_integral",
  "artefacto": {
-  "paquete_id": "b1f506c23d33f85fa9cb",
-  "sha256_manifiesto": "6dbcf0de19619c60035f07273a4c09c0e49e58fd87f647f3e7cbc31d9b7e9a6c"
+  "paquete_id": "7094352063385e03da5b",
+  "sha256_manifiesto": "9064b070022d3020609c54de85e4c9e577addcbec6638371b1c1df6f602ae5c7"
  },
  "verificacion_posterior": "sin divergencias",
- "inicio_utc": "2026-12-24T06:42:52",
+ "inicio_utc": "2026-12-24T07:01:14",
  "release": "20261224T023951",
  "componentes": {
   "datos": {
-   "codigo": 0,
-   "estado": "no corresponde a esta corrida",
-   "causa": null
+   "codigo": 1,
+   "estado": "degradado",
+   "causa": "ver la bitácora"
   },
   "mercado": {
    "codigo": 0,
@@ -19,26 +19,26 @@
    "causa": null
   },
   "arima": {
-   "codigo": 2,
-   "estado": "fallo",
-   "causa": "no se registró el resultado del componente"
+   "codigo": 0,
+   "estado": "éxito",
+   "causa": null
   },
   "vecm": {
-   "codigo": 2,
-   "estado": "fallo",
-   "causa": "no se registró el resultado del componente"
+   "codigo": 0,
+   "estado": "éxito",
+   "causa": null
   },
   "paquete": {
-   "codigo": 2,
-   "estado": "fallo",
-   "causa": "no se registró el resultado del componente"
+   "codigo": 0,
+   "estado": "éxito",
+   "causa": null
   },
   "despliegue": {
-   "codigo": 2,
-   "estado": "fallo",
-   "causa": "la carpeta pública no coincide con el release o no se pudo guardar"
+   "codigo": 0,
+   "estado": "éxito",
+   "causa": null
   }
  },
- "codigo": 2,
- "estado": "fallo"
+ "codigo": 1,
+ "estado": "degradado"
 }
