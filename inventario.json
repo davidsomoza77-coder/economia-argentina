@@ -1,23 +1,13 @@
 {
- "generado": "2026-12-23T20:26:25",
- "release_datos": "20261223T195606",
- "id_datos": "764460f5727626c78d41",
- "corrida_evidencia": "20261223T195606",
+ "generado": "2026-12-23T23:53:14",
+ "release_datos": "20261223T233628",
+ "id_datos": "2c8b00d4049bdc53b93e",
+ "corrida_evidencia": "20261223T233628",
  "series": {
   "actualizador": 554,
-  "certificadas_ultimo_release": 545,
+  "certificadas_ultimo_release": 554,
   "degradadas_ultimo_release": 0,
-  "pendientes_primera_corrida": [
-   "fed_ef",
-   "fed_inf",
-   "fed_sup",
-   "ust10",
-   "ust2",
-   "ust30",
-   "ust3m",
-   "ust5",
-   "vix"
-  ],
+  "pendientes_primera_corrida": [],
   "universo_reconcilia": true,
   "por_fuente": {
    "indec": 207,
@@ -33,17 +23,17 @@
    "vigente": 553,
    "indicador discontinuado": 1
   },
-  "data_js": 547,
-  "data_js_con_datos": 547,
-  "plataforma_con_datos": 1262,
-  "derivadas_con_datos": 722,
+  "data_js": 556,
+  "data_js_con_datos": 556,
+  "plataforma_con_datos": 1272,
+  "derivadas_con_datos": 723,
   "nota": "actualizador = series del catálogo que se descargan y auditan; data_js = todas las series publicadas (incluye EPH, cargas manuales y derivadas guardadas); plataforma = lo que ve el navegador, con las derivadas que calcula"
  },
  "auditoria": {
-  "periodos_comparados": 63757,
+  "periodos_comparados": 64936,
   "denominadores": {
-   "esperados": 65164,
-   "comparados": 63757,
+   "esperados": 66343,
+   "comparados": 64936,
    "omitidos": 0,
    "retenidos": 1,
    "excluidos": 7521,
@@ -51,63 +41,63 @@
   }
  },
  "fred": {
-  "consultas": 2,
-  "ok": 2,
+  "consultas": 11,
+  "ok": 11,
   "fallas": 0,
   "series_fallidas": []
  },
  "modelos": {
   "arima": {
    "motor": "2.1.0",
-   "datos": "764460f5727626c78d41",
+   "datos": "2c8b00d4049bdc53b93e",
    "statsmodels": "0.15.0",
    "clasificacion": "éxito",
    "especificaciones": {
     "infm": {
      "estado": "vigente",
      "huella_insumos": "46420b484760be02c3c860caaa1f310a",
-     "huella_resultado": "c24b9db51c594a3e6f1546945a9a8aa2"
+     "huella_resultado": "219e90ece773bfe1703940ef78d1e556"
     },
     "infnuc": {
      "estado": "vigente",
      "huella_insumos": "666cf9d7ebfc53ecea47287592ef228e",
-     "huella_resultado": "622d9be8de458efcb248fdf20c422c2b"
+     "huella_resultado": "2044960ebf43ec6ffe855e65c2fd5852"
     },
     "emae": {
      "estado": "vigente",
      "huella_insumos": "9e15fe6b86e3a16e95b8786967e39690",
-     "huella_resultado": "fd6d5cf0f9c5d9479b5e8bfbde347236"
+     "huella_resultado": "991b225245ffe8b1594416ed96a8ae7d"
     },
     "ipi": {
      "estado": "vigente",
      "huella_insumos": "b02e99ca4bdc89412d60d7e64ee4cd27",
-     "huella_resultado": "5899f4a43f76198f3f0c51ac4b2f4ba5"
+     "huella_resultado": "44907e025ec2eb6924426f06111345fd"
     },
     "expo": {
      "estado": "vigente",
      "huella_insumos": "bd6637103293fd3530c6fced976eb887",
-     "huella_resultado": "724b1d3bbda669727dde6e8f7ee442f4"
+     "huella_resultado": "e8de14da0e4a90300aa80e3afa779b6e"
     },
     "badlar": {
      "estado": "vigente",
      "huella_insumos": "1cd44b24c2d16f6be51031753baddf58",
-     "huella_resultado": "87d7fc5ca5787154e3c11550ae207d77"
+     "huella_resultado": "0611e4c41c02a6e522e9c2db976e59c4"
     },
     "pibr": {
      "estado": "vigente",
      "huella_insumos": "fed5e0f1f39de54bae64e7ae821b8914",
-     "huella_resultado": "a4d84683cd69f9e9621802626b47d9a4"
+     "huella_resultado": "8faa8ef57ae522621219eb583b8f02dd"
     },
     "desoc": {
      "estado": "vigente",
      "huella_insumos": "cad25e715e3f29b3897cf9dd3e35f5eb",
-     "huella_resultado": "9975d128db6cda9ce83e733a3b6cb11b"
+     "huella_resultado": "a82be79e43016b96ae7f055b475ff196"
     }
    }
   },
   "cointegracion": {
    "version": "1.2.0",
-   "datos": "764460f5727626c78d41",
+   "datos": "2c8b00d4049bdc53b93e",
    "clasificacion": "éxito",
    "especificaciones": {
     "ccl_mep": {
@@ -139,8 +129,8 @@
      "rango": 0,
      "robusto": true,
      "orientacion": "exploratorio",
-     "huella_insumos": "7b2731f74cff48f17bb8d61625edf6e1",
-     "huella_resultado": "17c70126c47ac31b87e1625737480e8f"
+     "huella_insumos": "b2eda7749f6a5402fff4317403b85441",
+     "huella_resultado": "395738914a1c7168f79eeb56569216e0"
     }
    }
   }
