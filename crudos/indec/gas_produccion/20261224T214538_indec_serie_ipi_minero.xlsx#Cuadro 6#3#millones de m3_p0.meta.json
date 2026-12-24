@@ -1,0 +1,14 @@
+{
+ "serie": "gas_produccion",
+ "fuente": "indec",
+ "id": "serie_ipi_minero.xlsx#Cuadro 6#3#millones de m3",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/serie_ipi_minero.xlsx",
+ "consulta": "2026-12-24T21:45:38",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 1771,
+ "bytes": 4243,
+ "sha256": "14846851770ce4560a3bf699bdf387c9a55466355fc59d3c7d5fe03ba12630c2",
+ "archivo": "20261224T214538_indec_serie_ipi_minero.xlsx#Cuadro 6#3#millones de m3_p0.json"
+}

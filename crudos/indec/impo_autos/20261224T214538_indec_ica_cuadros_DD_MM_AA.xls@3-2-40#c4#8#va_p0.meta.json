@@ -1,0 +1,14 @@
+{
+ "serie": "impo_autos",
+ "fuente": "indec",
+ "id": "ica_cuadros_DD_MM_AA.xls@3-2-40#c4#8#va",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/ica_cuadros_18_12_26.xls",
+ "consulta": "2026-12-24T21:45:38",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 1921,
+ "bytes": 876,
+ "sha256": "3c3c8e4dbe62c5b19256f55a9e18561dc8935c90990df6ba24f1c33ff6aef9cc",
+ "archivo": "20261224T214538_indec_ica_cuadros_DD_MM_AA.xls@3-2-40#c4#8#va_p0.json"
+}

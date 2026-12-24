@@ -1,0 +1,14 @@
+{
+ "serie": "super_prov_formosa",
+ "fuente": "indec",
+ "id": "serie_supermercados.xlsx#Cuadro 6.#81#formosa",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/serie_supermercados.xlsx",
+ "consulta": "2026-12-24T21:45:38",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 2064,
+ "bytes": 4038,
+ "sha256": "2019d810de574e0826454f181add9767a2122c2212e5112f665fdbea77150296",
+ "archivo": "20261224T214538_indec_serie_supermercados.xlsx#Cuadro 6.#81#formosa_p0.json"
+}

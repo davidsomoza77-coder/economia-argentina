@@ -1,0 +1,14 @@
+{
+ "serie": "super_prov_santa_cruz",
+ "fuente": "indec",
+ "id": "serie_supermercados.xlsx#Cuadro 6.#169#santa cruz",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/serie_supermercados.xlsx",
+ "consulta": "2026-12-24T21:45:38",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 2064,
+ "bytes": 4053,
+ "sha256": "3864c2d948ffa8a30fab673439140870468ed1694ff2acefcc0b59a9231ed427",
+ "archivo": "20261224T214538_indec_serie_supermercados.xlsx#Cuadro 6.#169#santa cruz_p0.json"
+}
