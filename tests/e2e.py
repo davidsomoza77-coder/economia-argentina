@@ -53,6 +53,9 @@ def chromium():
                   else (vivas.append(r.request.url), r.fulfill(status=200, content_type="application/json", headers={"Access-Control-Allow-Origin": "*"}, body=RESP_VIVO)) if r.request.url.startswith(VIVO)
                   else (riesgos.append(r.request.url), r.fulfill(status=200, content_type="application/json", headers={"Access-Control-Allow-Origin": "*"}, body=RESP_RIESGO)) if r.request.url.startswith(RIESGO)
                   else (externas.append(r.request.url), r.abort()))
+        # las bases ampliadas de la EPH se arman solo al publicar: si la copia local no las tiene, el sitio se comporta como sin bases ampliadas (manifiesto vacío) en vez de registrar un 404
+        if not os.path.exists(os.path.join(ROOT, "eph-ampliada", "manifiesto.json")):
+            ctx.route("**/eph-ampliada/manifiesto.json", lambda r: r.fulfill(status=200, content_type="application/json", body='{"version":1,"archivos":{}}'))
         pg = ctx.new_page()
         pg.on("pageerror", lambda e: errs.append("pageerror: " + str(e)))
         pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
