@@ -1,6 +1,6 @@
 """Etapa 5: contraste de los modelos que no tenían referencia independiente. AR(p) del pronóstico autorregresivo contra MCO de
 statsmodels, regresión discontinua (nítida y difusa) contra MCP de statsmodels con kernel triangular y errores HC1, potencia y efecto
-mínimo detectable contra la fórmula normal de scipy y contra statsmodels, y efectos aleatorios del panel contra linearmodels.
+mínimo detectable contra la fórmula normal de scipy y contra statsmodels, y efectos fijos y aleatorios del panel contra NumPy y, si está instalado, contra linearmodels.
 Uso: python pruebas_metodos/modelos_etapa5_reference.py"""
 import json, os, subprocess, sys, warnings
 
@@ -81,23 +81,33 @@ for i, c in enumerate(casos):
         ref = NormalIndPower().power(effect_size=0.25 / c["sd"], nobs1=c["N"] * c["P"], ratio=(1 - c["P"]) / c["P"], alpha=c["alpha"])
         check(f"potencia contra statsmodels (dos colas), caso {i + 1}: la cola omitida es despreciable", abs(out[2 + i] - ref) < 1e-4, (out[2 + i], ref))
 
-# 4. Panel balanceado: efectos aleatorios (Swamy-Arora) contra linearmodels
+# 4. Panel balanceado: efectos fijos y aleatorios (Swamy-Arora) contra NumPy y, si está instalado, contra linearmodels
+U, Tt = 40, 10; rows = []; a = rng.normal(size=U)
+for u in range(U):
+    for t in range(Tt):
+        x1 = rng.normal(); x2 = rng.normal() + 0.3 * t
+        rows.append({"u": u, "s": t, "y": 1 + 0.6 * x1 - 0.3 * x2 + a[u] + rng.normal(), "x": [x1, x2]})
+o = js([{"f": "panel", "a": [rows, ["x1", "x2"]], "pick": ["re.b", "fe.b", "theta", "s2e", "s2u"]}])[0]
+uu = np.array([r["u"] for r in rows]); Y = np.array([r["y"] for r in rows]); X = np.array([r["x"] for r in rows]); k = X.shape[1]
+my = np.array([Y[uu == g].mean() for g in range(U)]); mX = np.array([X[uu == g].mean(axis=0) for g in range(U)])
+Yw, Xw = Y - my[uu], X - mX[uu]; bfe = np.linalg.lstsq(Xw, Yw, rcond=None)[0]
+s2e = np.sum((Yw - Xw @ bfe) ** 2) / (len(Y) - U - k)
+Xb = np.column_stack([np.ones(U), mX]); eb = my - Xb @ np.linalg.lstsq(Xb, my, rcond=None)[0]
+s2u = max(0.0, np.sum(eb ** 2) / (U - k - 1) - s2e / Tt); th = 1 - np.sqrt(s2e / (s2e + Tt * s2u))
+bre = np.linalg.lstsq(np.column_stack([np.full(len(Y), 1 - th), X - th * mX[uu]]), Y - th * my[uu], rcond=None)[0]
+check("panel: efectos fijos contra NumPy", np.allclose(o["fe.b"], bfe, atol=1e-9), (o["fe.b"], bfe))
+check("panel: efectos aleatorios (varianzas, θ y coeficientes) contra NumPy", abs(o["s2e"] - s2e) < 1e-9 and abs(o["s2u"] - s2u) < 1e-9 and abs(o["theta"] - th) < 1e-9 and np.allclose(o["re.b"], bre, atol=1e-9), (o, bre, th))
 try:
     import pandas as pd
     from linearmodels.panel import RandomEffects, PanelOLS
-    U, Tt = 40, 10; rows = []; a = rng.normal(size=U)
-    for u in range(U):
-        for t in range(Tt):
-            x1 = rng.normal(); x2 = rng.normal() + 0.3 * t
-            rows.append({"u": u, "s": t, "y": 1 + 0.6 * x1 - 0.3 * x2 + a[u] + rng.normal(), "x": [x1, x2]})
-    o = js([{"f": "panel", "a": [rows, ["x1", "x2"]], "pick": ["re.b", "fe.b", "theta", "s2e", "s2u"]}])[0]
+except ImportError:
+    print("  (linearmodels no está instalado: se omite el contraste adicional)")
+else:
     df = pd.DataFrame([{"u": r["u"], "s": r["s"], "y": r["y"], "x1": r["x"][0], "x2": r["x"][1]} for r in rows]).set_index(["u", "s"])
     re = RandomEffects(df.y, sm.add_constant(df[["x1", "x2"]])).fit(); fe = PanelOLS(df.y, df[["x1", "x2"]], entity_effects=True).fit()
     check("panel: efectos fijos contra linearmodels", np.allclose(o["fe.b"], fe.params.values, atol=1e-9), (o["fe.b"], fe.params.values))
     check("panel: efectos aleatorios (θ y coeficientes) contra linearmodels", np.allclose(o["re.b"], re.params.values, atol=1e-6) and abs(o["theta"] - float(np.asarray(re.theta).ravel()[0])) < 1e-6,
           (o["re.b"], re.params.values, o["theta"], np.asarray(re.theta).ravel()[:1]))
-except ImportError:
-    check("panel: linearmodels disponible", False, "falta linearmodels")
 
 print(f"{len(OK)} pasaron, {len(FAIL)} fallaron")
 sys.exit(1 if FAIL else 0)
