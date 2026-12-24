@@ -1,0 +1,14 @@
+{
+ "serie": "bp_cuenta_financiera",
+ "fuente": "indec",
+ "id": "cin_TT_AAAA.xls@3-35-45#Cuadro 1|t#37#3. cuenta financiera",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/cin_III_2026.xls",
+ "consulta": "2026-12-24T02:39:51",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 2768,
+ "bytes": 3155,
+ "sha256": "82d0592ec7d7b5b32c439c938aaaf8546587805355eebd30aa697868f382d8af",
+ "archivo": "20261224T023951_indec_cin_TT_AAAA.xls@3-35-45#Cuadro 1|t#37#3. cuenta financiera_p0.json"
+}

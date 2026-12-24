@@ -1,0 +1,14 @@
+{
+ "serie": "super_prov_catamarca",
+ "fuente": "indec",
+ "id": "serie_supermercados.xlsx#Cuadro 6.#33#catamarca",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/serie_supermercados.xlsx",
+ "consulta": "2026-12-24T02:39:51",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 2217,
+ "bytes": 4036,
+ "sha256": "61849e67d8abc4a00a246a8fd7de4629378b51acd6d53d2d9e88bf003d38c539",
+ "archivo": "20261224T023951_indec_serie_supermercados.xlsx#Cuadro 6.#33#catamarca_p0.json"
+}

@@ -1,0 +1,14 @@
+{
+ "serie": "ipc_bien_gba",
+ "fuente": "indec",
+ "id": "serie_ipc_divisiones.csv#B#GBA#indice",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/serie_ipc_divisiones.csv",
+ "consulta": "2026-12-24T02:39:51",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 3954,
+ "bytes": 3349,
+ "sha256": "6fe5cd0652c76e87ff5916843d57ccd15a6093eefc7ce6c2f01eff01c1199a72",
+ "archivo": "20261224T023951_indec_serie_ipc_divisiones.csv#B#GBA#indice_p0.json"
+}

@@ -1,0 +1,14 @@
+{
+ "serie": "uci_utilizacion_de_la_capacidad_instalada_en_11",
+ "fuente": "indec",
+ "id": "sh_capacidad_MM_AA.xls@3-6-15#UCI - NG y bloques#2#productos alimenticios y bebidas",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/sh_capacidad_12_26.xls",
+ "consulta": "2026-12-24T02:39:51",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 1314,
+ "bytes": 3046,
+ "sha256": "bfa0c7c9af4b3d3b88faa46ee959ad090769a66a144d29f3ac6351502363d0a5",
+ "archivo": "20261224T023951_indec_sh_capacidad_MM_AA.xls@3-6-15#UCI - NG y bloques#2#productos alimenticios y bebidas_p0.json"
+}

@@ -1,0 +1,14 @@
+{
+ "serie": "expo_moi",
+ "fuente": "indec",
+ "id": "ica_cuadros_DD_MM_AA.xls@3-2-40#c3#5#moi",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/ica_cuadros_18_12_26.xls",
+ "consulta": "2026-12-24T02:39:51",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 2095,
+ "bytes": 902,
+ "sha256": "9dcd49fc9bbd61add30b81a424f0a3b777d240447b0ef0403ce9d47e61594c88",
+ "archivo": "20261224T023951_indec_ica_cuadros_DD_MM_AA.xls@3-2-40#c3#5#moi_p0.json"
+}

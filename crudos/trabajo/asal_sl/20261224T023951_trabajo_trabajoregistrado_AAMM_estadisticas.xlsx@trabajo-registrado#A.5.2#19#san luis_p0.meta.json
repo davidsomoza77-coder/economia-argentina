@@ -1,0 +1,14 @@
+{
+ "serie": "asal_sl",
+ "fuente": "trabajo",
+ "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.2#19#san luis",
+ "url": "https://www.argentina.gob.ar/sites/default/files/trabajoregistrado_2609_estadisticas.xlsx",
+ "consulta": "2026-12-24T02:39:51",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 151,
+ "bytes": 5366,
+ "sha256": "bdad31c0a87fc32070234de627fb2c5178b341a8a80ec103da8f321c9ab10a4d",
+ "archivo": "20261224T023951_trabajo_trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.2#19#san luis_p0.json"
+}
