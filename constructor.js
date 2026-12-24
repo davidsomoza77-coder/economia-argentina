@@ -10,6 +10,8 @@
   const A = window.APP, E = window.ECO, N = window.ECO_NATIVO, C = window.ECO_CONSTRUCTOR, ST = window.ECO_ST, NU = window.ECO_NUCLEO;
   const host = document.getElementById("ecoMod");
   if (!A || !E || !N || !C || !host) return;
+  // los controles del constructor se arman y desarman según el modelo: los proyectos guardados no los registran uno por uno
+  host.dataset.efimero = "1";
   const { $, esc, nf, SR, chart, ds } = A;
   const S = SR.S, api = () => (A.masivo && A.masivo.api) || null;
   const MAXV = 12;
