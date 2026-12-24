@@ -1,14 +1,14 @@
 {
  "_doc": "Copia congelada al sellar: la entrada de bitacora_corridas.jsonl de la última corrida del release vigente.",
- "release": "20261224T023951",
+ "release": "20261224T073253",
  "corrida": {
   "tipo": "corrida",
-  "corrida": "20261224T064627",
-  "inicio_utc": "2026-12-24T06:59:24",
-  "duracion_s": 776.5,
-  "codigo_salida": 2,
-  "release_vigente": "20261224T023951",
-  "release_publicado": false,
+  "corrida": "20261224T073253",
+  "inicio_utc": "2026-12-24T07:45:46",
+  "duracion_s": 773.1,
+  "codigo_salida": 0,
+  "release_vigente": "20261224T073253",
+  "release_publicado": true,
   "series": 554,
   "resultados": {
    "sin cambios": [
@@ -553,10 +553,8 @@
     "utdt",
     "vix"
    ],
-   "release bloqueado por la auditoría histórica": [
-    "base"
-   ],
    "publicada": [
+    "base",
     "bcra_indice_para_contratos_de_locacion_base_3",
     "bcra_regimen_de_bandas_cambiarias_limite_infe",
     "bcra_regimen_de_bandas_cambiarias_limite_supe",
@@ -579,31 +577,28 @@
   "reintentos": 0,
   "bytes": 32290324,
   "latencia_ms": {
-   "mediana": 326.5,
-   "p95": 2337,
-   "max": 3800
+   "mediana": 656.0,
+   "p95": 1746,
+   "max": 3392
   },
-  "alertas": 2,
-  "revisiones": 0,
-  "auditoria_historica": null,
-  "verificacion": "release 20261224T023951 · archivos distintos: ninguno",
+  "alertas": 1,
+  "revisiones": 2,
+  "auditoria_historica": {
+   "periodos_coinciden": 64938,
+   "bloqueantes": []
+  },
+  "verificacion": "release 20261224T073253 · archivos distintos: ninguno",
   "fuentes_fallidas": [],
   "estado_por_fuente": {
-   "bcraplanilla": {
-    "consultas": 3,
-    "ok": 3,
-    "fallas": 0,
-    "series_fallidas": []
-   },
-   "indec": {
-    "consultas": 187,
-    "ok": 187,
-    "fallas": 0,
-    "series_fallidas": []
-   },
    "fred": {
     "consultas": 11,
     "ok": 11,
+    "fallas": 0,
+    "series_fallidas": []
+   },
+   "bcraplanilla": {
+    "consultas": 3,
+    "ok": 3,
     "fallas": 0,
     "series_fallidas": []
    },
@@ -613,9 +608,27 @@
     "fallas": 0,
     "series_fallidas": []
    },
+   "trabajo": {
+    "consultas": 33,
+    "ok": 33,
+    "fallas": 0,
+    "series_fallidas": []
+   },
    "argdatos": {
     "consultas": 4,
     "ok": 4,
+    "fallas": 0,
+    "series_fallidas": []
+   },
+   "bcra": {
+    "consultas": 160,
+    "ok": 160,
+    "fallas": 0,
+    "series_fallidas": []
+   },
+   "indec": {
+    "consultas": 187,
+    "ok": 187,
     "fallas": 0,
     "series_fallidas": []
    },
@@ -630,31 +643,44 @@
     "ok": 339,
     "fallas": 0,
     "series_fallidas": []
-   },
-   "bcra": {
-    "consultas": 160,
-    "ok": 160,
-    "fallas": 0,
-    "series_fallidas": []
-   },
-   "trabajo": {
-    "consultas": 33,
-    "ok": 33,
-    "fallas": 0,
-    "series_fallidas": []
    }
   },
-  "degradadas": null,
-  "certificadas": 0,
-  "denominadores": null,
-  "universo": null,
+  "degradadas": [],
+  "certificadas": 554,
+  "denominadores": {
+   "esperados": 66344,
+   "comparados": 64938,
+   "omitidos": 0,
+   "retenidos": 0,
+   "excluidos": 7521,
+   "sin_explicar": 0
+  },
+  "universo": {
+   "esperadas": 554,
+   "certificadas": 554,
+   "degradadas": 0,
+   "rechazadas": 0,
+   "ausentes": 0,
+   "fuera_del_catalogo": 0,
+   "bloqueadas": 0,
+   "retiradas": [],
+   "reconcilia": true,
+   "listas": {
+    "degradadas": [],
+    "rechazadas": [],
+    "ausentes": [],
+    "fuera_del_catalogo": [],
+    "bloqueadas": []
+   },
+   "origen": "plan de la corrida"
+  },
   "huellas": {
-   "codigo": "a6ad99846a974a56",
+   "codigo": "4fbfb3208afe5422",
    "configuracion": "6917f58ececabc5f",
    "catalogo": "393595ce8e7bbe8d"
   },
   "verificacion_ok": true,
-  "clasificacion": "degradada",
+  "clasificacion": "exitosa",
   "evaluacion": null
  }
 }
