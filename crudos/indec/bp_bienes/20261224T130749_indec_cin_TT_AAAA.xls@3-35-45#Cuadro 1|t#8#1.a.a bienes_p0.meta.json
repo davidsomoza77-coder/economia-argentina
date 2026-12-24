@@ -1,0 +1,14 @@
+{
+ "serie": "bp_bienes",
+ "fuente": "indec",
+ "id": "cin_TT_AAAA.xls@3-35-45#Cuadro 1|t#8#1.a.a bienes",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/cin_III_2026.xls",
+ "consulta": "2026-12-24T13:07:49",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 2320,
+ "bytes": 3084,
+ "sha256": "078591a76fd86e3f34ca16df38ffc51cec5a61265e5a0e4e3b89ff909836d8d9",
+ "archivo": "20261224T130749_indec_cin_TT_AAAA.xls@3-35-45#Cuadro 1|t#8#1.a.a bienes_p0.json"
+}

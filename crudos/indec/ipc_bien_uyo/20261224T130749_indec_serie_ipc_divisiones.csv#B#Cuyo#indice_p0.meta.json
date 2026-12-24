@@ -1,0 +1,14 @@
+{
+ "serie": "ipc_bien_uyo",
+ "fuente": "indec",
+ "id": "serie_ipc_divisiones.csv#B#Cuyo#indice",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/serie_ipc_divisiones.csv",
+ "consulta": "2026-12-24T13:07:49",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 2064,
+ "bytes": 3352,
+ "sha256": "962044fbaf4ff3e03d50e270b1b0e849f514d01ed080a2ba664946a39e321380",
+ "archivo": "20261224T130749_indec_serie_ipc_divisiones.csv#B#Cuyo#indice_p0.json"
+}
