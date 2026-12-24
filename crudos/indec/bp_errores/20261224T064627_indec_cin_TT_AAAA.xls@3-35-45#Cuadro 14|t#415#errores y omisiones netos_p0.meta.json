@@ -1,0 +1,14 @@
+{
+ "serie": "bp_errores",
+ "fuente": "indec",
+ "id": "cin_TT_AAAA.xls@3-35-45#Cuadro 14|t#415#errores y omisiones netos",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/cin_III_2026.xls",
+ "consulta": "2026-12-24T06:46:27",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 2465,
+ "bytes": 3168,
+ "sha256": "989c87c230a5795e53e9010e32216457f0b78e661419a330495cfc8e897bff3e",
+ "archivo": "20261224T064627_indec_cin_TT_AAAA.xls@3-35-45#Cuadro 14|t#415#errores y omisiones netos_p0.json"
+}

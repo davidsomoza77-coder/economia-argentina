@@ -1,0 +1,14 @@
+{
+ "serie": "issp_desest",
+ "fuente": "indec",
+ "id": "sh_issp_AAAA.xls#1#3#indice serie desestacionalizada",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/sh_issp_2026.xls",
+ "consulta": "2026-12-24T06:46:27",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 2761,
+ "bytes": 6174,
+ "sha256": "1c688ba50dc6a94b93ed860631b4c2428dc61a21d81150572015362e240489e7",
+ "archivo": "20261224T064627_indec_sh_issp_AAAA.xls#1#3#indice serie desestacionalizada_p0.json"
+}

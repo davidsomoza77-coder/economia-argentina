@@ -1,0 +1,14 @@
+{
+ "serie": "autoserv_const",
+ "fuente": "indec",
+ "id": "serie_autoservicios_mayoristas.xlsx#Cuadro 3.#2#a precios constantes",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/serie_autoservicios_mayoristas.xlsx",
+ "consulta": "2026-12-24T06:46:27",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 1753,
+ "bytes": 4334,
+ "sha256": "e84dfc1589204c5f9584f98cb2a03f93261df49cbdb01d4640d389d7d76be8a7",
+ "archivo": "20261224T064627_indec_serie_autoservicios_mayoristas.xlsx#Cuadro 3.#2#a precios constantes_p0.json"
+}

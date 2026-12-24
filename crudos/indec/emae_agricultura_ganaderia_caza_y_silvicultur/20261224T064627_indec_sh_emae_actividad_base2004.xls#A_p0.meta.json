@@ -1,0 +1,14 @@
+{
+ "serie": "emae_agricultura_ganaderia_caza_y_silvicultur",
+ "fuente": "indec",
+ "id": "sh_emae_actividad_base2004.xls#A",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/sh_emae_actividad_base2004.xls",
+ "consulta": "2026-12-24T06:46:27",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 1391,
+ "bytes": 9849,
+ "sha256": "2ba47ae01d0f3e2ca8a16d39fb742845737b0d1b2969900812f56b15cc95389c",
+ "archivo": "20261224T064627_indec_sh_emae_actividad_base2004.xls#A_p0.json"
+}

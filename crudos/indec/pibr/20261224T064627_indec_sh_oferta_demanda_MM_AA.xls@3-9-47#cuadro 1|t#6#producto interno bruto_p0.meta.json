@@ -1,0 +1,14 @@
+{
+ "serie": "pibr",
+ "fuente": "indec",
+ "id": "sh_oferta_demanda_MM_AA.xls@3-9-47#cuadro 1|t#6#producto interno bruto",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/sh_oferta_demanda_12_26.xls",
+ "consulta": "2026-12-24T06:46:27",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 1943,
+ "bytes": 3368,
+ "sha256": "ec4707263c46b26331613c9e95ebb30470f46c62ab8a9effc7744ccb7b2671af",
+ "archivo": "20261224T064627_indec_sh_oferta_demanda_MM_AA.xls@3-9-47#cuadro 1|t#6#producto interno bruto_p0.json"
+}
