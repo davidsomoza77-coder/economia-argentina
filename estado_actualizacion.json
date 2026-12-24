@@ -1,12 +1,12 @@
 {
  "tipo": "estado_integral",
  "artefacto": {
-  "paquete_id": "2fde6aa5a94b3d7bf91f",
-  "sha256_manifiesto": "7986d02ba9eb39d8b4b744975fe5c01a9c3ddda7a75847f05e1a480795762f4e"
+  "paquete_id": "3dd6860b6e5a4176bf7c",
+  "sha256_manifiesto": "34be2efd784a4a06356acd162c01103de3021af13e328ff642713c1fd16a4491"
  },
  "verificacion_posterior": "sin divergencias",
- "inicio_utc": "2026-12-24T07:47:15",
- "release": "20261224T073253",
+ "inicio_utc": "2026-12-24T13:22:51",
+ "release": "20261224T130749",
  "componentes": {
   "datos": {
    "codigo": 0,
