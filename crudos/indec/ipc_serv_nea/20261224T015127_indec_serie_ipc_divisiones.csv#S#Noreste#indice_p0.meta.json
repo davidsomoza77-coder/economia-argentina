@@ -1,0 +1,14 @@
+{
+ "serie": "ipc_serv_nea",
+ "fuente": "indec",
+ "id": "serie_ipc_divisiones.csv#S#Noreste#indice",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/serie_ipc_divisiones.csv",
+ "consulta": "2026-12-24T01:51:27",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 2361,
+ "bytes": 3345,
+ "sha256": "52a81b146f74b6196a2f71b44bd058612f48613cd56fd7fe5f98b0bd83a3e54a",
+ "archivo": "20261224T015127_indec_serie_ipc_divisiones.csv#S#Noreste#indice_p0.json"
+}

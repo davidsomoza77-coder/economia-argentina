@@ -1,0 +1,14 @@
+{
+ "serie": "super_prov_corrientes",
+ "fuente": "indec",
+ "id": "serie_supermercados.xlsx#Cuadro 6.#65#corrientes",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/serie_supermercados.xlsx",
+ "consulta": "2026-12-24T01:51:27",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 2174,
+ "bytes": 4022,
+ "sha256": "f77ce1e56f6dfb935206e4f53e73f014937153853363ec51a3ce099bb24e1588",
+ "archivo": "20261224T015127_indec_serie_supermercados.xlsx#Cuadro 6.#65#corrientes_p0.json"
+}

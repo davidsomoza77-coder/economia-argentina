@@ -1,0 +1,14 @@
+{
+ "serie": "asal_mis",
+ "fuente": "trabajo",
+ "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.2#14#misiones",
+ "url": "https://www.argentina.gob.ar/sites/default/files/trabajoregistrado_2609_estadisticas.xlsx",
+ "consulta": "2026-12-24T01:51:27",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 153,
+ "bytes": 5489,
+ "sha256": "5e4f08090bc64df5ee7fbd7e679a18a94732407adca9443612c75e93fdd39254",
+ "archivo": "20261224T015127_trabajo_trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.2#14#misiones_p0.json"
+}

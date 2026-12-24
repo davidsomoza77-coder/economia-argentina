@@ -1,0 +1,14 @@
+{
+ "serie": "ipc_div_educ",
+ "fuente": "indec",
+ "id": "serie_ipc_divisiones.csv#10#Nacional#indice",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/serie_ipc_divisiones.csv",
+ "consulta": "2026-12-24T01:51:27",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 2361,
+ "bytes": 3336,
+ "sha256": "dad453cf2fcc8b128cc531d20228a10e52012816a979615a1fbb9a722882c8e2",
+ "archivo": "20261224T015127_indec_serie_ipc_divisiones.csv#10#Nacional#indice_p0.json"
+}

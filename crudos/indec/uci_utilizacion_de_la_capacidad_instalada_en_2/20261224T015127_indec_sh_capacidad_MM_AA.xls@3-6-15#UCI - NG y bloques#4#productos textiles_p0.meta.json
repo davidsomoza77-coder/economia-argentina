@@ -1,0 +1,14 @@
+{
+ "serie": "uci_utilizacion_de_la_capacidad_instalada_en_2",
+ "fuente": "indec",
+ "id": "sh_capacidad_MM_AA.xls@3-6-15#UCI - NG y bloques#4#productos textiles",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/sh_capacidad_12_26.xls",
+ "consulta": "2026-12-24T01:51:27",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 1644,
+ "bytes": 3045,
+ "sha256": "f1e6f38f8a1e5d9ee14b84cbd92914f94dd2841bd494343063bc227053b164d1",
+ "archivo": "20261224T015127_indec_sh_capacidad_MM_AA.xls@3-6-15#UCI - NG y bloques#4#productos textiles_p0.json"
+}

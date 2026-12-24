@@ -1,0 +1,14 @@
+{
+ "serie": "asal_tdf",
+ "fuente": "trabajo",
+ "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.2#23#tierra del fuego",
+ "url": "https://www.argentina.gob.ar/sites/default/files/trabajoregistrado_2609_estadisticas.xlsx",
+ "consulta": "2026-12-24T01:51:27",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 153,
+ "bytes": 5364,
+ "sha256": "7bef42b37f06194f351e377c22543b519821d77686e184e535d35c9ffc53fcbc",
+ "archivo": "20261224T015127_trabajo_trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.2#23#tierra del fuego_p0.json"
+}
