@@ -1,0 +1,14 @@
+{
+ "serie": "asal_cat",
+ "fuente": "trabajo",
+ "id": "trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.2#3#catamarca 3/",
+ "url": "https://www.argentina.gob.ar/sites/default/files/trabajoregistrado_2609_estadisticas.xlsx",
+ "consulta": "2026-12-24T17:51:51",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 257,
+ "bytes": 5361,
+ "sha256": "82e47948f06a5963c30c2722c62d6ef7d26ce553ef524001924c0f214a8843bf",
+ "archivo": "20261224T175151_trabajo_trabajoregistrado_AAMM_estadisticas.xlsx@trabajo-registrado#A.5.2#3#catamarca 3-_p0.json"
+}

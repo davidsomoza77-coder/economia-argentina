@@ -1,0 +1,14 @@
+{
+ "serie": "ipc_est_gba",
+ "fuente": "indec",
+ "id": "serie_ipc_divisiones.csv#Estacional#GBA#indice",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/serie_ipc_divisiones.csv",
+ "consulta": "2026-12-24T17:51:51",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 1991,
+ "bytes": 3341,
+ "sha256": "d4c7c30302b39c227f5e749097b0f142cd51d453fcf6125f5f1f6dab8ec2b2c5",
+ "archivo": "20261224T175151_indec_serie_ipc_divisiones.csv#Estacional#GBA#indice_p0.json"
+}

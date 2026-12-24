@@ -1,0 +1,14 @@
+{
+ "serie": "bp_cartera",
+ "fuente": "indec",
+ "id": "cin_TT_AAAA.xls@3-35-45#Cuadro 1|t#41#3.2 inversion de cartera",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/cin_III_2026.xls",
+ "consulta": "2026-12-24T17:51:51",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 2182,
+ "bytes": 3149,
+ "sha256": "00ad43b25a9840cba46c6380fc71f35e8a13883c2137bbc47bcc53658de76e92",
+ "archivo": "20261224T175151_indec_cin_TT_AAAA.xls@3-35-45#Cuadro 1|t#41#3.2 inversion de cartera_p0.json"
+}

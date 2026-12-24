@@ -1,0 +1,14 @@
+{
+ "serie": "uci_utilizacion_de_la_capacidad_instalada_en",
+ "fuente": "indec",
+ "id": "sh_capacidad_MM_AA.xls@3-6-15#UCI - NG y bloques#11#industrias metalicas basicas",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/sh_capacidad_12_26.xls",
+ "consulta": "2026-12-24T17:51:51",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 1332,
+ "bytes": 3046,
+ "sha256": "adc1c3e06129a2e7af2b953b79acdba4e0e2b6dad0007058634f1c3ae43fd4c5",
+ "archivo": "20261224T175151_indec_sh_capacidad_MM_AA.xls@3-6-15#UCI - NG y bloques#11#industrias metalicas basicas_p0.json"
+}
