@@ -23,7 +23,7 @@ function transformar(s,tr="niv"){
  const vals=obs.map(z=>z[1]),pos=new Map(obs.map(([d],i)=>[d,i]));
  const base=s.meta.base_comparacion?by.get(s.meta.base_comparacion):NU.baseIndice(vals);
  if(tr==="b100"&&s.meta.base_comparacion&&!(base>0))throw Error("Base común ausente o no positiva en "+s.meta.base_comparacion);
- if(!["niv","vp","vi","dif","log","b100"].includes(tr))throw Error("Transformación desconocida");
+ if(!["niv","vp","vi","dif","dlog","log","b100"].includes(tr))throw Error("Transformación desconocida");
  const out=NU.transformar(vals,tr,(i,anual)=>{const p=prev(obs[i][0],f,anual);return p==null?-1:(pos.get(p)??-1);},{base});
  return obs.map(([d],i)=>[d,out[i]]);
 }

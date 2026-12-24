@@ -75,6 +75,18 @@ jobs:
       - name: Bases históricas de la EPH (archivos oficiales del INDEC con huellas aprobadas)
         continue-on-error: true
         run: python herramientas/preparar_eph_historica.py --manifest herramientas/eph_historica_aprobada.json --cache "$RUNNER_TEMP/eph-cache" --dest eph-historica
+      # v35: columnas agregadas para el constructor de corte transversal (hogar, jefatura, años de educación, rama, calificación,
+      # tamaño, sector, cobertura, tamaño del hogar y menores). No toca las bases certificadas: archivos aparte, alineados fila por fila.
+      - name: Caché de las bases ampliadas de la EPH
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/eph-ampliada-cache
+          key: eph-ampliada-v1-${{ hashFiles('herramientas/eph_fuentes.json', 'herramientas/eph_ampliada.py') }}
+          restore-keys: |
+            eph-ampliada-v1-
+      - name: Bases ampliadas de la EPH (desde los ZIP oficiales con huella verificada)
+        continue-on-error: true
+        run: python herramientas/eph_ampliada.py --fuentes herramientas/eph_fuentes.json --cache "$RUNNER_TEMP/eph-ampliada-cache" --dest eph-ampliada
       - name: Armar la carpeta del sitio
         run: python armar_sitio.py _sitio
       - name: Controles del sitio armado (búsqueda única, armonización y empalmes)

@@ -533,8 +533,8 @@ $("didEx").addEventListener("click", () => { $("didSrc").value = "real"; didSetu
 ["didE", "didP", "didS", "didR"].forEach(id => $(id).addEventListener("input", didRun));
 $("didReg").addEventListener("change", didRun);
 $("didNew").addEventListener("click", () => { didSeed = Math.floor(Math.random() * 1e6); didRun(); });
-const ECOR = { ts: () => tsRun(), var: () => varRun(), fc: () => fcRun(), did: () => didRun(), bin: () => binRun() }, ECOB = { ts: "ecoTs", var: "ecoVar", fc: "ecoFc", did: "ecoDid", bin: "ecoBin" };
-let ecoCur = "ts";
+const ECOR = { mod: () => {}, ts: () => tsRun(), var: () => varRun(), fc: () => fcRun(), did: () => didRun(), bin: () => binRun() }, ECOB = { mod: "ecoMod", ts: "ecoTs", var: "ecoVar", fc: "ecoFc", did: "ecoDid", bin: "ecoBin" };
+let ecoCur = "mod";  // v35: el constructor de modelos es la vista inicial (constructor.js define ECOR.mod)
 $("ecoSub").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; ecoCur = b.dataset.v; $("ecoSub").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); for (const k in ECOB) $(ECOB[k]).hidden = k !== ecoCur; ECOR[ecoCur](); });
 
 /* ============ 03 MICRODATOS (EPH real) ============ */

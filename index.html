@@ -545,9 +545,10 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
 <section id="econometria">
   <div class="head"><div><h2>Econometría</h2><p class="mute">Herramientas para estimar relaciones entre variables con las series oficiales o con tus propios datos: pronosticar una serie, ver cómo se transmite un shock, medir el efecto de una política y revisar si los supuestos se cumplen. Cada modelo muestra sus diagnósticos y avisa cuándo un resultado no es confiable.</p></div></div>
   <div class="card" style="margin-bottom:16px"><div class="exbar"><label class="grow">Elegí un modelo<select id="ecoMenu"></select></label></div><p id="ecoDesc" style="margin:8px 0 0"></p></div>
-  <div class="sub" id="ecoSub" hidden><button aria-pressed="true" data-v="ts">Regresión de series de tiempo (MCO con rezagos)</button><button aria-pressed="false" data-v="var">VAR e impulso-respuesta</button><button aria-pressed="false" data-v="fc">Pronóstico autorregresivo AR(p)</button><button aria-pressed="false" data-v="ari">ARIMA y SARIMA</button><button aria-pressed="false" data-v="coi">Integración, cointegración y causalidad</button><button aria-pressed="false" data-v="did">Diferencias en diferencias</button><button aria-pressed="false" data-v="bin">Probit y logit</button><button aria-pressed="false" data-v="mc">Monte Carlo de inflación</button><button aria-pressed="false" data-v="pan">Datos de panel</button><button aria-pressed="false" data-v="stg">DiD escalonado</button><button aria-pressed="false" data-v="rd">Regresión discontinua</button><button aria-pressed="false" data-v="exp">Experimentos: potencia y balance</button><button aria-pressed="false" data-v="iv">Variables instrumentales</button><button aria-pressed="false" data-v="csv">Datos propios (CSV)</button><button aria-pressed="false" data-v="now">Nowcast contra el REM</button><button aria-pressed="false" data-v="ej">Ejercicios guiados</button></div>
+  <div class="sub" id="ecoSub" hidden><button aria-pressed="true" data-v="mod">Constructor de modelos (series y microdatos)</button><button aria-pressed="false" data-v="ts">Regresión: versión anterior (especificaciones armadas y catálogo)</button><button aria-pressed="false" data-v="var">VAR e impulso-respuesta</button><button aria-pressed="false" data-v="fc">Pronóstico autorregresivo AR(p)</button><button aria-pressed="false" data-v="ari">ARIMA y SARIMA</button><button aria-pressed="false" data-v="coi">Integración, cointegración y causalidad</button><button aria-pressed="false" data-v="did">Diferencias en diferencias</button><button aria-pressed="false" data-v="bin">Probit y logit</button><button aria-pressed="false" data-v="mc">Monte Carlo de inflación</button><button aria-pressed="false" data-v="pan">Datos de panel</button><button aria-pressed="false" data-v="stg">DiD escalonado</button><button aria-pressed="false" data-v="rd">Regresión discontinua</button><button aria-pressed="false" data-v="exp">Experimentos: potencia y balance</button><button aria-pressed="false" data-v="iv">Variables instrumentales</button><button aria-pressed="false" data-v="csv">Datos propios (CSV)</button><button aria-pressed="false" data-v="now">Nowcast contra el REM</button><button aria-pressed="false" data-v="ej">Ejercicios guiados</button></div>
 
-  <div id="ecoTs" class="grid">
+  <div id="ecoMod"></div>
+  <div id="ecoTs" class="grid" hidden>
     <div class="ctl">
       <label>Especificación<select id="tsPreset">
         <option value="pt">Traspaso del tipo de cambio a precios</option>
@@ -1763,6 +1764,9 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
 <script src="biblioteca_beta.js"></script>
 <script src="explorador_seccion.js"></script>
 <script src="econometria_modo.js"></script>
+<script src="constructor_motor.js"></script>
+<script src="constructor.js"></script>
+<script src="constructor_eph.js"></script>
 <script src="identidad.js"></script>
 <style id="identidad">
 /* v34 · Identidad visual: marino, celeste y oro con un sol propio; títulos y cifras en Faustina (Omnibus-Type, SIL Open Font License), alojada junto con la plataforma */

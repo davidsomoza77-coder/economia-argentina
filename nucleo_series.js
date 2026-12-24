@@ -5,7 +5,7 @@
    es siempre esta, así una misma transformación no puede dar resultados distintos según la sección. */
 (function(root){"use strict";
 const fin=x=>typeof x==="number"&&Number.isFinite(x);
-const TRANSFORMACIONES=["niv","log","vp","vi","dif","difa","b100","sm12","pm12","pm3"];
+const TRANSFORMACIONES=["niv","log","vp","vi","dif","difa","dlog","b100","sm12","pm12","pm3"];
 const REGLAS=["suma","media","cierre","compuesta_pct"];
 
 /* Base del índice = 100: el primer valor distinto de cero desde «desde». Tiene que ser positiva: con base negativa el índice
@@ -23,6 +23,7 @@ function transformar(valores,tr,anterior,opt={}){
   if(tr==="niv")r=x;
   else if(tr==="log")r=x>0?Math.log(x):null;
   else if(tr==="vp"||tr==="vi"){const j=anterior(i,tr==="vi"),a=j>=0?valores[j]:null;r=fin(a)&&a!==0?(x/a-1)*100:null;}
+  else if(tr==="dlog"){const j=anterior(i,false),a=j>=0?valores[j]:null;r=fin(a)&&a>0&&x>0?100*(Math.log(x)-Math.log(a)):null;}
   else if(tr==="dif"||tr==="difa"){const j=anterior(i,tr==="difa"),a=j>=0?valores[j]:null;r=fin(a)?x-a:null;}
   else if(tr==="b100")r=fin(base)&&base>0?x/base*100:null;
   else{
@@ -83,7 +84,23 @@ function deflactar(valores,deflactor,posBase){
  return valores.map((x,i)=>fin(x)&&fin(deflactor[i])&&deflactor[i]>0?x*b/deflactor[i]:null);
 }
 
-const api={TRANSFORMACIONES,REGLAS,baseIndice,transformar,capitalizar,agregar,deflactable,REZAGO_INGRESOS_EPH,mesesDelPeriodo,nivelPeriodo,deflactar};
+/* ---------- Desestacionalización clásica (v35) ----------
+   Método de razón (o diferencia) a la media móvil: media móvil centrada de orden s (2×s si s es par), factor estacional de cada
+   período del año como promedio de las razones disponibles, normalizado para que promedien 1 (o 0 si es aditivo).
+   Multiplicativo si todos los valores son positivos; si no, aditivo. Requiere al menos 3 años completos.
+   valores: observaciones consecutivas; estacion(i): período del año (0..s-1) de la observación i; s: 12 o 4. */
+function desestacionalizar(valores,estacion,s){
+ if(s!==12&&s!==4)throw Error("La desestacionalización se aplica a series mensuales o trimestrales.");
+ const n=valores.length,validos=valores.filter(fin);if(validos.length<3*s)throw Error("Hacen falta al menos "+(3*s)+" observaciones para desestacionalizar.");
+ const mult=validos.every(v=>v>0),h=s/2,mm=valores.map((_,i)=>{if(i-h<0||i+h>=n)return null;let acc=0;for(let k=-h;k<=h;k++){const z=valores[i+k];if(!fin(z))return null;acc+=(k===-h||k===h)?z/2:z;}return acc/s;});
+ const suma=Array(s).fill(0),cant=Array(s).fill(0);
+ valores.forEach((x,i)=>{if(fin(x)&&fin(mm[i])&&(!mult||mm[i]>0)){const e=estacion(i);suma[e]+=mult?x/mm[i]:x-mm[i];cant[e]++;}});
+ if(cant.some(c=>c===0))throw Error("No hay datos suficientes para estimar el factor de todos los períodos del año.");
+ let f=suma.map((v,e)=>v/cant[e]);const prom=f.reduce((a,b)=>a+b,0)/s;f=f.map(v=>mult?v/prom:v-prom);
+ return {tipo:mult?"multiplicativo":"aditivo",factores:f,valores:valores.map((x,i)=>fin(x)?(mult?x/f[estacion(i)]:x-f[estacion(i)]):null)};
+}
+
+const api={TRANSFORMACIONES,REGLAS,baseIndice,transformar,capitalizar,agregar,deflactable,REZAGO_INGRESOS_EPH,mesesDelPeriodo,nivelPeriodo,deflactar,desestacionalizar};
 if(typeof module==="object"&&module.exports)module.exports=api;
 root.ECO_NUCLEO=api;
 })(typeof window!=="undefined"?window:globalThis);

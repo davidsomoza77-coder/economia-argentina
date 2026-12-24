@@ -117,6 +117,20 @@ check("trimestre abierto (octubre a diciembre al 12/12) queda como parcial", per
 per, parc, falt = ad.agregar([("2026-07-01", 1.0), ("2026-08-01", 2.0)], {"tipo": "flujo", "f": "T"}, {"frecuencia_nativa": "M"}, __import__("datetime").date(2026, 12, 12))
 check("trimestre cerrado con un mes sin publicar (publicación atrasada) queda como faltante", per == {} and falt, (per, falt))
 
+print("v35 · huecos interiores completados con otra fuente declarada")
+cm = {"f": "M", "fuentes": [{"fuente": "datosgob", "id": "x"}, {"fuente": "bcra", "id": "15"}]}
+pri = {24300: 100.0, 24301: 101.0, 24303: 103.0, 24304: 104.0}
+sec = {24300: 100.0, 24301: 101.0, 24302: 102.5, 24303: 103.0, 24304: 104.0}
+per, org = ad.combinar(cm, [("datosgob:x", pri), ("bcra:15", sec)])
+check("un mes faltante de la principal se completa con la otra fuente si coincide en los dos meses vecinos", per.get(24302) == 102.5 and org[24302] == "bcra:15" and org[24301] == "datosgob:x" and per[24303] == 103.0, (per, org))
+try:
+    ad.combinar(cm, [("datosgob:x", pri), ("bcra:15", {**sec, 24301: 98.0})]); quedo = "completó"
+except ValueError as e:
+    quedo = str(e)
+check("si la otra fuente no coincide con la principal, se rechaza el empalme y no se completa nada", "rechazado" in quedo, quedo)
+per, org = ad.combinar(cm, [("datosgob:x", {24299: 99.0, 24300: 100.0, 24303: 103.0, 24304: 104.0}), ("bcra:15", {24299: 99.0, 24300: 100.0, 24301: 101.0, 24302: 102.0, 24303: 103.0, 24304: 104.0})])
+check("dos meses seguidos faltantes no se completan (cada uno necesita sus dos vecinos de la principal)", 24301 not in per and 24302 not in per, per)
+
 print("54 · empalmes")
 d, pub, ad = entorno()
 pubv = pubserie(ad, pub, "tc"); cat = json.load(open(ad.CATALOGO, encoding="utf-8"))["series"]["tc"]

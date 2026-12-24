@@ -68,14 +68,13 @@
      "ruta": "#econometria",
      "nombre": "Econometría",
      "vistas": [
-      "Regresión",
+      "Construir un modelo",
       "Pronósticos",
-      "Dinámica multivariada",
       "Evaluación de impacto",
-      "Panel",
-      "Respuesta limitada",
-      "Diseño de investigación",
-      "Modos de trabajo"
+      "Microdatos y panel",
+      "Diseño y aprendizaje",
+      "Datos propios",
+      "Versión anterior"
      ],
      "descripcion": "Métodos agrupados por objetivo"
     },

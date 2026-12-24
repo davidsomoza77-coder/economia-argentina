@@ -51,6 +51,8 @@ PRUEBAS = [
     ("constructor EPH del navegador contra el catálogo en Python", ["node", "pruebas_metodos/eph_constructor.cjs"]),
     ("etapa 5: orden de integración, correlograma, Engle y Granger, Johansen, Granger, Toda-Yamamoto y VECM contra statsmodels", [PY, "pruebas_metodos/series_pruebas_reference.py"]),
     ("etapa 5: AR(p), regresión discontinua, potencia y efectos aleatorios contra statsmodels y linearmodels", [PY, "-W", "ignore", "pruebas_metodos/modelos_etapa5_reference.py"]),
+    ("etapa 6: constructor de modelos (series y microdatos) contra statsmodels, NumPy y SciPy", [PY, "-W", "ignore", "pruebas_metodos/constructor_reference.py"]),
+    ("etapa 6: bases ampliadas de la EPH alineadas con las bases certificadas", [PY, "tests/test_eph_ampliada.py"]),
     ("lectura directa de planillas del INDEC: lector, emparejamiento, auditoría independiente y nombres por informe", [sys.executable, "pruebas_metodos/planillas_prueba.py"]),
 ]
 

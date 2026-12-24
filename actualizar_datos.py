@@ -519,6 +519,19 @@ def combinar(cat, partes):
         for t, v in extra.items():
             if t > ult:
                 base[t] = v; origen[t] = fuente
+    # v35 (decisión de la dirección): un período que falta dentro de la principal se completa con otra fuente declarada en el
+    # catálogo, solo si esa fuente coincide con la principal en los dos períodos vecinos (misma tolerancia que el empalme).
+    # El origen queda registrado en los segmentos de la serie.
+    paso = 3 if cat.get("f") == "T" else 1
+    for fuente, extra in partes[1:]:
+        if not extra or not base:
+            continue
+        for t in range(min(base) + paso, max(base), paso):
+            if t in base or t not in extra:
+                continue
+            vec = [u for u in (t - paso, t + paso) if u in base and u in extra and origen.get(u) == partes[0][0]]
+            if len(vec) == 2 and max(abs(extra[u] - base[u]) / max(1.0, abs(base[u])) for u in vec) <= tol:
+                base[t] = extra[t]; origen[t] = fuente
     return base, origen
 
 
@@ -571,7 +584,10 @@ def validar(cat, pub, nueva):
         if a != b:
             c = {"periodo": lab(t), "antes": a, "ahora": b}
             cambios.append(c)
-            if a is None or b is None or abs(b - a) > tol * max(1.0, abs(a)):
+            # v35: completar un período que estaba vacío no es revisar un valor publicado: queda como cambio, no como alerta
+            if a is None:
+                continue
+            if b is None or abs(b - a) > tol * max(1.0, abs(a)):
                 alertas.append(c)
     if comunes and len(alertas) > max(3, 0.2 * comunes):
         return False, f"{len(alertas)} de {comunes} valores pasados cambiaron más que la tolerancia: posible cambio de método, de base o de agregación", cambios, alertas

@@ -46,6 +46,7 @@ REQUERIDOS += ["nucleo_series.js", "motor_nativo.js", "acceso_masivo.js", "masiv
 
 REQUERIDOS += ["tests/test_rev24.js", "tests/test_rev24_eph.py", "tests/test_rev24_ui.py", "LEEME_Rev24_experimental.md"]
 REQUERIDOS += ["series_pruebas.js", "econometria_flujo.js", "pruebas_metodos/series_pruebas_reference.py", "pruebas_metodos/modelos_etapa5_reference.py"]
+REQUERIDOS += ["constructor_motor.js", "constructor.js", "constructor_eph.js", "herramientas/eph_ampliada.py", "pruebas_metodos/constructor_reference.py", "tests/test_eph_ampliada.py"]
 REQUERIDOS += ["monitor.js", "graficos.js", "coyuntura_temas.js", "deuda_publica.py", "deuda.js", "tests/test_deuda.py", "tests/datos_deuda/deuda_publica_30-06-2026_0.xlsx", "tests/datos_deuda/pagina.html"]
 REQUERIDOS += ["motor/completar_oficial.py", "herramientas/canal_oficial_masivo.json", "herramientas/terminadas_masivo.json", "tests/test_completar_oficial.py"]
 

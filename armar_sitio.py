@@ -131,10 +131,11 @@ def masivos(destino):
             raise SystemExit("Falló la armonización del catálogo ampliado: " + (r.stderr or r.stdout)[-600:])
         n += 1
         print("Armonización:", [l[:160] for l in r.stdout.splitlines() if l.startswith("VIGENCIA_INTEGRADA")][:1])
-    eph = RAIZ / "eph-historica"
-    if (eph / "manifiesto.json").is_file():
-        shutil.copytree(eph, destino / "eph-historica")
-        n += sum(1 for p in (destino / "eph-historica").rglob("*") if p.is_file())
+    for carpeta in ("eph-historica", "eph-ampliada"):  # v35: también las columnas ampliadas para el constructor de corte transversal
+        eph = RAIZ / carpeta
+        if (eph / "manifiesto.json").is_file():
+            shutil.copytree(eph, destino / carpeta)
+            n += sum(1 for p in (destino / carpeta).rglob("*") if p.is_file())
     return n
 
 

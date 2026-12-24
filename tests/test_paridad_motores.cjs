@@ -14,7 +14,7 @@ function caso(nombre,f,n,gen){
  const malla=f==="M"?v:Array.from({length:n*3},(_,i)=>i%3===2?v[(i-2)/3]:null);
  const fechas=v.map((_,i)=>{const m=f==="M"?i:i*3;return `${2017+Math.floor(m/12)}-${String(m%12+1).padStart(2,"0")}-01`});
  const s={meta:{frecuencia:f==="M"?"R/P1M":"R/P3M",estructura:"serie_temporal"},observaciones:fechas.map((d,i)=>[d,v[i]])};
- for(const tr of ["niv","vp","vi","dif","log","b100"]){
+ for(const tr of ["niv","vp","vi","dif","dlog","log","b100"]){
   const a=E.transformar(malla,tr,f,{base:tr==="b100"?malla.findIndex(x=>x!=null&&Number.isFinite(x)&&x!==0):null});
   const am=f==="M"?a:a.filter((_,i)=>i%3===2);
   const b=N.transformar(s,tr).map(z=>z[1]);

@@ -8,6 +8,7 @@ _sitio/
 motor/cache/
 series-masivas/
 eph-historica/
+eph-ampliada/
 
 # v32: crudos y releases viven en la rama datos-crudos (la corrida diaria la trae en ramas/auditoria y la enlaza)
 crudos
