@@ -565,7 +565,15 @@
   $("cmAplQ").addEventListener("input", pintarApl); $("cmAplF").addEventListener("change", pintarApl);
   $("cmAplL").addEventListener("click", e => { const b = e.target.closest("[data-abrir]"); if (!b) return; const [d, k] = b.dataset.abrir.split(":"); if (d === "eph") { modo("eph"); A.constructorEPH.cargarCaso(k); } else { modo("series"); cargarCaso(k); } host.scrollIntoView({ block: "start" }); });
   if (A.MDR && A.MDR.micro) { const orig = A.MDR.micro; A.MDR.micro = (...a) => { const lab = document.getElementById("microLab"), c = A.__microCasa; if (lab && c && lab.parentElement !== c.padre) c.padre.insertBefore(lab, c.sig && c.sig.parentElement === c.padre ? c.sig : null); return orig(...a); }; }
-  A.constructor = { estado: () => st, cargarCaso, modo, fuente: modo, estimar, CASOS, deSR, agregar: (v, trv, regla) => { const z = nuevaVar(v, trv, regla); todo(); return z; }, setModelo: m => { st.modelo = m; todo(); } };
+  // otras vistas abren el constructor con variables ya cargadas: lista [[clave de la plataforma, "base|tr", regla]], la primera es Y
+  function cargarVariables(lista, modelo = "mco", rz = "0") {
+    st.vars = []; st.frec = "auto"; st.desde = st.hasta = ""; sinCaso();
+    const ids = lista.filter(z => S[z[0]]).map(([key, trv, regla]) => nuevaVar({ serie: deSR(key), nombre: S[key].n, origen: "plataforma", ref: { tipo: "sr", key } }, trv, regla).id);
+    st.modelo = modelo; st.reg = { y: ids[0], x: {}, ylags: 0, ardlP: 1, ardlQ: 1, dummies: [], estacionales: false, constante: true, se: "hac", hacLags: "" };
+    ids.slice(1).forEach(id => { st.reg.x[id] = { on: true, rz, rol: "ex" }; });
+    modo("series"); pintarVars(); pintarCfg(); estimar(true);
+  }
+  A.constructor = { estado: () => st, cargarCaso, cargarVariables, modo, fuente: modo, estimar, CASOS, deSR, agregar: (v, trv, regla) => { const z = nuevaVar(v, trv, regla); todo(); return z; }, setModelo: m => { st.modelo = m; todo(); } };
   A.ECOR.mod = () => { if (st.modo === "series") estimar(true); };
   A.ECOB.mod = "ecoMod";
   // el constructor tiene su propio «Estimar»: el general de Econometría se oculta en esta vista

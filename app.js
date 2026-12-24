@@ -3,6 +3,19 @@ const E = window.ECO, D = window.ECO_DATA, SR = E.buildSeries(D);
 const EPH_AG = [...new Set(E.registrarEPHInd(SR, window.ECO_EPH_IND).concat(E.registrarEPH(SR, window.EPH_SERIES)))];
 const $ = id => document.getElementById(id);
 const nf = (v, d = 1) => v == null || !isFinite(v) ? "–" : Number(v).toLocaleString("es-AR", { minimumFractionDigits: d, maximumFractionDigits: d });
+// v35.1 (Etapa 6): lectura de una descomposición de Oaxaca-Blinder en puntos de log y en palabras, sin porcentajes de la brecha
+// cuando la parte explicada y la no explicada tienen signos opuestos (ahí «−64% explicado» confunde).
+E.lecturaOaxaca = (o, gA, gB) => {
+  const f = (v, d) => Number(v).toLocaleString("es-AR", { minimumFractionDigits: d, maximumFractionDigits: d }), sg = (v, d) => (v > 0 ? "+" : v < 0 ? "−" : "") + f(Math.abs(v), d);
+  const pc = v => (Math.exp(v) - 1) * 100, opuestos = o.E * o.U < 0, A_ = gA.charAt(0).toUpperCase() + gA.slice(1);
+  const tiles = [["Brecha de ingreso horario", f(pc(o.gap), 1) + "%", gA + " sobre " + gB + " · " + f(o.gap, 3) + " puntos log"],
+    ["Explicada por características", sg(o.E, 3) + " log", opuestos ? "las características favorecen a " + (o.E < 0 ? gB : gA) : f(o.E / o.gap * 100, 0) + "% de la brecha"],
+    ["No explicada", sg(o.U, 3) + " log", opuestos ? "mayor que la brecha total" : f(o.U / o.gap * 100, 0) + "% de la brecha"]];
+  const texto = opuestos && o.gap > 0 && o.E < 0
+    ? A_ + " ganan " + f(pc(o.gap), 1) + "% más por hora. Por sus características (educación, experiencia, tipo de empleo), " + gB + " deberían ganar " + f(Math.abs(pc(o.E)), 1) + "% más que " + gA + "; la parte que esas características no explican (" + f(o.U, 3) + " puntos log) es mayor que la brecha observada."
+    : A_ + " ganan " + f(pc(o.gap), 1) + "% más por hora (" + f(o.gap, 3) + " puntos log): " + f(o.E, 3) + " corresponden a diferencias de características y " + f(o.U, 3) + " a la parte no explicada.";
+  return { tiles, texto: texto + " La parte no explicada incluye discriminación y variables omitidas (rama, ocupación): no es una medida directa de discriminación." };
+};
 const sg = (v, d = 1) => (v > 0 ? "+" : "") + nf(v, d);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const stars = p => p < 0.01 ? "***" : p < 0.05 ? "**" : p < 0.1 ? "*" : "";
@@ -541,6 +554,7 @@ $("ecoSub").addEventListener("click", e => { const b = e.target.closest("button"
 function evRun() {
   if (!EPS) return;
   const ind = $("evI").value, rg = $("evR").value, pick = i => rg ? (EPS.nat[i].reg[rg] || {}) : EPS.nat[i];
+  if ($("evNotaIng")) { $("evNotaIng").hidden = ind !== "yr"; $("evNotaIng").textContent = "Ingresos en pesos del " + qLab(EPQ[EPQ.length - 1]) + ", deflactados con el IPC nacional. Antes de 2017 no hay IPC nacional y la serie real empieza en el 1T2017."; }  // solo para ingresos; la base es el último trimestre
   ctxEPH("ev", { trimestre: qLab(EPQ[0]) + " a " + qLab(EPQ[EPQ.length - 1]), unidad: "personas", universo: "población de los 31 aglomerados urbanos", aglomerado: rg ? $("evR").selectedOptions[0].textContent : null, agregado: true,
     cobertura: "series trimestrales calculadas con cada base completa de la EPH; se muestran indicadores agregados, sin N individual", ponderador: "PONDERA (y PONDIIO para ingresos)" });
   const L = EPQ.map(qLab), sets = []; let unit = "%", tl = [];
@@ -595,7 +609,12 @@ function mdRun() {
   $("mdMinRepro")?.closest("p")?.remove();
   loadQ($("mdQ").value, mdCalc);
 }
+mdCalc.intentado = {};
 function mdCalc(Q) {
+  // v35.1 (Etapa 6): con las bases ampliadas, los años de educación salen de CH12, CH13 y CH14; si no, se aproximan con el nivel educativo
+  const qk = $("mdQ").value, CE = window.APP && window.APP.constructorEPH, AMP = CE && CE.guardada ? CE.guardada(qk, Q) : null;
+  const AEi = i => AMP && AMP.ae[i] >= 0 ? AMP.ae[i] : AE[Q.ne[i]];
+  if (!AMP && CE && CE.cargar && !mdCalc.intentado[qk]) { mdCalc.intentado[qk] = 1; CE.cargar(qk, Q).then(a => { if (a && $("mdQ").value === qk) mdRun(); }).catch(() => {}); }
   const rg = $("mdReg").value ? +$("mdReg").value : 0, sx = $("mdSexo").value ? +$("mdSexo").value : 0, edv = $("mdEdad").value, wm = $("mdW").value, pop = $("mdPop").value;
   const [e0, e1] = edv ? edv.split("-").map(Number) : [14, 200], N = Q.ed.length;
   let P = 0, A = 0, O = 0, D = 0, AS = 0, ASI = 0, nFil = 0, sinY = 0, sinW = 0, sinEstado=0, sinPeso=0; const inc = [], wts = [], mz = [];
@@ -612,7 +631,7 @@ function mdCalc(Q) {
     if (asal && Q.fo[i] === 1) { sF += y * ww; wF += ww; } if (asal && Q.fo[i] === 2) { sN += y * ww; wN += ww; }
     const ok = pop === "oc" || (pop === "as" && asal) || (pop === "asf" && asal && Q.fo[i] === 1) || (pop === "asi" && asal && Q.fo[i] === 2) || (pop === "cp" && Q.co[i] === 2);
     if (ok) { inc.push(y); wts.push(ww); }
-    if (Q.h[i] > 0 && AE[Q.ne[i]] != null) mz.push(i);
+    if (Q.h[i] > 0 && AEi(i) != null) mz.push(i);
   }
   const POPS = { oc: "ocupados", as: "asalariados", asf: "asalariados formales", asi: "asalariados informales", cp: "cuentapropistas" };
   ctxEPH("tr", { trimestre: $("mdQ").value, unidad: "personas", universo: "población de " + (edv ? e0 + " a " + Math.min(e1, 99) : "14 y más") + " años de los 31 aglomerados urbanos", aglomerado: rg ? $("mdReg").selectedOptions[0].textContent : null,
@@ -628,7 +647,7 @@ function mdCalc(Q) {
     tile("Informalidad asalariada", nf(ASI / AS * 100) + "%", "Sin descuento jubilatorio"),
     tile("Ingreso mediano", "$" + nf(med / 1000, 0) + " mil", "Media $" + nf(mean / 1000, 0) + " mil, pesos del " + qLab($("mdQ").value), true),
     tile("Brecha formal / informal", nf((sF / wF) / (sN / wN), 2) + " veces", "Ingreso medio de asalariados"),
-    tile("Coeficiente de Gini", nf(gi.g, 3), "Media con PONDERA " + sg((sP / wP) / (sI / wI) * 100 - 100) + "% respecto de PONDIIO")
+    tile("Coeficiente de Gini", nf(gi.g, 3), "Del ingreso de la ocupación principal. La media con PONDERA queda " + sg((sP / wP) / (sI / wI) * 100 - 100) + "% respecto de la de PONDIIO")
   ].join("");
   chart("mdDec", { type: "bar", data: { labels: dec.sh.map((_, i) => "D" + (i + 1)), datasets: [ds("% del ingreso total", dec.sh, 0, { borderWidth: 0 })] }, options: { plugins: { legend: { display: false } }, scales: { x: {}, y: { title: { display: true, text: "%" } } } } });
   const lz = gi.lor, step = Math.max(1, Math.floor(lz.length / 80)), pts = lz.filter((_, i) => i % step === 0 || i === lz.length - 1);
@@ -636,7 +655,7 @@ function mdCalc(Q) {
   const DUM = ["Mujer", "Asalariado sin aportes", "Cuenta propia", "Patrón"];
   const names = ["Constante", "Años de educación", "Experiencia", "Experiencia² / 100", "Mujer", "Asalariado sin aportes", "Log de horas", "Cuenta propia", "Patrón"];
   const rows = mz.filter(i => wm === "none" || wsel(i) > 0);
-  const X = rows.map(i => { const ex = Math.max(0, Q.ed[i] - AE[Q.ne[i]] - 6); return [1, AE[Q.ne[i]], ex, ex * ex / 100, Q.sx[i] === 2 ? 1 : 0, Q.co[i] === 3 && Q.fo[i] === 2 ? 1 : 0, Math.log(Q.h[i]), Q.co[i] === 2 ? 1 : 0, Q.co[i] === 1 ? 1 : 0]; });
+  const X = rows.map(i => { const ex = Math.max(0, Q.ed[i] - AEi(i) - 6); return [1, AEi(i), ex, ex * ex / 100, Q.sx[i] === 2 ? 1 : 0, Q.co[i] === 3 && Q.fo[i] === 2 ? 1 : 0, Math.log(Q.h[i]), Q.co[i] === 2 ? 1 : 0, Q.co[i] === 1 ? 1 : 0]; });
   const keep = names.map((_, j) => j === 0 || X.some(x => x[j] !== X[0][j])), Xk = X.map(x => x.filter((_, j) => keep[j])), nk = names.filter((_, j) => keep[j]);
   const y = rows.map(i => Math.log(Q.y[i])), w = wm === "none" ? null : rows.map(wsel);
   const se = $("mdSe").value === "cl" ? "cluster" : "hc1", cl = se === "cluster" ? rows.map(i => Q.ag[i]) : null;
@@ -645,7 +664,7 @@ function mdCalc(Q) {
   const diag = { vif: E.vif(Xk, nk, { w }) };
   E.mostrarDiagnosticosLineales("mdMinLineal", diag, { eph: true });
   const trimestre = $("mdQ").value, metodo = w ? "MCP" : "MCO";
-  $("mdMinMsg").textContent = m ? m.warn.join(" ") : error;
+  $("mdMinMsg").textContent = (m ? m.warn.join(" ") : error) + (m ? " Años de educación " + (AMP ? "de las bases ampliadas (nivel más alto cursado, si lo terminó y años aprobados)." : "aproximados con el nivel educativo.") : "");
   if (m) {
     const especificacion = { trimestre, ponderador: w ? wm.toUpperCase() : null, covarianza: se, y: "Log de ingreso de la ocupación principal",
       x: nk, edad: edv || null, sexo: sx || null, region: rg || null, ...E.identidadLineal() };
@@ -662,7 +681,7 @@ function mdCalc(Q) {
   }
   // Regresión por cuantiles sobre una submuestra fija para que sea rápida
   const R0 = E.rng(17), sub = rows.length > 5000 ? rows.filter(() => R0.u() < 5000 / rows.length) : rows;
-  const Xs = sub.map(i => { const ex = Math.max(0, Q.ed[i] - AE[Q.ne[i]] - 6); return [1, AE[Q.ne[i]], ex, ex * ex / 100, Q.sx[i] === 2 ? 1 : 0, Q.co[i] === 3 && Q.fo[i] === 2 ? 1 : 0, Math.log(Q.h[i]), Q.co[i] === 2 ? 1 : 0, Q.co[i] === 1 ? 1 : 0]; });
+  const Xs = sub.map(i => { const ex = Math.max(0, Q.ed[i] - AEi(i) - 6); return [1, AEi(i), ex, ex * ex / 100, Q.sx[i] === 2 ? 1 : 0, Q.co[i] === 3 && Q.fo[i] === 2 ? 1 : 0, Math.log(Q.h[i]), Q.co[i] === 2 ? 1 : 0, Q.co[i] === 1 ? 1 : 0]; });
   const ys = sub.map(i => Math.log(Q.y[i])), ws = wm === "none" ? null : sub.map(wsel), TAU = [0.1, 0.25, 0.5, 0.75, 0.9];
   const keepQ = (Xs[0] || []).map((_, j) => j === 0 || Xs.some(x => x[j] !== Xs[0][j])), XsK = Xs.map(x => x.filter((_, j) => keepQ[j])), pos = j => keepQ[j] ? keepQ.slice(0, j).filter(Boolean).length : -1;
   const qb = TAU.map(t => E.qreg(ys, XsK, t, ws));
@@ -670,12 +689,14 @@ function mdCalc(Q) {
   else { const dsq = [ds("Años de educación (% por año)", qb.map(b => b[pos(1)] * 100), 0, { pointRadius: 3 })]; if (pos(4) > 0) dsq.push(ds("Mujer (%)", qb.map(b => (Math.exp(b[pos(4)]) - 1) * 100), 1, { pointRadius: 3 })); if (pos(5) > 0) dsq.push(ds("Asalariado sin aportes (%)", qb.map(b => (Math.exp(b[pos(5)]) - 1) * 100), 3, { pointRadius: 3 }));
     chart("mdQr", { type: "line", data: { labels: TAU.map(t => "p" + Math.round(t * 100)), datasets: dsq }, options: { scales: { x: { title: { display: true, text: "Cuantil del ingreso" } }, y: { title: { display: true, text: "Efecto aproximado (%)" } } } } }); }
   // Oaxaca-Blinder del ingreso horario
-  const ox = mz.filter(i => wm === "none" || wsel(i) > 0), XO = i => { const ex = Math.max(0, Q.ed[i] - AE[Q.ne[i]] - 6); return [1, AE[Q.ne[i]], ex, ex * ex / 100, Q.co[i] === 3 && Q.fo[i] === 2 ? 1 : 0, Q.co[i] === 2 ? 1 : 0, Q.co[i] === 1 ? 1 : 0]; };
+  const ox = mz.filter(i => wm === "none" || wsel(i) > 0), XO = i => { const ex = Math.max(0, Q.ed[i] - AEi(i) - 6); return [1, AEi(i), ex, ex * ex / 100, Q.co[i] === 3 && Q.fo[i] === 2 ? 1 : 0, Q.co[i] === 2 ? 1 : 0, Q.co[i] === 1 ? 1 : 0]; };
   const lwh = i => Math.log(Q.y[i] / (Q.h[i] * 4.3)), gV = ox.filter(i => Q.sx[i] === 1), gM = ox.filter(i => Q.sx[i] === 2);
   const oa = gV.length > 50 && gM.length > 50 ? E.oaxaca(gV.map(lwh), gV.map(XO), gV.map(i => wm === "none" ? 1 : wsel(i)), gM.map(lwh), gM.map(XO), gM.map(i => wm === "none" ? 1 : wsel(i))) : null;
   const ON = ["Constante", "Educación", "Experiencia", "Experiencia²", "Sin aportes", "Cuenta propia", "Patrón"];
-  $("mdOax").innerHTML = oa ? `<div class="tiles" style="margin:6px 0 10px"><div class="tile key"><div class="l">Brecha de ingreso horario</div><div class="v">${nf((Math.exp(oa.gap) - 1) * 100)}%</div><div class="d">Varones sobre mujeres</div></div><div class="tile"><div class="l">Explicada por características</div><div class="v">${nf(oa.E / oa.gap * 100, 0)}%</div><div class="d">${nf(oa.E, 3)} puntos log</div></div><div class="tile"><div class="l">No explicada</div><div class="v">${nf(oa.U / oa.gap * 100, 0)}%</div><div class="d">${nf(oa.U, 3)} puntos log</div></div></div><table><thead><tr><th>Variable</th><th>Parte explicada</th><th>Media varones</th><th>Media mujeres</th></tr></thead><tbody>${ON.slice(1).map((n, j) => `<tr><td>${n}</td><td>${sg(oa.expl[j + 1], 3)}</td><td>${nf(oa.mA[j + 1], 2)}</td><td>${nf(oa.mB[j + 1], 2)}</td></tr>`).join("")}</tbody></table><p class="note">Un valor negativo en la parte explicada indica que esa característica favorece a las mujeres (por ejemplo, más años de educación). La parte no explicada incluye discriminación y variables omitidas, como la rama o la ocupación.</p>` : '<p class="msg warn">Pocos casos para la descomposición con este filtro.</p>';
-  $("mdMin").tBodies[0].innerHTML = m ? nk.map((n, i) => `<tr><td>${esc(n)}</td><td>${nf(m.b[i], 3)}${stars(m.p[i])}</td><td>${nf(m.se[i], 3)}</td><td>${DUM.includes(n) ? sg((Math.exp(m.b[i]) - 1) * 100) + "%" : n === "Años de educación" ? sg(m.b[i] * 100) + "% por año" : n === "Log de horas" ? "elasticidad" : ""}</td><td>${nf(m.p[i], 3)}</td></tr>`).join("") + `<tr><td>Observaciones / R²</td><td>${nf(m.n, 0)}</td><td>${nf(m.r2, 3)}</td><td></td><td></td></tr>` : "";
+  const oaL = oa ? E.lecturaOaxaca(oa, "varones", "mujeres") : null;
+  $("mdOax").innerHTML = oa ? `<div class="tiles" style="margin:6px 0 10px">${oaL.tiles.map((t, j) => `<div class="tile${j ? "" : " key"}"><div class="l">${t[0]}</div><div class="v">${t[1]}</div><div class="d">${t[2]}</div></div>`).join("")}</div><p>${esc(oaL.texto)}</p><table><thead><tr><th>Variable</th><th>Parte explicada</th><th>Media varones</th><th>Media mujeres</th></tr></thead><tbody>${ON.slice(1).map((n, j) => `<tr><td>${n}</td><td>${sg(oa.expl[j + 1], 3)}</td><td>${nf(oa.mA[j + 1], 2)}</td><td>${nf(oa.mB[j + 1], 2)}</td></tr>`).join("")}</tbody></table><p class="note">Parte explicada por variable, en puntos de log: un valor negativo indica que esa característica favorece a las mujeres (por ejemplo, más años de educación).</p>` : '<p class="msg warn">Pocos casos para la descomposición con este filtro.</p>';
+  $("mdMin").tBodies[0].innerHTML = m ? nk.map((n, i) => `<tr><td>${esc(n)}</td><td>${nf(m.b[i], 3)}${stars(m.p[i])}</td><td>${nf(m.se[i], 3)}</td><td>${DUM.includes(n) ? sg((Math.exp(m.b[i]) - 1) * 100) + "%" : n === "Años de educación" ? sg(m.b[i] * 100) + "% por año" : n === "Log de horas" ? "elasticidad" : ""}</td><td>${m.p[i] < 0.001 ? "<0,001" : nf(m.p[i], 3)}</td></tr>`).join("") : "";
+  if ($("mdMinN")) $("mdMinN").textContent = m ? nf(m.n, 0) + " observaciones · R² " + nf(m.r2, 3) + "." : "";
 }
 ["mdQ", "mdReg", "mdSexo", "mdEdad", "mdW", "mdPop", "mdSe"].forEach(id => $(id).addEventListener("change", mdRun));
 let mdCur = "ev";

@@ -869,7 +869,7 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
         <option value="br">Brecha formal / informal</option><option value="gini">Gini del ingreso per cápita familiar</option><option value="dec">Participación del decil 10 / decil 1</option>
       </select></label>
       <label>Región<select id="evR"><option value="">Total 31 aglomerados</option><option value="1">GBA</option><option value="43">Pampeana</option><option value="40">NOA</option><option value="41">NEA</option><option value="42">Cuyo</option><option value="44">Patagonia</option></select></label>
-      <p class="note" style="margin:0">Ingresos en pesos del 2T2026, deflactados con el IPC nacional. Antes de 2017 no hay IPC nacional y la serie real empieza en el 1T2017.</p>
+      <p class="note" id="evNotaIng" style="margin:0" hidden>Ingresos en pesos del 2T2026, deflactados con el IPC nacional. Antes de 2017 no hay IPC nacional y la serie real empieza en el 1T2017.</p>
     </div>
     <div>
       <div class="tiles" id="evTiles"></div>
@@ -896,10 +896,10 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
       </div>
       <h3 style="margin:22px 0 6px">Ecuación de Mincer</h3>
       <p class="note" style="margin:0 0 8px">Logaritmo del ingreso de la ocupación principal, mínimos cuadrados ponderados con errores robustos.</p>
-      <div class="scroll"><table class="stack" id="mdMin"><thead><tr><th>Variable</th><th>Coef.</th><th>E.E.</th><th>Efecto aprox.</th><th>Valor p</th></tr></thead><tbody></tbody></table></div>
+      <div class="scroll"><table class="stack" id="mdMin"><thead><tr><th>Variable</th><th>Coef.</th><th>E.E.</th><th>Efecto aprox.</th><th>Valor p</th></tr></thead><tbody></tbody></table></div><p class="small mute" id="mdMinN" style="margin:6px 0 0"></p>
       <p id="mdMinMsg" class="note" role="status"></p>
       <div id="mdMinLineal" hidden></div>
-      <div class="two" style="margin-top:18px">
+      <div class="two" style="margin-top:18px;align-items:start">
         <div class="card"><h3>Regresión por cuantiles</h3><p class="note" style="margin:2px 0 6px">Coeficientes de la ecuación de Mincer en distintos puntos de la distribución del ingreso (efecto aproximado en %).</p><div class="cv sm"><canvas id="mdQr"></canvas></div></div>
         <div class="card"><h3>Brecha de ingresos por género</h3><p class="note" style="margin:2px 0 6px">Descomposición de Oaxaca-Blinder del logaritmo del ingreso horario, con los coeficientes de los varones como referencia.</p><div id="mdOax"></div></div>
       </div>
@@ -926,7 +926,7 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
   <div id="mdDur" class="grid" hidden>
     <div class="ctl">
       <p class="note" style="margin:0">Desocupados observados en dos trimestres consecutivos gracias a la rotación de la EPH, 2016 a 2026. Se modela la salida a un empleo en tiempo discreto.</p>
-      <div class="two"><label>Desde<select id="duFrom"></select></label><label>Hasta<select id="duTo"></select></label></div>
+      <div class="two"><label>Desde<select id="duFrom"></select></label><label>Hasta (origen)<select id="duTo"></select></label></div><p class="small mute" style="margin:0">«Hasta» es el último trimestre de origen: la salida se observa en el trimestre siguiente.</p>
       <label>Comparar curvas por<select id="duBy"><option value="sx">Sexo</option><option value="edu">Nivel educativo</option><option value="age">Edad</option></select></label>
     </div>
     <div><div class="tiles" id="duTiles"></div><div class="two"><div class="card"><h3>Probabilidad trimestral de conseguir empleo según el tiempo de búsqueda</h3><div class="cv sm"><canvas id="duC1"></canvas></div></div><div class="card"><h3>Supervivencia en el desempleo</h3><div class="cv sm"><canvas id="duC2"></canvas></div></div></div>
@@ -956,7 +956,7 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
       <div class="card" data-solo="hist"><h3>Pobreza e indigencia, 2T2016 a 2T2026</h3><p class="note">Personas. Líneas trimestrales y semestrales calculadas con la EPH; puntos: dato oficial del INDEC.</p><div class="cv"><canvas id="pbC1"></canvas></div></div>
       <div class="two">
         <div class="card"><h3>Pobreza por región</h3><p class="note" id="pbN2"></p><div class="cv"><canvas id="pbC2"></canvas></div></div>
-        <div class="card"><h3>¿Qué tan lejos de la línea?</h3><p class="note">Distribución de las personas según el ingreso del hogar dividido por su línea de pobreza.</p><div class="cv"><canvas id="pbC3"></canvas></div></div>
+        <div class="card"><h3>¿Qué tan lejos de la línea?</h3><p class="note">Distribución de las personas según el ingreso del hogar dividido por su línea de pobreza. La última barra agrupa a quienes tienen un ingreso de 2,9 veces la línea o más.</p><div class="cv"><canvas id="pbC3"></canvas></div></div>
       </div>
       <div data-solo="hist"><p class="note">Tabla histórica por aglomerado.</p><div class="scroll"><table class="stack" id="pbTab"><thead><tr><th>Aglomerado</th><th>Pobreza (personas)</th><th>Un año antes</th><th>Cambio (pp)</th></tr></thead><tbody></tbody></table></div></div>
       <div class="card" data-solo="sim"><h3>Pobreza, brecha y severidad (FGT)</h3><p class="note" id="pbFn"></p><div class="scroll"><table class="stack" id="pbFgt"><thead><tr><th>Indicador</th><th>Sin políticas</th><th>Con las políticas</th><th>Cambio</th></tr></thead><tbody></tbody></table></div></div>
@@ -966,7 +966,7 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
     <div class="ctl">
       <label>Trimestre<select id="dcQ"></select></label>
       <label>Grupos a comparar<select id="dcG"><option value="sx">Varones contra mujeres</option><option value="fo">Asalariados formales contra informales</option><option value="rg">GBA contra resto del país</option></select></label>
-      <label>Coeficientes de referencia<select id="dcR"><option value="A">Grupo A</option><option value="B">Grupo B</option><option value="P">Regresión combinada (Neumark)</option></select></label>
+      <label>Coeficientes de referencia<select id="dcR"><option value="A">Los del primer grupo</option><option value="B">Los del segundo grupo</option><option value="P">Regresión combinada (Neumark)</option></select></label>
     </div>
     <div><p class="msg" id="dcLoad" hidden></p><div class="tiles" id="dcTiles"></div><div class="two"><div class="card"><h3>Descomposición por cuantiles (RIF)</h3><p class="note" style="margin:2px 0 6px">Brecha del logaritmo del ingreso horario en cada cuantil, explicada y no explicada.</p><div class="cv sm"><canvas id="dcC"></canvas></div></div><div class="card"><h3>Regresión cuantílica no condicional (RIF)</h3><p class="note" style="margin:2px 0 6px">Efecto de un año más de educación sobre cada cuantil de la distribución de ingresos.</p><div class="cv sm"><canvas id="dcC2"></canvas></div></div></div>
       <h3 style="margin:18px 0 6px">Descomposición no lineal de la informalidad (probit)</h3><div id="dcNL"></div><div id="dcMsg"></div></div>
@@ -1846,6 +1846,10 @@ a{color:var(--acento)}
 #barra .top p a{white-space:nowrap}#barra .btn,#barra .bb{white-space:nowrap}
 @media(max-width:1250px){#barra .top p{display:none}}
 @media(max-width:1020px){#barra .gq{max-width:360px}}
+/* v35.1: entre 561 y 900 px la marca no entraba junto al buscador y los botones; se achica y, debajo de 760 px, queda solo el sol */
+#barra .ayudaBtn,#barra .bb,#barra .top{flex:none}
+@media(min-width:761px) and (max-width:900px){#barra .marca{flex:none}#barra .marca .nm{font-size:17px;padding-left:8px}#barra .marca .bandera{display:none}#barra .marca .sol{width:26px;height:26px}#barra .gq{min-width:120px;flex:1 1 auto}#barra .gq input,#gq{width:100%;min-width:0}}
+@media(max-width:760px){#barra .marca .nm,#barra .marca .bandera{display:none}#barra .marca .sol{width:28px;height:28px}}
 /* tarjetas: jerarquía clara, cifra grande, variación en un recuadro de color y minigráfico (v34.1, todas las tarjetas del sitio) */
 #coyNota{display:none}
 .tiles{gap:14px}

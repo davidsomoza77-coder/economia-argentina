@@ -2,6 +2,13 @@
 
 Registro breve de las decisiones que condicionan el trabajo. Las más nuevas, arriba.
 
+## 24/12/2026 · etapa 6 · pestaña Microdatos EPH
+
+- **Un solo lugar para los modelos propios.** La pestaña Microdatos EPH queda para las vistas armadas, agrupadas en Mercado laboral, Ingresos y Pobreza. Los modelos propios se arman en el constructor de Econometría, al que se llega desde «Modelos propios». El constructor anterior sigue disponible como «Constructor anterior» hasta retirarlo.
+- **Variable macroeconómica en el constructor EPH.** Toma un valor por trimestre (promedio, cierre, suma o variación compuesta del trimestre), necesita al menos 3 trimestres y no se combina con efectos fijos de trimestre. Ofrece errores agrupados por trimestre y avisa cuando hay menos de 20 grupos.
+- **«Relacionar EPH con otras fuentes»** queda solo en Evolución y abre el constructor con el indicador y la inflación cargados.
+- **Lectura.** Oaxaca-Blinder en puntos de log y en palabras, valores p «<0,001», VIF con lectura, el costo de las políticas solo en Transferencias hipotéticas, y la ecuación de Mincer con los años de educación de la base ampliada cuando está disponible.
+
 ## 22/12/2026 · versión 33
 
 - **Deflactar igual en todas las secciones.** Una sola regla decide qué series se pueden deflactar: solo las que están en pesos corrientes. Se excluyen las series en moneda extranjera, los precios entre monedas, los índices, las tasas y las que ya están en pesos constantes. Hay un solo cálculo, en `nucleo_series.js`: valor × IPC(base) / IPC(t), con el promedio de los meses del período y el último período con IPC completo como base. La opción «Real» y «Var. % interanual real» está en el mismo lugar en las 3 vistas: el Explorador, Econometría (especificaciones armadas y cualquier serie, en cualquier frecuencia) y el laboratorio de microdatos. Cuando una serie no se puede deflactar, la opción aparece desactivada con el motivo.

@@ -83,11 +83,9 @@
      "nombre": "Microdatos EPH",
      "vistas": [
       "Mercado laboral",
-      "Ingresos y desigualdad",
+      "Ingresos",
       "Pobreza",
-      "Dinámica laboral",
-      "Investigación microeconométrica",
-      "Microsimulación"
+      "Modelos propios"
      ],
      "descripcion": "Encuesta Permanente de Hogares por fenómeno"
     }

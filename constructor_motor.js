@@ -301,7 +301,9 @@
     if (!yv || !yv.y) throw Error("Elegí la variable dependiente.");
     if (bin && !yv.bin) throw Error("Logit y probit necesitan una dependiente 0/1 (participación, ocupación, desocupación o informalidad).");
     if (met === "cuantil" && yv.bin) throw Error("La regresión por cuantiles necesita una dependiente continua (ingreso u horas).");
-    const xs = s.x.filter(t => t.k !== s.y); if (!xs.length) throw Error("Elegí al menos una explicativa.");
+    const xs = s.x.filter(t => t.k !== s.y), macro = s.macro || []; if (!xs.length && !macro.length) throw Error("Elegí al menos una explicativa.");
+    if (macro.length && bases.length < 3) throw Error("Una variable macro necesita al menos 3 trimestres apilados: con uno solo es constante.");
+    if (macro.length && s.efTrimestre) throw Error("Una variable macro nacional es colineal con los efectos fijos de trimestre: usá una de las dos.");
     for (const t of xs) { const v = VARS_EPH[t.k]; if (!v || !v.x) throw Error("Variable no disponible como explicativa: " + t.k); if (v.amp && bases.some(b => !b.a)) throw Error(v.n + " viene de las bases ampliadas, que no están disponibles para todos los trimestres elegidos."); }
     const ing = yv.ing || xs.some(t => VARS_EPH[t.k].ing), peso = s.peso === "auto" ? (ing ? "pondiio" : "pondera") : s.peso, uf = (UNIV[s.universo] || UNIV.auto).f;
     const pooled = bases.length > 1, porQ = {};
@@ -325,6 +327,8 @@
       const out = [{ n: v.n, v: col, d: !!v.bin }]; if (t.forma === "cuadratica") out.push({ n: v.n + "² / 100", v: col.map(x => x * x / 100), cuad: true });
       return { k: t.k, n: v.n, cols: out };
     });
+    // variables macro (v35.1): un valor por trimestre, el mismo para todas las personas del trimestre (N.macroEPH ya lo agregó)
+    macro.forEach((m, j) => { const v = QK.map(k => m.valores[k]); if (v.some(z => z == null || !isFinite(z))) throw Error(m.titulo + ": falta el valor de algún trimestre."); terms.push({ k: "macro" + j, n: m.titulo, cols: [{ n: m.titulo, v, macro: true }] }); });
     const cols = terms.flatMap(t => t.cols);
     for (const [i1, i2] of s.inter || []) { const A1 = terms[i1], B1 = terms[i2]; if (!A1 || !B1 || i1 === i2) continue; for (const c1 of A1.cols.filter(c => !c.cuad)) for (const c2 of B1.cols.filter(c => !c.cuad)) cols.push({ n: c1.n + " × " + c2.n, v: c1.v.map((x, i) => x * c2.v[i]), inter: true }); }
     if (s.efTrimestre && pooled) { const lv = [...new Set(QK)].sort(); lv.slice(1).forEach(l => cols.push({ n: "Trimestre " + l, v: QK.map(k => +(k === l)), d: true, ef: true })); }
@@ -336,12 +340,14 @@
     let se = s.se, cl = null, tipoSE;
     if (se === "hogar") { if (HG.some(v => v == null)) { se = "hc1"; avisos.push("Sin las bases ampliadas no hay identificador de hogar: se usan errores HC1."); } else cl = HG; }
     if (se === "aglomerado") cl = AG;
+    if (se === "trimestre") cl = QK;
     if (bin && cl) { avisos.push("Logit y probit usan errores robustos (HC1): el motor no agrupa por conglomerados en estos modelos."); cl = null; se = "hc1"; }
+    if (macro.length) avisos.push(se === "trimestre" ? "Errores agrupados por trimestre porque la variable macro cambia solo entre trimestres; con " + bases.length + " trimestres hay " + bases.length + " grupos, y con menos de 20 la inferencia es poco confiable." : "La variable macro cambia solo entre trimestres: los errores " + (se === "hogar" ? "por hogar" : "elegidos") + " subestiman su incertidumbre. Para ella, agrupá los errores por trimestre.");
     if (pooled && !cl) avisos.push("Con trimestres apilados, un mismo hogar puede aparecer más de una vez (la EPH rota su muestra): conviene agrupar los errores por hogar.");
     let b, ee = null, p = null, metrica, r2 = null, extra = {}, fitted, df = Y.length - nombres.length;
     if (met === "mco") {
       const r = E.ols(Y, X, { w, se: cl ? "cluster" : se === "clasico" ? "clasico" : "hc1", ...(cl ? { cl } : {}) }); if (!r) throw Error(E.olsErr || "No se pudo estimar.");
-      b = r.b; ee = r.se; p = r.p; r2 = r.r2; metrica = s.constante ? "R²" : "R² sin centrar"; fitted = r.fitted; tipoSE = cl ? (se === "hogar" ? "agrupados por hogar" : "agrupados por aglomerado") + (r.tipo ? " · " + r.tipo : "") : se === "clasico" ? "clásicos" : "robustos HC1"; if (r.df) df = r.df; (r.warn || []).forEach(x => avisos.push(x));
+      b = r.b; ee = r.se; p = r.p; r2 = r.r2; metrica = s.constante ? "R²" : "R² sin centrar"; fitted = r.fitted; tipoSE = cl ? (se === "hogar" ? "agrupados por hogar" : se === "trimestre" ? "agrupados por trimestre" : "agrupados por aglomerado") + (r.tipo ? " · " + r.tipo : "") : se === "clasico" ? "clásicos" : "robustos HC1"; if (r.df) df = r.df; (r.warn || []).forEach(x => avisos.push(x));
       if (yv.bin) avisos.push("Modelo lineal de probabilidad: cada coeficiente es un cambio en la probabilidad (multiplicá por 100 para puntos porcentuales).");
     } else if (bin) {
       const n1 = Y.reduce((a, v) => a + v, 0); if (Math.min(n1, Y.length - n1) < Math.max(10, nombres.length)) throw Error("Hay muy pocos casos de uno de los dos resultados.");

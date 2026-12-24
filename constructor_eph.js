@@ -7,7 +7,7 @@
    alineadas fila por fila con la base compacta. Los datos no salen del navegador. El cálculo está en constructor_motor.js. */
 (function () {
   "use strict";
-  const A = window.APP, E = window.ECO, C = window.ECO_CONSTRUCTOR, NU = window.ECO_NUCLEO;
+  const A = window.APP, E = window.ECO, C = window.ECO_CONSTRUCTOR, NU = window.ECO_NUCLEO, N = window.ECO_NATIVO;
   if (!A || !E || !C || !C.ephModelo) return;
   const { $, esc, nf, SR, chart, ds } = A, V = C.VARS_EPH, MAXV = 12;
   const MICRO_Q = [...new Set([...(window.EPH_SERIES && window.EPH_SERIES.q || []), ...(A.MQ || [])])].sort();
@@ -27,7 +27,10 @@
     { k: "partic", tema: "Mercado de trabajo e ingresos", n: "Participación laboral femenina", tag: "probit", d: "Mujeres de 25 a 60 años: probabilidad de estar activas según edad, educación, menores en el hogar, jefatura y estado civil.", metodo: "probit", y: "activo", x: [["edad", "cuadratica"], ["ne", "cat"], ["mn"], ["jf"], ["ec", "cat"]], filtro: { sexo: 2, edadMin: 25, edadMax: 60 } },
     { k: "mediana", tema: "Mercado de trabajo e ingresos", n: "Mediana condicional del ingreso", tag: "cuantiles", d: "Regresión por cuantiles en la mediana del log del ingreso: cómo cambia el ingreso típico con la educación, la edad y el sexo, menos sensible a los ingresos extremos que MCO.", metodo: "cuantil", y: "lny", x: [["ne", "cat"], ["edad", "cuadratica"], ["mujer"]] }
   ];
-  const st = { host: null, vars: [], metodo: "mco", tau: 0.5, y: null, xOn: {}, inter: [], constante: true, peso: "auto", se: "hogar", efTrimestre: false, deflactor: "ipc", universo: "auto", edadMin: 14, edadMax: 120, sexo: 0, region: 0, q0: MICRO_Q.at(-1), q1: MICRO_Q.at(-1), caso: "", res: null, panel: "", amp: null, ampErr: "" };
+  const st = { host: null, vars: [], metodo: "mco", tau: 0.5, y: null, xOn: {}, inter: [], constante: true, peso: "auto", se: "hogar", efTrimestre: false, deflactor: "ipc", universo: "auto", edadMin: 14, edadMax: 120, sexo: 0, region: 0, q0: MICRO_Q.at(-1), q1: MICRO_Q.at(-1), caso: "", res: null, panel: "", amp: null, ampErr: "", macro: [] };
+  // variables macro: series nacionales mensuales o trimestrales, llevadas a cada trimestre con su regla (N.macroEPH)
+  const REGLAS_MACRO = { media: "promedio del trimestre", cierre: "último mes del trimestre", suma: "suma del trimestre", compuesta_pct: "variación compuesta del trimestre" };
+  const norm = x => String(x ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
   /* ---------- bases: compactas certificadas y ampliadas verificadas ---------- */
   const sha = async buf => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", buf))).map(b => b.toString(16).padStart(2, "0")).join("");
@@ -74,6 +77,10 @@
         <div id="ceVars"></div>
         <select id="ceAdd" aria-label="Agregar variable de la EPH"></select>
         <p class="small mute" id="ceAmpN" style="margin:6px 0 10px"></p>
+        <h3>Variable macroeconómica</h3>
+        <div id="ceMacro"></div>
+        <div class="cmPick"><input type="search" id="ceMq" placeholder="+ Agregar una serie nacional (inflación, tipo de cambio…)" aria-label="Buscar una variable macroeconómica" autocomplete="off"><div class="cmLista" id="ceMl" hidden></div></div>
+        <p class="small mute" style="margin:6px 0 10px">Opcional, con 3 trimestres o más. Cada persona recibe el valor de su trimestre. No se combina con los efectos fijos de trimestre.</p>
         <div class="cmBotones"><button type="button" class="btn alt" data-epanel="desc" aria-pressed="false">Estadística descriptiva</button><button type="button" class="btn alt" data-epanel="graf" aria-pressed="false">Gráficos</button></div>
       </aside>
       <div class="cmDer">
@@ -82,6 +89,7 @@
           <label class="cmModSel"><span>Modelo</span><select id="ceModelo">${Object.entries(MODELOS).map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join("")}</select></label>
           <p class="small mute" id="ceModeloTxt" style="margin:6px 0 0"></p>
           <p class="note" id="ceCasoTxt" hidden></p>
+          <p class="small mute" style="margin:6px 0 0">La versión anterior de este constructor sigue en Análisis → Microdatos EPH → Modelos propios → «Constructor anterior».</p>
           <div id="ceCfg"></div>
           <p style="margin:12px 0 0"><button class="btn" type="button" id="ceRun">Estimar</button> <span class="small mute" id="ceEstado" role="status" aria-live="polite"></span></p>
         </div>
@@ -89,6 +97,7 @@
       </div></div>`;
     $("ceQ0").value = st.q0; $("ceQ1").value = st.q1;
     host.addEventListener("change", cambio); host.addEventListener("click", clic);
+    $("ceMq").addEventListener("input", buscarMacro);
     manifiestoAmp().then(() => todo());
     todo();
   }
@@ -107,6 +116,7 @@
       return `<div class="cmV" data-k="${z.k}"><div class="cmVh"><b>${i + 1} · ${esc(v.n)}</b><button type="button" class="cmQ" data-q aria-label="Quitar ${esc(v.n)}">✕</button></div><small>${esc([v.u, v.amp ? "bases ampliadas" : "base compacta", ""].filter(Boolean).join(" · "))}</small>${forma}</div>`; }).join("") || `<p class="small mute">Agregá variables, o abrí una especificación conocida en Aplicaciones empíricas.</p>`;
     $("ceAdd").innerHTML = `<option value="">+ Agregar variable…</option>` + [["Dependientes", k => V[k].y && !V[k].x], ["Personas y hogares", k => V[k].x && !V[k].univ && !V[k].y], ["Trabajo", k => V[k].x && (V[k].univ || V[k].y)]].map(([g, f]) => `<optgroup label="${g}">${Object.keys(V).filter(k => f(k) && !porK(k)).map(k => `<option value="${k}" ${V[k].amp && !hayAmp() ? "disabled" : ""}>${esc(V[k].n)}${V[k].amp && !hayAmp() ? " (bases ampliadas: en el sitio publicado)" : ""}</option>`).join("")}</optgroup>`).join("");
     $("ceAmpN").textContent = hayAmp() ? "Bases ampliadas disponibles: hogar, jefatura, años de educación, rama, calificación, tamaño del establecimiento, sector y cobertura de salud." : "Las variables de las bases ampliadas (años de educación, rama, calificación, hogar y otras) se habilitan cuando el sitio las publica.";
+    $("ceMacro").innerHTML = st.macro.map((m, i) => `<div class="cmV" data-m="${i}"><div class="cmVh"><b>${esc(m.titulo)}</b><button type="button" class="cmQ" data-mq aria-label="Quitar ${esc(m.titulo)}">✕</button></div><small>${esc([m.origen, m.f === "T" ? "trimestral" : "mensual", m.unidad].filter(Boolean).join(" · "))}</small>${m.f === "M" ? `<select data-mr aria-label="Cómo llevar ${esc(m.titulo)} a cada trimestre">${Object.entries(REGLAS_MACRO).filter(([k]) => m.reglas.includes(k)).map(([k, t]) => `<option value="${k}" ${k === m.regla ? "selected" : ""}>${esc("Por trimestre: " + t)}</option>`).join("")}</select>` : ""}</div>`).join("");
     const qs = trimestres(); $("ceQn").textContent = qs.length === 1 ? "Un trimestre." : qs.length + " trimestres apilados (cortes repetidos, no un panel de personas).";
     $("ceUniv").value = st.universo; $("ceE0").value = st.edadMin; $("ceE1").value = st.edadMax; $("ceSx").value = st.sexo; $("ceRg").value = st.region;
   }
@@ -120,17 +130,17 @@
     const eti = z => V[z.k].n + (z.forma === "cuadratica" ? " y su cuadrado" : V[z.k].cat ? " (dummies)" : "");
     $("ceCfg").innerHTML = (m === "cuantil" ? `<div class="cmFila"><span class="cmEt">Cuantil</span><div class="cmIn"><input data-c="tau" type="number" min="0.05" max="0.95" step="0.05" value="${st.tau}" style="width:100px"><span class="small mute">0,5 es la mediana.</span></div></div>` : "") +
       `<div class="cmFila"><span class="cmEt">Dependiente (Y)</span><div><select data-c="y">${ys.map(z => `<option value="${z.k}" ${z.k === st.y ? "selected" : ""}>${esc(V[z.k].n)}</option>`).join("")}</select></div></div>` +
-      `<div class="cmFila"><span class="cmEt">Explicativas</span><div>${xs.length ? xs.map(z => `<label class="cmChk" style="display:flex;margin:4px 0"><input type="checkbox" data-x="${z.k}" ${st.xOn[z.k] ? "checked" : ""}> ${esc(eti(z))}</label>`).join("") : `<p class="small mute" style="margin:8px 0 0">Agregá variables a la izquierda.</p>`}</div></div>` +
+      `<div class="cmFila"><span class="cmEt">Explicativas</span><div>${xs.length ? xs.map(z => `<label class="cmChk" style="display:flex;margin:4px 0"><input type="checkbox" data-x="${z.k}" ${st.xOn[z.k] ? "checked" : ""}> ${esc(eti(z))}</label>`).join("") : `<p class="small mute" style="margin:8px 0 0">Agregá variables a la izquierda.</p>`}${st.macro.map(m => `<p class="small" style="margin:4px 0">+ ${esc(m.titulo)} <span class="mute">(variable macro, un valor por trimestre)</span></p>`).join("")}</div></div>` +
       `<div class="cmFila"><span class="cmEt">Interacciones</span><div>${st.inter.map((p, i) => `<div class="cmIn" style="margin-bottom:4px"><span>${esc(V[p[0]].n)} × ${esc(V[p[1]].n)}</span><button type="button" class="btn alt" data-iq="${i}" aria-label="Quitar la interacción">✕</button></div>`).join("")}
         <div class="cmIn"><select data-c="i1" aria-label="Primera variable de la interacción">${xs.map(z => `<option value="${z.k}">${esc(V[z.k].n)}</option>`).join("")}</select><span>×</span><select data-c="i2" aria-label="Segunda variable de la interacción">${xs.map((z, i) => `<option value="${z.k}" ${i === 1 ? "selected" : ""}>${esc(V[z.k].n)}</option>`).join("")}</select><button type="button" class="btn alt" data-iadd ${xs.length < 2 ? "disabled" : ""}>Agregar</button></div></div></div>` +
       `<div class="cmFila"><span class="cmEt">Constante, ponderador y errores</span><div class="cmIn"><label class="cmChk"><input type="checkbox" data-c="constante" ${st.constante ? "checked" : ""}> Constante</label>` +
         `<label>Ponderador<select data-c="peso"><option value="auto">Automático (${ing ? "PONDIIO, ingresos" : "PONDERA"})</option><option value="pondera">PONDERA</option><option value="pondiio">PONDIIO (ingresos)</option><option value="none">Sin ponderar</option></select></label>` +
-        (m === "cuantil" ? "" : `<label>Errores<select data-c="se"><option value="hogar">Agrupados por hogar (recomendado)</option><option value="aglomerado">Agrupados por aglomerado</option><option value="hc1">Robustos · HC1</option><option value="clasico">Clásicos</option></select></label>`) + `</div>` +
+        (m === "cuantil" ? "" : `<label>Errores<select data-c="se"><option value="hogar">Agrupados por hogar (recomendado)</option><option value="aglomerado">Agrupados por aglomerado</option>${st.macro.length ? `<option value="trimestre">Agrupados por trimestre (variable macro)</option>` : ""}<option value="hc1">Robustos · HC1</option><option value="clasico">Clásicos</option></select></label>`) + `</div>` +
         (!st.constante ? `<p class="small mute" style="margin:4px 0 0">Sin constante, el R² se calcula sin centrar.</p>` : "") + `</div></div>` +
       (pooled ? `<div class="cmFila"><span class="cmEt">Trimestres apilados</span><div class="cmIn"><label class="cmChk"><input type="checkbox" data-c="efTrimestre" ${st.efTrimestre ? "checked" : ""}> Efectos fijos de trimestre</label>${ing ? `<label>Ingresos<select data-c="deflactor"><option value="ipc">A precios del último trimestre (IPC)</option><option value="nominal">Corrientes de cada trimestre</option></select></label>` : ""}</div></div>` : "") +
       `<div class="cmEcu" id="ceEcu"></div>`;
     const set = (c, v) => { const e = $("ceCfg").querySelector(`[data-c=${c}]`); if (e) e.value = v; }; set("peso", st.peso); set("se", st.se); set("deflactor", st.deflactor);
-    const t = [st.constante ? "c" : null].concat(xs.filter(z => st.xOn[z.k]).map(z => z.forma === "cuadratica" ? "β·" + V[z.k].n + " + γ·" + V[z.k].n + "²" : V[z.k].cat ? "Σ δ·" + V[z.k].n + "ₖ" : "β·" + V[z.k].n), st.inter.map(p => "θ·" + V[p[0]].n + "×" + V[p[1]].n)).filter(Boolean);
+    const t = [st.constante ? "c" : null].concat(xs.filter(z => st.xOn[z.k]).map(z => z.forma === "cuadratica" ? "β·" + V[z.k].n + " + γ·" + V[z.k].n + "²" : V[z.k].cat ? "Σ δ·" + V[z.k].n + "ₖ" : "β·" + V[z.k].n), st.inter.map(p => "θ·" + V[p[0]].n + "×" + V[p[1]].n), st.macro.map(m => "μ·" + m.titulo + "(trimestre)")).filter(Boolean);
     $("ceEcu").textContent = (m === "logit" ? "P(Y = 1) = Λ(" : m === "probit" ? "P(Y = 1) = Φ(" : m === "cuantil" ? "Q" + String(st.tau).replace(".", ",") + "(Y) = " : "Y = ") + t.join(" + ") + (m === "logit" || m === "probit" ? ")" : m === "mco" ? " + ε" : "") + "\nY = " + V[st.y].n + " · " + trimestres().map(qLab).join(", ").replace(/^(.{60}).+$/, "$1…");
   }
   function todo() { if (!st.host) return; pintarVars(); pintarCfg(); if (st.panel) pintarPanel(); }
@@ -146,6 +156,7 @@
     else if (t.dataset.x) st.xOn[t.dataset.x] = t.checked;
     else if (c === "y") st.y = t.value; else if (c === "tau") st.tau = Math.min(0.95, Math.max(0.05, +t.value || 0.5));
     else if (c === "constante" || c === "efTrimestre") st[c] = t.checked; else if (["peso", "se", "deflactor"].includes(c)) st[c] = t.value;
+    else if (t.matches("[data-mr]")) st.macro[+t.closest("[data-m]").dataset.m].regla = t.value;
     else if (c === "i1" || c === "i2") return;
     else return;
     if (!["ceModelo"].includes(id)) sinCaso(); todo();
@@ -153,6 +164,8 @@
   function clic(e) {
     const t = e.target;
     if (t.closest("[data-q]") && t.closest("#ceVars")) { const k = t.closest("[data-k]").dataset.k; st.vars = st.vars.filter(z => z.k !== k); st.inter = st.inter.filter(p => !p.includes(k)); delete st.xOn[k]; sinCaso(); todo(); }
+    else if (t.closest("[data-mq]")) { st.macro.splice(+t.closest("[data-m]").dataset.m, 1); if (st.se === "trimestre" && !st.macro.length) st.se = "hogar"; sinCaso(); todo(); }
+    else if (t.closest("#ceMl [data-mk]")) { agregarMacro(t.closest("[data-mk]").dataset.mk); }
     else if (t.closest("[data-iadd]")) { const a = $("ceCfg").querySelector("[data-c=i1]").value, b = $("ceCfg").querySelector("[data-c=i2]").value; if (a && b && a !== b && !st.inter.some(p => p.includes(a) && p.includes(b))) st.inter.push([a, b]); todo(); }
     else if (t.closest("[data-iq]")) { st.inter.splice(+t.closest("[data-iq]").dataset.iq, 1); todo(); }
     else if (t.id === "ceRun") estimar();
@@ -160,10 +173,39 @@
     else if (t.closest("[data-esec]")) abrirSec(t.closest("[data-esec]").dataset.esec);
     else if (t.closest("[data-eexp]")) exportar(t.closest("[data-eexp]").dataset.eexp);
   }
+  /* ---------- variable macro ---------- */
+  function candidatosMacro(q) {
+    const t = norm(q).trim().split(/\s+/).filter(Boolean); if (!t.length) return [];
+    return Object.entries(SR.S).filter(([k, x]) => x && !x.propia && !x.csv && !x.virtual && ["M", "T"].includes(x.f || "M") && Array.isArray(x.v) && t.every(w => norm(x.n + " " + (x.cat || "") + " " + k).includes(w))).slice(0, 12).map(([k, x]) => ({ k: "sr:" + k, n: x.n, d: [x.f === "T" ? "trimestral" : "mensual", x.u, "plataforma"].filter(Boolean).join(" · ") }));
+  }
+  let tq = 0;
+  async function buscarMacro() {
+    const q = $("ceMq").value, l = $("ceMl"), my = ++tq, loc = candidatosMacro(q);
+    const pinta = (u) => { const items = loc.concat(u || []); l.hidden = !q.trim(); l.innerHTML = items.length ? items.map(i => `<button type="button" data-mk="${esc(i.k)}">${esc(i.n)}<small>${esc(i.d)}</small></button>`).join("") : `<div class="cmGrupo">Sin coincidencias mensuales o trimestrales.</div>`; };
+    pinta();
+    const a = A.masivo && A.masivo.api; if (!a || q.trim().length < 3) return;
+    try { const r = await a.buscarUniversal(q, { limit: 12 }); if (my !== tq) return; const lista = (Array.isArray(r) ? r : r.resultados || r.items || []).filter(x => x && x.id && !String(x.id).startsWith("eph:") && ["R/P1M", "R/P3M"].includes(x.frecuencia)).slice(0, 10).map(x => ({ k: "u:" + x.id, n: x.titulo || x.id, d: [x.frecuencia === "R/P3M" ? "trimestral" : "mensual", x.unidad, "catálogo ampliado"].filter(Boolean).join(" · ") })); pinta(lista); } catch (_) {}
+  }
+  async function agregarMacro(k) {
+    $("ceMl").hidden = true; $("ceMq").value = "";
+    try {
+      if (st.macro.length >= 3) throw Error("Hasta 3 variables macro.");
+      let serie, origen;
+      if (k.startsWith("sr:")) { serie = A.constructor.deSR(k.slice(3)); origen = "plataforma"; } else { serie = await A.masivo.api.serieUniversal(k.slice(2)); origen = "catálogo ampliado"; if (serie.meta.ambito && serie.meta.ambito !== "nacional") throw Error("Solo indicadores nacionales: los microdatos cubren los 31 aglomerados."); }
+      const fr = serie.meta.frecuencia === "R/P3M" ? "T" : serie.meta.frecuencia === "R/P1M" ? "M" : null; if (!fr) throw Error("La variable macro tiene que ser mensual o trimestral.");
+      const reglas = fr === "M" ? (N.reglas(serie.meta.frecuencia, "R/P3M") || []).map(r => r[0]).filter(r => REGLAS_MACRO[r]) : ["nativa"];
+      const def = C.reglaPorDefecto(serie, null), regla = fr === "T" ? "nativa" : reglas.includes(def) ? def : reglas[0];
+      st.macro.push({ k, serie, titulo: serie.meta.titulo, unidad: serie.meta.unidad || "", origen, f: fr, reglas, regla });
+      if (st.efTrimestre) st.efTrimestre = false;
+      if (trimestres().length < 3) estado("Una variable macro necesita al menos 3 trimestres: ampliá el período.", true);
+      sinCaso(); todo();
+    } catch (er) { estado(er.message, true); }
+  }
+
   async function cargarCaso(k) {
     const c = CASOS.find(z => z.k === k); if (!c) return;
     await manifiestoAmp();
-    Object.assign(st, { vars: [], xOn: {}, inter: [], metodo: c.metodo, tau: 0.5, y: c.y, constante: true, peso: "auto", se: "hogar", efTrimestre: false, universo: "auto", edadMin: 14, edadMax: 120, sexo: 0, region: 0, caso: k, ...(c.filtro || {}) });
+    Object.assign(st, { vars: [], xOn: {}, inter: [], macro: [], metodo: c.metodo, tau: 0.5, y: c.y, constante: true, peso: "auto", se: "hogar", efTrimestre: false, universo: "auto", edadMin: 14, edadMax: 120, sexo: 0, region: 0, caso: k, ...(c.filtro || {}) });
     const cambios = [];
     nuevaVar(c.y);
     for (const [vk, forma] of c.x) { if (V[vk].amp && !hayAmp()) { const alt = c.alt && c.alt[vk]; if (alt) { nuevaVar(alt[0], "cat"); cambios.push(V[vk].n + " se reemplazó por " + V[alt[0]].n); } else cambios.push(V[vk].n + " queda afuera"); continue; } nuevaVar(vk, forma); }
@@ -178,8 +220,8 @@
     const t = ++ticket;
     try {
       if (!st.y) throw Error("Elegí la variable dependiente.");
-      const xs = st.vars.filter(z => z.k !== st.y && V[z.k].x && st.xOn[z.k]); if (!xs.length) throw Error("Marcá al menos una explicativa.");
-      const qs = trimestres(), pooled = qs.length > 1, ing = V[st.y].ing || xs.some(z => V[z.k].ing), usaAmp = xs.some(z => V[z.k].amp) || st.se === "hogar";
+      const xs = st.vars.filter(z => z.k !== st.y && V[z.k].x && st.xOn[z.k]); if (!xs.length && !st.macro.length) throw Error("Marcá al menos una explicativa.");
+      const qs = trimestres(), macro = st.macro.map(m => { try { return { ...N.macroEPH(m.serie, qs, m.regla), titulo: m.titulo }; } catch (er) { throw Error(m.titulo + ": " + er.message.replace(/^EPH: /, "")); } }), pooled = qs.length > 1, ing = V[st.y].ing || xs.some(z => V[z.k].ing), usaAmp = xs.some(z => V[z.k].amp) || st.se === "hogar";
       const fac = pooled && ing && st.deflactor === "ipc" ? factores(qs) : null, bases = [];
       for (const k of qs) {
         estado("Cargando " + qLab(k) + "…"); const q = await cargar(k); if (t !== ticket) return;
@@ -187,9 +229,9 @@
         bases.push({ k, q, a, factor: fac ? fac[k] : 1 });
       }
       estado("Estimando…"); await new Promise(r => setTimeout(r, 0)); if (t !== ticket) return;
-      const spec = { y: st.y, metodo: st.metodo, tau: st.tau, x: xs.map(z => ({ k: z.k, forma: z.forma, base: z.base })), inter: st.inter.map(([a, b]) => [xs.findIndex(z => z.k === a), xs.findIndex(z => z.k === b)]).filter(p => p[0] >= 0 && p[1] >= 0), constante: st.constante, peso: st.peso, se: st.se, universo: st.universo, edadMin: st.edadMin, edadMax: st.edadMax, sexo: st.sexo, region: st.region, efTrimestre: st.efTrimestre };
+      const spec = { y: st.y, metodo: st.metodo, tau: st.tau, x: xs.map(z => ({ k: z.k, forma: z.forma, base: z.base })), inter: st.inter.map(([a, b]) => [xs.findIndex(z => z.k === a), xs.findIndex(z => z.k === b)]).filter(p => p[0] >= 0 && p[1] >= 0), constante: st.constante, peso: st.peso, se: st.se, universo: st.universo, edadMin: st.edadMin, edadMax: st.edadMax, sexo: st.sexo, region: st.region, efTrimestre: st.efTrimestre, macro };
       const r = C.ephModelo(E, spec, bases, { nomCat: { ag: A.AGN || {} } });
-      r.deflactado = !!fac; r.baseReal = fac ? qs.at(-1) : null; r.conAmp = bases.every(b => b.a);
+      r.deflactado = !!fac; r.baseReal = fac ? qs.at(-1) : null; r.conAmp = bases.every(b => b.a); r.macro = st.macro.map(m => ({ titulo: m.titulo, origen: m.origen, regla: m.f === "T" ? "trimestral nativa" : REGLAS_MACRO[m.regla] }));
       st.res = r; estado(nf(r.n, 0) + " personas · " + (qs.length === 1 ? qLab(qs[0]) : qLab(qs[0]) + " a " + qLab(qs.at(-1)))); pintarRes(r); if (st.panel) pintarPanel();
       if (E.capturarComun) try { E.capturarComun("ecoMod", { metodo: "Constructor EPH · " + r.metodo.toUpperCase(), nombre: r.yNombre, especificacion: { ...spec, ponderador: r.peso, errores: r.tipoSE }, muestra: { n: r.n, desde: qs[0], hasta: qs.at(-1), frecuencia: "T" }, bloques: [{ nombre: r.metodo.toUpperCase(), n: r.n, coeficientes: r.coef.map(c => ({ nombre: c.nombre, b: c.b, ee: c.ee, t: c.ee ? c.b / c.ee : null, p: c.p, efectoMarginal: c.mg })), metricas: { r2: r.r2, errores: r.tipoSE }, avisos: [] }], insumos: [r.trimestres, [r.n]], privado: false, avisos: r.avisos }); } catch (_) {}
     } catch (er) { if (t === ticket) { estado(er.message, true); } }
@@ -207,10 +249,11 @@
         `<li><b>Población</b><code>${esc(C.UNIV_EPH[st.universo].n)}; edad ${st.edadMin} a ${st.edadMax}${st.sexo ? "; " + (st.sexo === 2 ? "mujeres" : "varones") : ""}${st.region ? "; región " + esc((A.RGN || {})[st.region] || st.region) : ""}. Se excluyen las personas sin dato en alguna variable del modelo.</code></li>` +
         `<li><b>Ponderación y errores</b><code>${r.peso === "pondiio" ? "PONDIIO (ponderador de ingresos)" : r.peso === "pondera" ? "PONDERA" : "Sin ponderar"} · errores ${esc(r.tipoSE)}</code></li>` +
         (r.deflactado ? `<li><b>Ingresos</b><code>A precios del ${esc(qLab(r.baseReal))}, con el IPC promedio de los tres meses anteriores a los de entrevista.</code></li>` : "") +
+        (r.macro && r.macro.length ? `<li><b>Variables macro</b><code>${esc(r.macro.map(m => m.titulo + " (" + m.origen + "): " + m.regla + ", asignada a cada persona según su trimestre").join(" · "))}</code></li>` : "") +
         (r.bases.length ? `<li><b>Categorías base</b><code>${esc(r.bases.join(" · "))}</code></li>` : "") +
         `</ol><button type="button" class="btn alt" data-eexp="muestra">Descargar la muestra usada (CSV)</button></details>` +
       `<div class="msg warn">${r.avisos.map(esc).join("<br>")}</div>` +
-      `<div class="tiles">${[["Personas", nf(r.n, 0), qs.length === 1 ? qLab(qs[0]) : qs.length + " trimestres"], [r.metrica, r.r2 != null ? nf(r.r2, 3) : "–", r.metodo === "cuantil" ? "sin medida de ajuste" : ""], ["Errores", r.tipoSE.startsWith("agrupados por hogar") ? "Por hogar" : r.tipoSE.startsWith("agrupados por aglomerado") ? "Por aglomerado" : r.tipoSE.startsWith("robustos") ? "Robustos" : r.tipoSE.charAt(0).toUpperCase() + r.tipoSE.slice(1), (r.peso === "none" ? "sin ponderar" : r.peso.toUpperCase()) + (r.tipoSE.includes("grupos") ? " · " + r.tipoSE.split("(")[1].replace(")", "") : "")]].concat(bin ? [["Proporción de 1", nf(r.extra.proporcion * 100, 1) + "%", "exactitud " + nf(r.extra.exactitud * 100, 1) + "%"]] : []).map(t => A.tile(esc(t[0]), esc(t[1]), esc(t[2] || ""))).join("")}</div>` +
+      `<div class="tiles">${[["Personas", nf(r.n, 0), qs.length === 1 ? qLab(qs[0]) : qs.length + " trimestres"], [r.metrica, r.r2 != null ? nf(r.r2, 3) : "–", r.metodo === "cuantil" ? "sin medida de ajuste" : ""], ["Errores", r.tipoSE.startsWith("agrupados por hogar") ? "Por hogar" : r.tipoSE.startsWith("agrupados por trimestre") ? "Por trimestre" : r.tipoSE.startsWith("agrupados por aglomerado") ? "Por aglomerado" : r.tipoSE.startsWith("robustos") ? "Robustos" : r.tipoSE.charAt(0).toUpperCase() + r.tipoSE.slice(1), (r.peso === "none" ? "sin ponderar" : r.peso.toUpperCase()) + (r.tipoSE.includes("grupos") ? " · " + r.tipoSE.split("(")[1].replace(")", "") : "")]].concat(bin ? [["Proporción de 1", nf(r.extra.proporcion * 100, 1) + "%", "exactitud " + nf(r.extra.exactitud * 100, 1) + "%"]] : []).map(t => A.tile(esc(t[0]), esc(t[1]), esc(t[2] || ""))).join("")}</div>` +
       tabla(cab, r.coef.map(c => [esc(c.nombre), num(c.b, 4) + estrellas(c.p), num(c.ee, 4), pTxt(c.p), c.li == null ? "–" : num(c.li, 3) + " a " + num(c.ls, 3)].concat(bin ? [c.mg == null ? "–" : nf(c.mg * 100, 2)] : logY ? [c.pct == null ? "–" : nf(c.pct, 1)] : []))) +
       `<p class="note">*** p < 0,01, ** p < 0,05, * p < 0,1. Intervalos del 95% con la aproximación normal.${logY ? " Con la dependiente en logaritmo, el efecto aproximado es 100 × (e^β − 1)." : ""}${bin ? " Efecto marginal promedio: cambio en la probabilidad, en puntos porcentuales (diferencia discreta para las dummies)." : ""}</p>` +
       `<div class="cmResB">${[["trim", "Por trimestre"], ["desc", "Estadística descriptiva de la muestra"], ["graf", "Ajuste y residuos"], ["exp", "Exportar"]].map(([k, t]) => `<button type="button" class="btn alt" data-esec="${k}" aria-pressed="false">${t}</button>`).join("")}</div>` + ["trim", "desc", "graf", "exp"].map(k => `<div class="cmSub" data-es="${k}" hidden></div>`).join("") + `</div>`;
@@ -245,5 +288,8 @@
     if (k === "muestra") { const d = r.datos; bajar(base + "_muestra.csv", ["trimestre", "aglomerado", "hogar", "ponderador"].concat(d.nombres.map(q)).join(",") + "\n" + d.w.map((w, i) => [d.trimestre[i], d.aglomerado[i], d.hogar[i] ?? "", w].concat(d.columnas.map(c => c[i])).join(",")).join("\n"), "text/csv;charset=utf-8"); }
     if (k === "json") { const { datos, fitted, ...resto } = r; bajar(base + ".json", JSON.stringify(resto, null, 1), "application/json"); }
   }
-  A.constructorEPH = { abrir, cargarCaso, estimar, CASOS, estado: () => st };
+  // otras vistas (Un trimestre en detalle) usan las columnas ampliadas verificadas: guardada() es sincrónica, cargar() las trae
+  const guardada = (k, base) => cacheAmp[k] && base && base.ed && cacheAmp[k].hg.length === base.ed.length ? cacheAmp[k] : null;
+  const cargarAmp = async (k, base) => { try { return await ampliada(k, base); } catch (_) { return null; } };
+  A.constructorEPH = { abrir, cargarCaso, estimar, CASOS, estado: () => st, guardada, cargar: cargarAmp };
 })();

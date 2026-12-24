@@ -7,6 +7,7 @@ regresión por cuantiles, dummies de categorías con su base e interacciones.
 Uso: python pruebas_metodos/constructor_reference.py"""
 import json, os, subprocess, sys, warnings
 import numpy as np
+import pandas as pd
 import statsmodels.api as sm
 from scipy import stats
 from statsmodels.stats.stattools import durbin_watson
@@ -149,6 +150,26 @@ check("EPH · logit ponderado: coeficientes iguales a los de statsmodels (GLM bi
 check("EPH · logit: efectos marginales promedio (derivada para la edad, diferencia discreta para mujer) coinciden con el cálculo de NumPy", abs(lg["mg"][1] - me_edad) < 1e-7 and abs(lg["mg"][2] - me_m) < 1e-7, (lg["mg"], me_edad, me_m))
 cu = M["cu"]; Xc = np.column_stack([np.ones(len(cu["y"]))] + cu["cols"][1:]); qr = sm.QuantReg(np.array(cu["y"]), Xc).fit(q=0.5)
 check("EPH · regresión por cuantiles (mediana) cerca de QuantReg de statsmodels (aproximación IRLS)", np.max(np.abs(np.array(cu["b"]) - qr.params)) < 0.01, (cu["b"], qr.params))
+
+# ---------- 7. microdatos con variable macro: un valor por trimestre y errores agrupados por trimestre ----------
+ks7 = ["2025T1", "2025T2", "2025T3", "2025T4", "2026T1", "2026T2"]; infl = {"2025T1": 6.1, "2025T2": 4.8, "2025T3": 5.6, "2025T4": 7.9, "2026T1": 8.3, "2026T2": 6.9}
+B7 = []
+for j, k in enumerate(ks7):
+    rq = np.random.default_rng(40 + j); n7 = 800; e7 = rq.integers(18, 65, n7); s7 = rq.integers(1, 3, n7); n_e = rq.integers(1, 7, n7)
+    l7 = 10 + 0.08 * n_e - 0.2 * (s7 == 2) - 0.03 * infl[k] + rq.normal(0, .5, n7) + rq.normal(0, .08)
+    w7 = rq.integers(50, 400, n7); h7 = (j * 1000 + rq.integers(1, 300, n7)).tolist()
+    B7.append({"k": k, "q": {"ed": e7.tolist(), "sx": s7.tolist(), "ne": n_e.tolist(), "rg": [1] * n7, "ag": [32] * n7, "es": [1] * n7, "co": [3] * n7, "fo": [1] * n7, "y": np.round(np.exp(l7)).tolist(), "h": [40] * n7, "w": w7.tolist(), "wi": w7.tolist()},
+               "a": {"hg": h7, "jf": [0] * n7, "ec": [1] * n7, "ae": (n_e * 2 + 3).tolist(), "rm": [7] * n7, "cl": [3] * n7, "tm": [3] * n7, "pe": [2] * n7, "cm": [1] * n7, "ix": [3] * n7, "mn": [0] * n7}, "factor": 1})
+M7 = node("""const sp=se=>({y:'lny',metodo:'mco',x:[{k:'edad'},{k:'mujer'}],macro:[{titulo:'Inflación mensual',valores:IN.m}],se,peso:'pondiio'});
+const r=C.ephModelo(E,sp('trimestre'),IN.B),rh=C.ephModelo(E,sp('hogar'),IN.B);let err1='',err2='';
+try{C.ephModelo(E,sp('trimestre'),IN.B.slice(0,2))}catch(e){err1=e.message}
+try{C.ephModelo(E,Object.assign(sp('trimestre'),{efTrimestre:true}),IN.B)}catch(e){err2=e.message}
+process.stdout.write(JSON.stringify({b:r.coef.map(c=>c.b),ee:r.coef.map(c=>c.ee),n:r.coef.map(c=>c.nombre),cols:r.datos.columnas,w:r.datos.w,tq:r.datos.trimestre,avisos:r.avisos,tipo:r.tipoSE,avisoH:rh.avisos,err1,err2}));""", {"B": B7, "m": infl})
+X7 = np.column_stack([np.ones(len(M7["cols"][0]))] + M7["cols"][1:]); g7 = np.array(M7["tq"])
+check("EPH macro · la variable macro toma el valor de su trimestre para cada persona", "Inflación mensual" in M7["n"] and all(abs(M7["cols"][-1][i] - infl[g7[i]]) < 1e-12 for i in range(len(g7))))
+w7r = sm.WLS(np.array(M7["cols"][0]), X7, weights=np.array(M7["w"])).fit(cov_type="cluster", cov_kwds={"groups": pd.factorize(g7)[0]})
+check("EPH macro · MCO ponderado con errores agrupados por trimestre coincide con statsmodels", close(M7["b"], w7r.params, 1e-8) and close(M7["ee"], w7r.bse, 1e-6), (M7["ee"], w7r.bse.tolist()))
+check("EPH macro · avisa los pocos grupos, rechaza menos de 3 trimestres y la colinealidad con efectos fijos de trimestre", any("6 grupos" in a and "poco confiable" in a for a in M7["avisos"]) and any("agrupá los errores por trimestre" in a for a in M7["avisoH"]) and "al menos 3 trimestres" in M7["err1"] and "colineal" in M7["err2"], (M7["avisos"], M7["err1"], M7["err2"]))
 
 print(f"{len(OK)} pasaron, {len(FAIL)} fallaron.")
 sys.exit(1 if FAIL else 0)

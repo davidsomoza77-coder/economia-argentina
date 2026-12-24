@@ -45,9 +45,11 @@ pintarRegs();
 (() => {
   const sub = $("mdSub"), btn = v => sub.querySelector(`button[data-v="${v}"]`);
   const nb = document.createElement("button"); nb.dataset.v = "msim"; nb.setAttribute("aria-pressed", "false"); nb.textContent = "Transferencias hipotéticas"; sub.appendChild(nb);
-  const FEN = [["Mercado laboral", ["ev", "ml"]], ["Ingresos y desigualdad", ["tr"]], ["Pobreza", ["pob"]], ["Dinámica laboral", ["trn", "dur"]], ["Investigación microeconométrica", ["dec", "hk"]], ["Microsimulación", ["msim"]]];
+  // v35.1 (Etapa 6): menú por tema; los modelos propios con microdatos se arman en el constructor de Econometría (app19 agrega los accesos)
+  const FEN = [["Mercado laboral", ["ev", "ml", "trn", "dur"]], ["Ingresos", ["tr", "dec", "hk"]], ["Pobreza", ["pob", "msim"]], ["Modelos propios", []]];
   const todos = [...sub.querySelectorAll("button[data-v]")]; sub.innerHTML = "";
-  for (const [g, ks] of FEN) { const l = ks.map(btn => todos.find(b => b.dataset.v === btn)).filter(Boolean); if (!l.length) continue; const s = document.createElement("span"); s.className = "subl"; s.textContent = g; sub.appendChild(s); l.forEach(b => sub.appendChild(b)); }
+  const dec = todos.find(b => b.dataset.v === "dec"); if (dec) dec.textContent = "Brechas y descomposiciones";
+  for (const [g, ks] of FEN) { const l = ks.map(btn => todos.find(b => b.dataset.v === btn)).filter(Boolean); if (!l.length && g !== "Modelos propios") continue; const s = document.createElement("span"); s.className = "subl"; s.textContent = g; sub.appendChild(s); l.forEach(b => sub.appendChild(b)); }
   todos.filter(b => !FEN.some(([, ks]) => ks.includes(b.dataset.v))).forEach(b => sub.appendChild(b));
   const pob = A.MDR.pob, modo = m => { $("mdPob").dataset.modo = m; $("mdPob").hidden = false; };  // la caja es compartida: se vuelve a mostrar
   Object.assign(A.MDR, { pob: () => { modo("hist"); pob(); }, msim: () => { modo("sim"); pob(); } }); Object.assign(A.MDB, { msim: "mdPob" });

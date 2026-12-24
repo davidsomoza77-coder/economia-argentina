@@ -44,8 +44,9 @@
       const v = d.vif;
       content += "<h3>" + (v.weighted ? "VIF ponderado" : "VIF") + "</h3>";
       content += v.err ? warn(v.err) : note("Muestra efectiva: " + nf(v.n, 0) + " observaciones. " + a.vif) +
-        (v.rows.length ? table(["Regresor", "VIF", "Tolerancia", "Estado"],
-          v.rows.map(r => [r.name, r.tolerance === 0 ? "∞" : num(r.vif), num(r.tolerance), r.status])) :
+        (v.rows.length ? table(["Regresor", "VIF", "Tolerancia", "Lectura"],
+          // v35.1: una lectura en lugar de «Calculado»; la colinealidad entre una variable y su cuadrado es esperable
+          v.rows.map(r => { const cuad = /²/.test(r.name) || v.rows.some(o => o !== r && /²/.test(o.name) && o.name.replace(/².*$/, "").trim() === String(r.name).trim()); const lec = r.tolerance === 0 ? "Colinealidad perfecta" : !isFinite(r.vif) ? r.status : r.vif >= 10 ? "Alta" : r.vif >= 5 ? "Moderada" : "Baja"; return [r.name, r.tolerance === 0 ? "∞" : num(r.vif), num(r.tolerance), lec + (cuad && r.vif >= 5 ? " (esperable: la variable y su cuadrado)" : "")]; })) :
           note("La matriz contiene solo la constante."));
       if (eph) content += note(a.eph);
     }
