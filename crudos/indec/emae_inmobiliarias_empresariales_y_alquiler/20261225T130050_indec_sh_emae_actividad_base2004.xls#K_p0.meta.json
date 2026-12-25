@@ -1,0 +1,14 @@
+{
+ "serie": "emae_inmobiliarias_empresariales_y_alquiler",
+ "fuente": "indec",
+ "id": "sh_emae_actividad_base2004.xls#K",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/sh_emae_actividad_base2004.xls",
+ "consulta": "2026-12-25T13:00:50",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 1446,
+ "bytes": 9994,
+ "sha256": "aec4d73b9b292860b8ebf31ead0aca46efb4287f4e261dd6d6c2bf31e38b109a",
+ "archivo": "20261225T130050_indec_sh_emae_actividad_base2004.xls#K_p0.json"
+}

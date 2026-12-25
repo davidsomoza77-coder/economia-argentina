@@ -1,0 +1,14 @@
+{
+ "serie": "super_prov_san_luis",
+ "fuente": "indec",
+ "id": "serie_supermercados.xlsx#Cuadro 6.#161#san luis",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/serie_supermercados.xlsx",
+ "consulta": "2026-12-25T13:00:50",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 1588,
+ "bytes": 4048,
+ "sha256": "b426cbfc7a3a1fa9f920ad4ae34e0377242d4fc6a09e2573bc55ca331c77b7e6",
+ "archivo": "20261225T130050_indec_serie_supermercados.xlsx#Cuadro 6.#161#san luis_p0.json"
+}

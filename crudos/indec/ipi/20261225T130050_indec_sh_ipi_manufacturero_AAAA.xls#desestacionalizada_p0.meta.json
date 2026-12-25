@@ -1,0 +1,14 @@
+{
+ "serie": "ipi",
+ "fuente": "indec",
+ "id": "sh_ipi_manufacturero_AAAA.xls#desestacionalizada",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/sh_ipi_manufacturero_2026.xls",
+ "consulta": "2026-12-25T13:00:50",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 1886,
+ "bytes": 4609,
+ "sha256": "f33bcd5be005c7e14906c806a0e087511116a9647e5150f93713ac641c852adf",
+ "archivo": "20261225T130050_indec_sh_ipi_manufacturero_AAAA.xls#desestacionalizada_p0.json"
+}

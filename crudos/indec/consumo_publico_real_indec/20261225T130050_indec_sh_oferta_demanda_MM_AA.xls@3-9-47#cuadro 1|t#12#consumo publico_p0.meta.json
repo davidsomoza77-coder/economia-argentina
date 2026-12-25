@@ -1,0 +1,14 @@
+{
+ "serie": "consumo_publico_real_indec",
+ "fuente": "indec",
+ "id": "sh_oferta_demanda_MM_AA.xls@3-9-47#cuadro 1|t#12#consumo publico",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/sh_oferta_demanda_12_26.xls",
+ "consulta": "2026-12-25T13:00:50",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 1751,
+ "bytes": 3383,
+ "sha256": "52093bdc81b7d34e9c974e2c4bd120a1368e49a92a6808c08ecc1c301855026f",
+ "archivo": "20261225T130050_indec_sh_oferta_demanda_MM_AA.xls@3-9-47#cuadro 1|t#12#consumo publico_p0.json"
+}

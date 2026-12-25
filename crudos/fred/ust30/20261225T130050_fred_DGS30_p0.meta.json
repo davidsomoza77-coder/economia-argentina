@@ -1,0 +1,14 @@
+{
+ "serie": "ust30",
+ "fuente": "fred",
+ "id": "DGS30",
+ "url": "https://api.stlouisfed.org/fred/series/observations?series_id=DGS30&api_key=***&file_type=json&observation_start=2016-01-01",
+ "consulta": "2026-12-25T13:00:50",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 249,
+ "bytes": 271836,
+ "sha256": "06a9781b891d10322d899b93325d3be101fb5f64c8c648cb483820fb2b84b0b7",
+ "archivo": "20261225T130050_fred_DGS30_p0.json"
+}
