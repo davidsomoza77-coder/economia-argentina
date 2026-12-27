@@ -2,6 +2,15 @@
 
 Registro breve de las decisiones que condicionan el trabajo. Las más nuevas, arriba.
 
+## 27/12/2026 · etapa 9 · Mis trabajos (versión 39)
+
+- **Dos pestañas: Guardados e Informes.** «Mis trabajos» abre en Guardados (ruta `#proyectos`, que se conserva para no romper enlaces ni proyectos guardados). Guardados tiene una tarjeta por tipo de trabajo: análisis, presupuestos, valuaciones e informes. Cada una explica cómo se guarda, ofrece «Ir a» la herramienta y lista los trabajos con sus acciones. Debajo quedan las regresiones del comparador de frecuencias y las estimaciones registradas.
+- **Dónde se guarda cada cosa.** Un aviso fijo dice que todo queda en este navegador, sin cuenta ni servidor, y qué pasa si se borran los datos o se cambia de equipo.
+- **Respaldo completo solo en Mis trabajos** (formato «ecoarg.respaldo», versión 2). Además de presupuestos, análisis y fórmulas, suma valuaciones, informes guardados, el borrador del informe, series favoritas, regresiones del comparador y estimaciones registradas sin datos propios. Se importa sin pisar nada. Los respaldos de versión 1 se siguen aceptando. Empresas ya no tiene su propio respaldo y remite a Mis trabajos.
+- **Varios informes en el navegador.** «Guardar informe» suma o actualiza (por título) el informe en la lista; «Descargar especificación» sigue bajando el archivo.
+- **Botones corregidos.** Se retiró «Nuevo análisis», que llevaba a Panorama: cada tarjeta tiene su «Ir a». También se retiró «Administrar / importar / exportar configuraciones», que abría el cuadro de guardado sobre la propia página vacía. El cuadro ahora se titula «Guardar análisis», dice dónde queda lo guardado y, desde Mis trabajos, explica que hay que abrir una herramienta. «Guardar en Proyectos» de Empresas pasa a «Registrar en Mis trabajos».
+- **Tarjeta de regresiones MCO.** La dirección aprobó quitarla porque se informó que su botón no hacía nada. Al revisarla se vio que sí abre «Proyectos locales de MCO» en Datos (el informe original fue un error de búsqueda). Se conservó, con nuevo nombre y la cantidad de regresiones guardadas, y se informó a la dirección.
+
 ## 27/12/2026 · etapa 8 · Empresas: valuación y expectativas (versión 38)
 
 - **Dos herramientas.** Empresas pasa a tener «Presupuesto y escenarios» y «Valuación de empresas» (ruta `#empresas/valuacion`).
