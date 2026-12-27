@@ -1,4 +1,4 @@
-/* v38 (Etapa 8) · Valuación de empresas por flujo de fondos descontados, con la metodología del modelo Amadeus de la cátedra.
+/* v38 (Etapa 8) · Valuación de empresas por flujo de fondos descontados, con la metodología del modelo Amadeus (planilla de referencia de David).
    Año base y N años proyectados (3 por defecto): cada línea crece a su tasa de corto plazo; el valor terminal de cada línea es
    X_N · (1 + g_corto)² / (WACC − g_largo) (fórmula de Gordon tal como la aplica la planilla) y se descuenta como el período N + 1.
    Flujo = resultado neto + amortizaciones − inversiones en bienes de uso − variación del capital de trabajo + intereses − escudo fiscal.
@@ -20,9 +20,9 @@
     ["mas_amort", "(+) Amortizaciones"], ["capex", "(−) Inversiones en bienes de uso"], ["dct", "(−) Variación del capital de trabajo"],
     ["mas_int", "(+) Intereses"], ["escudo", "(−) Escudo fiscal de intereses"], ["flujo", "Flujo de fondos"]];
 
-  /* Ejemplo de la cátedra: Amadeus, millones de euros, año base 2018 */
+  /* Ejemplo: Amadeus, millones de euros, año base 2018 (sin mencionar su origen académico: la herramienta es para cualquier usuario) */
   const ejemplo = () => ({
-    version: VER, nombre: "Amadeus (ejemplo de la cátedra)", unidad: "millones de euros", moneda: "EUR", anio_base: 2018,
+    version: VER, nombre: "Amadeus (ejemplo)", unidad: "millones de euros", moneda: "EUR", anio_base: 2018,
     base: { ventas: 4935.7, costos: 1206.9 + 1382.1 + 318.4, amort: 635.5, intereses: 37.9 - 2 + 8.8 + 9.5, impuesto: 336.8, capex: 0, ct: null, ct_anterior: null },
     acciones: 449.9, deuda_neta: 0,
     supuestos: { g_ventas: 1, g_costos: 5, g_amort: 15, g_intereses: 10, g_capex: 1, g_lp: 3, wacc: 15, t_base: 35, t1: 35, t: 30, ct_pct: 6.6, medio_anio: 6, anios: 3 }
@@ -122,7 +122,7 @@
       ["Costos de operación: costo de ventas, gastos de comercialización y de administración, sin amortizaciones ni intereses."],
       ["Capital de trabajo: créditos por ventas + bienes de cambio + otros créditos operativos − deudas comerciales − otras deudas operativas. Con el del año anterior se calcula su variación en el año base; si falta, se toma cero."],
       ["Las tasas de crecimiento, el WACC y las tasas de Ganancias se cargan en la plataforma."],
-      ["Ejemplo de la cátedra (Amadeus, millones de euros): ventas " + X.base.ventas + ", costos " + X.base.costos.toFixed(1) + ", amortizaciones " + X.base.amort + ", intereses " + X.base.intereses.toFixed(1) + ", impuesto " + X.base.impuesto + ", acciones " + X.acciones + "."]];
+      ["Ejemplo (Amadeus, millones de euros): ventas " + X.base.ventas + ", costos " + X.base.costos.toFixed(1) + ", amortizaciones " + X.base.amort + ", intereses " + X.base.intereses.toFixed(1) + ", impuesto " + X.base.impuesto + ", acciones " + X.acciones + "."]];
     return E.libroXlsx([["Balance", E.hojaXlsx(F, 70)], ["Instrucciones", E.hojaXlsx(I, 140)]]);
   }
   /* filas: matriz leída del Excel (E.filasDeXlsx) o del CSV; devuelve { valuacion, errores } */

@@ -91,7 +91,7 @@
       <label>Ganancias de los años siguientes (%)${inp("vaS_t", s.t)}</label>
       <label>Capital de trabajo (% de las ventas)${inp("vaS_ct_pct", s.ct_pct)}</label>
       <label>Ajuste de medio año (meses)${inp("vaS_medio_anio", s.medio_anio, ' min="0" max="12"')}</label>
-      <p class="va-f">El ajuste de medio año supone que los flujos llegan, en promedio, a mitad de cada año (6 meses), como en el modelo de la cátedra.</p>`;
+      <p class="va-f">El ajuste de medio año supone que los flujos llegan, en promedio, a mitad de cada año (6 meses).</p>`;
     pintarWacc();
   }
   const numDe = id => { const el = $(id); if (!el || el.value.trim() === "") return null; const v = Number(el.value); return Number.isFinite(v) ? v : NaN; };
