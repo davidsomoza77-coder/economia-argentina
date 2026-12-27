@@ -137,7 +137,7 @@ function valid(p) {
 function list() {
   const L = lsGet() ?? memo, ok = lsGet() != null;
   $("pjList").innerHTML = L.length ? L.map((p, i) => `<li><b>${esc(p.nombre)}</b> <span class="small mute">${esc(String(p.fecha).slice(0, 16).replace("T", " "))} · ${esc(p.hash)}</span> <button class="btn alt" data-pj="${i}" data-a="abrir">Abrir</button> <button class="btn alt" data-pj="${i}" data-a="bajar">Exportar</button> <button class="btn alt" data-pj="${i}" data-a="borrar">Borrar</button></li>`).join("") : '<li class="small mute">Todavía no hay proyectos guardados.</li>';
-  $("pjNote").textContent = ok ? "Se guardan en este navegador. Para pasarlos a otra computadora, exportalos como archivo. No incluyen tus datos propios." : "Este navegador no permite guardar datos de la página: los proyectos duran mientras esté abierta. Exportalos como archivo para conservarlos.";
+  $("pjNote").innerHTML = ok ? 'Se guardan en este navegador y los encontrás en <a href="#proyectos" data-pjcerrar>Mis trabajos › Guardados</a>. Para pasarlos a otra computadora, descargá el respaldo completo desde ahí. No incluyen tus datos propios.' : "Este navegador no permite guardar datos de la página: los proyectos duran mientras esté abierta. Exportalos como archivo para conservarlos.";
 }
 const save = L => { const ok = lsSet(L); if (ok || lsGet()==null) memo = L; list(); return ok; };
 A.pjList = () => list();
@@ -145,14 +145,19 @@ A.pjTrabajos=()=>lsGet()??memo;
 A.pjRenombrar=(i,n)=>{const L=A.pjTrabajos();if(!L[i]||!n.trim())return false;L[i].nombre=n.trim().slice(0,120);return save(L);};
 A.pjExportar=i=>{const p=A.pjTrabajos()[i];if(p)download("analisis_"+(i+1)+".json",JSON.stringify(p,null,2),"application/json");};
 document.body.insertAdjacentHTML("beforeend", `<dialog id="pjDlg" style="max-width:640px;width:92vw;border:1px solid var(--line);border-radius:14px;background:var(--card,var(--bg));color:var(--ink);padding:18px">
-  <h3 style="margin:0 0 6px">Proyectos</h3><p class="small mute" style="margin:0 0 12px">Guarda la pestaña abierta, todos sus controles (variables, regresores, períodos, parámetros) y un resumen de los resultados. Al abrirlo se recalcula con los datos cargados y se avisa si los resultados no coinciden. No guarda tus archivos: de un CSV solo registra el nombre y una huella.</p>
-  <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="pjName" placeholder="Nombre del proyecto" style="flex:1;min-width:200px;min-height:40px"><button class="btn" id="pjSave">Guardar</button><label class="btn alt" style="cursor:pointer">Importar archivo<input type="file" id="pjFile" accept=".json" hidden></label></div>
+  <h3 style="margin:0 0 6px">Guardar análisis</h3><p class="small mute" style="margin:0 0 12px" id="pjInfo">Guarda la pestaña abierta, todos sus controles (variables, regresores, períodos, parámetros) y un resumen de los resultados. Al abrirlo se recalcula con los datos cargados y se avisa si los resultados no coinciden. No guarda tus archivos: de un CSV solo registra el nombre y una huella.</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="pjName" placeholder="Nombre del análisis" style="flex:1;min-width:200px;min-height:40px"><button class="btn" id="pjSave">Guardar</button><label class="btn alt" style="cursor:pointer">Importar archivo<input type="file" id="pjFile" accept=".json" hidden></label></div>
   <ul id="pjList" style="padding-left:18px;margin:14px 0;display:grid;gap:8px"></ul><p class="note" id="pjNote"></p><p class="msg" id="pjMsg" style="min-height:1em"></p>
   <p style="text-align:right;margin:0"><button class="btn alt" id="pjClose">Cerrar</button></p></dialog>`);
 const top = document.querySelector("header .top");
 if (top) top.insertAdjacentHTML("beforeend", `<div style="display:flex;gap:10px;align-items:center"><p class="small" style="margin:0">Alfa 0.1 · datos hasta ${esc(E.lab(SR.idx[SR.idx.length - 1]))}</p><button class="btn alt" id="pjOpen">Proyectos</button></div>`);
 const old = top && [...top.querySelectorAll("p.small")].find(p => /Prototipo/.test(p.textContent)); if (old) old.remove();
-$("pjOpen").onclick = () => { $("pjSave").disabled=section()?.id==="proyectos"; list(); $("pjMsg").textContent = ""; $("pjDlg").showModal ? $("pjDlg").showModal() : $("pjDlg").setAttribute("open", ""); };
+$("pjOpen").onclick = () => { const enMT = ["proyectos", "informes"].includes(section()?.id); $("pjSave").disabled = enMT; $("pjName").disabled = enMT; $("pjMsg").dataset.mt = enMT ? "1" : ""; list(); $("pjMsg").textContent = enMT ? "Desde Mis trabajos no hay un análisis para guardar: abrí una herramienta (Panorama, Datos, Análisis, Simulación…), armá el análisis y volvé a tocar «Guardar análisis»." : ""; $("pjDlg").showModal ? $("pjDlg").showModal() : $("pjDlg").setAttribute("open", ""); };
+$("pjDlg").addEventListener("click", e => { if (e.target.closest("[data-pjcerrar]")) $("pjDlg").close ? $("pjDlg").close() : $("pjDlg").removeAttribute("open"); });
+/* v39 (Etapa 9): Mis trabajos importa y borra análisis con las mismas validaciones */
+A.pjImportar = (p, nombre) => { if (!valid(p)) return false; p.nombre = String(p.nombre || nombre || "Análisis importado").slice(0, 120); return save((lsGet() ?? memo).concat([p])); };
+A.pjBorrar = i => { const L = (lsGet() ?? memo).slice(); if (!L[i]) return false; L.splice(i, 1); return save(L); };
+A.pjValido = p => valid(p);
 $("pjClose").onclick = () => $("pjDlg").close ? $("pjDlg").close() : $("pjDlg").removeAttribute("open");
 $("pjSave").onclick = () => { const n = $("pjName").value.trim() || "Proyecto " + new Date().toLocaleString("es-AR"); const L = (lsGet() ?? memo).concat([snapshot(n)]); const ok = save(L); $("pjName").value = ""; $("pjMsg").textContent = ok ? "Guardado en este navegador." : "No se pudo guardar de forma persistente (sin espacio o sin permiso). Verificá la lista y liberá espacio antes de reintentar."; };
 $("pjList").addEventListener("click", e => { const b = e.target.closest("button[data-pj]"); if (!b) return; const L = lsGet() ?? memo, p = L[+b.dataset.pj]; if (!p) return;

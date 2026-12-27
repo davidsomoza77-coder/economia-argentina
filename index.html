@@ -198,7 +198,7 @@ button:disabled,.btn:disabled{opacity:.45;cursor:not-allowed}
     <a href="#econometria" title="Estimación de modelos, pronósticos y evaluación de impacto"><b>Análisis</b><small>Econometría y estimación de modelos</small></a>
     <a href="#modelos" title="Simulación de políticas y biblioteca de modelos"><b>Simulación</b><small>Políticas y modelos económicos</small></a>
     <a href="#empresas" title="Presupuesto con escenarios y valuación de empresas"><b>Empresas</b><small>Presupuesto, escenarios y valuación</small></a>
-    <a href="#informes" data-incluye="#proyectos" title="Informes y proyectos guardados"><b>Mis trabajos</b><small>Informes y proyectos</small></a>
+    <a href="#proyectos" data-incluye="#informes" title="Trabajos guardados e informes"><b>Mis trabajos</b><small>Guardados e informes</small></a>
     <p class="pie"><a href="#ayuda">Metodología y ayuda</a><span>Datos oficiales de la economía argentina</span><span class="autor">Powered by David M. Somoza</span></p>
   </nav>
 </aside>
@@ -1402,7 +1402,7 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
   <p class="msg" id="emMsg" hidden></p>
   <div id="emInicio">
     <div class="tiles" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">
-      <div class="card"><h3>Mis presupuestos</h3><ul class="wsl" id="emMis"></ul><p class="small" style="margin:8px 0 0"><button class="btn alt" id="emRespBajar">Descargar respaldo completo</button> <label class="btn alt" style="cursor:pointer;display:inline-block">Importar respaldo<input type="file" id="emRespCargar" accept=".json,application/json" hidden></label></p><p class="small mute" id="emCuota" style="margin:6px 0 0"></p><p class="small" id="emRespNota" style="margin:6px 0 0"></p></div>
+      <div class="card"><h3>Mis presupuestos</h3><ul class="wsl" id="emMis"></ul><p class="small mute" style="margin:8px 0 0">Se guardan solos en este navegador. Para copiarlos a otra computadora, usá el respaldo completo de <a href="#proyectos">Mis trabajos</a>.</p><p class="small" id="emRespNota"></p></div>
       <div class="card"><h3>Crear</h3><p class="small">Presupuesto en blanco de 12 meses con una cuenta de ingresos, una de costos y una de gastos, para completar en pantalla.</p><button class="btn" id="emNuevo">Crear presupuesto</button></div>
       <div class="card"><h3>Importar</h3><p class="small">Desde Excel (.xlsx) o CSV: reconoce las columnas, las podés reasignar y valida fila por fila antes de cargar.</p>
         <label class="btn" style="cursor:pointer;text-align:center;display:inline-block">Elegir archivo<input type="file" id="emImp" accept=".xlsx,.csv,.json,text/csv,application/json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden></label>
@@ -1478,7 +1478,7 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
       <div id="emR-rsl" hidden><div class="scroll"><table class="stack" id="emCmp"><thead><tr><th>Escenario</th><th>EBITDA total</th><th>Margen</th><th>Caja final</th><th>Caja final en US$</th><th>Por cobrar</th><th>Por pagar</th><th>EBITDA descontada la inflación</th></tr></thead><tbody></tbody></table></div><p class="note">Las identidades de caja, cuentas por cobrar y cuentas por pagar se verifican mes a mes. Impuestos no incluidos: los montos se cargan sin IVA.</p><div class="card"><h3>EBITDA mensual</h3><p class="note">Ingresos menos costos y gastos, antes de intereses.</p><div class="cv"><canvas id="emC2"></canvas></div></div></div>
       <div id="emR-caja" hidden><div class="card"><h3>Caja al cierre de cada mes</h3><p class="note" id="emUni"></p><div class="cv"><canvas id="emC1"></canvas></div></div></div>
       <div id="emR-sen" hidden><p class="note">EBITDA total del segundo escenario según el traspaso del tipo de cambio a los precios de venta (filas) y el rezago de ajuste (columnas). Cambia con los supuestos: no es causal.</p><div class="scroll"><table class="stack" id="emSen"><thead></thead><tbody></tbody></table></div></div>
-      <p style="margin:14px 0 0" class="row"><button class="btn" id="emXls">Excel con fórmulas</button> <button class="btn alt" id="emPdf">PDF con supuestos</button> <button class="btn alt" id="emReg">Guardar en Proyectos</button></p>
+      <p style="margin:14px 0 0" class="row"><button class="btn" id="emXls">Excel con fórmulas</button> <button class="btn alt" id="emPdf">PDF con supuestos</button> <button class="btn alt" id="emReg">Registrar en Mis trabajos</button></p>
     </div>
   </div>
   </div>
@@ -1644,7 +1644,7 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
         <label class="small" style="display:grid;gap:4px;font-weight:650">Notas<textarea id="ipNotas" rows="2"></textarea></label>
         <p class="small" style="margin:10px 0 2px"><b>Paso 4 · Modelos (opcional)</b>: pronósticos publicados y resultados guardados que quieras sumar</p><div id="ipModelos" class="small" style="display:flex;flex-direction:column;gap:2px"></div>
         <label class="chkl small"><input type="checkbox" id="ipPropios">Incluir datos propios importados (CSV): solo por decisión explícita</label>
-        <p class="small" style="margin:10px 0 2px"><b>Paso 5 · Descargar o ver</b></p><p style="margin:8px 0;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="ipPdf">Descargar PDF</button><button class="btn alt" id="ipXls">Descargar Excel</button><button class="btn alt" id="ipVer">Ver en pantalla</button><button class="btn alt" id="ipJson">Guardar especificación</button><label class="btn alt" style="cursor:pointer">Cargar especificación<input type="file" id="ipCargar" accept=".json,application/json" hidden></label></p>
+        <p class="small" style="margin:10px 0 2px"><b>Paso 5 · Descargar o ver</b></p><p style="margin:8px 0;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="ipPdf">Descargar PDF</button><button class="btn alt" id="ipXls">Descargar Excel</button><button class="btn alt" id="ipVer">Ver en pantalla</button><button class="btn alt" id="ipGuardar">Guardar informe</button><button class="btn alt" id="ipJson">Descargar especificación</button><label class="btn alt" style="cursor:pointer">Cargar especificación<input type="file" id="ipCargar" accept=".json,application/json" hidden></label></p>
         <p class="msg" id="ipMsg" hidden></p>
       </div>
     
@@ -1654,23 +1654,34 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
 
 <!-- PROYECTOS -->
 <section id="proyectos">
-  <div class="head"><div><h2>Proyectos</h2><p class="mute">Análisis, resultados, presupuestos e informes guardados en este navegador.</p></div></div>
-  <div class="two">
-    <div class="card"><h3>1. Análisis reproducibles</h3><p class="note">Guardan la vista, sus controles y un resumen de resultados. Para guardar el análisis abierto usá «Guardar análisis» en la barra superior.</p><ul id="wsPj" class="wsl"></ul><p style="margin:8px 0 0"><button class="btn alt" id="wsPjAbrir">Importar o exportar proyectos</button></p></div>
-    <div class="card"><h3>Presupuestos de Empresas</h3><p class="note">El presupuesto se guarda solo en este navegador.</p><ul id="wsEmp" class="wsl"></ul></div>
+  <div class="head"><div><h2>Mis trabajos guardados</h2><p class="mute">Los análisis, presupuestos, valuaciones, informes y estimaciones que guardaste, para abrirlos, descargarlos o borrarlos.</p></div></div>
+  <div class="card ws-donde">
+    <div class="prevbar"><h3>Todo se guarda en este navegador</h3><span><button class="btn" id="wsRespBajar">Descargar respaldo completo</button> <label class="btn alt" style="cursor:pointer;display:inline-block">Importar respaldo<input type="file" id="wsRespCargar" accept=".json,application/json" hidden></label></span></div>
+    <p class="note" style="margin:4px 0 0">No hay cuenta ni servidor: tus trabajos quedan en esta computadora y en este navegador. Si borrás los datos del navegador, usás otro navegador o cambiás de equipo, no los vas a ver. El respaldo completo es un archivo con todo lo de esta página, para guardarlo o pasarlo a otra computadora; al importarlo se suma a lo que ya tenés, sin pisar nada.</p>
+    <p class="small mute" id="wsCuota" style="margin:6px 0 0"></p><p class="msg" id="wsMsg" hidden></p>
+    <label style="display:block;margin:10px 0 0">Buscar entre tus trabajos<input type="search" id="wsBuscar" placeholder="Nombre, tipo o fecha" autocomplete="off"></label>
   </div>
-  <div class="card" style="margin-top:16px">
-    <h3>Proyectos locales de MCO</h3>
-    <p class="note">Reabrí una estimación con las variables, las transformaciones y el intervalo guardados en este navegador.</p>
-    <button type="button" class="btn alt" id="varProyectosAbrir">Abrir proyectos MCO locales</button>
+  <div class="ws-grid">
+    <div class="card" id="wsCardPj"><div class="prevbar"><h3>Análisis</h3><a class="btn alt" href="#econometria">Ir a Análisis</a></div>
+      <p class="note">Se guardan con «Guardar análisis», en la barra de arriba, desde cualquier herramienta: la vista, sus controles y un resumen de los resultados. Al abrirlos se recalculan con los datos del día.</p>
+      <ul id="wsPj" class="wsl"></ul>
+      <p class="small" style="margin:8px 0 0"><label class="btn alt" style="cursor:pointer;display:inline-block">Importar un análisis<input type="file" id="wsPjImp" accept=".json,application/json" hidden></label></p>
+      <div id="wsCmpHost"></div></div>
+    <div class="card" id="wsCardEmp"><div class="prevbar"><h3>Presupuestos</h3><a class="btn alt" href="#empresas">Ir a Empresas</a></div>
+      <p class="note">Se guardan solos mientras trabajás en Empresas › Presupuesto y escenarios.</p><ul id="wsEmp" class="wsl"></ul></div>
+    <div class="card" id="wsCardVal"><div class="prevbar"><h3>Valuaciones</h3><a class="btn alt" href="#empresas/valuacion">Ir a Valuación</a></div>
+      <p class="note">Se guardan con «Guardar en este navegador» en Empresas › Valuación de empresas.</p><ul id="wsVal" class="wsl"></ul></div>
+    <div class="card" id="wsCardInf"><div class="prevbar"><h3>Informes</h3><a class="btn alt" href="#informes">Ir a Informes</a></div>
+      <p class="note">Informes personalizados guardados con «Guardar informe»: título, series, período y notas. Al abrirlos se arman con los datos del día.</p><ul id="wsInf" class="wsl"></ul></div>
   </div>
-  <details class="card" id="rgCard" open style="margin-top:16px"><summary><b>2. Estimaciones registradas</b> <span class="small mute">(resultados numéricos con especificación e integridad)</span></summary>
+  <div class="card" id="wsCardMco" style="margin-top:16px"><div class="prevbar"><h3>Regresiones del comparador de frecuencias</h3><button type="button" class="btn alt" id="varProyectosAbrir">Abrir en Datos</button></div>
+    <p class="note" id="wsMco">Las regresiones MCO que guardás desde Datos › Comparar series de distintas frecuencias se reabren con sus variables, transformaciones e intervalo.</p></div>
+  <details class="card" id="rgCard" open style="margin-top:16px"><summary><b>Estimaciones registradas</b> <span class="small mute">(resultados numéricos con especificación e integridad)</span></summary>
       <p class="note" style="margin:2px 0 6px">Las estimaciones del motor local y los resultados importados se guardan en este navegador con su especificación, sus datos de entrada y un código de verificación. El contenido no se edita (solo la etiqueta y las notas); la vigencia se verifica contra los datos publicados cada vez. Marcá los que quieras sumar al informe personalizado.</p>
       <div class="scroll"><table class="stack inf-tab" id="rgTab"><thead><tr><th></th><th style="text-align:left">Etiqueta</th><th>Tipo</th><th>Guardado</th><th>Estado</th><th></th></tr></thead><tbody></tbody></table></div>
       <p style="margin:8px 0;display:flex;gap:8px;flex-wrap:wrap"><button class="btn alt" id="rgExp">Exportar selección de estimaciones</button><label class="btn alt" style="cursor:pointer">Importar paquete de estimaciones<input id="rgImp" type="file" accept=".json,application/json" hidden></label><label class="chkl small"><input type="checkbox" id="rgPriv">Incluir análisis con datos propios</label></p>
       <p class="msg" id="rgMsg" hidden></p>
     </details>
-  <div class="card" style="margin-top:16px"><h3>Informes personalizados</h3><p class="note" id="wsInf"></p><p style="margin:0"><a class="btn alt" href="#informes">Ir a Informes</a></p></div>
 </section>
 
 <!-- AYUDA -->
@@ -1821,6 +1832,7 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
 <script src="app22.js"></script>
 <script src="valuacion.js"></script>
 <script src="app23.js"></script>
+<script src="app24.js"></script>
 <style id="identidad">
 /* v34 · Identidad visual: marino, celeste y oro con un sol propio; títulos y cifras en Faustina (Omnibus-Type, SIL Open Font License), alojada junto con la plataforma */
 @font-face{font-family:Faustina;font-style:normal;font-display:swap;font-weight:300 800;src:url(vendor/faustina-latin-ext-wght-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}

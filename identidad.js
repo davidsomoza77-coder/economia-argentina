@@ -6,7 +6,7 @@
   "use strict";
   const nav = document.getElementById("nav");
   if (!nav) return;
-  const PARTE = { "#econometria": "Econometría", "#microdatos": "Microdatos EPH", "#informes": "Informes", "#proyectos": "Proyectos" };
+  const PARTE = { "#econometria": "Econometría", "#microdatos": "Microdatos EPH", "#informes": "Informes", "#proyectos": "Guardados" };
   const ceja = nombre => "Economía Argentina / " + nombre;
   const grupos = [...nav.querySelectorAll(":scope > a")].map(a => ({
     nombre: (a.querySelector("b") || a).textContent.trim(),
