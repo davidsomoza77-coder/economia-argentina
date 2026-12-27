@@ -32,7 +32,7 @@ with sync_playwright() as p:
  # El panel del asistente se abre con el botón existente (si la vista está cerrada).
  page.evaluate("()=>{let d=document.querySelector('#asQ');for(let p=d;p;p=p.parentElement){if(p.tagName==='DETAILS')p.open=true;}let t=[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='Asistente');if(t)t.click()}")
  # ejecutar directamente por la interfaz, incluso si el drawer no se abre en copia inline
- page.locator('#asQ').evaluate("e=>{e.value='Convertir TNA 30% a TEA, 30 días, base 365';}");page.locator('#asIr').evaluate('e=>e.click()');page.wait_for_function("document.querySelector('#asOut').textContent.includes('34,5')");check('TEA' in page.locator('#asOut').inner_text() or 'TEA' in page.locator('#asOut').text_content(),'Asistente conversión de tasa')
- page.locator('#asRutas button').first.evaluate('e=>e.click()');page.wait_for_timeout(500);check(page.evaluate('location.hash')=='#finanzas' and page.locator('#ctV').input_value()=='30' and page.locator('#ctB').input_value()=='365' and page.locator('#estCt').is_visible(),'Asistente abre conversor con parámetros de la consulta');
+ page.locator('#asQ').evaluate("e=>{e.value='Convertir TNA 30% a TEA, 30 días, base 365';}");page.locator('#asIr').evaluate('e=>e.click()');page.wait_for_function("document.querySelector('#asLog').textContent.includes('34,5')");check('TEA' in page.locator('#asLog').text_content(),'Asistente conversión de tasa')
+ page.locator('#asLog button.as-ir').last.evaluate('e=>e.click()');page.wait_for_timeout(300);page.wait_for_timeout(500);check(page.evaluate('location.hash').startswith('#finanzas') and page.locator('#ctV').input_value()=='30' and page.locator('#ctB').input_value()=='365' and page.locator('#estCt').is_visible(),'Asistente abre conversor con parámetros de la consulta');
  check(not errs,'Sin excepciones JavaScript en recorridos');print('ERRORS',errs,flush=True);b.close()
  print(f'{len(OK)} pasaron, 0 fallaron',flush=True)

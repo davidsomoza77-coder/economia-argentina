@@ -1725,14 +1725,11 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
   <footer><p class="autoria"><span class="sol" aria-hidden="true"><svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path fill="#D4A85A" d="M46.9 26.2 L50.0 3.0 L53.1 26.2ZM56.7 27.0 L64.9 14.0 L61.6 29.0ZM64.6 31.0 L83.2 16.8 L69.0 35.4ZM71.0 38.4 L86.0 35.1 L73.0 43.3ZM73.8 46.9 L97.0 50.0 L73.8 53.1ZM73.0 56.7 L86.0 64.9 L71.0 61.6ZM69.0 64.6 L83.2 83.2 L64.6 69.0ZM61.6 71.0 L64.9 86.0 L56.7 73.0ZM53.1 73.8 L50.0 97.0 L46.9 73.8ZM43.3 73.0 L35.1 86.0 L38.4 71.0ZM35.4 69.0 L16.8 83.2 L31.0 64.6ZM29.0 61.6 L14.0 64.9 L27.0 56.7ZM26.2 53.1 L3.0 50.0 L26.2 46.9ZM27.0 43.3 L14.0 35.1 L29.0 38.4ZM31.0 35.4 L16.8 16.8 L35.4 31.0ZM38.4 29.0 L35.1 14.0 L43.3 27.0Z"/><circle cx="50" cy="50" r="19.5" fill="#D4A85A"/></svg></span>Economía Argentina · Powered by David M. Somoza</p><p class="small mute" id="pieDatos">Series oficiales: cuadros del INDEC (IPC, EMAE e IPI, leídos directo del organismo), API de Series de Tiempo de datos.gob.ar (INDEC y BCRA), API de estadísticas del BCRA, ArgentinaDatos y FRED<span id="pieFecha">, según el release de datos indicado en el encabezado</span>. EPH (INDEC): agregados históricos 2T2016–2T2026; bases individuales de Estimación de modelos 2T2024–2T2026. Los indicadores calculados pueden diferir de las publicaciones oficiales por su universo, ponderación y tratamiento de faltantes. Mercados: DolarApi, ArgentinaDatos, data912 y A3 Mercados. La opción simulada de diferencias en diferencias usa datos generados para practicar el diseño.</p></footer>
 </main>
 </div>
-<aside id="asDrawer" class="drawer" hidden aria-label="Asistente económico">
-<div id="asCard"><div class="prevbar"><h3>Asistente económico</h3><button class="ib" id="asCerrar" aria-label="Cerrar el asistente">✕</button></div>
-      <p class="note" style="margin:0 0 10px">Responde con las herramientas de la plataforma: busca y consulta series, compara, estima y arma informes. Cada cifra cita la evidencia que la produjo y lo que calcula o guarda pide confirmación.</p>
-      <div class="exbar"><label class="grow">Consulta<input id="asQ" maxlength="2000" placeholder="Estimá el traspaso desde 2017 y prepará un informe"></label><label>Modo<select id="asModo"><option value="reglas">Local (sin IA): nada sale del navegador</option><option value="proveedor">Conectado: la consulta va al proveedor de IA</option></select></label><button class="btn" id="asIr" style="align-self:end">Preguntar</button><button class="btn alt" id="asCan" style="align-self:end" hidden>Cancelar</button></div>
-      <p class="small" style="margin:4px 0" id="asEj">Ejemplos: <button class="lnk" data-q="¿Cuál fue la inflación mensual en diciembre de 2022?">inflación de diciembre de 2022</button> · <button class="lnk" data-q="Compará el dólar oficial y el contado con liquidación">dólar oficial y CCL</button> · <button class="lnk" data-q="Estimá el pass-through desde 2017 y prepará un informe">traspaso desde 2017 con informe</button></p>
-      <div id="asOut" class="msg" hidden aria-live="polite"></div>
-      <details id="asEvBox" hidden><summary class="small">Evidencias y plan</summary><pre id="asEv" class="small" style="white-space:pre-wrap;max-height:320px;overflow:auto"></pre></details>
-      <p id="asInf" style="margin:8px 0;display:flex;gap:8px;flex-wrap:wrap" hidden><button class="btn alt" id="asPdf">Descargar PDF del informe</button><button class="btn alt" id="asXls">Descargar Excel del informe</button><button class="btn alt" id="asVer">Ver el informe</button></p>
+<aside id="asDrawer" class="drawer" hidden aria-label="Asistente">
+<div id="asCard"><div class="prevbar"><h3>Asistente</h3><span><button class="btn alt" id="asNueva" type="button">Nueva conversación</button> <button class="ib" id="asCerrar" aria-label="Cerrar el asistente">✕</button></span></div>
+      <p class="note" style="margin:0 0 10px">Consulta rápida con los datos de la plataforma, sin inteligencia artificial: la pregunta no sale de tu navegador. La conversación queda guardada en este navegador.</p>
+      <div id="asLog" role="log" aria-live="polite" aria-label="Conversación con el asistente"></div>
+      <form id="asForm" class="as-form" autocomplete="off"><label class="grow"><span class="sr-only">Tu pregunta</span><input id="asQ" maxlength="300" placeholder="Escribí tu pregunta, por ejemplo: ¿cómo viene la actividad?"></label><button class="btn" id="asIr" type="submit">Enviar</button></form>
     </div>
 </aside>
 
@@ -1768,6 +1765,7 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
 <script src="nativas/embi.js"></script>
 <script src="riesgo_diario.js"></script>
 <script src="asistente.js"></script>
+<script src="consulta.js"></script>
 <script src="empresas.js"></script>
 <script src="eph_trans.js"></script>
 <script src="eph_desoc.js"></script>

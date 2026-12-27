@@ -2,6 +2,15 @@
 
 Registro breve de las decisiones que condicionan el trabajo. Las más nuevas, arriba.
 
+## 27/12/2026 · etapa 10 · Asistente de consulta rápida, sin IA (versión 40)
+
+- **Rehecho sin IA, como consulta rápida honesta** (`consulta.js`, interfaz en `app12.js`). Reconoce la intención con reglas y responde en una o dos oraciones con la cifra que entiende cualquiera, por ejemplo la variación del EMAE y no su índice. Cada respuesta lleva fuente y fecha, botones para ir a la herramienta y sugerencias clickeables. Si no sabe, lo dice y ofrece buscar en Datos. La pregunta no sale del navegador.
+- **Temas (decisión de la dirección):** saludo, ayuda, actividad, PIB, industria, construcción, inflación, pobreza, dólar del día, riesgo país, desocupación, empleo registrado, salarios, reservas, tasas, base monetaria, balanza comercial, cuentas públicas, recaudación, tipo de cambio real, expectativas del REM y dólar futuro. También responde definiciones y tres calculadoras: inflación acumulada entre meses, TNA y TEA, y pesos y dólares. Las series puntuales se encuentran por nombre, por ejemplo «exportaciones de cereales».
+- **Lo avanzado se deriva:** estimaciones, pronósticos, informes, presupuestos y valuaciones se explican y se abren en su herramienta; el asistente no ejecuta ni guarda nada.
+- **Conversación guardada** en este navegador (`ecoarg.asistente.conversacion.v1`, últimos 200 mensajes); se borra con «Nueva conversación».
+- **Se retiró de la interfaz el modo conectado con IA**, hasta que el sitio esté en la web y la beta terminada. El motor anterior (`asistente.js`, con planificador de reglas y proveedor) queda en el repositorio con sus pruebas, sin uso en la página.
+- **Criterio de cierre:** batería de 61 preguntas típicas (`tests/test_consulta.js`) con la intención, el contenido esperado contrastado con un cálculo independiente y ningún código interno en las respuestas.
+
 ## 27/12/2026 · etapa 9 · Mis trabajos (versión 39)
 
 - **Dos pestañas: Guardados e Informes.** «Mis trabajos» abre en Guardados (ruta `#proyectos`, que se conserva para no romper enlaces ni proyectos guardados). Guardados tiene una tarjeta por tipo de trabajo: análisis, presupuestos, valuaciones e informes. Cada una explica cómo se guarda, ofrece «Ir a» la herramienta y lista los trabajos con sus acciones. Debajo quedan las regresiones del comparador de frecuencias y las estimaciones registradas.
