@@ -5,7 +5,7 @@
 - Análisis (Econometría y estimación de modelos) › Econometría: Métodos agrupados por objetivo. Vistas: Construir un modelo, Pronósticos, Evaluación de impacto, Microdatos y panel, Diseño y aprendizaje, Datos propios, Versión anterior.
 - Simulación (Políticas y modelos económicos) › Modelos y simulación: Simulación de políticas y biblioteca de modelos. Vistas: Simulación de políticas, Mercados y organización industrial, Macro de economía cerrada, Macro de economía abierta, Comercio internacional, Crecimiento, Finanzas públicas, Finanzas teóricas.
 - Empresas (Presupuesto, escenarios y valuación) › Empresas: Presupuesto mensual bajo escenarios en 5 pasos (presupuesto, validación, exposición, escenarios y resultados) y valuación por flujo de fondos descontados. Vistas: Presupuesto y escenarios, Valuación de empresas.
-- Mis trabajos (Informes y proyectos) › Informes: Informe de coyuntura e informes personalizados.
-- Mis trabajos (Informes y proyectos) › Proyectos: Análisis guardados, presupuestos y registro de resultados.
+- Mis trabajos (Guardados e informes) › Guardados: Análisis, presupuestos, valuaciones, informes y estimaciones guardados en este navegador, con el respaldo completo.
+- Mis trabajos (Guardados e informes) › Informes: Informe de coyuntura e informes personalizados.
 - Pie del menú › Metodología y ayuda: Organización, lectura de cifras, estado de datos, fuentes y glosario.
 - Barra superior: Menú, Buscador global de series, vistas y modelos, Datos actualizados, Guardar análisis, Metodología y ayuda, Asistente.

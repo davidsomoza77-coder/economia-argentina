@@ -59,7 +59,7 @@ function respaldo() {
 }
 A.empresasRespaldo = respaldo;
 function importarRespaldo(o) {
-  if (!o || o.formato !== RESP || o.version !== 1 || !Array.isArray(o.presupuestos)) throw new Error("no es un respaldo de ECONOMÍA Argentina (versión 1)");
+  if (!o || o.formato !== RESP || (o.version !== 1 && o.version !== 2) || !Array.isArray(o.presupuestos)) throw new Error("no es un respaldo de ECONOMÍA Argentina");
   const malos = o.presupuestos.filter(x => !x || !x.st || !x.st.presupuesto || E.validarPresupuesto(x.st.presupuesto).length);
   if (malos.length) throw new Error(malos.length + " presupuestos del respaldo no son válidos");
   const nueva = lista.slice(), ids = new Set(nueva.map(x => x.id)); let n = 0, ren = 0;
@@ -75,7 +75,7 @@ function importarRespaldo(o) {
 function inicio() {
   $("emInicio").hidden = false; $("emTrabajo").hidden = true; $("emImpBox").hidden = true;
   if (danado) $("emRespNota").innerHTML = '<span class="aviso">La lista guardada de presupuestos estaba dañada y no se pudo leer: se apartó sin borrarla. <button class="btn alt" id="emDanBajar">Descargar la copia dañada</button></span>';
-  if (navigator.storage && navigator.storage.estimate) navigator.storage.estimate().then(q => { if (q && q.quota) $("emCuota").textContent = "Este sitio usa " + nf((q.usage || 0) / 1048576, 1) + " MB de " + nf(q.quota / 1048576, 0) + " MB disponibles en este navegador."; }).catch(() => {});
+  if ($("emCuota") && navigator.storage && navigator.storage.estimate) navigator.storage.estimate().then(q => { if (q && q.quota) $("emCuota").textContent = "Este sitio usa " + nf((q.usage || 0) / 1048576, 1) + " MB de " + nf(q.quota / 1048576, 0) + " MB disponibles en este navegador."; }).catch(() => {});
   $("emMis").innerHTML = lista.length ? lista.map(x => `<li><span><b>${esc(x.st.presupuesto.nombre)}</b> <span class="small mute">${esc(E.periodo(x.st.presupuesto.meses[0]))} a ${esc(E.periodo(x.st.presupuesto.meses[x.st.presupuesto.meses.length - 1]))} · ${esc(String(x.fecha).slice(0, 10).split("-").reverse().join("/"))}</span></span><span><button class="btn alt" data-ab="${esc(x.id)}">Abrir</button> ${(x.revs || []).length ? ` <button class="btn alt" data-rev="${esc(x.id)}" title="Abre la versión guardada anterior como copia">Versión anterior</button>` : ""} <button class="btn alt" data-bo="${esc(x.id)}" aria-label="Borrar ${esc(x.st.presupuesto.nombre)}">Borrar</button></span></li>`).join("")
     : '<li class="small mute">Todavía no hay presupuestos guardados en este navegador.</li>';
 }
@@ -314,7 +314,7 @@ $("emXls").addEventListener("click", () => { if (exigir()) bajar("escenarios_emp
 $("emPdf").addEventListener("click", () => { if (exigir()) bajar("escenarios_empresa.pdf", E.pdfEmpresa(calc.snap.presupuesto, resultados, sens), "application/pdf"); });
 $("emReg").addEventListener("click", async () => {
   if (!exigir() || !E.registro) return;
-  try { for (const r of resultados) await E.registro.guardar("escenario", r, { origen: "Empresas", etiqueta: calc.snap.presupuesto.nombre + " · " + r.nombre + " (verificación " + calc.huella + ")" }); if (A.pintarRegistro) A.pintarRegistro(); msg("Se guardaron " + resultados.length + " escenarios en Proyectos (registro de resultados de este navegador)."); }
+  try { for (const r of resultados) await E.registro.guardar("escenario", r, { origen: "Empresas", etiqueta: calc.snap.presupuesto.nombre + " · " + r.nombre + " (verificación " + calc.huella + ")" }); if (A.pintarRegistro) A.pintarRegistro(); msg("Se guardaron " + resultados.length + " escenarios en Mis trabajos › Guardados › Estimaciones registradas (en este navegador)."); }
   catch (e) { msg("No se guardaron: " + e.message, true); }
 });
 $("emJson").addEventListener("click", () => bajar("presupuesto.json", JSON.stringify(st.presupuesto, null, 1), "application/json"));
@@ -396,11 +396,8 @@ $("emPlant").addEventListener("click", () => {
 let listo = false;
 A.MODS.empresas = () => { if (!listo) { listo = true; inicio(); } else if (st && !$("emP-res").hidden) pintarResultados(); };
 A.empresaActual = () => st && { st, resultados, vigente: vigente(), calc, calculando };
-$("emRespBajar").addEventListener("click", () => bajar("respaldo_economia_argentina_" + new Date().toISOString().slice(0, 10) + ".json", JSON.stringify(respaldo(), null, 1), "application/json"));
-$("emRespCargar").addEventListener("change", async ev => {
-  const f = ev.target.files[0]; ev.target.value = ""; if (!f) return;
-  try { const r = importarRespaldo(JSON.parse(await f.text())); inicio(); msg("Respaldo importado: " + r.presupuestos + " presupuestos" + (r.renombrados ? " (" + r.renombrados + " con otro identificador para no pisar los existentes)" : "") + (r.extra.length ? ", " + r.extra.join(", ") : "") + "." + (r.datos && r.datos !== ((window.ECO_MANIF || {}).id || null) ? " El respaldo se hizo con otros datos (" + r.datos + "): los resultados se recalculan con los actuales." : "")); }
-  catch (e) { msg("No se importó el respaldo: " + e.message + ".", true); }
-});
+/* v39 (Etapa 9): el respaldo completo vive en Mis trabajos (app24.js); acá se expone lo que le toca a Empresas */
+A.empresasRespaldo = respaldo; A.empresasImportarRespaldo = o => { const r = importarRespaldo(o); if (!$("emInicio").hidden) inicio(); return r; };
+A.borrarPresupuesto = id => { const nueva = lista.filter(z => z.id !== id), r = lsSet(LS, nueva); if (r.ok) { lista = nueva; if (!$("emInicio").hidden) inicio(); } return r; };
 document.addEventListener("click", e => { if (e.target.id === "emDanBajar" && danado) bajar("presupuestos_danados.json", danado, "application/json"); });
 }

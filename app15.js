@@ -36,7 +36,7 @@ for (const [sec, sub] of [["observatorio", "obsSub"], ["finanzas", "finSub"], ["
 }
 document.querySelectorAll("#ecoMenu option").forEach(o => VISTAS.push({ t: o.textContent, d: "Econometría", ir: () => { location.hash = "#econometria"; $("ecoMenu").value = o.value; $("ecoMenu").dispatchEvent(new Event("change")); } }));
 document.querySelectorAll("#modSub button[data-v]").forEach(b => VISTAS.push({ t: b.textContent, alias:b.dataset.v==="sim"?"taylor regla monetaria": "", d: "Modelos y simulación", ir: () => { location.hash = "#modelos"; if (A.abrirModelo) A.abrirModelo(b.dataset.v); else { document.querySelector(`#modGrp [data-g="${b.dataset.g}"]`).click(); b.click(); } } }));
-for (const [h, t] of [["empresas", "Empresas"], ["informes", "Informes"], ["proyectos", "Proyectos"], ["ayuda", "Metodología y ayuda"]]) VISTAS.push({ t, d: "Sección", ir: () => { location.hash = "#" + h; } });
+for (const [h, t] of [["empresas", "Empresas"], ["informes", "Informes"], ["proyectos", "Mis trabajos guardados"], ["ayuda", "Metodología y ayuda"]]) VISTAS.push({ t, d: "Sección", ir: () => { location.hash = "#" + h; } });
 // Revisión 15 (168): el índice global se reconstruye cuando cambia el catálogo (fórmulas creadas, importadas o borradas)
 let SERIES = E.catalogoSeries(SR, window.ECO_DATA, window.ECO_CAT).filter(r => r.key);
 if (A.catalogo) A.catalogo.suscribir(() => { SERIES = E.catalogoSeries(SR, window.ECO_DATA, window.ECO_CAT).filter(r => r.key); if ($("gq") && $("gq").value.trim()) pintarRes(); });
@@ -92,23 +92,7 @@ $("gq").addEventListener("keydown", e => {
 $("gqRes").addEventListener("click", e => { const b = e.target.closest("button[data-i]"); if (b) ir(+b.dataset.i); });
 document.addEventListener("click", e => { if (!e.target.closest(".gq")) $("gqRes").hidden = true; });
 
-/* ---------- Proyectos: espacio de trabajo (UX-47) ---------- */
-function espacio() {
-  const L = A.pjTrabajos?A.pjTrabajos():(()=>{try{return JSON.parse(localStorage.getItem("ecoarg.proyectos.v1")||"[]")}catch(e){return []}})();
-  const MOD = { "#observatorio": "Coyuntura", "#finanzas": "Mercados y finanzas", "#econometria": "Econometría", "#microdatos": "Empleo e ingresos", "#modelos": "Modelos y simulación", "#empresas": "Empresas" };
-  $("wsPj").innerHTML = L.length ? L.map((p, i) => `<li><span><b>${esc(p.nombre)}</b> <span class="small mute">${esc(MOD[p.hash] || p.hash || "")} · ${esc(String(p.fecha).slice(0, 16).replace("T", " "))}</span></span><button class="btn alt" data-ws="${i}">Abrir</button></li>`).join("") : '<li class="mute small">Todavía no guardaste análisis.</li>';
-  const emp = A.empresasGuardadas ? A.empresasGuardadas() : [];
-  $("wsEmp").innerHTML = emp.length ? emp.map(x => `<li><span><b>${esc(x.nombre)}</b> <span class="small mute">${esc(x.meses[0])} a ${esc(x.meses[x.meses.length - 1])}</span></span><button class="btn alt" type="button" data-wsemp="${esc(x.id)}">Abrir presupuesto</button></li>`).join("") : '<li class="mute small">No hay presupuestos guardados.</li>';
-  const inf = (() => { try { return JSON.parse(localStorage.getItem("ecoarg.informe.v1") || "null"); } catch (e) { return null; } })();
-  $("wsInf").textContent = inf && (inf.secciones || inf.indicadores) ? "Hay un informe personalizado guardado: «" + (inf.titulo || "sin título") + "»." : "No hay informes personalizados guardados.";
-}
-$("wsPj").addEventListener("click", e => {
-  const b = e.target.closest("[data-ws]"); if (!b) return;
-  const L=A.pjTrabajos?A.pjTrabajos():[];const p=L[+b.dataset.ws];if(p&&A.pjRestore){A.pjRestore(p).then(()=>{const aviso=document.createElement("p");aviso.className="msg";aviso.setAttribute("role","status");aviso.textContent=$("pjMsg").textContent;const sec=document.querySelector("main section:not([hidden])")||document.getElementById(location.hash.slice(1));if(sec){sec.querySelector(".aviso-restauracion")?.remove();aviso.classList.add("aviso-restauracion");sec.prepend(aviso);}}).catch(e=>alert("No se pudo abrir el análisis: "+e.message));}
-});
-$("wsEmp").addEventListener("click",e=>{const b=e.target.closest("[data-wsemp]");if(b&&A.abrirPresupuesto)A.abrirPresupuesto(b.dataset.wsemp);});
-$("wsPjAbrir").addEventListener("click", () => $("pjOpen").click());
-const pm = A.MODS.proyectos; A.MODS.proyectos = () => { if (pm) pm(); espacio(); };
+/* v39 (Etapa 9): la página Guardados de Mis trabajos la arma app24.js */
 
 /* ---------- Metodología y ayuda ---------- */
 const META = window.ECO_META || {}, MK = window.ECO_MERC || {}, f = d => d ? String(d).slice(0, 10).split("-").reverse().join("/") : "No disponible";

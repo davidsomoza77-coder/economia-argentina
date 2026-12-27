@@ -27,7 +27,7 @@ with sync_playwright() as p:
  page.locator('#tsSe').select_option('hc1');page.locator('#pjOpen').click();page.locator('#pjName').fill('Modelo B');page.locator('#pjSave').click();page.locator('#pjClose').click()
  nav('#proyectos');check(page.locator('#wsCmpA option').count()>=3,'Dos regresiones guardadas en espacio de trabajo');page.locator('#wsCmpA').select_option('0');page.locator('#wsCmpB').select_option('1');page.locator('#wsCmp').click();check('compatibles' in page.locator('#wsCmpOut').inner_text(),'Comparación de regresiones sobre misma muestra')
  page.screenshot(path='/tmp/rev18-projects.png',full_page=False)
- page.locator('#wsPj [data-ws]').first.click();page.wait_for_timeout(2000);check(page.evaluate('location.hash')=='#econometria','Apertura desde proyectos')
+ page.locator('#wsPj [data-pj-ab]').first.click();page.wait_for_timeout(2000);check(page.evaluate('location.hash')=='#econometria','Apertura desde proyectos')
  page.evaluate("()=>{document.querySelectorAll('#tsX input:checked').forEach(i=>i.checked=false);APP.ECOR.ts()}");page.wait_for_timeout(100);check(page.locator('#tsTab tbody tr').count()==0 and page.locator('#tsResumenJson').is_disabled(),'Regresión inválida: no exporta resultado anterior')
  # El panel del asistente se abre con el botón existente (si la vista está cerrada).
  page.evaluate("()=>{let d=document.querySelector('#asQ');for(let p=d;p;p=p.parentElement){if(p.tagName==='DETAILS')p.open=true;}let t=[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='Asistente');if(t)t.click()}")

@@ -45,7 +45,7 @@
   $("vaGuardar").addEventListener("click", () => {
     if (!va) return; const L = leer(), id = abiertaId || "v" + Date.now().toString(36), x = { id, fecha: new Date().toISOString(), va: JSON.parse(JSON.stringify(va)) };
     const i = L.findIndex(z => z.id === id); if (i >= 0) L[i] = x; else L.unshift(x);
-    try { localStorage.setItem(LS, JSON.stringify(L.slice(0, 50))); abiertaId = id; msg("Valuación guardada en este navegador."); } catch (er) { msg("No se pudo guardar: " + er.message, true); }
+    try { localStorage.setItem(LS, JSON.stringify(L.slice(0, 50))); abiertaId = id; msg("Valuación guardada en este navegador. La encontrás también en Mis trabajos › Guardados."); } catch (er) { msg("No se pudo guardar: " + er.message, true); }
   });
   $("vaVolver").addEventListener("click", () => { va = null; abiertaId = null; msg(""); inicio(); });
   $("vaEj").addEventListener("click", () => { abrir(V.ejemplo(), null); msg(""); });
@@ -173,6 +173,14 @@
     va = x; abiertaId = id; if (!va.moneda) va.moneda = /d[oó]lar|usd/i.test(va.unidad) ? "USD" : /euro/i.test(va.unidad) ? "EUR" : "ARS";
     $("vaInicio").hidden = true; $("vaTrabajo").hidden = false; pintarForm(); pintarResultado();
   }
+  /* v39 (Etapa 9): Mis trabajos lista, abre y borra las valuaciones guardadas */
+  A.valuacionesGuardadas = () => leer().map(x => ({ id: x.id, fecha: x.fecha, nombre: x.va.nombre, unidad: x.va.unidad }));
+  A.valuacionesTodas = () => leer();
+  A.abrirValuacion = id => { const x = leer().find(z => z.id === id); if (!x) return false; location.hash = "#empresas/valuacion"; setTimeout(() => { herramienta("valuacion"); abrir(JSON.parse(JSON.stringify(x.va)), x.id); }, 0); return true; };
+  A.borrarValuacion = id => { try { localStorage.setItem(LS, JSON.stringify(leer().filter(z => z.id !== id))); if (!$("vaInicio").hidden) inicio(); return true; } catch (e) { return false; } };
+  A.importarValuaciones = L => { if (!Array.isArray(L)) return 0; const act = leer(), vistos = new Set(act.map(x => JSON.stringify(x.va))); let n = 0;
+    for (const x of L) { if (!x || !x.va || V.validar(x.va).some(e => /^(base|acciones)/.test(e) && /falta/.test(e)) || vistos.has(JSON.stringify(x.va))) continue; const c = JSON.parse(JSON.stringify(x)); if (act.some(z => z.id === c.id)) c.id = "v" + Date.now().toString(36) + n; act.push(c); vistos.add(JSON.stringify(c.va)); n++; }
+    localStorage.setItem(LS, JSON.stringify(act.slice(0, 200))); if (!$("vaInicio").hidden) inicio(); return n; };
   A.valuacionActual = () => va && { va: JSON.parse(JSON.stringify(va)), r: V.calcular(va) };
 
   // ruta directa #empresas/valuacion

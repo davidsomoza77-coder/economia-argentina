@@ -136,19 +136,19 @@
   },
   {
    "nombre": "Mis trabajos",
-   "subtitulo": "Informes y proyectos",
+   "subtitulo": "Guardados e informes",
    "secciones": [
+    {
+     "ruta": "#proyectos",
+     "nombre": "Guardados",
+     "vistas": [],
+     "descripcion": "Análisis, presupuestos, valuaciones, informes y estimaciones guardados en este navegador, con el respaldo completo"
+    },
     {
      "ruta": "#informes",
      "nombre": "Informes",
      "vistas": [],
      "descripcion": "Informe de coyuntura e informes personalizados"
-    },
-    {
-     "ruta": "#proyectos",
-     "nombre": "Proyectos",
-     "vistas": [],
-     "descripcion": "Análisis guardados, presupuestos y registro de resultados"
     }
    ]
   }

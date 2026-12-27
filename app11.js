@@ -102,6 +102,24 @@ $("ipVer").addEventListener("click", conSeries(sp => generar(sp, "vista", "ipMsg
 $("ipPdf").addEventListener("click", conSeries(sp => generar(sp, "pdf", "ipMsg")));
 $("ipXls").addEventListener("click", conSeries(sp => generar(sp, "xlsx", "ipMsg")));
 $("ipJson").addEventListener("click", conSeries(sp => bajar(nombreArchivo(sp, "json").replace(/\.json$/, "_especificacion.json"), JSON.stringify(sp, null, 1), "application/json")));
+/* v39 (Etapa 9): varios informes personalizados guardados en este navegador; se listan y abren desde Mis trabajos */
+const LSL = "ecoarg.informes.v1";
+const infLeer = () => { try { const x = JSON.parse(localStorage.getItem(LSL) || "[]"); return Array.isArray(x) ? x : []; } catch (e) { return []; } };
+const infEscribir = L => { try { localStorage.setItem(LSL, JSON.stringify(L.slice(0, 100))); return true; } catch (e) { return false; } };
+$("ipGuardar").addEventListener("click", conSeries(sp => {
+  const L = infLeer(), tit = sp.titulo || "Informe personalizado", i = L.findIndex(x => (x.sp.titulo || "Informe personalizado") === tit);
+  const x = { id: i >= 0 ? L[i].id : "i" + Date.now().toString(36), fecha: new Date().toISOString(), sp };
+  if (i >= 0) L[i] = x; else L.unshift(x);
+  const ok = infEscribir(L);
+  msg("ipMsg", ok ? (i >= 0 ? "Se actualizó el informe «" + tit + "»" : "Informe «" + tit + "» guardado") + " en este navegador. Lo encontrás en Mis trabajos › Guardados." : "No se pudo guardar: el almacenamiento del navegador está lleno o bloqueado.", !ok);
+}));
+A.informesGuardados = () => infLeer().map(x => ({ id: x.id, fecha: x.fecha, titulo: x.sp.titulo || "Informe personalizado", series: (x.sp.secciones || []).flatMap(s => s.indicadores || []).length }));
+A.informesTodos = () => infLeer();
+A.abrirInforme = id => { const x = infLeer().find(z => z.id === id); if (!x) return false; location.hash = "#informes"; setTimeout(() => { infInit(); try { const av = cargarEspec(x.sp); msg("ipMsg", "Se abrió el informe «" + (x.sp.titulo || "Informe personalizado") + "»." + (av.length ? " " + av.join("; ") + "." : "")); } catch (e) { msg("ipMsg", "No se pudo abrir el informe: " + e.message, true); } document.getElementById("ipTit").scrollIntoView({ block: "center" }); }, 0); return true; };
+A.borrarInforme = id => infEscribir(infLeer().filter(z => z.id !== id));
+A.importarInformes = L => { if (!Array.isArray(L)) return 0; const act = infLeer(), vistos = new Set(act.map(x => JSON.stringify(x.sp))); let n = 0;
+  for (const x of L) { if (!x || !x.sp || vistos.has(JSON.stringify(x.sp))) continue; try { if (E.validarEspecInforme(E.migrarInforme(x.sp, A.SR).sp).length) continue; } catch (e) { continue; } const c = JSON.parse(JSON.stringify(x)); if (act.some(z => z.id === c.id)) c.id = "i" + Date.now().toString(36) + n; act.push(c); vistos.add(JSON.stringify(c.sp)); n++; }
+  infEscribir(act); return n; };
 $("ipCargar").addEventListener("change", async ev => {
   const f = ev.target.files[0]; if (!f) return;
   try { const av = cargarEspec(E.revisarJSON(await f.text())); msg("ipMsg", "Especificación cargada." + (av.length ? " Convertida a la versión 2: " + av.join("; ") + "." : "")); } catch (e) { msg("ipMsg", "No se pudo cargar la especificación: " + e.message, true); }
