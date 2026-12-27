@@ -1,13 +1,13 @@
 {
  "_doc": "Copia congelada al sellar: la entrada de bitacora_corridas.jsonl de la última corrida del release vigente.",
- "release": "20261226T125706",
+ "release": "20261227T054448",
  "corrida": {
   "tipo": "corrida",
-  "corrida": "20261226T125706",
-  "inicio_utc": "2026-12-26T13:11:34",
-  "duracion_s": 867.7,
+  "corrida": "20261227T054448",
+  "inicio_utc": "2026-12-27T06:02:11",
+  "duracion_s": 1042.7,
   "codigo_salida": 0,
-  "release_vigente": "20261226T125706",
+  "release_vigente": "20261227T054448",
   "release_publicado": true,
   "series": 554,
   "resultados": {
@@ -574,12 +574,12 @@
   "estados_http": {
    "200": 798
   },
-  "reintentos": 2,
-  "bytes": 32299205,
+  "reintentos": 0,
+  "bytes": 32299843,
   "latencia_ms": {
-   "mediana": 450.0,
-   "p95": 3487,
-   "max": 12869
+   "mediana": 702.0,
+   "p95": 2176,
+   "max": 6530
   },
   "alertas": 1,
   "revisiones": 1,
@@ -587,18 +587,24 @@
    "periodos_coinciden": 64938,
    "bloqueantes": []
   },
-  "verificacion": "release 20261226T125706 · archivos distintos: ninguno",
+  "verificacion": "release 20261227T054448 · archivos distintos: ninguno",
   "fuentes_fallidas": [],
   "estado_por_fuente": {
-   "fred": {
-    "consultas": 11,
-    "ok": 11,
-    "fallas": 0,
-    "series_fallidas": []
-   },
    "bcraplanilla": {
     "consultas": 3,
     "ok": 3,
+    "fallas": 0,
+    "series_fallidas": []
+   },
+   "indec": {
+    "consultas": 187,
+    "ok": 187,
+    "fallas": 0,
+    "series_fallidas": []
+   },
+   "fred": {
+    "consultas": 11,
+    "ok": 11,
     "fallas": 0,
     "series_fallidas": []
    },
@@ -608,27 +614,9 @@
     "fallas": 0,
     "series_fallidas": []
    },
-   "trabajo": {
-    "consultas": 33,
-    "ok": 33,
-    "fallas": 0,
-    "series_fallidas": []
-   },
    "argdatos": {
     "consultas": 4,
     "ok": 4,
-    "fallas": 0,
-    "series_fallidas": []
-   },
-   "bcra": {
-    "consultas": 160,
-    "ok": 160,
-    "fallas": 0,
-    "series_fallidas": []
-   },
-   "indec": {
-    "consultas": 187,
-    "ok": 187,
     "fallas": 0,
     "series_fallidas": []
    },
@@ -641,6 +629,18 @@
    "datosgob": {
     "consultas": 339,
     "ok": 339,
+    "fallas": 0,
+    "series_fallidas": []
+   },
+   "bcra": {
+    "consultas": 160,
+    "ok": 160,
+    "fallas": 0,
+    "series_fallidas": []
+   },
+   "trabajo": {
+    "consultas": 33,
+    "ok": 33,
     "fallas": 0,
     "series_fallidas": []
    }
@@ -675,8 +675,8 @@
    "origen": "plan de la corrida"
   },
   "huellas": {
-   "codigo": "418b0e09e7f61816",
-   "configuracion": "7a2b66fbccc163d7",
+   "codigo": "af22bdc1db6159a5",
+   "configuracion": "18b52d01fd63f0b7",
    "catalogo": "393595ce8e7bbe8d"
   },
   "verificacion_ok": true,
