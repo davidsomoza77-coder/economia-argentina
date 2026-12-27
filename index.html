@@ -197,7 +197,7 @@ button:disabled,.btn:disabled{opacity:.45;cursor:not-allowed}
     <a href="#microdatos" title="Mercado laboral, ingresos y pobreza con la Encuesta Permanente de Hogares"><b>Empleo e ingresos</b><small>Mercado laboral, ingresos y pobreza</small></a>
     <a href="#econometria" title="Estimación de modelos, pronósticos y evaluación de impacto"><b>Análisis</b><small>Econometría y estimación de modelos</small></a>
     <a href="#modelos" title="Simulación de políticas y biblioteca de modelos"><b>Simulación</b><small>Políticas y modelos económicos</small></a>
-    <a href="#empresas" title="Presupuesto, exposición, escenarios y resultados"><b>Empresas</b><small>Presupuesto y escenarios</small></a>
+    <a href="#empresas" title="Presupuesto con escenarios y valuación de empresas"><b>Empresas</b><small>Presupuesto, escenarios y valuación</small></a>
     <a href="#informes" data-incluye="#proyectos" title="Informes y proyectos guardados"><b>Mis trabajos</b><small>Informes y proyectos</small></a>
     <p class="pie"><a href="#ayuda">Metodología y ayuda</a><span>Datos oficiales de la economía argentina</span><span class="autor">Powered by David M. Somoza</span></p>
   </nav>
@@ -1396,7 +1396,9 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
 <!-- 07 EMPRESAS -->
 <section id="empresas">
   <div class="head"><div><h2>Empresas</h2>
-    <p>Presupuesto mensual de una empresa bajo escenarios de tipo de cambio e inflación: EBITDA, margen, caja, cuentas por cobrar y por pagar, en pesos, en valores reales y en dólares. Son escenarios condicionales con supuestos explícitos, no pronósticos. Procesamiento local en el navegador: los datos de la empresa no salen de esta página.</p></div></div>
+    <p>Dos herramientas para tu empresa: el presupuesto mensual bajo escenarios de dólar e inflación, que parte de las expectativas del REM, los futuros o la proyección de la plataforma, y la valuación por flujo de fondos descontados a partir del último balance. Son escenarios con supuestos explícitos, no pronósticos. Todo se calcula en tu navegador: los datos de la empresa no salen de esta página.</p></div></div>
+  <div class="tabsr" id="emSub" role="group" aria-label="Herramientas de Empresas"><button type="button" data-v="presupuesto" aria-pressed="true">Presupuesto y escenarios</button><button type="button" data-v="valuacion" aria-pressed="false">Valuación de empresas</button></div>
+  <div id="emHerrPre">
   <p class="msg" id="emMsg" hidden></p>
   <div id="emInicio">
     <div class="tiles" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">
@@ -1446,7 +1448,12 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
   <div id="emTrabajo" hidden>
     <div class="prevbar"><p class="small" id="emInfo" style="margin:0"></p><span><button class="btn alt" id="emJson">Descargar JSON</button> <button class="btn alt" id="emVolver">Volver al inicio</button></span></div>
     <div class="tabsr" id="emPasos"><button aria-pressed="true" data-p="pre">1. Presupuesto</button><button aria-pressed="false" data-p="val">2. Validación</button><button aria-pressed="false" data-p="exp">3. Exposición</button><button aria-pressed="false" data-p="esc">4. Escenarios</button><button aria-pressed="false" data-p="res">5. Resultados</button></div>
-    <div id="emP-pre"><p class="note" style="margin:0 0 8px">Editá los montos, el tipo de cada cuenta y su exposición. Los cambios se guardan en este navegador; para ver el efecto hay que volver a calcular los escenarios.</p>
+    <div id="emP-pre"><div class="card" id="emTrayBox" style="margin:0 0 14px"><h3>Dólar e inflación que supone el presupuesto</h3>
+        <p class="note" style="margin:2px 0 8px">Es la trayectoria mes a mes contra la que se miden los escenarios y con la que se pasan los resultados a valores reales y a dólares. Por defecto sale de las expectativas del REM; si tu presupuesto tiene sus propios supuestos, elegí «Propia» y cargalos en la tabla.</p>
+        <div class="formrow"><label>Fuente<select id="emTray"><option value="rem">Expectativas del REM (BCRA)</option><option value="futuros">Dólar futuro (A3 Mercados) e inflación del REM</option><option value="proyeccion">Proyección de la plataforma</option><option value="propia">Propia (la cargo en la tabla)</option></select></label>
+          <label id="emTrayDL" hidden>Inflación mensual para los meses sin dato de la fuente (%)<input type="number" step="any" id="emTrayD" style="width:110px"></label></div>
+        <p class="small" id="emTrayN" style="margin:6px 0 0"></p></div>
+      <p class="note" style="margin:0 0 8px">Editá los montos, el tipo de cada cuenta y su exposición. Los cambios se guardan en este navegador; para ver el efecto hay que volver a calcular los escenarios.</p>
       <div class="formrow"><label>Nombre<input id="emNom" maxlength="80"></label><label>Unidad<input id="emUnid" maxlength="40"></label><label>Caja inicial<input type="number" id="emCaja" step="any"></label><label>Números escritos como<select id="emFmt"><option value="es-AR">1.234,56 (coma decimal)</option><option value="punto">1,234.56 (punto decimal)</option></select></label></div><p id="emGuard" class="small mute" role="status" style="margin:0 0 8px"></p>
       <div class="scroll"><table class="stack" id="emEd"><thead></thead><tbody></tbody></table></div>
       <p style="margin:8px 0 0"><button class="btn alt" id="emAdd">Agregar cuenta</button></p></div>
@@ -1457,7 +1464,7 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
         <div class="scroll"><table class="stack" id="emEsc"><thead><tr><th>Nombre</th><th>Tipo de cambio (%)</th><th>Inflación (pp)</th><th>Desde</th><th>Traspaso al precio</th><th>Rezago (meses)</th></tr></thead><tbody></tbody></table></div>
         </div>
       <div class="card" style="margin-top:16px"><h3>Escenarios de referencia</h3>
-        <p class="note" style="margin:2px 0 8px">Agregan un escenario con la expectativa del REM o con los precios del dólar futuro, con su fuente, fecha, horizonte y transformación. No son pronósticos ciertos: el REM es una encuesta y los futuros incluyen primas. Si el presupuesto va más allá del horizonte de la fuente, se te pide el supuesto para esos meses.</p>
+        <p class="note" style="margin:2px 0 8px">Comparan los supuestos del presupuesto con la expectativa del REM o con los precios del dólar futuro, con su fuente, fecha, horizonte y transformación. Si el presupuesto tiene supuestos propios, el escenario del REM se agrega solo al importarlo. No son pronósticos ciertos: el REM es una encuesta y los futuros incluyen primas.</p>
         <p class="row" style="gap:8px;flex-wrap:wrap;margin:0"><button class="btn alt" id="emRefRem">Agregar escenario REM</button><button class="btn alt" id="emRefFut">Agregar escenario de futuros</button></p>
         <div id="emRefPide" hidden class="ficha" style="margin-top:10px"></div>
         <div id="emRefs"></div>
@@ -1472,6 +1479,38 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
       <div id="emR-caja" hidden><div class="card"><h3>Caja al cierre de cada mes</h3><p class="note" id="emUni"></p><div class="cv"><canvas id="emC1"></canvas></div></div></div>
       <div id="emR-sen" hidden><p class="note">EBITDA total del segundo escenario según el traspaso del tipo de cambio a los precios de venta (filas) y el rezago de ajuste (columnas). Cambia con los supuestos: no es causal.</p><div class="scroll"><table class="stack" id="emSen"><thead></thead><tbody></tbody></table></div></div>
       <p style="margin:14px 0 0" class="row"><button class="btn" id="emXls">Excel con fórmulas</button> <button class="btn alt" id="emPdf">PDF con supuestos</button> <button class="btn alt" id="emReg">Guardar en Proyectos</button></p>
+    </div>
+  </div>
+  </div>
+  <div id="emHerrVal" hidden>
+    <p class="msg" id="vaMsg" hidden></p>
+    <div id="vaInicio">
+      <div class="tiles" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">
+        <div class="card"><h3>Cargar el balance</h3><p class="small">Completá la plantilla Excel con los datos del último balance cerrado (ventas, costos, amortizaciones, intereses, impuesto, capital de trabajo y acciones) y subila. Las tasas y el WACC se cargan después, en pantalla.</p>
+          <label class="btn" style="cursor:pointer;text-align:center;display:inline-block">Elegir archivo<input type="file" id="vaImp" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden></label> <button class="btn alt" id="vaPlant">Plantilla Excel</button></div>
+        <div class="card"><h3>Ejemplo de la cátedra</h3><p class="small">Amadeus, en millones de euros, con el año base 2018 y los supuestos del modelo de valuación de la materia, para conocer la herramienta.</p><button class="btn alt" id="vaEj">Abrir el ejemplo</button></div>
+        <div class="card"><h3>Mis valuaciones</h3><ul class="wsl" id="vaMis"></ul></div>
+      </div>
+      <details class="card" style="margin-top:16px"><summary><b>Cómo se valúa</b></summary>
+        <ol style="margin:10px 0 0;padding-left:20px">
+          <li><b>Año base.</b> Los datos del último balance: ventas, costos de operación, amortizaciones, intereses e impuesto a las ganancias.</li>
+          <li><b>Tres años proyectados.</b> Cada línea crece a su tasa de corto plazo, que elegís vos.</li>
+          <li><b>Valor terminal.</b> Desde el cuarto año, cada línea se capitaliza con la fórmula de Gordon: monto del tercer año × (1 + tasa de corto plazo)² / (WACC − tasa de largo plazo).</li>
+          <li><b>Flujo de fondos.</b> Resultado neto + amortizaciones − inversiones en bienes de uso − variación del capital de trabajo + intereses − escudo fiscal de los intereses.</li>
+          <li><b>Valor.</b> Flujo del año base más el valor presente de los flujos al WACC, con un ajuste de medio año. Restada la deuda financiera neta y dividido por la cantidad de acciones, da el valor por acción.</li>
+        </ol></details>
+    </div>
+    <div id="vaTrabajo" hidden>
+      <div class="prevbar"><p class="small" id="vaInfo" style="margin:0"></p><span><button class="btn alt" id="vaGuardar">Guardar en este navegador</button> <button class="btn alt" id="vaVolver">Volver al inicio</button></span></div>
+      <div class="two va-grid">
+        <div class="card" id="vaForm"></div>
+        <div>
+          <div class="tiles" id="vaTiles"></div>
+          <div class="card" style="margin-top:12px"><h3>Flujo de fondos proyectado</h3><p class="note" id="vaUnid" style="margin:2px 0 8px"></p><div class="scroll"><table class="stack" id="vaTabla"><thead></thead><tbody></tbody></table></div><div id="vaNotas"></div></div>
+          <div class="card" style="margin-top:12px"><h3>Sensibilidad del valor por acción</h3><p class="note" style="margin:2px 0 8px">Filas: WACC. Columnas: tasa de crecimiento de largo plazo. En negrita, el caso cargado.</p><div class="scroll"><table class="stack" id="vaSens"><thead></thead><tbody></tbody></table></div></div>
+          <p style="margin:14px 0 0" class="row"><button class="btn" id="vaXls">Excel con fórmulas</button></p>
+        </div>
+      </div>
     </div>
   </div>
 </section>
@@ -1780,6 +1819,8 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
 <script src="app21.js"></script>
 <script src="calibracion.js"></script>
 <script src="app22.js"></script>
+<script src="valuacion.js"></script>
+<script src="app23.js"></script>
 <style id="identidad">
 /* v34 · Identidad visual: marino, celeste y oro con un sol propio; títulos y cifras en Faustina (Omnibus-Type, SIL Open Font License), alojada junto con la plataforma */
 @font-face{font-family:Faustina;font-style:normal;font-display:swap;font-weight:300 800;src:url(vendor/faustina-latin-ext-wght-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}

@@ -95,14 +95,14 @@ function abrir(nuevo, id) {
 }
 $("emVolver").addEventListener("click", () => { jobSeq++; calculando = false; inicio(); msg(""); });
 // v33: la demostración abre con los escenarios ya calculados, para ver enseguida qué devuelve la herramienta
-$("emEj").addEventListener("click", () => { abrir({ presupuesto: E.presupuestoEjemplo(), escenarios: null, demo: true }); calcular({ auto: true }); });
+$("emEj").addEventListener("click", () => { abrir({ presupuesto: E.presupuestoEjemplo(), escenarios: null, demo: true }); aplicarTray("rem", true); calcular({ auto: true }); });
 $("emNuevo").addEventListener("click", () => {
   const d = new Date(), y = d.getFullYear(), m = d.getMonth() + 2, meses = Array.from({ length: 12 }, (_, i) => { const t = (y * 12 + m - 1) + i; return Math.floor(t / 12) + "-" + String(t % 12 + 1).padStart(2, "0"); });
   const MK = window.ECO_MERC || {}, cero = () => Array(12).fill(0);
   const cu = (id, nombre, tipo) => Object.assign({ id, nombre, tipo, valores: cero(), rezago_ajuste: 0, cobro_pago: { contado: 1, rezago: 0 } }, tipo === "ingreso" ? { traspaso_fx: 0, elasticidad: 0, indexacion: 0 } : { exposicion_fx: 0, indexacion: 0 });
   abrir({ presupuesto: { version: E.PRESUPUESTO_VERSION || E.presupuestoEjemplo().version, nombre: "Presupuesto nuevo", moneda: "ARS", unidad: "millones de pesos", meses, caja_inicial: 0, cxc_inicial: 0, cxp_inicial: 0,
     tipo_cambio: Array(12).fill(Math.round(MK.spot || 1000)), inflacion: Array(12).fill(2), cuentas: [cu("ventas", "Ventas", "ingreso"), cu("costos", "Costos", "costo"), cu("gastos", "Gastos", "gasto")] }, escenarios: null });
-  msg("Presupuesto en blanco creado. El tipo de cambio arranca en el mayorista del " + String(MK.spotFecha || "").split("-").reverse().join("/") + " y la inflación en 2% mensual: son supuestos para editar en la tabla.");
+  msg(aplicarTray("rem", true) ? "Presupuesto en blanco creado. El dólar y la inflación de cada mes salen de las expectativas del REM: podés cambiar la fuente o cargar los tuyos." : "Presupuesto en blanco creado. El tipo de cambio arranca en el mayorista del " + String(MK.spotFecha || "").split("-").reverse().join("/") + " y la inflación en 2% mensual: son supuestos para editar en la tabla.");
 });
 
 /* ---------- editor básico (paso 1) ---------- */
@@ -117,6 +117,7 @@ function pintarEditor() {
   $("emEd").tBodies[0].innerHTML = par("tipo_cambio", "Tipo de cambio (ARS por USD)") + par("inflacion", "Inflación mensual (%)")
     + P.cuentas.map((c, j) => `<tr><td style="text-align:left">${inp(j, "nombre", c.nombre || c.id, 170)}</td><td><select data-j="${j}" data-k="tipo">${Object.entries(TIPO).map(([k, t]) => `<option value="${k}"${c.tipo === k ? " selected" : ""}>${t}</option>`).join("")}</select></td>
       <td>${c.tipo === "ingreso" ? "–" : inp(j, "exposicion_fx", fmtIn(c.exposicion_fx || 0), 56)}</td><td>${inp(j, "indexacion", fmtIn(c.indexacion || 0), 56)}</td>${(c.valores || []).map((v, m) => `<td>${inp(j, m, fmtIn(v))}</td>`).join("")}<td><button class="btn alt" data-del="${j}" aria-label="Quitar ${esc(c.nombre || c.id)}">✕</button></td></tr>`).join("");
+  pintarTray();
   $("emInfo").innerHTML = (st.demo ? '<span class="sello supuesto">Demostración: empresa ficticia</span> ' : "") + esc(`${P.nombre}: ${P.cuentas.length} cuentas, ${E.periodo(P.meses[0])} a ${E.periodo(P.meses[P.meses.length - 1])}, ${P.unidad}.`);
 }
 $("emEd").addEventListener("change", e => {
@@ -125,7 +126,7 @@ $("emEd").addEventListener("change", e => {
   const numero = () => { const r = E.leerNumero(el.value, fmtNum, { porcentaje: j === "inflacion" }); el.toggleAttribute("aria-invalid", !!r.error);
     if (r.error) { msg("No se tomó el valor: " + r.error + ". Corregilo o cambiá el formato de números.", true); throw r; } return r.v; };
   try {
-  if (j === "tipo_cambio" || j === "inflacion") { const v = numero(); P[j][+k] = v; }
+  if (j === "tipo_cambio" || j === "inflacion") { const v = numero(); P[j][+k] = v; if (P.trayectoria && P.trayectoria.fuente !== "propia") { P.trayectoria = { fuente: "propia" }; pintarTray(); } }
   else {
     const c = P.cuentas[+j];
     if (k === "nombre") c.nombre = el.value.trim() || c.id;
@@ -188,20 +189,20 @@ const refDatos = tipo => tipo === "rem"
       tc: Object.entries(MK.remTC || {}).map(([mes, v]) => ({ mes, v })).sort((a, b) => a.mes < b.mes ? -1 : 1), spot: { mes: (MK.spotFecha || MK.fechaFut).slice(0, 7), fecha: MK.spotFecha, v: MK.spot } }
   : { fecha: MK.fechaFut, spot: { mes: (MK.spotFecha || MK.fechaFut).slice(0, 7), fecha: MK.spotFecha, v: MK.spot }, fut: (MK.fut || []).map(f => ({ mes: f[1].slice(0, 7), v: f[2] })) };
 let pide = null;
-function agregarRef(tipo, opc) {
+function agregarRef(tipo, opc, silencioso) {
   if (tipo === "mercado" && MK.spotFecha !== MK.fechaFut) { msg("No se arma el escenario de futuros: el spot y los futuros son de ruedas distintas.", true); return; }
   const datos = refDatos(tipo), r = E.escenarioReferencia(st.presupuesto, tipo, datos, opc || {});
   if (r.escenario == null) {
-    const f = r.faltan[0]; if (f.variable === "inicio") { msg(f.texto, true); return; }
+    const f = r.faltan[0]; if (silencioso) return; if (f.variable === "inicio") { msg(f.texto, true); return; }
     pide = { tipo, opc: opc || {}, variable: f.variable };
     $("emRefPide").hidden = false; $("emRefPide").innerHTML = `<p class="small" style="margin:0 0 6px">${esc(f.texto)}</p><label>${f.variable === "infDespues" ? "Inflación mensual supuesta (%)" : "Devaluación mensual supuesta (%)"}<input type="number" step="any" id="emRefVal"></label> <button class="btn" id="emRefOk">Agregar con este supuesto</button> <button class="btn alt" id="emRefNo">Cancelar</button>`;
     $("emRefVal").focus(); return;
   }
   pide = null; $("emRefPide").hidden = true;
-  const e = E.validarEscenario(r.escenario, st.presupuesto); if (e.length) { msg("El escenario de referencia queda fuera de dominio: " + e.slice(0, 2).join("; "), true); return; }
+  const e = E.validarEscenario(r.escenario, st.presupuesto); if (e.length) { if (!silencioso) msg("El escenario de referencia queda fuera de dominio: " + e.slice(0, 2).join("; "), true); return; }
   // se guardan los datos de la fuente usados: un release nuevo no cambia en forma retroactiva el escenario guardado
   st.refs = (st.refs || []).filter(x => x.tipo !== tipo).concat([{ tipo, opc: opc || {}, datos, release: (window.ECO_META || {}).release || null, escenario: r.escenario, linaje: r.linaje }]);
-  leerEscenarios(); pintarEscenarios(); cambio(); msg("Se agregó el escenario «" + r.escenario.nombre + "». Revisá su linaje antes de calcular.");
+  leerEscenarios(); pintarEscenarios(); cambio(); if (!silencioso) msg("Se agregó el escenario «" + r.escenario.nombre + "». Revisá su linaje antes de calcular.");
 }
 $("emRefPide").addEventListener("click", e => {
   if (e.target.id === "emRefNo") { pide = null; $("emRefPide").hidden = true; return; }
@@ -210,6 +211,30 @@ $("emRefPide").addEventListener("click", e => {
 });
 $("emRefRem").addEventListener("click", () => agregarRef("rem"));
 $("emRefFut").addEventListener("click", () => agregarRef("mercado"));
+/* v38 (Etapa 8): trayectoria esperada del presupuesto (REM por defecto, futuros o proyección de la plataforma) */
+const ultSerie = k => { const S = A.SR && A.SR.S[k]; if (!S) return null; for (let i = S.v.length - 1; i >= 0; i--) if (S.v[i] != null) return { v: S.v[i], t: A.SR.idx[i] }; return null; };
+const trayDatos = () => { const r24 = ultSerie("rem24"), rem = refDatos("rem"); if (r24 && E.mi(A.REMB.encuesta) === r24.t) rem.e24 = r24.v; return { rem, fut: refDatos("mercado"), proy: ((window.ECO_LAB || {}).series || {}).infm ? window.ECO_LAB.series.infm.pronostico : null }; };
+const TRAY_TXT = { rem: "Expectativas del REM", futuros: "Dólar futuro e inflación del REM", proyeccion: "Proyección de la plataforma", propia: "Supuestos propios" };
+function aplicarTray(fuente, silencioso) {
+  const P = st.presupuesto;
+  if (fuente === "propia") { P.trayectoria = { fuente: "propia" }; pintarTray(); guardar(); return true; }
+  const dv = $("emTrayD").value.trim(), D = trayDatos();
+  let r = E.trayectoriaEsperada(fuente, P.meses, D, {}), opc = {};
+  if (!r.error && r.faltan.length && r.faltan[0].variable === "infDespues" && dv !== "" && Number.isFinite(Number(dv))) { opc = { infDespues: Number(dv) }; r = E.trayectoriaEsperada(fuente, P.meses, D, opc); }
+  if (r.error) { if (!silencioso) msg("No se pudo usar esa fuente: " + r.error + ".", true); pintarTray(); return false; }
+  if (r.faltan.length) { $("emTrayDL").hidden = false; $("emTrayN").textContent = r.faltan[0].texto; if (!silencioso) $("emTrayD").focus(); return false; }
+  P.tipo_cambio = r.tc.map(v => Math.round(v * 100) / 100); P.inflacion = r.inf.map(v => Math.round(v * 1000) / 1000);
+  P.trayectoria = { fuente, infDespues: r.usaDespues ? opc.infDespues : null, notas: r.linaje.notas, release: (window.ECO_META || {}).release || null };
+  pintarEditor(); cambio(); return true;
+}
+function pintarTray() {
+  const T = st.presupuesto.trayectoria || { fuente: "propia" };
+  $("emTray").value = T.fuente; $("emTrayDL").hidden = T.infDespues == null; if (T.infDespues != null) $("emTrayD").value = T.infDespues;
+  $("emTrayN").textContent = T.fuente === "propia" ? "Se usan el dólar y la inflación de las dos primeras filas de la tabla." : "Fuente: " + (T.notas || []).join(" · ") + ". Si editás esas filas, la fuente pasa a «Propia».";
+}
+$("emTray").addEventListener("change", () => { $("emTrayDL").hidden = true; aplicarTray($("emTray").value); });
+$("emTrayD").addEventListener("change", () => aplicarTray($("emTray").value));
+
 function pintarRefs() {
   const L = (st && st.refs) || [];
   $("emRefRem").textContent = "Agregar escenario REM (encuesta de " + A.REMB.enc + ")"; $("emRefFut").textContent = "Agregar escenario de futuros (rueda del " + String(MK.fechaFut || "").split("-").reverse().join("/") + ")";
@@ -305,11 +330,12 @@ function pintarImportacion() {
   const V = E.validarFilas(F, m, imp.sep, imp.enc, imp.fmt), tieneP = id => F.slice(1).some((f, j) => V[j] && V[j].estado === "parámetro" && String(f[m.campos.id != null ? m.campos.id : m.campos.nombre]).trim().toLowerCase() === id);
   const falta = { tc: !tieneP("tipo_cambio"), inf: !tieneP("inflacion"), caja: !tieneP("caja_inicial") };
   $("emSup").hidden = !falta.tc && !falta.inf && !falta.caja;
-  $("emSupTc").closest("label").hidden = !falta.tc; $("emSupInf").closest("label").hidden = !falta.inf; $("emSupCaja").closest("label").hidden = !falta.caja;
+  $("emSupTc").closest("label").hidden = true; $("emSupInf").closest("label").hidden = true; $("emSupCaja").closest("label").hidden = !falta.caja; imp.falta = falta;
   const MK = window.ECO_MERC || {}, RB = A.REMB || {};
   if (falta.tc && $("emSupTc").value === "" && MK.spot) $("emSupTc").value = Math.round(MK.spot);
   if (falta.inf && $("emSupInf").value === "" && RB.m) $("emSupInf").value = RB.m[0];
-  $("emSupNota").textContent = "Valores sugeridos: " + (falta.tc ? "mayorista del " + String(MK.spotFecha || "").split("-").reverse().join("/") : "") + (falta.tc && falta.inf ? " e " : "") + (falta.inf ? "inflación mensual esperada por el REM para el mes próximo" : "") + ". Cambialos por los de tu presupuesto.";
+  if (falta.tc || falta.inf) { $("emSupNota").textContent = "El dólar y la inflación que el archivo no trae se toman, mes a mes, de las expectativas del REM. Después podés cambiar la fuente en el paso 1." + (falta.caja ? " Revisá la caja inicial." : ""); }
+  else $("emSupNota").textContent = "Valores sugeridos: " + (falta.tc ? "mayorista del " + String(MK.spotFecha || "").split("-").reverse().join("/") : "") + (falta.tc && falta.inf ? " e " : "") + (falta.inf ? "inflación mensual esperada por el REM para el mes próximo" : "") + ". Cambialos por los de tu presupuesto.";
   const MAX = 60, cols = cab.map((h, i) => i);
   $("emPrev").tHead.innerHTML = "<tr><th>Fila</th><th style=\"text-align:left\">Estado</th>" + cols.map(i => `<th>${esc(String(cab[i]))}</th>`).join("") + "</tr>";
   $("emPrev").tBodies[0].innerHTML = F.slice(1, MAX + 1).map((f, j) => { const r = V[j] || { estado: "error", errores: [] }, cls = r.estado === "error" ? ' style="background:var(--aviso)"' : "";
@@ -349,9 +375,12 @@ $("emEnc").addEventListener("change", () => { const n = Math.max(1, Math.min(imp
 $("emImpOk").addEventListener("click", () => {
   try {
     const n = id => { const v = $(id).value.trim(); return v === "" ? null : Number(v); };
-    const p = E.presupuestoDesdeFilas(imp.filas, imp.mapa, imp.nombre, { tipo_cambio: n("emSupTc"), inflacion: n("emSupInf"), caja_inicial: n("emSupCaja") }, imp.sep, imp.enc, imp.fmt);
+    const F = imp.falta || {}, MK0 = window.ECO_MERC || {};
+    const p = E.presupuestoDesdeFilas(imp.filas, imp.mapa, imp.nombre, { tipo_cambio: F.tc ? Math.round(MK0.spot || 1000) : null, inflacion: F.inf ? 2 : null, caja_inicial: n("emSupCaja") }, imp.sep, imp.enc, imp.fmt);
     const e = E.validarPresupuesto(p); if (e.length) throw new Error(e.slice(0, 4).join("; "));
-    const nom = imp.nombre; imp = null; abrir({ presupuesto: p, escenarios: null }); msg("Presupuesto importado desde " + nom + ". Revisalo en los pasos 1 a 3 antes de calcular.");
+    const nom = imp.nombre; imp = null; abrir({ presupuesto: p, escenarios: null });
+    if (F.tc || F.inf) { const ok = aplicarTray("rem", true); msg("Presupuesto importado desde " + nom + "." + (ok ? " El dólar y la inflación salen de las expectativas del REM." : " El archivo no trae dólar ni inflación y el REM no cubre esos meses: completalos en el paso 1.") + " Revisalo en los pasos 1 a 3 antes de calcular."); }
+    else { p.trayectoria = { fuente: "propia" }; pintarTray(); agregarRef("rem", {}, true); msg("Presupuesto importado desde " + nom + " con sus propios supuestos de dólar e inflación. Se agregó el escenario de las expectativas del REM para compararlos. Revisalo en los pasos 1 a 3 antes de calcular."); }
   } catch (e) { msg("No se cargó: " + e.message, true); }
 });
 $("emPlantX").addEventListener("click", () => bajar("plantilla_presupuesto.xlsx", E.plantillaXlsx(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"));

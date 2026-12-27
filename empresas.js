@@ -303,6 +303,52 @@
     const mes = m => { if (explic[m] != null) return explic[m]; const t = mi(m); return t >= mi(ini) && t <= mi(fin12) ? residual : null; };
     return { ini, fin12, explic, dentro, residual, aviso, mes };
   };
+  /* v38 (Etapa 8) · Trayectoria esperada del presupuesto: dólar e inflación mes a mes desde una fuente.
+     fuente: "rem" (REM: inflación de la encuesta para los próximos 12 meses y la del segundo año, que el REM publica como inflación
+     interanual esperada de los meses 13 a 24; dólar de los nodos del REM), "futuros" (dólar de los futuros de A3 e inflación del REM)
+     o "proyeccion" (inflación del modelo estadístico publicado por la plataforma y dólar que acompaña a la inflación desde el spot,
+     es decir, tipo de cambio real constante). Después del último nodo de dólar, el dólar sigue a la inflación de cada mes. Los meses
+     sin inflación de la fuente solo se completan con opc.infDespues (supuesto explícito del usuario); si falta, se informa. */
+  C.trayectoriaEsperada = function (fuente, meses, R, opc) {
+    const o = opc || {}, faltan = [], notas = [];
+    const ME = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"], et = m => ME[+m.slice(5, 7) - 1] + " " + m.slice(0, 4), dmy = f => String(f || "").split("-").reverse().join("/");
+    if (!Array.isArray(meses) || !meses.length) return { error: "sin meses" };
+    let infMes;
+    if (fuente === "proyeccion") {
+      const P = R.proy || {}, mp = {}; (P.periodos || []).forEach((m, i) => { if (fin(P.media[i])) mp[m] = P.media[i]; });
+      if (!Object.keys(mp).length) return { error: "no hay una proyección de inflación publicada" };
+      infMes = m => mp[m] != null ? mp[m] : null;
+      notas.push("inflación: proyección del modelo estadístico de la plataforma (" + et(P.periodos[0]) + " a " + et(P.periodos[P.periodos.length - 1]) + ")");
+    } else {
+      const I = C.inflacionRem(R.rem); if (I.aviso) return { error: "el REM no es consistente: " + I.aviso };
+      const ini2 = mesSum(I.fin12, 1), fin24 = mesSum(I.fin12, 12), m2 = fin(R.rem.e24) ? (Math.pow(1 + R.rem.e24 / 100, 1 / 12) - 1) * 100 : null;
+      infMes = m => { const v = I.mes(m); if (v != null) return v; return m2 != null && mi(m) >= mi(ini2) && mi(m) <= mi(fin24) ? m2 : null; };
+      notas.push("inflación: REM del BCRA, encuesta de " + R.rem.encTexto + " (" + et(I.ini) + " a " + et(I.fin12) + (m2 != null ? "; de " + et(ini2) + " a " + et(fin24) + ", " + nf2(R.rem.e24) + "% anual del segundo año" : "") + ")");
+    }
+    const sinInf = meses.filter(m => infMes(m) == null);
+    if (sinInf.length) { if (fin(o.infDespues)) notas.push("inflación de los meses sin dato de la fuente (" + et(sinInf[0]) + (sinInf.length > 1 ? " a " + et(sinInf[sinInf.length - 1]) : "") + "): " + nf2(o.infDespues) + "% mensual, supuesto tuyo"); else faltan.push({ variable: "infDespues", texto: "La fuente no tiene inflación para " + et(sinInf[0]) + (sinInf.length > 1 ? " a " + et(sinInf[sinInf.length - 1]) : "") + ". Indicá la inflación mensual que suponés para esos meses." }); }
+    const inf = meses.map(m => { const v = infMes(m); return v != null ? v : (fin(o.infDespues) ? o.infDespues : null); });
+    // dólar: nodos de la fuente; antes del primer mes del presupuesto se encadena desde el último nodo disponible
+    let nodos;
+    if (fuente === "proyeccion") { const sp = R.rem.spot; if (!sp || !fin(sp.v)) return { error: "falta el spot de referencia" }; nodos = [{ mes: sp.mes, pos: mi(sp.mes), v: sp.v }]; notas.push("dólar: mayorista del " + dmy(sp.fecha) + " que acompaña a la inflación proyectada (tipo de cambio real constante)"); }
+    else { const N = C.nodosReferencia(fuente === "futuros" ? R.fut : R.rem, fuente === "futuros" ? "mercado" : "rem"); if (N.errores.length) return { error: N.errores.join("; ") }; nodos = N.nodos; notas.push(fuente === "futuros" ? "dólar: futuros de A3 Mercados de la rueda del " + dmy(R.fut.fecha) + ", interpolados" : "dólar: valores esperados del REM, interpolados"); }
+    if (!nodos.length) return { error: "la fuente no tiene valores de dólar" };
+    const camino = caminoTC(nodos, meses), ult = nodos[nodos.length - 1], tc = [];
+    let previo = null, extendido = false;
+    for (let i = 0; i < meses.length; i++) {
+      if (camino[i] != null && !(fuente === "proyeccion" && mi(meses[i]) > ult.pos)) { tc.push(camino[i]); previo = camino[i]; continue; }
+      if (mi(meses[i]) < nodos[0].pos) { tc.push(null); continue; }
+      // después del último nodo: el dólar sigue a la inflación desde el último valor conocido
+      let v = previo, t0 = previo == null ? ult.pos : mi(meses[i - 1]);
+      if (v == null) v = ult.v;
+      let ok = true; for (let t = Math.floor(t0) + 1; t <= mi(meses[i]); t++) { const m = Math.floor(t / 12) + "-" + String(t % 12 + 1).padStart(2, "0"), x = infMes(m) ?? (fin(o.infDespues) ? o.infDespues : null); if (x == null) { ok = false; break; } v *= 1 + x / 100; }
+      tc.push(ok ? v : null); if (ok) { previo = v; extendido = true; }
+    }
+    if (extendido && fuente !== "proyeccion") notas.push("dólar después del último valor de la fuente (" + et(ult.mes) + "): acompaña a la inflación de cada mes");
+    if (tc.some(v => v == null) && !faltan.length) faltan.push({ variable: "inicio", texto: "La fuente no cubre el dólar de los primeros meses del presupuesto (empieza en " + et(nodos[0].mes) + ")." });
+    return { tc, inf, faltan, linaje: { fuente, notas, release: null }, usaDespues: sinInf.length > 0 };
+  };
+
   C.escenarioReferencia = function (p, tipo, R, opc) {
     opc = opc || {}; const M = p.meses, faltan = [], notas = [];
     if (!Array.isArray(M) || !M.length || !M.every(okMes)) return { escenario: null, faltan: [{ variable: "inicio", texto: "El presupuesto no tiene meses válidos." }], linaje: null };

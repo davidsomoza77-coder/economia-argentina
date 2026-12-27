@@ -4,7 +4,7 @@
 - Empleo e ingresos (Mercado laboral, ingresos y pobreza) › Empleo e ingresos: Mercado laboral, ingresos y pobreza con los microdatos de la EPH, con el trimestre, la región y el grupo de población editables. Vistas: Evolución 2016-2026, Mercado laboral, Transiciones laborales, Ingresos y desigualdad, Pobreza e indigencia.
 - Análisis (Econometría y estimación de modelos) › Econometría: Métodos agrupados por objetivo. Vistas: Construir un modelo, Pronósticos, Evaluación de impacto, Microdatos y panel, Diseño y aprendizaje, Datos propios, Versión anterior.
 - Simulación (Políticas y modelos económicos) › Modelos y simulación: Simulación de políticas y biblioteca de modelos. Vistas: Simulación de políticas, Mercados y organización industrial, Macro de economía cerrada, Macro de economía abierta, Comercio internacional, Crecimiento, Finanzas públicas, Finanzas teóricas.
-- Empresas (Presupuesto y escenarios) › Empresas: Presupuesto mensual bajo escenarios, en 5 pasos. Vistas: Presupuesto, Validación, Exposición, Escenarios, Resultados.
+- Empresas (Presupuesto, escenarios y valuación) › Empresas: Presupuesto mensual bajo escenarios en 5 pasos (presupuesto, validación, exposición, escenarios y resultados) y valuación por flujo de fondos descontados. Vistas: Presupuesto y escenarios, Valuación de empresas.
 - Mis trabajos (Informes y proyectos) › Informes: Informe de coyuntura e informes personalizados.
 - Mis trabajos (Informes y proyectos) › Proyectos: Análisis guardados, presupuestos y registro de resultados.
 - Pie del menú › Metodología y ayuda: Organización, lectura de cifras, estado de datos, fuentes y glosario.

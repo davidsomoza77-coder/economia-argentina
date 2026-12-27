@@ -6,7 +6,7 @@ const ROOT = path.resolve(__dirname, "..");
 const ctx = { console, Math, Date, JSON, Number, String, Array, Object, Map, Set, isFinite, isNaN, parseFloat, parseInt, TextEncoder, crypto: require("crypto").webcrypto };
 ctx.window = ctx; ctx.globalThis = ctx; vm.createContext(ctx);
 const load = f => vm.runInContext(fs.readFileSync(path.join(ROOT, f), "utf8"), ctx, { filename: f });
-["data.js", "catalogo.js", "nucleo_series.js", "core.js", "core2.js", "core3.js", "core4.js", "core5.js", "core6.js", "esquemas.js", "contrato.js", "informes.js", "registro.js", "datos_meta.js", "manifiesto_datos.js", "eph_pobreza.js", "mercado.js", "cotizaciones.js", "calibracion.js"].forEach(load);
+["data.js", "catalogo.js", "nucleo_series.js", "core.js", "core2.js", "core3.js", "core4.js", "core5.js", "core6.js", "esquemas.js", "contrato.js", "informes.js", "registro.js", "datos_meta.js", "manifiesto_datos.js", "eph_pobreza.js", "mercado.js", "cotizaciones.js", "calibracion.js", "empresas.js", "valuacion.js"].forEach(load);
 const E = ctx.ECO, SR = E.buildSeries(ctx.ECO_DATA), G = JSON.parse(fs.readFileSync(path.join(__dirname, "golden.json"), "utf8"));
 
 let pass = 0, fail = 0; const out = [];
@@ -437,7 +437,7 @@ t("111", "ninguna serie tiene un error de unidad crítico: el motor y el catálo
 });
 
 /* ---------- Sintaxis de todos los archivos ---------- */
-for (const f of ["nucleo_series.js", "core.js", "core2.js", "core3.js", "core4.js", "core5.js", "core6.js", "app.js", "app2.js", "app3.js", "app4.js", "app5.js", "app6.js", "app7.js", "app8.js", "app9.js", "app10.js", "app11.js", "app12.js", "app13.js", "app14.js", "informes.js", "registro.js", "asistente.js", "empresas.js", "servicio.js", "contrato.js", "esquemas.js", "laboratorio_series.js", "cointegracion_resultados.js", "datos_meta.js", "catalogo.js", "manifiesto_datos.js", "data.js", "mercado.js"]) t("30", "sintaxis de " + f, () => { new vm.Script(fs.readFileSync(path.join(ROOT, f), "utf8")); return true; });
+for (const f of ["nucleo_series.js", "core.js", "core2.js", "core3.js", "core4.js", "core5.js", "core6.js", "app.js", "app2.js", "app3.js", "app4.js", "app5.js", "app6.js", "app7.js", "app8.js", "app9.js", "app10.js", "app11.js", "app12.js", "app13.js", "app14.js", "informes.js", "registro.js", "asistente.js", "empresas.js", "servicio.js", "contrato.js", "esquemas.js", "laboratorio_series.js", "cointegracion_resultados.js", "datos_meta.js", "catalogo.js", "manifiesto_datos.js", "data.js", "mercado.js", "valuacion.js"]) t("30", "sintaxis de " + f, () => { new vm.Script(fs.readFileSync(path.join(ROOT, f), "utf8")); return true; });
 
 t("111", "el nombre de cada serie no contradice su unidad en moneda o escala, y la unidad coincide con la que informa la fuente", () => {
   const C = ctx.ECO_CAT.series, cat = JSON.parse(fs.readFileSync(path.join(ROOT, "catalogo_series.json"), "utf8")).series, mal = [];
@@ -816,6 +816,76 @@ t("N37", "calibración del portafolio: rendimiento real del dólar MEP = cierre 
 t("N37", "calibración de la crisis de balanza de pagos: la cobertura es reservas × tipo de cambio / base monetaria del mismo mes", () => {
   const c = E.calib.krugman(SR); if (c.err) return c.err; return cerca(c.cobertura, c.reservas * c.tc / c.base * 100, 1e-12) && c.cobertura > 0 || JSON.stringify(c);
 });
+
+/* ---------- N38 · Etapa 8: valuación de empresas con la metodología del modelo Amadeus ---------- */
+{
+const V = E.valuacion, AM = V.ejemplo();
+// valores de la planilla de la cátedra (recalculada en LibreOffice): flujos 2018 a 2022-sig, VAN y valor por acción
+const PL = { flujo: [1346.7738, 1185.742538, 1200.48007438, 1158.0322846238, 8957.15591950615], ventas: [4935.7, 4985.057, 5034.90757, 5085.2566457, 43228.9192023214],
+  amort: [635.5, 730.825, 840.44875, 966.5160625, 10651.8124388021], impuesto: [336.8, 399.6447, 277.040496, 204.27643746, 278.255387024547], valor: 9734.42370566115, accion: 21.6368608705516 };
+const igual = (a, b, tol) => a.length === b.length && a.every((x, i) => Math.abs(x - b[i]) <= (tol || 1e-6) * Math.max(1, Math.abs(b[i])));
+t("N38", "con las opciones de la planilla original (capital de trabajo en nivel y escudo al 30%) se reproduce cada línea, el VAN 9.734,42 y el valor por acción 21,64 de Amadeus", () => {
+  const r = V.calcular(AM, { planilla: { ct: "nivel", escudo: "planilla" } }); if (r.err) return r.err.join("; ");
+  return igual(r.filas.flujo, PL.flujo) && igual(r.filas.ventas, PL.ventas) && igual(r.filas.amort, PL.amort) && igual(r.filas.impuesto, PL.impuesto) && cerca(r.valor, PL.valor, 1e-8) && cerca(r.por_accion, PL.accion, 1e-10) || JSON.stringify([r.valor, r.por_accion]);
+});
+t("N38", "con las decisiones de la plataforma solo cambian el capital de trabajo (variación) y el escudo de 2019 (35%); el resto de las líneas coincide con la planilla", () => {
+  const r = V.calcular(AM), p = V.calcular(AM, { planilla: { ct: "nivel", escudo: "planilla" } });
+  const iguales = ["ventas", "costos", "ebitda", "amort", "ebit", "intereses", "ebt", "impuesto", "neto"].every(k => igual(r.filas[k], p.filas[k], 1e-12));
+  const dct = [0, 0.066 * (PL.ventas[1] - PL.ventas[0]), 0.066 * (PL.ventas[2] - PL.ventas[1]), 0.066 * (PL.ventas[3] - PL.ventas[2])];
+  dct.push(dct[3] * 1.01 * 1.01 / (0.15 - 0.03));
+  return iguales && igual(r.filas.dct, dct, 1e-9) && cerca(r.filas.escudo[1], 59.62 * 0.35, 1e-9) && cerca(r.filas.escudo[2], 65.582 * 0.30, 1e-9) && cerca(r.filas.escudo[0], 54.2 * 0.35, 1e-9) || JSON.stringify(r.filas.dct);
+});
+t("N38", "el valor presente es el flujo del año base más el VAN de los flujos 1 a 4 al WACC con el ajuste de medio año, calculado a mano", () => {
+  const r = V.calcular(AM), f = r.filas.flujo; let v = 0; for (let k = 1; k <= 4; k++) v += f[k] / Math.pow(1.15, k);
+  return cerca(r.valor, f[0] + v * Math.pow(1.15, 0.5), 1e-9) && cerca(r.por_accion, r.valor / 449.9, 1e-12) || r.valor;
+});
+t("N38", "la deuda financiera neta se resta para el valor por acción y las amortizaciones tienen su propia tasa (cambiar el WACC no las mueve en los años proyectados)", () => {
+  const x = JSON.parse(JSON.stringify(AM)); x.deuda_neta = 1000; const r = V.calcular(x), r0 = V.calcular(AM);
+  const y = JSON.parse(JSON.stringify(AM)); y.supuestos.wacc = 12; const r2 = V.calcular(y);
+  return cerca(r.por_accion, (r0.valor - 1000) / 449.9, 1e-12) && igual(r2.filas.amort.slice(0, 4), r0.filas.amort.slice(0, 4), 1e-12) && r2.valor > r0.valor || "falla";
+});
+t("N38", "validaciones: la tasa de largo plazo tiene que ser menor que el WACC y faltan datos obligatorios", () => {
+  const x = JSON.parse(JSON.stringify(AM)); x.supuestos.g_lp = 15; const y = JSON.parse(JSON.stringify(AM)); delete y.base.ventas; y.acciones = 0;
+  return V.calcular(x).err.some(e => /menor que el WACC/.test(e)) && V.validar(y).length === 2 || JSON.stringify(V.validar(y));
+});
+t("N38", "sensibilidad: el valor por acción cae al subir el WACC y sube con la tasa de largo plazo; la celda central coincide con el caso base", () => {
+  const S = V.sensibilidad(AM, [13, 15, 17], [2, 3, 4]); const c = V.calcular(AM).por_accion;
+  return cerca(S[1][1], c, 1e-12) && S[0][1] > S[1][1] && S[1][1] > S[2][1] && S[1][0] < S[1][1] && S[1][1] < S[1][2] || JSON.stringify(S);
+});
+t("N38", "ayuda del WACC: Ke = rf + β·prima + riesgo país, Kd después de impuestos, ponderado por deuda y patrimonio; en pesos suma la devaluación esperada", () => {
+  const w = V.wacc({ rf: 4, beta: 1.2, prima: 5, riesgo_pais: 8, kd: 10, t: 35, deuda: 40, patrimonio: 60, moneda: "ARS", devaluacion: 20 });
+  const ke = 4 + 6 + 8, usd = 0.6 * ke + 0.4 * 6.5;
+  return cerca(w.ke, ke, 1e-12) && cerca(w.wacc_usd, usd, 1e-12) && cerca(w.wacc, ((1 + usd / 100) * 1.2 - 1) * 100, 1e-10) && !!V.wacc({ rf: 4, beta: 1, prima: 5, riesgo_pais: 8, kd: 10, t: 35, deuda: 0, patrimonio: 0 }).err || JSON.stringify(w);
+});
+{
+  const MK = ctx.ECO_MERC, rb = ctx.ECO_META.rem_base, sp = { mes: MK.spotFecha.slice(0, 7), fecha: MK.spotFecha, v: MK.spot };
+  const REM = { enc: rb.encuesta, encTexto: "x", m: rb.m, e12: rb.e12, e24: 17.6, tc: Object.entries(MK.remTC).map(([mes, v]) => ({ mes, v })), spot: sp };
+  const FUT = { fecha: MK.fechaFut, spot: sp, fut: MK.fut.map(f => ({ mes: f[1].slice(0, 7), v: f[2] })) };
+  const mesK = (m, k) => { const t = E.mi(m) + k; return Math.floor(t / 12) + "-" + String(t % 12 + 1).padStart(2, "0"); };
+  const ini = mesK(rb.encuesta, 1), meses = Array.from({ length: 24 }, (_, i) => mesK(ini, i));
+  t("N38", "trayectoria del REM: inflación de la encuesta en los 12 meses, la del segundo año como tasa mensual equivalente y dólar igual a los nodos del REM; después del último nodo acompaña a la inflación", () => {
+    const r = E.trayectoriaEsperada("rem", meses, { rem: REM }), I = E.inflacionRem(REM); if (r.error) return r.error;
+    const okInf = meses.slice(0, 12).every((m, i) => cerca(r.inf[i], I.mes(m), 1e-12)) && meses.slice(12).every((m, i) => cerca(r.inf[12 + i], (Math.pow(1.176, 1 / 12) - 1) * 100, 1e-12));
+    const nodos = Object.entries(MK.remTC).filter(([m]) => meses.includes(m)), okTc = nodos.every(([m, v]) => cerca(r.tc[meses.indexOf(m)], v, 1e-9));
+    const last = nodos[nodos.length - 1][0], k = meses.indexOf(last) + 1, okExt = k < 24 ? cerca(r.tc[k], r.tc[k - 1] * (1 + r.inf[k] / 100), 1e-9) : true;
+    return okInf && okTc && okExt && !r.faltan.length || JSON.stringify([okInf, okTc, okExt, r.faltan]);
+  });
+  t("N38", "trayectoria de futuros: el dólar de cada mes con contrato es su precio de ajuste; la proyección sin inflación para todos los meses pide el supuesto y con él el dólar sigue a la inflación desde el spot", () => {
+    const f = E.trayectoriaEsperada("futuros", meses.slice(0, 12), { rem: REM, fut: FUT }); if (f.error) return f.error;
+    const okF = MK.fut.filter(x => meses.slice(0, 12).includes(x[1].slice(0, 7))).every(x => cerca(f.tc[meses.indexOf(x[1].slice(0, 7))], x[2], 1e-9));
+    const PR = { periodos: meses.slice(0, 6), media: [2, 2, 2, 2, 2, 2] };
+    const a = E.trayectoriaEsperada("proyeccion", meses.slice(0, 8), { rem: REM, proy: PR }), b = E.trayectoriaEsperada("proyeccion", meses.slice(0, 8), { rem: REM, proy: PR }, { infDespues: 1 });
+    let v = MK.spot; for (let t = E.mi(sp.mes) + 1; t <= E.mi(meses[7]); t++) { const m = Math.floor(t / 12) + "-" + String(t % 12 + 1).padStart(2, "0"); v *= 1 + (PR.periodos.includes(m) ? 2 : 1) / 100; }
+    return okF && a.faltan.length === 1 && a.faltan[0].variable === "infDespues" && !b.faltan.length && cerca(b.tc[7], v, 1e-9) && b.usaDespues || JSON.stringify([okF, a.faltan, b.tc, v]);
+  });
+}
+t("N38", "plantilla Excel: los datos leídos de la hoja Balance arman una valuación válida y la plantilla trae todos los códigos", () => {
+  const filas = [["Código", "Concepto", "Monto"], ["nombre", "", "Prueba SA"], ["unidad", "", "millones de pesos"], ["anio_base", "", 2025], ["ventas", "", "1.000,5"], ["costos", "", 600], ["amort", "", 50], ["intereses", "", 20], ["impuesto", "", 100], ["ct", "", 150], ["ct_anterior", "", 120], ["acciones", "", 10], ["deuda_neta", "", 200]];
+  const d = V.desdeFilas(filas, "es-AR"); if (d.errores.length) return d.errores.join("; ");
+  const r = V.calcular(d.valuacion); const pl = V.plantilla(); const txt = new TextDecoder().decode(pl);
+  return d.valuacion.base.ventas === 1000.5 && cerca(r.filas.dct[0], 30, 1e-12) && cerca(d.valuacion.supuestos.ct_pct, 14.99, 1e-9) && d.valuacion.moneda === "ARS" && V.CAMPOS.every(c => txt.includes(">" + c[0] + "<")) || JSON.stringify(d.valuacion.supuestos);
+});
+}
 
 (async () => {
   for (const [id, name, fn] of asinc) {

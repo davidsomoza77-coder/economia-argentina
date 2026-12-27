@@ -2,6 +2,20 @@
 
 Registro breve de las decisiones que condicionan el trabajo. Las más nuevas, arriba.
 
+## 27/12/2026 · etapa 8 · Empresas: valuación y expectativas (versión 38)
+
+- **Dos herramientas.** Empresas pasa a tener «Presupuesto y escenarios» y «Valuación de empresas» (ruta `#empresas/valuacion`).
+- **Valuación por flujo de fondos descontados** (`valuacion.js`, interfaz en `app23.js`), con la metodología del modelo Amadeus de la cátedra:
+  - año base y 3 años proyectados con tasas de corto plazo por línea;
+  - valor terminal de cada línea por Gordon: monto del tercer año × (1 + tasa de corto plazo)² / (WACC − tasa de largo plazo), descontado como el cuarto período;
+  - flujo = resultado neto + amortizaciones − inversiones − variación del capital de trabajo + intereses − escudo fiscal;
+  - valor = flujo del año base + VAN al WACC con ajuste de medio año; valor por acción = (valor − deuda financiera neta) / acciones.
+- **Decisiones de la dirección sobre la planilla original:** las amortizaciones tienen su propia tasa (en la planilla apuntaban al WACC); el capital de trabajo resta solo su variación (la planilla restaba el nivel); el escudo fiscal usa la tasa de Ganancias del mismo año (la planilla usaba 30% en 2019, año que tributaba 35%); la deuda financiera neta es un campo opcional que se resta para el valor por acción.
+- **Criterio de cierre ajustado (decisión de la dirección).** Con las opciones internas de la planilla original el motor reproduce cada línea, el VAN de 9.734,42 millones de euros y los 21,64 euros por acción de Amadeus. Con las decisiones anteriores, el mismo ejemplo da 12.594,3 y 27,99. Casi toda la diferencia viene del capital de trabajo: la planilla descontaba cada año el 6,6% de las ventas completas, y ahora se descuenta solo su aumento.
+- **WACC** cargado por la persona, con una ayuda CAPM con riesgo país: Tesoro de EE. UU. a 10 años (FRED), EMBI y, para flujos en pesos corrientes, la devaluación esperada del REM. Beta, prima de mercado, costo de la deuda y estructura de capital son supuestos editables y así se rotulan.
+- **Planilla Excel modelo** (hoja «Balance», una fila por dato) e importación local de Excel o CSV. La valuación se exporta a Excel con fórmulas y se guarda en el navegador.
+- **Expectativas en el presupuesto.** El presupuesto declara de dónde salen el dólar y la inflación de cada mes: REM (por defecto), futuros de A3 con inflación del REM, proyección de la plataforma (modelo estadístico de inflación y dólar con tipo de cambio real constante) o propios. El REM cubre 24 meses de inflación. La serie «inflación a 24 meses» del REM se toma como la inflación interanual esperada del segundo año: 17,6% contra 23,5% a 12 meses, así que no puede ser acumulada. Después del último valor de dólar de la fuente, el dólar acompaña a la inflación. Los meses sin dato de la fuente solo se completan con un supuesto explícito de la persona. Si un presupuesto importado trae sus propios supuestos, se agrega solo el escenario de las expectativas del REM para compararlos.
+
 ## 24/12/2026 · etapa 7 · Simulación con datos de Argentina (versión 37)
 
 - **Verificación.** Los 38 modelos abren sin errores y resisten cada control en su mínimo y en su máximo. Los 7 que no tenían contraste con fórmulas cerradas ahora lo tienen: Mercado sectorial, Macro de 3 ecuaciones, Mundell-Fleming, frontera eficiente, Diamond-Dybvig, estrés bancario y cuenta corriente.

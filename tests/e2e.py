@@ -15,7 +15,7 @@ VISTAS = [("observatorio", "obsSub", v) for v in ["coy", "cat", "act", "exp", "f
     [("econometria", "ecoSub", v) for v in ["ts", "var", "fc", "ari", "coi", "did", "bin", "mc", "pan", "stg", "rd", "exp", "iv", "csv", "now", "ej"]] + \
     [("microdatos", "mdSub", v) for v in ["ev", "lab", "trn", "ing", "pob"]] + [("econometria", "apl", v) for v in ["ml", "hk", "dur", "dec"]] + \
     [("modelos", "modSub", v) for v in ["sim", "deu", "tph", "pf", "dd", "st", "mer", "cou", "olig", "islm", "oada", "tri", "dsge", "cag", "mf", "ml", "dorn", "kru", "ca", "dep", "ric", "ho", "fe", "est", "ntc", "mel", "sol", "ram", "samu", "lind", "pig", "coa", "mon", "inc", "exc", "rms", "oat", "ibc"]] + \
-    [("finanzas", "finSub", v) for v in ["cot", "cur", "rf", "acc", "dol", "est"]] + [("empresas", None, None)]
+    [("finanzas", "finSub", v) for v in ["cot", "cur", "rf", "acc", "dol", "est"]] + [("empresas", None, None), ("empresas", "emSub", "valuacion")]
 
 def _dolarapi_simulada():
     """Respuesta de DolarApi armada con la foto publicada en mercado.js, con una hora posterior (simula la consulta en vivo)."""
@@ -351,6 +351,38 @@ def chromium():
         check("etapa 7 · Crisis de balanza de pagos arranca con la cobertura real de las reservas sobre la base", abs(float(pg.input_value("#krR")) - pg.evaluate("APP.E.calib.krugman(APP.SR).cobertura")) < 1e-9 and float(pg.get_attribute("#krR", "max")) >= float(pg.input_value("#krR")))
         pg.evaluate("APP.abrirModelo('islm')"); pg.wait_for_timeout(600)
         check("etapa 7 · los modelos de manual siguen rotulados como teóricos y sin selector de datos", "Teórico" in pg.inner_text("#modFicha") and pg.locator("#calib-islm").count() == 0)
+        # ===== v38 · Etapa 8: Empresas (valuación y trayectoria esperada) =====
+        pg.evaluate("location.hash='#empresas/valuacion'"); pg.wait_for_timeout(900)
+        check("etapa 8 · la ruta #empresas/valuacion abre la valuación y el menú muestra las dos herramientas", pg.is_visible("#emHerrVal") and not pg.is_visible("#emHerrPre") and pg.get_attribute("#emSub [data-v=valuacion]", "aria-pressed") == "true", pg.inner_text("#emSub"))
+        pg.click("#vaEj"); pg.wait_for_timeout(400)
+        tv = pg.inner_text("#vaTiles"); tb = pg.inner_text("#vaTabla")
+        check("etapa 8 · el ejemplo de la cátedra da 12.594,3 de valor y 27,99 por acción con las decisiones de la plataforma; el cuadro trae el valor terminal", "12.594,3" in tv and "27,99" in tv and "Desde 2022" in tb and "Variación del capital de trabajo" in tb, tv[:300])
+        check("etapa 8 · la sensibilidad marca el caso cargado en el centro", pg.inner_text("#vaSens td.va-c") == "27,99", pg.inner_text("#vaSens")[:300])
+        pg.click("#vaWacc summary"); pg.wait_for_timeout(200)
+        w0 = pg.inner_text("#vwRes"); pg.select_option("#vwMon", "ARS"); pg.wait_for_timeout(200); w1 = pg.inner_text("#vwRes")
+        check("etapa 8 · la ayuda del WACC propone tasa libre de riesgo y riesgo país con su fuente y en pesos suma la devaluación del REM", "WACC en dólares" in w0 and "WACC en pesos corrientes" in w1 and "Tesoro de EE. UU." in pg.inner_text("#vaWaccC") and "EMBI" in pg.inner_text("#vaWaccC") and "REM" in pg.inner_text("#vaWaccC"), w1)
+        pg.click("#vwUsar"); pg.wait_for_timeout(300)
+        check("etapa 8 · «Usar este WACC» lo carga en los supuestos y recalcula", abs(float(pg.input_value("#vaS_wacc")) - float(w1.split("WACC en pesos corrientes ")[1].replace("%", "").replace(",", "."))) < 0.01 and "27,99" not in pg.inner_text("#vaTiles"), pg.input_value("#vaS_wacc"))
+        pg.fill("#vaS_wacc", "15"); pg.dispatch_event("#vaS_wacc", "input"); pg.fill("#vaS_g_lp", "16"); pg.dispatch_event("#vaS_g_lp", "input"); pg.wait_for_timeout(200)
+        check("etapa 8 · con la tasa de largo plazo mayor que el WACC avisa y no muestra valor", "menor que el WACC" in pg.inner_text("#vaNotas") and pg.inner_text("#vaTiles") == "", pg.inner_text("#vaNotas"))
+        pg.click("#vaVolver"); pg.wait_for_timeout(200)
+        with pg.expect_download() as dl: pg.click("#vaPlant")
+        check("etapa 8 · la plantilla Excel se descarga", dl.value.suggested_filename == "plantilla_valuacion.xlsx")
+        csvp = os.path.join(tempfile.gettempdir(), "balance_e2e.csv")
+        open(csvp, "w", encoding="utf-8").write("Código;Concepto;Monto\nnombre;;Prueba SA\nunidad;;millones de pesos\nanio_base;;2025\nventas;;1.000\ncostos;;600\namort;;50\nintereses;;20\nimpuesto;;100\nct;;150\nct_anterior;;120\nacciones;;10\ndeuda_neta;;200\n")
+        pg.set_input_files("#vaImp", csvp); pg.wait_for_timeout(500)
+        check("etapa 8 · un balance en CSV se carga y valúa, con la deuda neta restada", "Prueba SA" in pg.inner_text("#vaInfo") and "Restada la deuda financiera neta de 200,0" in pg.inner_text("#vaTiles"), pg.inner_text("#vaMsg") + pg.inner_text("#vaTiles"))
+        pg.click("#vaGuardar"); pg.click("#vaVolver"); pg.wait_for_timeout(200)
+        check("etapa 8 · la valuación queda guardada en este navegador", "Prueba SA" in pg.inner_text("#vaMis"))
+        pg.click("#emSub [data-v=presupuesto]"); pg.wait_for_timeout(300)
+        if pg.is_visible("#emVolver"): pg.click("#emVolver")
+        pg.click("#emEj"); pg.wait_for_timeout(2500); pg.click("#emPasos [data-p=pre]"); pg.wait_for_timeout(300)
+        rem_tc = pg.evaluate("APP.E.trayectoriaEsperada('rem',['2027-01'],{rem:Object.assign({e24:null},{enc:APP.REMB.encuesta,encTexto:'x',m:APP.REMB.m,e12:APP.REMB.e12,tc:Object.entries(ECO_MERC.remTC).map(([mes,v])=>({mes,v})),spot:{mes:ECO_MERC.spotFecha.slice(0,7),fecha:ECO_MERC.spotFecha,v:ECO_MERC.spot}})}).tc[0]")
+        check("etapa 8 · la demostración parte de las expectativas del REM mes a mes", pg.input_value("#emTray") == "rem" and "REM del BCRA" in pg.inner_text("#emTrayN") and abs(pg.evaluate("+document.querySelector('#emEd tbody tr:first-child input').value.replace(/\\./g,'').replace(',','.')") - rem_tc) < 0.01, pg.inner_text("#emTrayN"))
+        pg.select_option("#emTray", "futuros"); pg.wait_for_timeout(300)
+        fut1 = pg.evaluate("ECO_MERC.fut.find(f=>f[1].startsWith('2027-01'))[2]")
+        check("etapa 8 · con la fuente de futuros el dólar de enero es el precio del contrato", abs(pg.evaluate("+document.querySelector('#emEd tbody tr:first-child input').value.replace(/\\./g,'').replace(',','.')") - fut1) < 0.01 and "A3 Mercados" in pg.inner_text("#emTrayN"))
+        pg.click("#emVolver"); pg.wait_for_timeout(200)
         pg.evaluate("location.hash='#econometria'"); pg.wait_for_timeout(1200)
         pg.select_option("#ecoMenu", "ts"); pg.wait_for_timeout(300)
         for ancho in (600, 800):
@@ -629,7 +661,7 @@ wb.save({xl!r})"""], check=True)
         # 164 · la navegación de la página coincide con el registro único navegacion.json
         nav = json.load(open(os.path.join(ROOT, "navegacion.json"), encoding="utf-8"))
         vivo = pg.evaluate("""(()=>{const t=e=>e?e.textContent.trim():'';
-          const V={'#observatorio':[...document.querySelectorAll('#obsSub button[data-v]:not([data-v=cat])')].map(t),'#finanzas':[...document.querySelectorAll('#finSub button[data-v]')].map(t),'#empresas':[...document.querySelectorAll('#emPasos button')].map(b=>t(b).replace(/^\\d+\\.\\s*/,'')),
+          const V={'#observatorio':[...document.querySelectorAll('#obsSub button[data-v]:not([data-v=cat])')].map(t),'#finanzas':[...document.querySelectorAll('#finSub button[data-v]')].map(t),'#empresas':[...document.querySelectorAll('#emSub button[data-v]')].map(t),
             '#econometria':[...document.querySelectorAll('#ecoMenu optgroup')].map(o=>o.label),'#microdatos':[...document.querySelectorAll('#mdSub button[data-v]')].filter(b=>!b.hidden).map(t),'#modelos':[...document.querySelectorAll('#modGrp button')].map(t)};
           const g=[...document.querySelectorAll('#nav > a')].map(a=>{const rutas=[a.getAttribute('href'),...(a.dataset.incluye||'').split(' ').filter(Boolean)];
             const partes=rutas.length>1?[...document.querySelectorAll(rutas[0].split('/')[0]+' > .partes a')].map(x=>({ruta:x.getAttribute('href'),nombre:t(x)})):null;

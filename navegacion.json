@@ -121,19 +121,16 @@
   },
   {
    "nombre": "Empresas",
-   "subtitulo": "Presupuesto y escenarios",
+   "subtitulo": "Presupuesto, escenarios y valuación",
    "secciones": [
     {
      "ruta": "#empresas",
      "nombre": "Empresas",
      "vistas": [
-      "Presupuesto",
-      "Validación",
-      "Exposición",
-      "Escenarios",
-      "Resultados"
+      "Presupuesto y escenarios",
+      "Valuación de empresas"
      ],
-     "descripcion": "Presupuesto mensual bajo escenarios, en 5 pasos"
+     "descripcion": "Presupuesto mensual bajo escenarios en 5 pasos (presupuesto, validación, exposición, escenarios y resultados) y valuación por flujo de fondos descontados"
     }
    ]
   },
