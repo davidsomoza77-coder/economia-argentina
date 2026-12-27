@@ -1,11 +1,11 @@
 {
  "tipo": "atestacion-tecnica-v1",
- "generado": "2026-12-27T08:40:09",
- "paquete_id": "eff5910b48315ba8e848",
- "sha256_manifiesto": "c0b0ec53d7187e827c6f103f2438a9c09f69fbcad071111d773ae01f562ebf3b",
- "release_datos": "20261227T082029",
- "id_datos": "a8b89aa1522cb1ea4b94",
- "sha256_inventario": "95be2f0a7bf874495aa5e7b94d44d66552cba7352fc93bcfeef11e8a31945fbc",
+ "generado": "2026-12-27T13:12:29",
+ "paquete_id": "3241a7de2132952d1152",
+ "sha256_manifiesto": "12fe704bab450cb9e49422e6945417678fddfade2ca521d5cb3c05d694847c1a",
+ "release_datos": "20261227T130043",
+ "id_datos": "cefcf091b38e12366ffa",
+ "sha256_inventario": "61919d6e2c465fe1acd3a2bab0b05b16db916b4bfa086ddad42c9f0023aa0076",
  "alcance": "datos y modelos",
  "estado": "aprobado",
  "aprobado": true,
@@ -22,7 +22,7 @@
    "flujo": "datos",
    "control": "hay una corrida registrada para el release evaluado",
    "ok": true,
-   "detalle": "la corrida es del release 20261227T082029, el evaluado es 20261227T082029",
+   "detalle": "la corrida es del release 20261227T130043, el evaluado es 20261227T130043",
    "degradado": false
   },
   {
@@ -92,7 +92,7 @@
    "flujo": "arima",
    "control": "el estado corresponde a los datos del release evaluado",
    "ok": true,
-   "detalle": "estado de los datos a8b89aa1522cb1ea4b94, release a8b89aa1522cb1ea4b94",
+   "detalle": "estado de los datos cefcf091b38e12366ffa, release cefcf091b38e12366ffa",
    "degradado": false
   },
   {
@@ -134,7 +134,7 @@
    "flujo": "vecm",
    "control": "el estado corresponde a los datos del release evaluado",
    "ok": true,
-   "detalle": "estado de los datos a8b89aa1522cb1ea4b94, release a8b89aa1522cb1ea4b94",
+   "detalle": "estado de los datos cefcf091b38e12366ffa, release cefcf091b38e12366ffa",
    "degradado": false
   },
   {
