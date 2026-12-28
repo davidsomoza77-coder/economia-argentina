@@ -71,6 +71,7 @@ Object.assign(A.OBR, { pib: pibRun, fm: fmRun, prov: pvRun }); Object.assign(A.O
 
 /* ================= MICRODATOS: POBREZA E INGRESOS ================= */
 const P = window.EPH_POB, OFP = { "2016S2": 30.3, "2023S2": 41.7, "2024S1": 52.9, "2024S2": 38.1, "2025S1": 31.6, "2025S2": 28.2, "2026S1": 32.3 }, OFI = { "2023S1": 9.3, "2023S2": 11.9, "2024S1": 18.1, "2024S2": 8.2, "2025S1": 6.9, "2025S2": 6.3, "2026S1": 7.5 };
+A.POB_OFICIAL = { p: OFP, i: OFI }; // v41 (auditoría H13): el asistente cita el dato oficial por separado
 $("pbQ").innerHTML = P.micro.slice().reverse().map(q => `<option value="${q}">${qLab(q)}</option>`).join("");
 const REGS = [1, 43, 42, 40, 41, 44];
 // Carga de hogares con caché por trimestre y una ficha de solicitud: si llega tarde la respuesta de un trimestre

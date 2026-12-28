@@ -1030,6 +1030,40 @@
     const p = (draws.filter(v => Math.abs(v) >= Math.abs(obs)).length + 1) / (reps + 1);
     return { obs, draws, p };
   };
+  /* v41 · Mínimos cuadrados en el simplex por conjunto activo: min ||A w − b||² sujeto a w ≥ 0, Σw = 1.
+     Resuelve el sistema KKT en el soporte, retrocede si alguna ponderación se vuelve negativa y agrega el donante que más viola
+     la condición de optimalidad. Devuelve w, la convergencia y la mayor violación de KKT (escala de los residuos). */
+  C.simplexLS = function (A, b, opc) {
+    const n = A.length, J = A[0] ? A[0].length : 0; if (!J) return { w: [], conv: false, kkt: Infinity, iter: 0 };
+    const G = Array.from({ length: J }, (_, i) => Array.from({ length: J }, (_, j) => { let s = 0; for (let k = 0; k < n; k++) s += A[k][i] * A[k][j]; return 2 * s; }));
+    const c = Array.from({ length: J }, (_, i) => { let s = 0; for (let k = 0; k < n; k++) s += A[k][i] * b[k]; return 2 * s; });
+    const escala = Math.max(1e-12, ...G.map((r, i) => Math.abs(r[i])));
+    const resolver = P => { const m = P.length, M = Array.from({ length: m + 1 }, (_, i) => Array.from({ length: m + 2 }, (_, j) => i < m ? (j < m ? G[P[i]][P[j]] + (i === j ? 1e-12 * escala : 0) : j === m ? 1 : c[P[i]]) : (j < m ? 1 : j === m ? 0 : 1)));
+      for (let col = 0; col <= m; col++) { let piv = col; for (let r = col + 1; r <= m; r++) if (Math.abs(M[r][col]) > Math.abs(M[piv][col])) piv = r; [M[col], M[piv]] = [M[piv], M[col]]; const d = M[col][col]; if (Math.abs(d) < 1e-300) return null; for (let j = col; j <= m + 1; j++) M[col][j] /= d; for (let r = 0; r <= m; r++) if (r !== col && M[r][col] !== 0) { const f = M[r][col]; for (let j = col; j <= m + 1; j++) M[r][j] -= f * M[col][j]; } }
+      return M.slice(0, m).map(r => r[m + 1]); };
+    const grad = w => G.map((r, i) => r.reduce((a, v, j) => a + v * w[j], 0) - c[i]);
+    let w = Array(J).fill(1 / J), P = [...Array(J).keys()], conv = false, it = 0, tol = 1e-10 * escala;
+    for (; it < 20 * J + 200; it++) {
+      const z = resolver(P); if (!z) break;
+      if (z.every(v => v > 1e-15)) {
+        P.forEach((j, k) => w[j] = z[k]); for (let j = 0; j < J; j++) if (!P.includes(j)) w[j] = 0;
+        const g = grad(w), nu = -P.reduce((a, j) => a + g[j], 0) / P.length; let peor = -1, val = -tol;
+        for (let j = 0; j < J; j++) if (!P.includes(j) && g[j] + nu < val) { val = g[j] + nu; peor = j; }
+        if (peor < 0) { conv = true; break; }
+        P.push(peor); P.sort((x, y) => x - y);
+      } else {
+        let alfa = 1; P.forEach((j, k) => { if (z[k] <= 1e-15) { const a = w[j] / (w[j] - z[k]); if (a < alfa) alfa = a; } });
+        P.forEach((j, k) => w[j] = w[j] + alfa * (z[k] - w[j]));
+        P = P.filter(j => w[j] > 1e-14); for (let j = 0; j < J; j++) if (!P.includes(j)) w[j] = 0;
+        if (!P.length) break;
+      }
+    }
+    const s = w.reduce((a, v) => a + v, 0); w = w.map(v => Math.max(0, v) / (s || 1));
+    const g = grad(w), sop = w.map((v, j) => v > 1e-12 ? j : -1).filter(j => j >= 0), nu = sop.length ? -sop.reduce((a, j) => a + g[j], 0) / sop.length : 0;
+    const kkt = Math.max(...sop.map(j => Math.abs(g[j] + nu)), ...w.map((v, j) => v > 1e-12 ? 0 : Math.max(0, -(g[j] + nu)))) / escala;
+    return { w, conv: conv && kkt < 1e-7, kkt, iter: it };
+  };
+
   C.synth = function (rows, s0) {
     const S = Math.max(...rows.map(r => r.s)) + 1, tr = [...new Set(rows.filter(r => r.tr).map(r => r.u))], dn = [...new Set(rows.filter(r => !r.tr).map(r => r.u))];
     const val = new Map(rows.map(r => [r.u + "|" + r.s, r.y]));
@@ -1037,15 +1071,17 @@
     const donors = dn.filter(u => qs.every(s => val.has(u + "|" + s)));
     const Y1 = qs.map(s => tr.reduce((a, u) => a + val.get(u + "|" + s), 0) / tr.length), Y0 = qs.map(s => donors.map(u => val.get(u + "|" + s)));
     const pre = qs.map((s, i) => s < s0 ? i : -1).filter(i => i >= 0);
-    let w = donors.map(() => 1 / donors.length); const lr = 1 / (pre.length * 400);
-    for (let it = 0; it < 6000; it++) {
-      const g = donors.map(() => 0); pre.forEach(i => { const e = Y0[i].reduce((a, v, j) => a + v * w[j], 0) - Y1[i]; Y0[i].forEach((v, j) => g[j] += 2 * e * v); });
-      const sc = Math.max(1e-9, Math.max(...g.map(Math.abs))); w = w.map((v, j) => v - g[j] / sc * 0.01 * Math.pow(0.999, it));
-      const u = w.slice().sort((a, b) => b - a); let cs = 0, th = 0; for (let k = 0; k < u.length; k++) { cs += u[k]; const t = (cs - 1) / (k + 1); if (u[k] - t > 0) th = t; } w = w.map(v => Math.max(0, v - th));
-    }
+    // v41 (auditoría H03): ponderaciones por un método de conjunto activo exacto para min Σ_pre (Y1 − Y0·w)² con w ≥ 0 y Σw = 1,
+    // con verificación de las condiciones de optimalidad (KKT). Si no se verifican, se informa y la brecha no se presenta como final.
+    const A = pre.map(i => Y0[i]), bb = pre.map(i => Y1[i]), J = donors.length;
+    const sol = C.simplexLS(A, bb);
+    const w = sol.w;
     const syn = Y0.map(r => r.reduce((a, v, j) => a + v * w[j], 0)), gap = Y1.map((v, i) => v - syn[i]);
     const rm = idx => Math.sqrt(idx.reduce((a, i) => a + gap[i] * gap[i], 0) / idx.length), post = qs.map((s, i) => s >= s0 ? i : -1).filter(i => i >= 0);
-    return { qs, Y1, syn, gap, w, donors, preR: rm(pre), postGap: post.reduce((a, i) => a + gap[i], 0) / post.length, postR: rm(post) };
+    const m1 = pre.reduce((a, i) => a + Y1[i], 0) / pre.length, sd1 = Math.sqrt(pre.reduce((a, i) => a + (Y1[i] - m1) ** 2, 0) / Math.max(1, pre.length - 1));
+    const preR = rm(pre);
+    return { qs, Y1, syn, gap, w, donors, preR, postGap: post.reduce((a, i) => a + gap[i], 0) / post.length, postR: rm(post),
+      conv: sol.conv, kkt: sol.kkt, iter: sol.iter, sumaW: w.reduce((a, v) => a + v, 0), minW: Math.min(...w), sdPre: sd1, ajusteDeficiente: sd1 > 0 ? preR > 0.5 * sd1 : preR > 0, nPre: pre.length, J };
   };
 
   /* ---------- Prueba de Dickey-Fuller aumentada ---------- */
@@ -1060,8 +1096,12 @@
     }
     if (rows.length < 25) return null;
     const r = C.ols(ys, rows, { se: "clasico" }); if (!r) return null;
-    const j = det === "ct" ? 2 : 1, t = r.t[j], cv = det === "ct" ? [-3.96, -3.41, -3.13] : [-3.43, -2.86, -2.57];
-    return { t, n: r.n, det, lags: L, rej1: t < cv[0], rej5: t < cv[1], rej10: t < cv[2], cv };
+    // v41 (auditoría H02, relacionado): críticos de MacKinnon para el tamaño de la muestra cuando el motor especializado está cargado;
+    // si no, los asintóticos, identificados como tales
+    const j = det === "ct" ? 2 : 1, t = r.t[j], ST = C.st || (typeof window !== "undefined" && window.ECO_ST);
+    let cv = det === "ct" ? [-3.96, -3.41, -3.13] : [-3.43, -2.86, -2.57], critico = "asintótico";
+    if (ST && ST.mackinnoncrit) { try { const c = ST.mackinnoncrit(1, det, r.n); if (c.every(Number.isFinite)) { cv = c; critico = "muestra finita"; } } catch (e) { /* asintótico */ } }
+    return { t, n: r.n, det, lags: L, rej1: t < cv[0], rej5: t < cv[1], rej10: t < cv[2], cv, critico };
   };
   // KPSS (hipótesis nula: estacionaria) sobre el tramo contiguo más largo, con ventana de Bartlett
   C.kpss = function (y, det = "c") {
@@ -1074,14 +1114,18 @@
     const st = sum / (T * T * lr), cv5 = det === "ct" ? 0.146 : 0.463;
     return { stat: st, n: T, rej5: st > cv5, cv5 };
   };
-  // Cointegración de Engle y Granger: ADF sobre los residuos de la regresión en niveles (valores críticos de MacKinnon, con constante)
-  C.engleGranger = function (y, Xs, L = 2) {
-    const idx = y.map((v, t) => v != null && Xs.every(x => x[t] != null) ? t : -1).filter(t => t >= 0); if (idx.length < 30) return null;
-    const r = C.ols(idx.map(t => y[t]), idx.map(t => [1].concat(Xs.map(x => x[t]))), { se: "clasico" }); if (!r) return null;
-    const res = y.map(() => null); idx.forEach((t, i) => res[t] = r.e[i]);
-    const a = C.adf(res, L, "c"); if (!a) return null;
-    const N = Xs.length + 1, cv5 = { 2: -3.34, 3: -3.74, 4: -4.10, 5: -4.41, 6: -4.71 }[Math.min(6, N)];
-    return { t: a.t, cv5, rej5: a.t < cv5, n: a.n };
+  // Cointegración de Engle y Granger. v41 (auditoría H02): una sola rutina para diagnóstico, tabla, informe y exportación.
+  // Usa el motor especializado (series_pruebas.js, réplica de statsmodels.coint): constante en la primera etapa, ADF de los
+  // residuos sin constante con rezagos por AIC y críticos de MacKinnon para el tamaño de la muestra. Toma el tramo contiguo
+  // más largo con todas las series presentes, para que la muestra común sea la misma en todas las rutas.
+  C.engleGranger = function (y, Xs, L) {
+    const ok = y.map((v, t) => v != null && Number.isFinite(v) && Xs.every(x => x[t] != null && Number.isFinite(x[t])));
+    let best = [0, -1], s0 = null; for (let t = 0; t <= ok.length; t++) { if (t < ok.length && ok[t]) { if (s0 == null) s0 = t; } else if (s0 != null) { if (t - s0 > best[1] - best[0] + 1) best = [s0, t - 1]; s0 = null; } }
+    const idx = []; for (let t = best[0]; t <= best[1]; t++) idx.push(t); if (idx.length < 30) return null;
+    const ST = C.st || (typeof window !== "undefined" && window.ECO_ST); if (!ST) return null;
+    let r; try { r = ST.coint(idx.map(t => y[t]), idx.map(t => Xs.map(x => x[t])), { trend: "c" }); } catch (e) { return null; }
+    if (!Number.isFinite(r.stat)) return null;
+    return { t: r.stat, cv5: r.crit["5%"], cv: r.crit, p: r.p, rej5: r.stat < r.crit["5%"], n: idx.length, lags: r.lags, desde: idx[0], hasta: idx[idx.length - 1], metodo: "Engle y Granger (MacKinnon, muestra finita)" };
   };
 
   /* ---------- Regresión por cuantiles (IRLS) ---------- */

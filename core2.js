@@ -387,13 +387,18 @@
   };
 
   /* ---------- Finanzas: bonos, frontera eficiente, Diamond-Dybvig y estrés bancario ---------- */
+  // v41 (auditoría H07): calendario de pagos desde el vencimiento hacia atrás, cada 1/frecuencia años. Si el plazo no es un
+  // múltiplo del período, el primer pago llega antes de un período completo (cupón entero) y se descuenta por su plazo
+  // fraccionario: el precio es precio sucio. Con plazos enteros coincide con el descuento por períodos completos.
+  const calendario = o => { const per = 1 / o.freq, T = []; for (let k = 0; ; k++) { const t = o.years - k * per; if (t <= 1e-9) break; T.push(t); if (T.length > 2000) break; } return T.reverse(); };
   C.bond = function (o) { // o: {face, cpn (% anual), ytm (% anual), years, freq}
-    const n = Math.round(o.years * o.freq), c = o.face * o.cpn / 100 / o.freq, y = o.ytm / 100 / o.freq; let P = 0, D = 0, Cv = 0;
-    for (let t = 1; t <= n; t++) { const cf = c + (t === n ? o.face : 0), df = Math.pow(1 + y, -t); P += cf * df; D += t * cf * df; Cv += t * (t + 1) * cf * df; }
+    const T = calendario(o), c = o.face * o.cpn / 100 / o.freq, y = o.ytm / 100 / o.freq; let P = 0, D = 0, Cv = 0;
+    T.forEach((tau, i) => { const k = tau * o.freq, cf = c + (i === T.length - 1 ? o.face : 0), df = Math.pow(1 + y, -k); P += cf * df; D += k * cf * df; Cv += k * (k + 1) * cf * df; });
     const mac = D / P / o.freq, mod = mac / (1 + y), conv = Cv / (P * Math.pow(1 + y, 2) * o.freq * o.freq);
-    return { P, mac, mod, conv, curve: Array.from({ length: 41 }, (_, i) => { const yy = Math.max(0.1, o.ytm - 10 + i * 0.5); return { y: yy, p: C.bond0(o, yy) }; }) };
+    const frac = Math.abs(o.years * o.freq - Math.round(o.years * o.freq)) > 1e-9;
+    return { P, mac, mod, conv, pagos: T.length, primerPago: T[0], fraccionario: frac, curve: Array.from({ length: 41 }, (_, i) => { const yy = Math.max(0.1, o.ytm - 10 + i * 0.5); return { y: yy, p: C.bond0(o, yy) }; }) };
   };
-  C.bond0 = (o, ytm) => { const n = Math.round(o.years * o.freq), c = o.face * o.cpn / 100 / o.freq, y = ytm / 100 / o.freq; let P = 0; for (let t = 1; t <= n; t++) P += (c + (t === n ? o.face : 0)) * Math.pow(1 + y, -t); return P; };
+  C.bond0 = (o, ytm) => { const T = calendario(o), c = o.face * o.cpn / 100 / o.freq, y = ytm / 100 / o.freq; let P = 0; T.forEach((tau, i) => { P += (c + (i === T.length - 1 ? o.face : 0)) * Math.pow(1 + y, -tau * o.freq); }); return P; };
   C.frontier = function (mu, sd, cor, rf) {
     const n = mu.length, S = sd.map((a, i) => sd.map((b, j) => a * b * cor[i][j])), Si = inv(S); if (!Si) return null;
     const one = mu.map(() => 1), A = dot(one, Si.map(r => dot(r, one))), B = dot(one, Si.map(r => dot(r, mu))), Cc = dot(mu, Si.map(r => dot(r, mu))), D = A * Cc - B * B;

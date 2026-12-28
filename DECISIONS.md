@@ -2,6 +2,19 @@
 
 Registro breve de las decisiones que condicionan el trabajo. Las más nuevas, arriba.
 
+## 28/12/2026 · auditoría integral, primera entrega (versión 41)
+
+La auditoría del 27/12/2026 se corrige en tres entregas (decisión de la dirección). Cada caso que falló queda como prueba de regresión (sección N41 de `tests/run_tests.js`, `tests/test_consulta.js` y `tests/e2e.py`).
+
+- **H01 · Valuación con flujo de fondos descontados estándar (decisión de la dirección).** El valor al cierre del balance es la suma de los flujos proyectados descontados más el valor terminal (flujo del año N + 1 / (WACC − g)) descontado N períodos. El año N + 1 es el año N con todas las líneas creciendo a la tasa de largo plazo. El flujo del año base ya ocurrió y no se suma. Se abandonó la metodología de la planilla (base sumada y terminal por línea con (1 + g corto)² descontado como el período N + 1): con una perpetuidad plana de 100 al 10% daba entre 1.017 y 1.065 según el horizonte, y ahora da 1.000 con cualquier horizonte. El ejemplo de Amadeus pasa de 27,99 a 26,28 euros por acción al cierre del balance.
+- **Dos fechas en lugar del ajuste de medio año (decisión de la dirección).** Cierre del balance (por defecto, 31/12 del año base) y fecha de valuación (por defecto, hoy). El valor al cierre se capitaliza con (1 + WACC)^(meses/12), contando meses calendario. Una fecha de valuación anterior al balance se rechaza; a más de un año del balance se advierte que conviene uno más reciente. Las valuaciones guardadas con el ajuste anterior se abren con el nuevo criterio y lo avisan. El Excel exportado sigue el mismo cálculo y, recalculado en LibreOffice, da los mismos valores.
+- **H02 · Cointegración.** El diagnóstico automático usa la misma rutina que el motor especializado (réplica de `statsmodels.coint`), en el tramo común más largo y con su crítico al 5%. El ADF del diagnóstico usa el crítico de MacKinnon para el tamaño de muestra.
+- **H03 · Control sintético.** Las ponderaciones resuelven exactamente el problema en el simplex (conjunto activo con verificación de KKT). La pantalla avisa si el ajuste previo es deficiente y aclara que el valor p de permutación es de diferencias en diferencias.
+- **H04 · Presupuesto.** El traspaso al precio más la indexación no puede superar 1, y un escenario que lleva un precio o un costo a cero o negativo se rechaza.
+- **H07 · Bono.** El calendario de pagos se arma desde el vencimiento, con primer período fraccionario y precio sucio rotulado.
+- **H08 · Asistente.** Respeta el período pedido, el signo de las tasas, el precio de compra cuando se venden dólares y separa la pobreza oficial del cálculo propio (H13).
+- **H11 · Ayuda del WACC.** Mismos límites que el formulario principal.
+
 ## 27/12/2026 · etapa 10 · Asistente de consulta rápida, sin IA (versión 40)
 
 - **Rehecho sin IA, como consulta rápida honesta** (`consulta.js`, interfaz en `app12.js`). Reconoce la intención con reglas y responde en una o dos oraciones con la cifra que entiende cualquiera, por ejemplo la variación del EMAE y no su índice. Cada respuesta lleva fuente y fecha, botones para ir a la herramienta y sugerencias clickeables. Si no sabe, lo dice y ofrece buscar en Datos. La pregunta no sale del navegador.

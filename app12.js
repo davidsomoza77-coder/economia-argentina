@@ -24,9 +24,11 @@ function contexto() {
     const c = casas.find(z => z[0] === k), foto = c ? { venta: c[3], compra: c[2], fecha: String(c[4]).slice(0, 10), origen: "foto" } : null;
     const vivo = V && V.datos && V.datos[k] && Number.isFinite(V.datos[k].venta) ? { venta: V.datos[k].venta, fecha: V.datos[k].fecha, origen: "vivo" } : null;
     const cand = [x, vivo, foto].filter(z => z && Number.isFinite(z.venta) && z.fecha).sort((a, b) => a.fecha < b.fecha ? 1 : -1)[0];
-    if (cand) dolar[k] = { venta: cand.venta, fecha: cand.fecha, fuente: cand.origen === "cierre" ? "ArgentinaDatos" : "DolarApi" };
+    // v41 (auditoría H08): la punta compradora, cuando la fuente la trae para la misma fecha, para quien vende dólares
+    const compra = Number.isFinite(cand && cand.compra) ? cand.compra : foto && cand && foto.fecha === cand.fecha && Number.isFinite(foto.compra) ? foto.compra : vivo && cand && vivo.fecha === cand.fecha && V.datos[k] && Number.isFinite(V.datos[k].compra) ? V.datos[k].compra : null;
+    if (cand) dolar[k] = { venta: cand.venta, compra, fecha: cand.fecha, fuente: cand.origen === "cierre" ? "ArgentinaDatos" : "DolarApi" };
   }
-  return { SR: A.SR, POB: window.EPH_POB, MERC: M, dolar, riesgo: E.riesgoDiarioEstado ? E.riesgoDiarioEstado() : null };
+  return { SR: A.SR, POB: window.EPH_POB, POB_OF: A.POB_OFICIAL, MERC: M, dolar, riesgo: E.riesgoDiarioEstado ? E.riesgoDiarioEstado() : null };
 }
 
 const el = (tag, cls, txt) => { const x = document.createElement(tag); if (cls) x.className = cls; if (txt != null) x.textContent = txt; return x; };

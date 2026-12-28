@@ -8,8 +8,8 @@ const ctx = { console, Intl, Math, Date, JSON, Number, String, Array, Object, Ma
 ctx.window = ctx; vm.createContext(ctx);
 for (const f of ["data.js", "catalogo.js", "datos_meta.js", "nucleo_series.js", "core.js", "mercado.js", "eph_pobreza.js", "consulta.js"]) vm.runInContext(fs.readFileSync(path.join(R, f), "utf8"), ctx, { filename: f });
 const E = ctx.ECO, SR = E.buildSeries(ctx.ECO_DATA), M = ctx.ECO_MERC;
-const dolar = {}; for (const c of M.dolarHoy.casas) dolar[c[0]] = { venta: c[3], fecha: String(c[4]).slice(0, 10), fuente: "DolarApi" };
-const C = { SR, POB: ctx.EPH_POB, MERC: M, dolar, riesgo: { valor: 791, fecha: "2026-12-25", fuente: "ArgentinaDatos (EMBI de JP Morgan)" } };
+const dolar = {}; for (const c of M.dolarHoy.casas) dolar[c[0]] = { venta: c[3], compra: c[2], fecha: String(c[4]).slice(0, 10), fuente: "DolarApi" };
+const C = { SR, POB: ctx.EPH_POB, POB_OF: { p: { "2025S2": 28.2, "2026S1": 32.3 }, i: { "2026S1": 7.5 } }, MERC: M, dolar, riesgo: { valor: 791, fecha: "2026-12-25", fuente: "ArgentinaDatos (EMBI de JP Morgan)" } };
 const nf = (v, d = 1) => new Intl.NumberFormat("es-AR", { minimumFractionDigits: d, maximumFractionDigits: d }).format(v);
 const ult = k => { const s = SR.S[k]; for (let i = s.v.length - 1; i >= 0; i--) if (s.v[i] != null) return { v: s.v[i], t: SR.idx[i], i }; };
 const en = (k, t) => { const i = SR.idx.indexOf(t); return SR.S[k].v[i]; };
@@ -49,9 +49,17 @@ const CASOS = [
   ["Estimá el traspaso desde 2017", "herramienta", ["Análisis"]], ["armame un informe", "herramienta", ["Informes"]], ["quiero valuar mi empresa", "herramienta", ["Valuación"]],
   ["hacé un pronóstico ARIMA de la inflación", "herramienta", ["Pronósticos"]], ["dónde están mis trabajos guardados", "herramienta", ["Mis trabajos"]],
   // series puntuales y lo que no sabe
+  // v41 · casos de la auditoría (H08 y H13)
+  ["Inflación acumulada entre enero y marzo de 2025", "acumulada", [nf((en("ipc", 2025 * 12 + 2) / en("ipc", 2024 * 12 + 11) - 1) * 100) + "%", "enero de 2025 a marzo de 2025"]],
+  ["inflación en 2020", "inflacion", ["diciembre de 2020", "en todo 2020"], [String(ultimo2026 = "2026")]],
+  ["desocupación en 2019", "desocupacion", ["cuarto trimestre de 2019"], ["2026"]],
+  ["Convertí TNA −10% a TEA", "tasa", ["TNA de -10%", "TEA de -9,55%"]], ["TNA 30% a TEA a 0 días", "tasa", ["entera de días"]],
+  ["cuántos pesos recibo si vendo 100 dólares al oficial", "conversion", ["$ " + new Intl.NumberFormat("es-AR", { maximumFractionDigits: 0 }).format(100 * dolar.oficial.compra), "precio de compra"]],
+  ["PIB per cápita", "pibpc", ["por habitante", "US$"]], ["inflación en 2035", "periodo", ["No tengo ese dato para 2035"]], ["dólar blue en 2020", "periodo", ["Datos"]],
+  ["pobreza", "pobreza", ["dato oficial del INDEC", "32,3%", "cálculo propio"]],
   ["exportaciones de cereales", "serie", ["Exportaciones de cereales", "US$"]], ["¿quién ganó el mundial?", "desconocida", ["No tengo una respuesta preparada"]], ["asdfgh", "desconocida", ["Buscar"]]
 ];
-let ok = 0; const fallos = [];
+let ok = 0; const fallos = []; var ultimo2026;
 for (const [q, intencion, debe, noDebe] of CASOS) {
   const r = E.consulta.responder(q, C), txt = r.texto + " " + (r.fuente || ""), prob = [];
   if (r.intencion !== intencion) prob.push("intención " + r.intencion + " en lugar de " + intencion);

@@ -320,7 +320,7 @@ function tsRun() {
   let urTxt = "";
   if (nonSt.length) {
     const eg = yNon && nonSt.length > 1 ? E.engleGranger(inP(S2.Y.v), x.filter(k => { const u = ur[1 + x.indexOf(k)]; return u.a && !u.a.rej5; }).map(k => inP(S2["X:" + k].v))) : null;
-    urTxt = ` Posible raíz unitaria (ADF no rechaza al 5%) en: ${esc(nonSt.map(u => u.n).join(", "))}. ${eg ? (eg.rej5 ? `La prueba de Engle y Granger rechaza la ausencia de cointegración (t = ${nf(eg.t, 2)}, crítico ${nf(eg.cv5, 2)}): la relación en niveles puede no ser espuria.` : `La prueba de Engle y Granger no rechaza la ausencia de cointegración (t = ${nf(eg.t, 2)}, crítico ${nf(eg.cv5, 2)}): con variables integradas no cointegradas la regresión puede ser espuria; conviene usar diferencias o variaciones.`) : yNon ? "Con la dependiente integrada y regresores estacionarios, la inferencia habitual no es válida." : "Mezclar variables integradas y estacionarias complica la inferencia; conviene transformarlas."}`;
+    urTxt = ` Posible raíz unitaria (ADF no rechaza al 5%) en: ${esc(nonSt.map(u => u.n).join(", "))}. ${eg ? (eg.rej5 ? `La prueba de Engle y Granger rechaza la ausencia de cointegración (t = ${nf(eg.t, 2)}, crítico al 5% ${nf(eg.cv5, 2)}, p = ${nf(eg.p, 3)}, ${eg.n} observaciones): la relación en niveles puede no ser espuria.` : `La prueba de Engle y Granger no rechaza la ausencia de cointegración (t = ${nf(eg.t, 2)}, crítico al 5% ${nf(eg.cv5, 2)}, p = ${nf(eg.p, 3)}, ${eg.n} observaciones): con variables integradas no cointegradas la regresión puede ser espuria; conviene usar diferencias o variaciones.`) : yNon ? "Con la dependiente integrada y regresores estacionarios, la inferencia habitual no es válida." : "Mezclar variables integradas y estacionarias complica la inferencia; conviene transformarlas."}`;
   }
   if (r.warn && r.warn.length) urTxt += " " + r.warn.map(esc).join(" ");
   let txt = "";
@@ -534,7 +534,11 @@ function didRun() {
     if (sy && sy.donors.length > 2) {
       const top = sy.w.map((v, i) => ({ v, n: E.AGLO ? sy.donors[i] : i })).sort((a, b) => b.v - a.v).slice(0, 3).filter(z => z.v > 0.01);
       const agName = u => { const A = window.EPH_AGLO || [], ags = [...new Set(A.map(r => r.ag))].sort((x, y) => x - y); return AGN[ags[u]] || ("aglomerado " + ags[u]); };
-      $("didSynN").textContent = `Promedio de los tratados contra una combinación de ${sy.donors.length} aglomerados de control. Error previo ${nf(sy.preR, 2)}; brecha promedio posterior ${sg(sy.postGap, 2)}. Pesos principales: ${top.map(z => agName(z.n) + " " + nf(z.v * 100, 0) + "%").join(", ")}.`;
+      // v41 (auditoría H03): óptimo verificado, ajuste previo y límites de la inferencia
+      const avisoS = !sy.conv ? " No se pudo verificar que las ponderaciones sean las óptimas (condiciones de optimalidad no cumplidas): la brecha no es una estimación final."
+        : sy.ajusteDeficiente ? ` El ajuste previo es deficiente: el error previo (${nf(sy.preR, 2)}) supera la mitad del desvío de la serie tratada antes del tratamiento (${nf(sy.sdPre, 2)}), así que el sintético no reproduce bien la trayectoria previa y la brecha no puede leerse como efecto.` : "";
+      $("didSynN").textContent = `Promedio de los tratados contra una combinación de ${sy.donors.length} aglomerados de control, con ponderaciones no negativas que suman 1 y óptimo verificado${sy.conv ? "" : " sin éxito"}. Error previo ${nf(sy.preR, 2)} en ${sy.nPre} trimestres; brecha promedio posterior ${sg(sy.postGap, 2)}. Pesos principales: ${top.map(z => agName(z.n) + " " + nf(z.v * 100, 1) + "%").join(", ")}.${avisoS} El valor p de permutación de arriba corresponde a diferencias en diferencias; la inferencia del control sintético requiere placebos propios y pruebas de sensibilidad a donantes y períodos.`;
+      $("didSynN").classList.toggle("warn", !sy.conv || sy.ajusteDeficiente);
       chart("didSyn", { type: "line", data: { labels: sy.qs.map(i => qLab(R.qs[i])), datasets: [ds("Tratados", sy.Y1, 1), ds("Control sintético", sy.syn, 0, { borderDash: [5, 4] })] }, options: { scales: { x: { ticks: { maxTicksLimit: 8 } }, y: { title: { display: true, text: DOUT.real.find(d => d[0] === $("didOut").value)[1] } } } } });
     } else $("didSynN").textContent = "No hay suficientes aglomerados de control con datos completos.";
   }

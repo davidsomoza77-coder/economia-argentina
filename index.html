@@ -1495,9 +1495,9 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
         <ol style="margin:10px 0 0;padding-left:20px">
           <li><b>Año base.</b> Los datos del último balance: ventas, costos de operación, amortizaciones, intereses e impuesto a las ganancias.</li>
           <li><b>Tres años proyectados.</b> Cada línea crece a su tasa de corto plazo, que elegís vos.</li>
-          <li><b>Valor terminal.</b> Desde el cuarto año, cada línea se capitaliza con la fórmula de Gordon: monto del tercer año × (1 + tasa de corto plazo)² / (WACC − tasa de largo plazo).</li>
           <li><b>Flujo de fondos.</b> Resultado neto + amortizaciones − inversiones en bienes de uso − variación del capital de trabajo + intereses − escudo fiscal de los intereses.</li>
-          <li><b>Valor.</b> Flujo del año base más el valor presente de los flujos al WACC, con un ajuste de medio año. Restada la deuda financiera neta y dividido por la cantidad de acciones, da el valor por acción.</li>
+          <li><b>Valor terminal.</b> El cuarto año repite el tercero con todas las líneas creciendo a la tasa de largo plazo. Su flujo dividido por (WACC − tasa de largo plazo) es el valor de la empresa desde ese año en adelante (fórmula de Gordon).</li>
+          <li><b>Valor.</b> Los flujos de los tres años proyectados y el valor terminal se descuentan al WACC hasta el cierre del balance. El flujo del año base ya ocurrió y no se suma. Ese valor se lleva con el WACC hasta la fecha de valuación, que por defecto es hoy. Restada la deuda financiera neta y dividido por la cantidad de acciones, da el valor por acción.</li>
         </ol></details>
     </div>
     <div id="vaTrabajo" hidden>

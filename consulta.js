@@ -20,9 +20,9 @@
   const fmtN = v => Number.isInteger(v) ? fmt0(v) : fmt(v, Math.abs(v * 10 % 1) > 1e-9 ? 2 : 1);
   const verbo = (v, sube = "creció", baja = "cayó", d = 1) => Math.abs(v) < 0.05 ? "se mantuvo sin cambios" : (v > 0 ? sube : baja) + " " + abs(v, d) + "%";
 
-  function datos(ctx) {
-    const SR = ctx.SR;
-    const ult = k => { const s = SR && SR.S[k]; if (!s) return null; for (let i = s.v.length - 1; i >= 0; i--) if (s.v[i] != null && Number.isFinite(s.v[i])) return { i, v: s.v[i], t: SR.idx[i], s }; return null; };
+  function datos(ctx, per) {
+    const SR = ctx.SR, lo = per ? per.desde : -Infinity, hi = per ? per.hasta : Infinity;
+    const ult = k => { const s = SR && SR.S[k]; if (!s) return null; for (let i = s.v.length - 1; i >= 0; i--) { const t = SR.idx[i]; if (t > hi) continue; if (t < lo) return null; if (s.v[i] != null && Number.isFinite(s.v[i])) return { i, v: s.v[i], t, s }; } return null; };
     const en = (k, t) => { const s = SR && SR.S[k]; if (!s) return null; const i = SR.idx.indexOf(t); return i >= 0 && s.v[i] != null && Number.isFinite(s.v[i]) ? s.v[i] : null; };
     const fuente = k => { const s = SR && SR.S[k]; if (!s) return ""; const src = s.src || {}; const f = src.fuente || (Array.isArray(s.dep) && s.dep.length && SR.S[s.dep[0]] && (SR.S[s.dep[0]].src || {}).fuente) || ""; return String(f).replace(/\s*\(.*$/, "").replace(/^Instituto Nacional de Estad[ií]stica y Censos$/, "INDEC").replace(/, API de estad[ií]sticas.*$/, "").replace(/^datosgob$/, "datos.gob.ar"); };
     return { ult, en, fuente, SR };
@@ -56,8 +56,12 @@
   ];
 
   /* ---------- números en el texto ---------- */
-  const numero = s => { const t = String(s).replace(/\$/g, ""); const m = t.match(/(\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:[.,]\d+)?)/); if (!m) return null; let x = m[1]; x = /\.\d{3}(\.|,|$)/.test(x) && !/^\d+\.\d{1,2}$/.test(x) ? x.replace(/\./g, "").replace(",", ".") : x.replace(",", "."); let v = Number(x); const resto = t.slice(m.index + m[0].length, m.index + m[0].length + 12); if (/^\s*(mil\b|k\b)/i.test(resto)) v *= 1e3; else if (/^\s*(millon|millones|palo|palos)/i.test(resto)) v *= 1e6; return Number.isFinite(v) ? v : null; };
-  const mesDe = (q, desde) => { const re = new RegExp("(" + MESES.join("|") + "|setiembre)\\s*(?:de|del)?\\s*(\\d{4})", "g"); const out = []; let m; while ((m = re.exec(q))) { const mi = m[1] === "setiembre" ? 8 : MESES.indexOf(m[1]); out.push(+m[2] * 12 + mi); } return out; };
+  const numero = s => { const t = String(s).replace(/\$/g, ""); const m = t.match(/([-−–]\s*)?(\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:[.,]\d+)?)/); if (!m) return null; const neg = !!m[1]; m[1] = m[2]; let x = m[1]; x = /\.\d{3}(\.|,|$)/.test(x) && !/^\d+\.\d{1,2}$/.test(x) ? x.replace(/\./g, "").replace(",", ".") : x.replace(",", "."); let v = Number(x); const resto = t.slice(m.index + m[0].length, m.index + m[0].length + 12); if (/^\s*(mil\b|k\b)/i.test(resto)) v *= 1e3; else if (/^\s*(millon|millones|palo|palos)/i.test(resto)) v *= 1e6; if (neg) v = -v; return Number.isFinite(v) ? v : null; };
+  // v41 (auditoría H08): un mes sin año toma el año del mes siguiente que lo tenga («entre enero y marzo de 2025»)
+  const mesDe = q => { const re = new RegExp("\\b(" + MESES.join("|") + "|setiembre)\\b(?:\\s*(?:de|del)?\\s*((?:19|20)\\d\\d))?", "g"); const raw = []; let m; while ((m = re.exec(q))) raw.push([m[1] === "setiembre" ? 8 : MESES.indexOf(m[1]), m[2] ? +m[2] : null]);
+    for (let i = raw.length - 1; i >= 0; i--) if (raw[i][1] == null) { const sig = raw.slice(i + 1).find(x => x[1] != null); if (sig) raw[i][1] = sig[1]; }
+    return raw.filter(x => x[1] != null).map(x => x[1] * 12 + x[0]); };
+  const periodoDe = q => { const ms = mesDe(q); if (ms.length === 1) return { desde: ms[0], hasta: ms[0], txt: mesTxt(ms[0]) }; const y = (q.match(/\b((?:19|20)\d\d)\b/) || [])[1]; if (y) return { desde: +y * 12, hasta: +y * 12 + 11, txt: y, anio: +y }; return null; };
 
   /* ---------- respuestas por tema ---------- */
   function actividad(D) {
@@ -75,25 +79,33 @@
     const a = D.ult("pibra"); if (!a) return null;
     return R("El PIB real " + verbo(a.v) + " interanual en el " + trimTxt(a.t) + ".", { fuente: "INDEC · " + trimTxt(a.t), acciones: [["Ver en Panorama", "#observatorio/act"]], sugerencias: ["¿Cómo viene la actividad?", "¿Qué es el PIB?", "Desocupación"], intencion: "pib" });
   }
+  function pibpc(D) {
+    const a = D.ult("pibpc"); if (!a) return null; const p = D.en("pibpcp", a.t), r_ = D.en("pibpcr", a.t), ry = D.en("pibpcr", a.t - 12);
+    const txt = "En los cuatro trimestres al " + trimTxt(a.t) + ", el PIB por habitante fue US$ " + fmt0(a.v) + (p ? " ($ " + fmt0(p * 1000) + " a precios corrientes)" : "") + (r_ && ry ? "; descontada la inflación, " + verbo((r_ / ry - 1) * 100, "creció", "cayó") + " en un año" : "") + ".";
+    return R(txt, { fuente: "Cálculo de la plataforma con datos del INDEC · 4 trimestres al " + trimTxt(a.t), acciones: [["Ver en Panorama", "#observatorio/act"]], sugerencias: ["PIB", "¿Cómo viene la actividad?", "Dólar hoy"], intencion: "pibpc" });
+  }
   function inflacion(D) {
     const m = D.ult("infm"); if (!m) return null;
     const a = D.en("infa", m.t), n = D.en("infnuc", m.t), ipc = D.en("ipc", m.t), dic = D.en("ipc", Math.floor(m.t / 12) * 12 - 1);
     const acum = ipc && dic && m.t % 12 !== 0 ? (ipc / dic - 1) * 100 : null;
     let txt = "La inflación de " + mesTxt(m.t) + " fue " + fmt(m.v) + "% mensual";
     if (a != null) txt += (acum != null ? "; en los últimos 12 meses acumula " : " y en los últimos 12 meses acumula ") + fmt(a) + "%";
-    if (acum != null) txt += " y en lo que va del año, " + fmt(acum) + "%";
+    if (acum != null) txt += (m.t % 12 === 11 ? " y en todo " + Math.floor(m.t / 12) + ", " : " y en lo que va del año, ") + fmt(acum) + "%";
     txt += "." + (n != null ? " La inflación núcleo, sin estacionales ni regulados, fue " + fmt(n) + "%." : "");
     return R(txt, { fuente: "INDEC (IPC nacional) · dato de " + mesTxt(m.t), acciones: [["Ver en Panorama", "#observatorio/exp"]], sugerencias: ["¿Qué espera el REM?", "Inflación acumulada entre dos meses", "¿Qué es la inflación núcleo?"], intencion: "inflacion" });
   }
-  function pobreza(ctx) {
+  function pobreza(ctx, per) {
     const P = ctx.POB; if (!P || !P.q || !P.q.length) return null;
-    const n = P.q.length, x = P.nat[n - 1], q = P.q[n - 1], ya = n > 4 ? P.nat[n - 5] : null;
+    let n = P.q.length; if (per) { const ok = P.q.map((q, i) => { const m = /^(\d{4})T(\d)$/.exec(q), t = m ? +m[1] * 12 + (+m[2]) * 3 - 1 : NaN; return t >= per.desde && t <= per.hasta ? i : -1; }).filter(i => i >= 0); if (!ok.length) return null; n = ok[ok.length - 1] + 1; }
+    const x = P.nat[n - 1], q = P.q[n - 1], ya = n > 4 ? P.nat[n - 5] : null;
     const qT = s => { const m = /^(\d{4})T(\d)$/.exec(s); return m ? ORD[+m[2] - 1] + " trimestre de " + m[1] : s; };
-    const sk = P.sem ? Object.keys(P.sem).sort() : [], s = sk.length ? sk[sk.length - 1] : null, sv = s ? P.sem[s] : null;
     const sT = k => { const m = /^(\d{4})S(\d)$/.exec(k); return m ? (m[2] === "1" ? "primer" : "segundo") + " semestre de " + m[1] : k; };
     let txt = "En el " + qT(q) + ", " + fmt(x.p) + "% de las personas estaba bajo la línea de pobreza y " + fmt(x.i) + "% bajo la de indigencia, en los 31 aglomerados urbanos" + (ya ? " (un año antes, " + fmt(ya.p) + "% de pobreza)" : "") + ".";
-    if (sv) txt += " Por semestre, como publica el INDEC, la pobreza del " + sT(s) + " fue " + fmt(sv.p) + "%.";
-    return R(txt, { fuente: "Cálculo de la plataforma con la EPH del INDEC · " + qT(q), acciones: [["Ver en Empleo e ingresos", "#microdatos/pob"]], sugerencias: ["¿Qué es la canasta básica?", "Desocupación", "Salario real"], intencion: "pobreza" });
+    // v41 (auditoría H13): el dato oficial del INDEC (semestral) y el cálculo propio de la plataforma se citan por separado
+    const OF = ctx.POB_OF || {}, okS = k => { if (!per) return true; const m = /^(\d{4})S(\d)$/.exec(k), t = m ? +m[1] * 12 + (m[2] === "1" ? 5 : 11) : NaN; return t >= per.desde && t <= per.hasta + 5; };
+    const sOf = Object.keys(OF.p || {}).sort().filter(okS).pop();
+    if (sOf) txt += " El dato oficial del INDEC, que se publica por semestre, fue " + fmt(OF.p[sOf]) + "% de pobreza" + (OF.i && OF.i[sOf] != null ? " y " + fmt(OF.i[sOf]) + "% de indigencia" : "") + " en el " + sT(sOf) + (P.sem && P.sem[sOf] ? "; el cálculo propio de la plataforma para ese semestre da " + fmt(P.sem[sOf].p) + "%" : "") + ".";
+    return R(txt, { fuente: "Cálculo trimestral de la plataforma con la EPH del INDEC · " + qT(q) + (sOf ? "; dato oficial: INDEC, Incidencia de la pobreza y la indigencia · " + sT(sOf) : ""), acciones: [["Ver en Empleo e ingresos", "#microdatos/pob"]], sugerencias: ["¿Qué es la canasta básica?", "Desocupación", "Salario real"], intencion: "pobreza" });
   }
   const CASAS = [["oficial", "oficial", /\boficial\b|banco nacion|minorista/], ["bolsa", "MEP", /\bmep\b|bolsa/], ["contadoconliqui", "contado con liquidación", /contado|\bccl\b/], ["blue", "blue", /\bblue\b|paralelo|informal/], ["mayorista", "mayorista", /mayorista|a3500/], ["tarjeta", "tarjeta", /tarjeta/], ["cripto", "cripto", /cripto|usdt/]];
   function dolar(ctx, q) {
@@ -199,8 +211,10 @@
     return R("La inflación acumulada de " + mesTxt(desde) + " a " + mesTxt(hasta) + ", inclusive, fue " + fmt((b / a - 1) * 100) + "%.", { fuente: "INDEC (IPC nacional) · cálculo con los índices de " + mesTxt(desde - 1) + " y " + mesTxt(hasta), acciones: [["Ver en Panorama", "#observatorio/exp"]], sugerencias: ["Inflación", "¿Qué espera el REM?"], intencion: "acumulada" });
   }
   function tasa(q) {
-    const v = numero(q.replace(/\d+\s*dias?/, "")), dm = q.match(/(\d+)\s*dias?/), bm = q.match(/base\s*(360|365)/), d = dm ? +dm[1] : 30, base = bm ? +bm[1] : 365;
+    const v = numero(q.replace(/[-−–]?\s*\d+(?:[.,]\d+)?\s*dias?/, "").replace(/base\s*\d+/, "")), dm = q.match(/([-−–]?\s*\d+(?:[.,]\d+)?)\s*dias?/), bm = q.match(/base\s*(360|365)/), d = dm ? Number(dm[1].replace(/[−–\s]/g, m => m === " " ? "" : "-").replace(",", ".")) : 30, base = bm ? +bm[1] : 365;
     if (v == null) return R("Decime la tasa, por ejemplo: «convertí TNA 30% a TEA a 30 días».", { intencion: "tasa" });
+    if (!Number.isInteger(d) || d <= 0 || d > 3650) return R("El plazo tiene que ser una cantidad entera de días mayor que cero, por ejemplo «a 30 días».", { sugerencias: ["Convertí TNA 30% a TEA a 30 días"], intencion: "tasa" });
+    if (v / 100 * d / base <= -1) return R("Con esa tasa negativa el capital se perdería entero en el plazo: la conversión no tiene sentido.", { intencion: "tasa" });
     const aTna = /tea.*\ba tna\b|tea a tna|de tea|tea\s*\d/.test(q) && !/tna\s*\d/.test(q);
     if (aTna) { const tna = (Math.pow(1 + v / 100, d / base) - 1) * base / d * 100; return R("Una TEA de " + fmtN(v) + "% equivale a una TNA de " + fmt(tna, 2) + "% con capitalización cada " + d + " días (base " + base + ").", { sugerencias: ["Convertí TNA 30% a TEA", "Tasas de interés"], acciones: [["Abrir la calculadora", "#finanzas/est"]], intencion: "tasa" }); }
     const ef = v / 100 * d / base, tea = (Math.pow(1 + ef, base / d) - 1) * 100;
@@ -213,8 +227,12 @@
     const pide = CASAS.filter(c => c[2].test(q)), cs = (pide.length ? pide : CASAS.filter(c => ["oficial", "bolsa", "blue"].includes(c[0]))).filter(c => Dl[c[0]] && Number.isFinite(Dl[c[0]].venta));
     if (!cs.length) return R("No tengo una cotización del día cargada para convertir. Podés verla en Mercados.", { acciones: [["Ver en Mercados", "#finanzas/cot"]], intencion: "conversion" });
     const fe = [...new Set(cs.map(c => Dl[c[0]].fecha))].sort().pop();
-    const partes = cs.map(c => aPesos ? "$ " + fmt0(v * Dl[c[0]].venta) + " al " + c[1] : "US$ " + fmt(v / Dl[c[0]].venta, v / Dl[c[0]].venta < 1000 ? 2 : 0) + " al " + c[1]);
-    const txt = (aPesos ? "US$ " + fmt(v, v % 1 ? 2 : 0) + " son " : "$ " + fmt0(v) + " son ") + lista(partes) + ", con el precio de venta del " + dmy(fe) + ".";
+    // v41 (auditoría H08): si la persona vende dólares, la entidad le paga el precio de compra; si compra, el de venta
+    if (v <= 0) return R("Decime un monto positivo para convertir.", { intencion: "conversion" });
+    const usaCompra = aPesos, conPunta = cs.filter(c => !usaCompra || Number.isFinite(Dl[c[0]].compra));
+    if (usaCompra && !conPunta.length) return R("Para convertir dólares que vendés hace falta el precio de compra, y no lo tengo cargado para hoy. Podés verlo en Mercados.", { acciones: [["Ver en Mercados", "#finanzas/cot"]], intencion: "conversion" });
+    const partes = conPunta.map(c => usaCompra ? "$ " + fmt0(v * Dl[c[0]].compra) + " al " + c[1] : "US$ " + fmt(v / Dl[c[0]].venta, v / Dl[c[0]].venta < 1000 ? 2 : 0) + " al " + c[1]);
+    const txt = (usaCompra ? "Si vendés US$ " + fmt(v, v % 1 ? 2 : 0) + ", recibís " : "Con $ " + fmt0(v) + " comprás ") + lista(partes) + (usaCompra ? ", con el precio de compra" : ", con el precio de venta") + " del " + dmy(fe) + ", sin comisiones ni impuestos.";
     return R(txt, { fuente: "Cotizaciones de mercado · " + dmy(fe), acciones: [["Ver en Mercados", "#finanzas/cot"]], sugerencias: ["Dólar hoy", "¿Qué es la brecha?"], intencion: "conversion" });
   }
 
@@ -251,33 +269,37 @@
     if (/(que es|que son|que significa|que mide|significado|definicion|explica|explicame)\b/.test(q)) { const g = GLOSARIO.find(x => x[0].test(q)); if (g) return R(g[2], { sugerencias: { emae: ["¿Cómo viene la actividad?"], riesgo: ["Riesgo país"], brecha: ["Dólar hoy"], nucleo: ["Inflación"], rem: ["¿Qué espera el REM?"], canasta: ["Pobreza"], pobreza_def: ["Pobreza"], reservas_def: ["Reservas"], tna: ["Convertí TNA 30% a TEA"], futuro_def: ["Dólar futuro"] }[g[1]] || SUG_INICIO.slice(0, 3), intencion: "definicion" }); }
     // pedidos que se hacen en otra herramienta
     for (const [re, txt, acc] of HERR) if (re.test(q)) return R(txt, { acciones: acc, sugerencias: ["¿Qué podés hacer?"], intencion: "herramienta" });
-    // temas
+    // temas. v41 (auditoría H08): si la pregunta nombra un año o un mes, se responde para ese período
+    const per = periodoDe(q), DP = per ? datos(ctx, per) : D;
+    const diario = /dolar|cotizacion|\bmep\b|\bccl\b|contado con|\bblue\b|brecha|riesgo pais|\bembi\b|futuro|\brem\b|expectativa|que espera/.test(q);
+    if (per && diario && per.hasta < (ctx.SR ? Math.max(...ctx.SR.idx) - 1 : Infinity)) return R("Las cotizaciones del día, el riesgo país diario y las expectativas las doy al día de hoy. Para " + per.txt + " mirá la serie mensual en Datos.", { acciones: [["Buscar en Datos", { buscar: /riesgo|embi/.test(q) ? "riesgo país" : /rem|expectativa|espera/.test(q) ? "REM" : "dólar" }]], sugerencias: ["Dólar hoy", "Riesgo país"], intencion: "periodo" });
     const T = [
       [/dolar futuro|futuros?\b/, () => futuro(ctx)],
       [/expectativa|\brem\b|que espera|esperan|espera el mercado|consultoras/, () => expectativas(ctx, D)],
       [/riesgo pais|\bembi\b/, () => riesgo(ctx, D)],
       [/\bdolar|cotizacion|\bmep\b|\bccl\b|contado con|\bblue\b|brecha|tipo de cambio(?! real)|divisa/, () => dolar(ctx, q)],
-      [/pobreza|pobres|indigencia|indigentes/, () => pobreza(ctx)],
-      [/inflacion|precios|\bipc\b|nucleo/, () => inflacion(D)],
-      [/industria|industrial|\bipi\b|fabric/, () => porIndice(D, "ipi", "La producción industrial (IPI manufacturero)", "industria", ["¿Cómo viene la actividad?", "Construcción"])],
-      [/construccion|\bisac\b/, () => porIndice(D, "isac", "La actividad de la construcción (ISAC)", "construccion", ["¿Cómo viene la actividad?", "Industria"])],
-      [/\bpbi\b|\bpib\b|producto bruto|crecimiento economico|crece la economia/, () => pib(D)],
-      [/actividad|\bemae\b|economia|recesion|crece|crecimiento/, () => actividad(D)],
-      [/desocupacion|desempleo|desocupad|desemplead/, () => desocupacion(D)],
-      [/empleo|trabajadores registrados|\bsipa\b|puestos de trabajo/, () => empleo(D)],
-      [/salario|sueldo|ingresos? real/, () => salarios(D)],
-      [/reservas/, () => reservas(D)],
-      [/tasa|plazo fijo|badlar|tamar|interes/, () => tasas(D)],
-      [/base monetaria|emision|\bemite\b/, () => base(D)],
-      [/exporta|importa|balanza comercial|comercio exterior|saldo comercial/, () => comercio(D)],
-      [/^recaudacion$|recaudacion (total|tributaria|nacional)|cuanto se recauda|impuestos recaud/, () => recaudacion(D)],
-      [/deficit|superavit|fiscal|resultado primario|cuentas publicas|gasto publico/, () => fiscal(D)],
-      [/tipo de cambio real|\bitcrm\b|competitividad/, () => tcr(D)]
+      [/pobreza|pobres|indigencia|indigentes/, () => pobreza(ctx, per)],
+      [/inflacion|precios|\bipc\b|nucleo/, () => inflacion(DP)],
+      [/industria|industrial|\bipi\b|fabric/, () => porIndice(DP, "ipi", "La producción industrial (IPI manufacturero)", "industria", ["¿Cómo viene la actividad?", "Construcción"])],
+      [/construccion|\bisac\b/, () => porIndice(DP, "isac", "La actividad de la construcción (ISAC)", "construccion", ["¿Cómo viene la actividad?", "Industria"])],
+      [/per capita|por habitante|percapita/, () => pibpc(DP)],
+      [/\bpbi\b|\bpib\b|producto bruto|crecimiento economico|crece la economia/, () => pib(DP)],
+      [/actividad|\bemae\b|economia|recesion|crece|crecimiento/, () => actividad(DP)],
+      [/desocupacion|desempleo|desocupad|desemplead/, () => desocupacion(DP)],
+      [/empleo|trabajadores registrados|\bsipa\b|puestos de trabajo/, () => empleo(DP)],
+      [/salario|sueldo|ingresos? real/, () => salarios(DP)],
+      [/reservas/, () => reservas(DP)],
+      [/tasa|plazo fijo|badlar|tamar|interes/, () => tasas(DP)],
+      [/base monetaria|emision|\bemite\b/, () => base(DP)],
+      [/exporta|importa|balanza comercial|comercio exterior|saldo comercial/, () => comercio(DP)],
+      [/^recaudacion$|recaudacion (total|tributaria|nacional)|cuanto se recauda|impuestos recaud/, () => recaudacion(DP)],
+      [/deficit|superavit|fiscal|resultado primario|cuentas publicas|gasto publico/, () => fiscal(DP)],
+      [/tipo de cambio real|\bitcrm\b|competitividad/, () => tcr(DP)]
     ];
     const pal = q.split(" ").filter(w => w.length > 2 && !STOP.has(w));
     const ESPEC = /exporta|importa|empleo|industria|construccion|recaudacion|gasto|deficit|superavit|reservas|prestamos|depositos/;
     if (pal.length >= 2 && ESPEC.test(q)) { const sr = porSerie(); if (sr) return sr; }
-    for (const [re, f] of T) if (re.test(q)) { const r = f(); if (r) return r; }
+    for (const [re, f] of T) if (re.test(q)) { const r = f(); if (r) return r; if (per) return R("No tengo ese dato para " + per.txt + ". Probá con otro período o mirá la serie completa en Datos.", { acciones: [["Buscar en Datos", { buscar: String(texto).replace(/\b(en|de|del)?\s*((?:19|20)\d\d)\b/g, "").trim().slice(0, 60) }]], sugerencias: SUG_INICIO.slice(0, 3), intencion: "periodo" }); }
     // última opción: una serie cuyo nombre contenga todas las palabras de la pregunta
     const sr = porSerie(); if (sr) return sr;
     return R("No tengo una respuesta preparada para esa pregunta. Puedo contarte cómo vienen la inflación, la actividad, el dólar, la pobreza, el empleo o las reservas, explicar conceptos y hacer algunas cuentas. También podés buscar la serie en Datos.",

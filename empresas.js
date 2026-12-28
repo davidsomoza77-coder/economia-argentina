@@ -67,7 +67,7 @@
         const frac = (k, def) => { const v = c[k] == null ? def : c[k]; if (!fin(v) || v < 0 || v > 1) q(k, "entre 0 y 1"); return v; };
         const ex = frac("exposicion_fx", 0), ix = frac("indexacion", 0);
         if (fin(ex) && fin(ix) && ex + ix > 1 + 1e-12) q("indexacion", "la parte dolarizada más la indexada supera 1: el IPC y el tipo de cambio no se aplican acumulativamente al mismo componente");
-        if (c.tipo === "ingreso") { frac("traspaso_fx", 0); if (c.elasticidad != null && (!fin(c.elasticidad) || c.elasticidad > 0 || c.elasticidad < -5)) q("elasticidad", "elasticidad precio de la demanda entre −5 y 0"); if (c.exposicion_fx) q("exposicion_fx", "en un ingreso el efecto del dólar se declara con traspaso_fx"); }
+        if (c.tipo === "ingreso") { const tr_ = frac("traspaso_fx", 0); if (fin(tr_) && fin(ix) && tr_ + ix > 1 + 1e-12) q("traspaso_fx", "el traspaso al precio más la parte indexada supera 1: el dólar y el IPC no se aplican acumulativamente al mismo componente del precio"); if (c.elasticidad != null && (!fin(c.elasticidad) || c.elasticidad > 0 || c.elasticidad < -5)) q("elasticidad", "elasticidad precio de la demanda entre −5 y 0"); if (c.exposicion_fx) q("exposicion_fx", "en un ingreso el efecto del dólar se declara con traspaso_fx"); }
         else if (c.traspaso_fx != null || c.elasticidad != null) q("traspaso_fx", "solo para ingresos");
         const ent = (k, mx) => { const v = c[k] == null ? 0 : c[k]; if (!Number.isInteger(v) || v < 0 || v > mx) q(k, "entero entre 0 y " + mx); return v; };
         ent("rezago_ajuste", 6);
@@ -115,6 +115,18 @@
       const { fx, inf } = caminos(p, s);
       fx.forEach((v, i) => { if (v < 0.1 - 1e-12 || v > 4 + 1e-12) ruta("tc", "el desvío acumulado en " + p.meses[i] + " queda fuera de −90% a 300%"); });
       inf.forEach((v, i) => { if (v <= -10 || v >= 60) ruta("inflacion", "la inflación de " + p.meses[i] + " queda fuera de dominio"); });
+      // v41 (auditoría H04): el factor de precio efectivo de cada cuenta tiene que ser positivo en todos los meses
+      if (!e.length && Array.isArray(p.cuentas)) {
+        const Ipr = []; let a = 1, b = 1; for (let m = 0; m < M; m++) { a *= 1 + inf[m] / 100; b *= 1 + p.inflacion[m] / 100; Ipr.push(a / b); }
+        for (const c of p.cuentas) {
+          const r = pa.rezago_ajuste != null ? pa.rezago_ajuste : c.rezago_ajuste || 0, ex = c.exposicion_fx || 0, x = c.indexacion || 0, t = c.tipo === "ingreso" ? (pa.traspaso_fx != null ? pa.traspaso_fx : c.traspaso_fx || 0) : 0;
+          if (c.tipo === "ingreso" && t + x > 1 + 1e-12) { ruta("parametros.traspaso_fx", "en «" + (c.nombre || c.id) + "» el traspaso al precio más la indexación supera 1: el dólar y el IPC no se aplican acumulativamente al mismo componente del precio"); continue; }
+          for (let m = 0; m < M; m++) {
+            const fl = m - r >= 0 ? fx[m - r] : 1, il = m - r >= 0 ? Ipr[m - r] : 1, f = c.tipo === "ingreso" ? 1 + t * (fl - 1) + x * (il - 1) : 1 + ex * (fl - 1) + x * (il - 1);
+            if (!(f > 1e-9)) { ruta("cuentas", "el escenario lleva " + (c.tipo === "ingreso" ? "el precio" : "el costo") + " de «" + (c.nombre || c.id) + "» a cero o a un valor negativo en " + p.meses[m] + " (factor " + f.toFixed(3) + "): revisá el desvío del dólar y la inflación"); break; }
+          }
+        }
+      }
     }
     return [...new Set(e)];
   };

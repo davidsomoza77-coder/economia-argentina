@@ -8,7 +8,7 @@
   const { E, SR, $, nf, esc, tile } = A, V = E.valuacion, LS = "ecoarg.valuaciones.v1";
   const css = document.createElement("style");
   css.textContent = "#vaForm h4{margin:14px 0 6px;font-size:14px}#vaForm h4:first-child{margin-top:0}#vaForm label{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:4px 0;font-size:13px}" +
-    "#vaForm input[type=number],#vaForm input[type=text]{width:120px;text-align:right}#vaForm input[type=text]{text-align:left;width:170px}#vaForm .va-f{margin:-2px 0 6px;font-size:12px;color:var(--mute)}" +
+    "#vaForm input[type=number],#vaForm input[type=text],#vaForm input[type=date]{width:120px;text-align:right}#vaForm input[type=date]{width:150px}#vaForm input[type=text]{text-align:left;width:170px}#vaForm .va-f{margin:-2px 0 6px;font-size:12px;color:var(--mute)}" +
     "#vaWacc{margin:6px 0 10px;border:1px solid var(--line);border-radius:10px;padding:8px 10px}#vaWacc summary{cursor:pointer;font-size:13px}#vaWacc select{width:170px}" +
     "#vaTabla{font-size:12.5px}#vaTabla td,#vaTabla th{white-space:nowrap;padding-left:6px;padding-right:6px}#vaTabla td:first-child,#vaTabla th:first-child{text-align:left;white-space:normal;min-width:130px}#vaTabla tr.va-tot td{font-weight:700}#vaSens td.va-c{font-weight:700}.va-grid{grid-template-columns:minmax(0,0.72fr) minmax(0,1.75fr)}#vaForm input[type=number]{width:96px}" +
     "@media (max-width:900px){.va-grid{grid-template-columns:1fr}}";
@@ -66,6 +66,8 @@
   const CAMPOS_BASE = [["ventas", "Ventas"], ["costos", "Costos de operación (sin amortizaciones)"], ["amort", "Amortizaciones"], ["intereses", "Intereses"], ["impuesto", "Impuesto a las ganancias"],
     ["capex", "Inversiones en bienes de uso"], ["ct", "Capital de trabajo"], ["ct_anterior", "Capital de trabajo del año anterior"]];
   const SUP = [["g_ventas", "Ventas"], ["g_costos", "Costos de operación"], ["g_amort", "Amortizaciones"], ["g_intereses", "Intereses"], ["g_capex", "Inversiones en bienes de uso"]];
+  const hoy = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+  const fDia = f => f ? f.split("-").reverse().join("/") : "";
   const inp = (id, v, extra) => `<input type="number" step="any" id="${id}" value="${v == null ? "" : v}"${extra || ""}>`;
   function pintarForm() {
     const b = va.base, s = va.supuestos;
@@ -85,13 +87,15 @@
       <label>WACC (%)${inp("vaS_wacc", s.wacc)}</label>
       <p class="va-f">El WACC es la tasa con la que se descuentan los flujos: el costo promedio del capital propio y de la deuda, ponderado por su peso. Tiene que estar en la misma moneda que los flujos.</p>
       <details id="vaWacc"><summary>Ayuda para calcular el WACC</summary><div id="vaWaccC"></div></details>
-      <h4>Impuestos, capital de trabajo y descuento</h4>
+      <h4>Impuestos y capital de trabajo</h4>
       <label>Ganancias del año base, para el escudo (%)${inp("vaS_t_base", s.t_base)}</label>
       <label>Ganancias del primer año proyectado (%)${inp("vaS_t1", s.t1)}</label>
       <label>Ganancias de los años siguientes (%)${inp("vaS_t", s.t)}</label>
       <label>Capital de trabajo (% de las ventas)${inp("vaS_ct_pct", s.ct_pct)}</label>
-      <label>Ajuste de medio año (meses)${inp("vaS_medio_anio", s.medio_anio, ' min="0" max="12"')}</label>
-      <p class="va-f">El ajuste de medio año supone que los flujos llegan, en promedio, a mitad de cada año (6 meses).</p>`;
+      <h4>Fechas</h4>
+      <label>Cierre del balance<input type="date" id="vaS_fecha_balance" value="${esc(s.fecha_balance || (va.anio_base ? va.anio_base + "-12-31" : ""))}"></label>
+      <label>Fecha de valuación<input type="date" id="vaS_fecha_valuacion" value="${esc(s.fecha_valuacion || hoy())}"></label>
+      <p class="va-f">Los flujos se descuentan al cierre del balance y ese valor se lleva a la fecha de valuación con el WACC. Por defecto, la valuación es a hoy.</p>`;
     pintarWacc();
   }
   const numDe = id => { const el = $(id); if (!el || el.value.trim() === "") return null; const v = Number(el.value); return Number.isFinite(v) ? v : NaN; };
@@ -100,7 +104,9 @@
     const an = numDe("vaAnio"); va.anio_base = Number.isFinite(an) ? Math.round(an) : null;
     for (const [k] of CAMPOS_BASE) { const v = numDe("vaB_" + k); va.base[k] = v == null ? (k === "capex" ? 0 : null) : v; }
     va.deuda_neta = numDe("vaDeu") ?? 0; va.acciones = numDe("vaAcc");
-    for (const k of ["g_ventas", "g_costos", "g_amort", "g_intereses", "g_capex", "g_lp", "wacc", "t_base", "t1", "t", "ct_pct", "medio_anio"]) va.supuestos[k] = numDe("vaS_" + k);
+    for (const k of ["g_ventas", "g_costos", "g_amort", "g_intereses", "g_capex", "g_lp", "wacc", "t_base", "t1", "t", "ct_pct"]) va.supuestos[k] = numDe("vaS_" + k);
+    for (const k of ["fecha_balance", "fecha_valuacion"]) va.supuestos[k] = $("vaS_" + k).value || null;
+    delete va.supuestos.medio_anio;
   }
   $("vaForm").addEventListener("input", e => { if (e.target.closest("#vaWacc")) { calcWacc(); return; } leerForm(); pintarResultado(); });
 
@@ -132,7 +138,7 @@
     const mon = $("vwMon").value; $("vwDevBox").hidden = mon !== "ARS";
     const g = id => numDe(id), d = g("vwD");
     const r = V.wacc({ rf: g("vwRf"), beta: g("vwB"), prima: g("vwPm"), riesgo_pais: g("vwRp"), kd: g("vwKd"), t: g("vwT"), deuda: d, patrimonio: d == null ? null : 100 - d, moneda: mon, devaluacion: g("vwDev") });
-    if (r.err || d < 0 || d > 100) { waccCalc = null; $("vwRes").textContent = "Completá todos los datos (la deuda va de 0 a 100%)."; return; }
+    if (r.err || d < 0 || d > 100) { waccCalc = null; $("vwRes").textContent = d < 0 || d > 100 ? "La deuda va de 0 a 100% del financiamiento." : /^falta/.test(r.err || "") ? "Completá todos los datos." : "Revisá los datos: " + r.err + "."; return; }
     waccCalc = r.wacc;
     $("vwRes").innerHTML = `Costo del capital propio <b>${n2(r.ke)}%</b> · costo de la deuda después de impuestos <b>${n2(r.kd_neto)}%</b> · WACC en dólares <b>${n2(r.wacc_usd)}%</b>` + (mon === "ARS" ? ` · WACC en pesos corrientes <b>${n2(r.wacc)}%</b>` : "");
   }
@@ -153,17 +159,21 @@
     }
     $("vaXls").disabled = false;
     const u = va.unidad, accion = va.moneda === "USD" ? "US$ " : va.moneda === "EUR" ? "€ " : "$ ";
-    $("vaTiles").innerHTML = [tile("Valor de la empresa", n1(r.valor), "Valor presente de los flujos, en " + esc(u), true),
+    $("vaTiles").innerHTML = [tile("Valor de la empresa", n1(r.valor), "Valor presente de los flujos" + (r.fecha_valuacion ? " al " + fDia(r.fecha_valuacion) : "") + ", en " + esc(u), true),
       tile("Valor del patrimonio", n1(r.patrimonio), r.deuda_neta ? "Restada la deuda financiera neta de " + n1(r.deuda_neta) : "Sin deuda financiera neta cargada"),
       tile("Valor por acción", accion + n2(r.por_accion), "Patrimonio dividido por " + nf(va.acciones, 1) + " acciones" + (/millon/i.test(u) ? " (en millones, igual que los montos)" : "")),
-      tile("Peso del valor terminal", nf(r.peso_terminal * 100, 1) + "%", "Parte del valor que viene del cuarto año en adelante")].join("");
-    $("vaUnid").textContent = "En " + u + ". Las tres primeras columnas proyectadas crecen a las tasas de corto plazo; la última es el valor terminal de cada línea.";
+      tile("Peso del valor terminal", nf(r.peso_terminal * 100, 1) + "%", "Parte del valor que viene de " + esc(String(r.columnas[va.supuestos.anios + 1]).replace(/ \(.*/, "")) + " en adelante")].join("");
+    $("vaUnid").textContent = "En " + u + ". Los años proyectados crecen a las tasas de corto plazo; la última columna es el año siguiente con todas las líneas creciendo a la tasa de largo plazo, y su flujo es la base del valor terminal.";
     $("vaTabla").tHead.innerHTML = "<tr><th>Concepto</th>" + r.columnas.map(c => `<th>${esc(c)}</th>`).join("") + "</tr>";
     const tot = new Set(["ebitda", "ebit", "ebt", "neto", "flujo"]);
     $("vaTabla").tBodies[0].innerHTML = r.lineas.map(([k, n]) => `<tr${tot.has(k) ? ' class="va-tot"' : ""}><td>${esc(n)}</td>${r.filas[k].map(v => `<td>${n1(v)}</td>`).join("")}</tr>`).join("");
-    $("vaNotas").innerHTML = r.notas.map(t => `<p class="note">${esc(t)}</p>`).join("") + `<p class="note">Valor = flujo del año base (${n1(r.flujo_base)}) + valor presente de los flujos al ${n2(va.supuestos.wacc)}% con ajuste de ${nf(va.supuestos.medio_anio, 0)} meses (${n1(r.vp_proyectados)}).</p>`;
+    const N = va.supuestos.anios, fin_ = String(r.columnas[N]), mesesCap = r.anios_capitalizacion * 12;
+    $("vaNotas").innerHTML = r.notas.map(t => `<p class="note">${esc(t)}</p>`).join("") +
+      `<p class="note">Valor terminal al cierre de ${esc(fin_)} = flujo del año siguiente (${n1(r.filas.flujo[N + 1])}) / (WACC ${n2(va.supuestos.wacc)}% − largo plazo ${n2(va.supuestos.g_lp)}%) = ${n1(r.valor_terminal)}.</p>` +
+      `<p class="note">Valor al cierre del balance${r.fecha_balance ? " (" + fDia(r.fecha_balance) + ")" : ""} = flujos de ${N === 1 ? esc(fin_) : esc(String(r.columnas[1])) + " a " + esc(fin_)} descontados (${n1(r.vp_explicitos_balance)}) + valor terminal descontado ${N} ${N === 1 ? "año" : "años"} (${n1(r.vp_terminal_balance)}) = ${n1(r.valor_balance)}. El flujo del año base ya ocurrió y no se suma.</p>` +
+      (r.fecha_balance ? `<p class="note">${mesesCap > 0 ? "Llevado a la fecha de valuación (" + fDia(r.fecha_valuacion) + "), " + nf(mesesCap, 1) + " meses después, con el WACC: × " + nf(r.factor_fechas, 4) + " = " + n1(r.valor) + "." : "La fecha de valuación coincide con el cierre del balance."}</p>` : "");
     const W = va.supuestos.wacc, G = va.supuestos.g_lp, ws = [-4, -2, 0, 2, 4].map(d => Math.round((W + d) * 100) / 100), gs = [-2, -1, 0, 1, 2].map(d => Math.round((G + d) * 100) / 100);
-    const S = V.sensibilidad(va, ws, gs);
+    const S = V.sensibilidad(va, ws, gs);   // misma fecha de valuación que el caso cargado
     $("vaSens").tHead.innerHTML = "<tr><th>WACC \\ largo plazo</th>" + gs.map(g => `<th>${n2(g)}%</th>`).join("") + "</tr>";
     $("vaSens").tBodies[0].innerHTML = ws.map((w, i) => `<tr><td>${n2(w)}%</td>${S[i].map((v, j) => `<td${i === 2 && j === 2 ? ' class="va-c"' : ""}>${v == null ? "–" : n2(v)}</td>`).join("")}</tr>`).join("");
   }
