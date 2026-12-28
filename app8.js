@@ -80,7 +80,7 @@ lsGet(FXK, []).forEach(f => { try { crearFormula(f, false); } catch (e) { /* una
 /* ================= Explorador ================= */
 const norm = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const FAVK = "ecoarg.favoritas.v1";
-let fav = new Set(lsGet(FAVK, [])), sel = [], ficha = null, rango = 0;
+let fav = new Set(lsGet(FAVK, [])), sel = [], ficha = null, rango = 0, desdeP = null, hastaP = null;  // v44: período personalizado (índices de mes de SR.idx)
 // v33: las series trimestrales se fechan por trimestre (1T2017) y los meses llevan el año completo (nov 2026)
 const labF = r => ((S[r.key] || {}).f || r.f || (r.frecuencia === "R/P3M" ? "T" : "M")) === "T" ? E.labQ : E.lab;
 const perTexto = p => /^\d{4}-\d{2}$/.test(p || "") ? E.lab(E.mi(p)) : String(p || "");
@@ -234,7 +234,7 @@ function verFicha(k) {
 // Especificación del análisis (revisión 06, punto 68): el gráfico, el CSV y la regresión salen del mismo objeto y del mismo motor.
 function espec() {
   const trs = sel.map(trDe), comunTr = trs.every(t => t === trs[0]) ? trs[0] : null;
-  return { version: E.ESPEC_VERSION, motor: "core6", series: sel.map(k => ({ k, tr: trDe(k), eje: ejeSel[k] || "auto" })), transformacion: comunTr || "mixta", frecuencia: $("xpFq").value, meses: rango || null,
+  return { version: E.ESPEC_VERSION, motor: "core6", series: sel.map(k => ({ k, tr: trDe(k), eje: ejeSel[k] || "auto" })), transformacion: comunTr || "mixta", frecuencia: $("xpFq").value, meses: desdeP != null || hastaP != null ? null : rango || null, desde: desdeP, hasta: hastaP,
            faltantes: "se excluyen; la muestra común usa solo períodos con todas las series", datos: E.dataId().id, release: (window.ECO_META || {}).release || null, creado: new Date().toISOString() };
 }
 const TRN = { niv: "nivel", vp: "variación % contra el período anterior", vi: "variación % interanual", b100: "índice, primer período común = 100", log: "logaritmo", dif: "diferencia contra el período anterior" };
@@ -323,7 +323,9 @@ function comparar() {
   return { ...z, M, tr: z.tr, trs, spec: sp };
 }
 A.xpEstado = () => sel.length ? espec() : null;
-A.xpRestaurar = sp => { const n = E.normalizarEspec(sp); if (!n || !n.series.every(z => S[z.k])) return false; sel = n.claves.slice(0, 8); n.series.forEach(z => { trSel[z.k] = z.tr; ejeSel[z.k] = z.eje || "auto"; }); if (sp.frecuencia) $("xpFq").value = sp.frecuencia; rango = sp.meses || 0; $("xpR").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(+x.dataset.r === rango))); lista(); comparar(); return true; };
+// v44: la ficha acompaña al comparador (guía de UX, Datos): se puede mostrar la de la serie activa sin pasar por la lista
+A.xpVerFicha = k => verFicha(k); A.xpFichaActual = () => ficha;
+A.xpRestaurar = sp => { const n = E.normalizarEspec(sp); if (!n || !n.series.every(z => S[z.k])) return false; sel = n.claves.slice(0, 8); n.series.forEach(z => { trSel[z.k] = z.tr; ejeSel[z.k] = z.eje || "auto"; }); if (sp.frecuencia) $("xpFq").value = sp.frecuencia; rango = sp.meses || 0; desdeP = sp.desde != null ? sp.desde : null; hastaP = sp.hasta != null ? sp.hasta : null; if (desdeP != null || hastaP != null) { rango = 0; opcionesRango(); rangoFila.hidden = false; marcarRango("p"); } else { rangoFila.hidden = true; marcarRango(rango); } lista(); comparar(); return true; };
 // Alta bajo demanda: sólo se registra la serie solicitada, no las miles del catálogo remoto.
 A.registrarMasiva = z => {
   const {key:k,serie:s,meta:m}=z;
@@ -468,7 +470,30 @@ $("xpXls").addEventListener("click", () => {
   const b = E.libroXlsx([["Datos", hoja], ["Metadatos", hojaMD]]), url = URL.createObjectURL(new Blob([b], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })), a = document.createElement("a");
   a.href = url; a.download = "series_" + sel.join("_").slice(0, 60) + ".xlsx"; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 1000);
 });
-$("xpR").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; rango = +b.dataset.r; $("xpR").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); comparar(); });
+/* v44 · período: ventanas (1A a Máx) o «Personalizado», con Desde y Hasta. El motor ya filtra por spec.desde y spec.hasta; la
+   especificación los lleva a Análisis, Informes y los proyectos guardados. */
+const rangoFila = document.createElement("div"); rangoFila.className = "xp-rango"; rangoFila.id = "xpRango"; rangoFila.hidden = true;
+rangoFila.innerHTML = '<label>Desde<select id="xpDesde"></select></label><label>Hasta<select id="xpHasta"></select></label><button type="button" class="btn" id="xpRangoOk">Aplicar</button><span class="small mute" id="xpRangoMsg" role="status"></span>';
+{ const bp = document.createElement("button"); bp.dataset.r = "p"; bp.setAttribute("aria-pressed", "false"); bp.textContent = "Personalizado"; const h = $("xpHist") && $("xpHist").closest("label"); $("xpR").insertBefore(bp, h || null); $("xpR").after(rangoFila); }
+const mesesRango = () => { const fq = $("xpFq").value; return SR.idx.filter(t => fq !== "T" || t % 3 === 2); };
+const labR = t => $("xpFq").value === "T" ? E.labQ(t) : E.lab(t);
+function opcionesRango() {
+  const L = mesesRango(), ops = L.map(t => `<option value="${t}">${esc(labR(t))}</option>`).join("");
+  for (const [id, v, def] of [["xpDesde", desdeP, L[Math.max(0, L.length - 60)]], ["xpHasta", hastaP, L[L.length - 1]]]) { const el = $(id); el.innerHTML = ops; el.value = String(v != null ? (L.includes(v) ? v : L.reduce((a, b) => Math.abs(b - v) < Math.abs(a - v) ? b : a, L[0])) : def); }
+}
+function marcarRango(r) { $("xpR").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.r === String(r)))); }
+$("xpR").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.r === "p") { opcionesRango(); rangoFila.hidden = false; marcarRango("p"); $("xpRangoMsg").textContent = desdeP == null ? "Elegí el período y tocá Aplicar." : ""; $("xpDesde").focus(); return; }
+  rango = +b.dataset.r; desdeP = hastaP = null; rangoFila.hidden = true; marcarRango(b.dataset.r); comparar();
+});
+$("xpRangoOk").addEventListener("click", () => {
+  const d = +$("xpDesde").value, h = +$("xpHasta").value;
+  if (!(d <= h)) { $("xpRangoMsg").textContent = "«Desde» tiene que ser anterior o igual a «Hasta»."; return; }
+  // en trimestral, el período va del primer mes del trimestre «Desde» al último del trimestre «Hasta»
+  desdeP = $("xpFq").value === "T" ? d - 2 : d; hastaP = h; rango = 0; $("xpRangoMsg").textContent = ""; marcarRango("p"); comparar();
+});
+$("xpFq").addEventListener("change", () => { if (!rangoFila.hidden) opcionesRango(); });
 $("xpCsv").addEventListener("click", exportarCSV); $("xpPng").addEventListener("click", exportarPNG); $("xpEco").addEventListener("click", aEconometria);
 // Revisión 11, punto 112: las series del comparador, con su transformación, frecuencia y rango, pasan a un informe personalizado
 $("xpInf").addEventListener("click", () => { if (!sel.length || !A.prepararInforme) return; A.prepararInforme(espec()); });  // el AnalysisSpec completo (revisión 12, punto 123)

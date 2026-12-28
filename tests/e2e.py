@@ -85,6 +85,69 @@ def chromium():
         check("v43 · la lupa abre la búsqueda de ancho completo con el foco en el campo y Escape la cierra devolviendo el foco", foco == "gq" and pg.evaluate("document.getElementById('gqPanel').hidden") and pg.evaluate("document.activeElement.id") == "gqAbrir", foco)
         pg.click("#ayudaBtn"); pg.wait_for_timeout(150); ops = pg.inner_text("#ayudaMenu"); pg.keyboard.press("Escape")
         check("v43 · «Ayuda» junto al título ofrece el Asistente y Metodología y guías", "Asistente" in ops and "Metodología y guías" in ops and pg.evaluate("document.getElementById('ayudaMenu').hidden"), ops)
+        # v44 · guía de UX, etapa 2: logo, desplegables de la barra, Panorama, Datos con pestañas, Empleo con «Aplicar» y Mercados
+        lg = pg.evaluate("""(()=>{const r=e=>e.getBoundingClientRect(),m=document.querySelector('#barra .marca'),s=r(m.querySelector('.sol')),b=r(m.querySelector('.bandera')),n=r(m.querySelector('.nm'));
+          return {sol:s.height, band:b.height, ancho:b.width, centro:Math.abs((s.top+s.bottom)/2-(b.top+b.bottom)/2), orden:s.right<=n.left && n.right<=b.left}})()""")
+        check("v44 · logo: el sol y la bandera ocupan los dos renglones, alineados y de tamaño parejo", lg["orden"] and lg["centro"] < 4 and lg["band"] >= 24 and lg["ancho"] <= lg["sol"] * 1.15, lg)
+        pg.hover("#nav > a[href='#finanzas']"); pg.wait_for_timeout(400)
+        mm = pg.evaluate("""(()=>{const m=document.getElementById('navMenu');return {vis:!m.hidden&&!!m.offsetParent, l:[...m.querySelectorAll('a')].map(a=>a.getAttribute('href')), fondo:getComputedStyle(m).backgroundColor}})()""")
+        pg.keyboard.press("Escape"); pg.mouse.move(5, 700); pg.wait_for_timeout(300)
+        check("v44 · al pasar el mouse por un módulo se despliega, en azul, el acceso a cada pestaña", mm["vis"] and mm["l"][:2] == ["#finanzas/cot", "#finanzas/cur"] and len(mm["l"]) == 6 and mm["fondo"] != "rgb(255, 255, 255)" and pg.evaluate("document.getElementById('navMenu').hidden"), mm)
+        pg.hover("#nav > a[href='#observatorio/cat']"); pg.wait_for_timeout(400)
+        md = pg.evaluate("[...document.querySelectorAll('#navMenu a')].map(a=>a.getAttribute('href'))"); pg.mouse.move(5, 700); pg.wait_for_timeout(300)
+        check("v44 · el desplegable de Datos lleva a sus cinco pestañas", md == ["#observatorio/cat", "#observatorio/cat/comparaciones", "#observatorio/cat/variables", "#observatorio/cat/frecuencias", "#observatorio/cat/empalmes"], md)
+        tabs = pg.eval_on_selector_all("#obsSub button[data-v]", "e=>e.filter(b=>getComputedStyle(b).display!=='none').map(b=>b.textContent.trim())")
+        check("v44 · Panorama tiene las seis pestañas de la guía", tabs == ["Resumen", "Actividad", "Inflación y expectativas", "Fiscal", "Monetario y externo", "Regiones"], tabs)
+        pg.evaluate("scrollTo(0,480)"); pg.wait_for_timeout(250)
+        pg.locator("#coyTiles .pie button.lnk:has-text('Ver serie')").first.click(); pg.wait_for_timeout(1500)
+        vs = pg.evaluate("({hash:location.hash, sel:(APP.xpEstado()||{series:[]}).series.map(z=>z.k), q:document.getElementById('xpQ').value, tit:document.getElementById('xpTitulo').textContent})")
+        check("v44 · «Ver serie» abre Datos con la serie cargada en el comparador y sin dejarla escrita como consulta", vs["hash"] == "#observatorio/cat" and len(vs["sel"]) == 1 and vs["q"] == "" and vs["tit"] not in ("", "Comparador de series"), vs)
+        pg.go_back(); pg.wait_for_timeout(900)
+        vb = pg.evaluate("[location.hash, Math.round(scrollY)]")
+        check("v44 · «Atrás» vuelve al tablero en la misma posición de lectura", vb[0] == "#observatorio" and abs(vb[1] - 480) <= 40, vb)
+        pg.evaluate("location.hash='#observatorio/cat'"); pg.wait_for_timeout(600)
+        dt = pg.evaluate("""(()=>({t:[...document.querySelectorAll('#datosSub button')].map(b=>b.textContent), vis:!!document.getElementById('datosSub').offsetParent, eco:document.getElementById('xpEco').textContent,
+          pie:!!document.getElementById('xpEco').closest('.xp-salida'), ficha:getComputedStyle(document.querySelector('#obsCat .xp-trabajo')).gridTemplateColumns}))()""")
+        # período personalizado y señaladores (pedidos de la dirección)
+        pg.click("#xpR button[data-r=p]"); pg.wait_for_timeout(200)
+        op = pg.evaluate("[...document.querySelectorAll('#xpDesde option')].map(o=>[o.value,o.textContent])")
+        d19 = next(v for v, t in op if t == "ene 2019"); h24 = next(v for v, t in op if t == "dic 2024")
+        pg.select_option("#xpDesde", d19); pg.select_option("#xpHasta", h24); pg.click("#xpRangoOk"); pg.wait_for_timeout(700)
+        pr = pg.evaluate("({tit:document.getElementById('xpTit1').textContent, d:APP.xpEstado().desde, h:APP.xpEstado().hasta, m:APP.xpEstado().meses})")
+        check("v44 · «Personalizado» limita el comparador a Desde y Hasta y la especificación los lleva", "ene 2019 a dic 2024" in pr["tit"] and pr["d"] == int(d19) and pr["h"] == int(h24) and pr["m"] is None, pr)
+        pg.click("#xpV-gra [data-g=senalar]"); pg.wait_for_timeout(200)
+        pg.select_option(".gsen [data-s=tipo]", "periodo"); pg.select_option(".gsen [data-s=desde]", "mar 2020"); pg.select_option(".gsen [data-s=hasta]", "dic 2020"); pg.fill(".gsen [data-s=texto]", "Pandemia"); pg.click(".gsen [data-s=ok]"); pg.wait_for_timeout(200)
+        sn = pg.evaluate("JSON.parse(localStorage.getItem('ecoarg.senales.v1')||'{}').xpChart||[]")
+        check("v44 · un señalador de período queda guardado para el gráfico y se lista para quitarlo", len(sn) == 1 and sn[0]["desde"] == "mar 2020" and sn[0]["hasta"] == "dic 2020" and "Pandemia" in pg.inner_text(".gsen-lista"), sn)
+        pg.click(".gsen-lista [data-q='0']"); pg.click(".gsen [data-s=cerrar]"); pg.click("#xpR button[data-r='0']"); pg.wait_for_timeout(300)
+        check("v44 · quitar el señalador y volver a «Máx» deja el comparador como estaba", pg.evaluate("localStorage.getItem('ecoarg.senales.v1')") in (None, "{}") and pg.evaluate("APP.xpEstado().desde") is None and pg.evaluate("document.getElementById('xpRango').hidden"))
+        for k in list(pg.evaluate("[...document.querySelectorAll('#xpSel [data-quitar]')].map(b=>b.dataset.quitar)")):
+            pg.click(f"#xpSel [data-quitar='{k}']"); pg.wait_for_timeout(40)
+        check("v44 · Datos: cinco pestañas propias, salida al pie con «Abrir en Análisis» y comparador y ficha en dos columnas",
+              dt["vis"] and dt["t"] == ["Explorador de series", "Comparaciones frecuentes", "Crear variables", "Frecuencias", "Empalmes"] and dt["eco"] == "Abrir en Análisis" and dt["pie"] and len(dt["ficha"].split()) == 2, dt)
+        pg.click("#datosSub button[data-v=frecuencias]"); pg.wait_for_timeout(400)
+        fr = pg.evaluate("[location.hash, !!document.getElementById('freqPanel').offsetParent, !!document.getElementById('xpTab').offsetParent, document.getElementById('freqPanel').open]")
+        pg.click("#datosSub button[data-v=empalmes]"); pg.wait_for_timeout(1500)
+        em = pg.evaluate("[location.hash, document.getElementById('empN') ? document.getElementById('empN').textContent : '']")
+        check("v44 · cada pestaña de Datos tiene su dirección y muestra solo su contenido (Frecuencias y Empalmes)", fr == ["#observatorio/cat/frecuencias", True, False, True] and em[0] == "#observatorio/cat/empalmes" and ("series empalmadas" in em[1] or "no está disponible" in em[1]), [fr, em])
+        pg.go_back(); pg.wait_for_timeout(400)
+        check("v44 · «Atrás» recorre las pestañas de Datos", pg.evaluate("location.hash") == "#observatorio/cat/frecuencias" and pg.evaluate("!!document.getElementById('freqPanel').offsetParent"))
+        pg.evaluate("location.hash='#microdatos/ev'"); pg.wait_for_timeout(1500)
+        t0e = pg.inner_text("#evTiles"); pg.focus("#evSx"); pg.keyboard.press("ArrowDown"); pg.wait_for_timeout(700)
+        pe = pg.evaluate("[!document.querySelector('#mdEv .ctl-pend').hidden, document.getElementById('evSx').value]")
+        check("v44 · Empleo: un filtro cambiado queda pendiente y el resultado anterior sigue a la vista", pe[0] and pe[1] != "0" and pg.inner_text("#evTiles") == t0e, pe)
+        pg.click("#mdEv .ctl-aplicar"); pg.wait_for_function("document.getElementById('evTiles').innerText.includes('mujeres') || document.getElementById('evTiles').innerText.includes('varones')", timeout=30000)
+        check("v44 · «Aplicar» recalcula con el corte elegido y quita el aviso de cambios", pg.evaluate("document.querySelector('#mdEv .ctl-pend').hidden"), pg.inner_text("#evTiles")[:80])
+        pg.click("#ephPuenteEco"); pg.wait_for_timeout(300)
+        av = pg.evaluate("[location.hash, document.getElementById('ephPuenteResumen').innerText]")
+        check("v44 · antes de enviar a Análisis se avisa que el corte elegido no tiene serie agregada", av[0] == "#microdatos/ev" and "no tiene una serie agregada" in av[1] and "Se envía una serie agregada" in av[1], av)
+        pg.select_option("#evSx", index=0); pg.wait_for_timeout(300)
+        pg.evaluate("location.hash='#finanzas/cot'"); pg.wait_for_timeout(800)
+        fi = pg.evaluate("[document.querySelector('#finanzas > .head h2').textContent, !!document.querySelector('.fin-salida a[href=\"#finanzas/cur\"]'), ['Actualizar','Reintentar'].includes(document.getElementById('dvAct').textContent)]")
+        check("v44 · Mercados: «Cotizaciones del dólar», botón de actualización con estado y salida a «Ver monitor»", fi == ["Cotizaciones del dólar", True, True], fi)
+        pg.evaluate("location.hash='#microdatos/pob'"); pg.wait_for_function("APP.CH.pbC3 && document.getElementById('pbC3Cola')", timeout=60000)
+        pc = pg.evaluate("({n:APP.CH.pbC3.data.labels.length, ult:APP.CH.pbC3.data.labels.at(-1), cola:document.getElementById('pbC3Cola').textContent, s:APP.CH.pbC3.data.datasets[0].data.reduce((a,b)=>a+b,0)})")
+        check("v44 · pobreza: la distribución llega hasta 4 veces la línea y la cola abierta se informa aparte (ya no deforma la escala)", pc["n"] == 40 and pc["ult"] == "3,9" and "4 veces la línea o más" in pc["cola"] and 80 < pc["s"] < 100, pc)
         lent, fechas2 = [], []
         for h, nav, v in VISTAS:
             n0 = len(errs); t = time.time()
@@ -111,7 +174,7 @@ def chromium():
         pg.evaluate("location.hash='#ayuda'"); pg.wait_for_timeout(200)
         pg.click('#nav a[href="#observatorio/cat"]'); pg.wait_for_timeout(500)
         xp = pg.evaluate("""(()=>{const t=document.getElementById('obsTitle').textContent, sub=document.getElementById('obsSub'), cur=[...document.querySelectorAll('#nav a[aria-current=page]')].map(a=>a.getAttribute('href'));
-          return {t, sub: !!sub.offsetParent, cur, hash: location.hash, lista: !!document.getElementById('xpTab').offsetParent}})()""")
+          return {t, sub: !!sub.offsetParent, cur, hash: location.hash, lista: !!document.getElementById('xpQ').offsetParent}})()""")
         check("v33 · el menú abre el Explorador como sección propia: título propio, sin la barra de Coyuntura y marcado en el menú",
               xp["t"] == "Explorador de series" and not xp["sub"] and xp["cur"] == ["#observatorio/cat"] and xp["hash"] == "#observatorio/cat" and xp["lista"], xp)
         pg.click('#nav a[href="#observatorio"]'); pg.wait_for_timeout(500)
@@ -307,7 +370,7 @@ def chromium():
         check("etapa 6 · EPH: variable macro por trimestre con errores agrupados por trimestre y aviso de pocos grupos", "Inflación mensual" in pg.inner_text("#ceRes table") and "Por trimestre" in pg.inner_text("#ceRes .tiles") and "poco confiable" in pg.inner_text("#ceRes"), pg.inner_text("#ceEstado"))
         pg.select_option("#ecoMenu", "ts"); pg.wait_for_timeout(300)
         pg.evaluate("location.hash='#microdatos'"); pg.wait_for_timeout(1500)
-        check("etapa 6 · Empleo e ingresos: cinco vistas para mirar, sin constructores ni estimaciones en el menú", [x.strip() for x in pg.eval_on_selector_all("#mdSub button[data-v]", "e=>e.filter(b=>!b.hidden).map(x=>x.textContent)")] == ["Evolución 2016-2026", "Mercado laboral", "Transiciones laborales", "Ingresos y desigualdad", "Pobreza e indigencia"] and pg.locator("#mdSub [data-v=micro]").count() == 0 and pg.inner_text("#modHead .mh-titulo") == "Empleo e ingresos", pg.inner_text("#mdSub"))
+        check("etapa 6 · Empleo e ingresos: cinco vistas para mirar, sin constructores ni estimaciones en el menú", [x.strip() for x in pg.eval_on_selector_all("#mdSub button[data-v]", "e=>e.filter(b=>!b.hidden).map(x=>x.textContent)")] == ["Evolución", "Mercado laboral", "Transiciones laborales", "Ingresos y desigualdad", "Pobreza e indigencia"] and pg.locator("#mdSub [data-v=micro]").count() == 0 and pg.inner_text("#modHead .mh-titulo") == "Empleo e ingresos", pg.inner_text("#mdSub"))
         check("etapa 6 · el menú principal tiene Empleo e ingresos y Análisis sin subpestañas", "Empleo e ingresos" in pg.inner_text("#nav") and pg.locator("#econometria > .partes, #microdatos > .partes").count() == 0)
         pg.click("#mdSub [data-v=ev]"); pg.wait_for_timeout(1200)
         check("etapa 6 · «Relacionar EPH con otras fuentes» solo en Evolución, al pie", pg.is_visible("#ephPuenteEco") and pg.evaluate("document.getElementById('mdEv').contains(document.getElementById('ephPuenteEco'))") and pg.is_hidden("#evNotaIng"))
@@ -364,7 +427,7 @@ def chromium():
         pg.click("#calib-cag [data-m=manual]"); pg.wait_for_timeout(300)
         check("etapa 7 · «De manual» devuelve valores, rangos y pasos originales", pg.input_value("#cgD") == "1.5" and pg.get_attribute("#cgD", "max") == "4" and pg.get_attribute("#cgD", "step") == "0.05" and pg.locator("#mod-cag .calib-fuente:visible").count() == 0)
         pg.evaluate("APP.abrirModelo('pf')"); pg.wait_for_function("/Rendimientos reales observados/.test((document.querySelector('#calib-pf .calib-nota')||{}).textContent||'')", timeout=60000)
-        check("etapa 7 · Portafolio con activos argentinos: rendimientos reales observados, activos elegibles y aviso cuando no hay portafolio tangente", pg.locator("#pfA1 option").count() > 10 and "Dólar MEP" in pg.inner_text("#pfM1o").replace("%","") + pg.locator("#pfM1").evaluate("e=>e.closest('label').textContent") and ("No existe" in pg.inner_text("#pfTiles") or "Portafolio tangente" in pg.inner_text("#pfTiles")), pg.inner_text("#pfTiles")[:200])
+        check("etapa 7 · Portafolio con activos argentinos: rendimientos reales observados, activos elegibles y aviso cuando no hay portafolio tangente", pg.locator("#pfA1 option").count() > 10 and "Dólar MEP" in pg.inner_text("#pfM1o").replace("%","") + pg.locator("#pfM1").evaluate("e=>e.closest('label').textContent") and ("No existe" in pg.inner_text("#pfTiles") or "Portafolio tangente" in pg.inner_text("#pfTiles")), [pg.inner_text("#pfTiles")[:120], pg.locator("#pfA1 option").count(), pg.inner_text("#pfM1o"), pg.locator("#pfM1").evaluate("e=>e.closest('label').textContent")])
         pg.evaluate("APP.abrirModelo('tri')"); pg.wait_for_timeout(1200)
         check("etapa 7 · Macro de 3 ecuaciones arranca desde la inflación de hoy hacia una meta supuesta y muestra la tasa real actual", pg.input_value("#csS") == "meta" and abs(float(pg.input_value("#csT")) - pg.evaluate("APP.E.calib.tresEcuaciones(APP.SR).pi0")) < 1e-9 and "Tasa real ex ante hoy" in pg.inner_text("#csTiles"))
         pg.evaluate("APP.abrirModelo('ml')"); pg.wait_for_timeout(1000)
@@ -433,7 +496,7 @@ def chromium():
         pg.click("#wsInf [data-in-ab]"); pg.wait_for_timeout(600)
         check("etapa 9 · abrir un informe guardado lo carga en Informes", pg.evaluate("location.hash") == "#informes" and pg.input_value("#ipTit") == "Informe guardado e2e", pg.input_value("#ipTit"))
         pg.evaluate("location.hash='#proyectos'"); pg.wait_for_timeout(300); pg.click("#varProyectosAbrir"); pg.wait_for_timeout(800)
-        check("etapa 9 · las regresiones del comparador de frecuencias se abren en Datos", pg.evaluate("location.hash") == "#observatorio/cat" and pg.evaluate("document.getElementById('varPanel').open"))
+        check("etapa 9 · las regresiones del comparador de frecuencias se abren en Datos, en la pestaña Crear variables", pg.evaluate("location.hash") == "#observatorio/cat/variables" and pg.evaluate("document.getElementById('varPanel').open && !!document.getElementById('varPanel').offsetParent"), pg.evaluate("location.hash"))
         check("etapa 9 · Empresas ya no tiene su propio respaldo y remite a Mis trabajos", pg.locator("#emRespBajar").count() == 0 and "Mis trabajos" in pg.inner_text("#emInicio"))
         pg.evaluate("(()=>{localStorage.setItem('ecoarg.informes.v1',JSON.stringify(JSON.parse(localStorage.getItem('ecoarg.informes.v1')).filter(x=>x.sp.titulo!=='Informe guardado e2e')));return true})()")
         pg.evaluate("location.hash='#econometria'"); pg.wait_for_timeout(1200)
@@ -509,6 +572,7 @@ def chromium():
             m = pg.evaluate(f"window.APP.xpEscala({n})")
             print(f"  escala {n}: índice {m['msIndice']:.0f} ms, lista {m['msLista']:.0f} ms, búsqueda {m['msBusqueda']:.0f} ms, {m['paginas']} páginas, catálogo {m['bytesCatalogo']/1024:.0f} KB")
             check(f"catálogo sintético de {n}: paginado, todo accesible por búsqueda y la tabla muestra 50 filas", m["total"] >= n and m["paginas"] >= n // 50 and m["filasDom"] == 50 and m["hallada"] and m["msLista"] + m["msBusqueda"] < 1500, m)
+        if pg.get_attribute("#xpLista", "aria-expanded") == "false": pg.click("#xpLista")  # v44: con series elegidas la lista empieza plegada
         pg.click("#xpPag button[data-pg='1']") if pg.query_selector("#xpPag button[data-pg='1']") else None
         pg.wait_for_timeout(150)
         check("paginación del catálogo real: se navega a la página 2", "Página 2 de" in pg.inner_text("#xpPag"), pg.inner_text("#xpPag"))
@@ -773,7 +837,7 @@ wb.save({xl!r})"""], check=True)
         # 164 · la navegación de la página coincide con el registro único navegacion.json
         nav = json.load(open(os.path.join(ROOT, "navegacion.json"), encoding="utf-8"))
         vivo = pg.evaluate("""(()=>{const t=e=>e?e.textContent.trim():'';
-          const V={'#observatorio':[...document.querySelectorAll('#obsSub button[data-v]:not([data-v=cat])')].map(t),'#finanzas':[...document.querySelectorAll('#finSub button[data-v]')].map(t),'#empresas':[...document.querySelectorAll('#emSub button[data-v]')].map(t),
+          const V={'#observatorio':[...document.querySelectorAll('#obsSub button[data-v]:not([data-v=cat])')].map(t),'#observatorio/cat':[...document.querySelectorAll('#datosSub button[data-v]')].map(t),'#finanzas':[...document.querySelectorAll('#finSub button[data-v]')].map(t),'#empresas':[...document.querySelectorAll('#emSub button[data-v]')].map(t),
             '#econometria':[...document.querySelectorAll('#ecoMenu optgroup')].map(o=>o.label),'#microdatos':[...document.querySelectorAll('#mdSub button[data-v]')].filter(b=>!b.hidden).map(t),'#modelos':[...document.querySelectorAll('#modGrp button')].map(t)};
           const g=[...document.querySelectorAll('#nav > a')].map(a=>{const rutas=[a.getAttribute('href'),...(a.dataset.incluye||'').split(' ').filter(Boolean)];
             const partes=rutas.length>1?[...document.querySelectorAll(rutas[0].split('/')[0]+' > .partes a')].map(x=>({ruta:x.getAttribute('href'),nombre:t(x)})):null;

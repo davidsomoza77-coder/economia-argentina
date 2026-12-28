@@ -18,12 +18,12 @@
      "ruta": "#observatorio",
      "nombre": "Coyuntura",
      "vistas": [
-      "Panorama",
-      "Actividad económica",
+      "Resumen",
+      "Actividad",
       "Inflación y expectativas",
       "Fiscal",
       "Monetario y externo",
-      "Economía regional"
+      "Regiones"
      ],
      "descripcion": "Panorama de 8 indicadores y vistas por tema"
     }
@@ -36,7 +36,13 @@
     {
      "ruta": "#observatorio/cat",
      "nombre": "Explorador de series",
-     "vistas": [],
+     "vistas": [
+      "Explorador de series",
+      "Comparaciones frecuentes",
+      "Crear variables",
+      "Frecuencias",
+      "Empalmes"
+     ],
      "descripcion": "Buscar cualquier serie por nombre, fuente o sinónimo, combinar hasta 8, cambiar su frecuencia o descontar la inflación, y descargarlas"
     }
    ]
@@ -68,7 +74,7 @@
      "ruta": "#microdatos",
      "nombre": "Empleo e ingresos",
      "vistas": [
-      "Evolución 2016-2026",
+      "Evolución",
       "Mercado laboral",
       "Transiciones laborales",
       "Ingresos y desigualdad",

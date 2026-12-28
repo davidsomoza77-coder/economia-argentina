@@ -149,7 +149,7 @@
   const DEF = ["mep", "panel", "acc:YPFD"];
   const pfCal = calibrar("pf", {
     params: { pfM1: 1, pfS1: 0, pfM2: 1, pfS2: 0, pfM3: 1, pfS3: 0, pfC12: 2, pfC13: 2, pfC23: 2, pfRf: 2 },
-    estimar: () => { if (!window.ECO_COT) return A.cargarCot().then(llenarActivos); const ks = [1, 2, 3].map(i => $("pfA" + i) ? $("pfA" + i).value : DEF[i - 1]); if (new Set(ks).size < 3) return { err: "Elegí tres activos distintos." }; return K.portafolio(SR, window.ECO_COT, ks, +($("pfVen") ? $("pfVen").value : 0)); },
+    estimar: () => { if (!window.ECO_COT) return A.cargarCot().then(llenarActivos); if (llenarActivos && $("pfA1") && $("pfA1").options.length !== K.activosDisponibles(window.ECO_COT).length) llenarActivos();  /* v44: si las cotizaciones se cargaron antes (al abrir Mercados), la lista de activos se completa igual */ const ks = [1, 2, 3].map(i => $("pfA" + i) ? $("pfA" + i).value : DEF[i - 1]); if (new Set(ks).size < 3) return { err: "Elegí tres activos distintos." }; return K.portafolio(SR, window.ECO_COT, ks, +($("pfVen") ? $("pfVen").value : 0)); },
     valores: c => { const f = "Rendimiento mensual en pesos descontada la inflación, " + c.desde + " a " + c.hasta + " (" + c.n + " meses), anualizado.", o = {};
       [0, 1, 2].forEach(i => { o["pfM" + (i + 1)] = [c.mu[i], c.nombres[i] + ": promedio. " + f, 1]; o["pfS" + (i + 1)] = [c.sd[i], c.nombres[i] + ": desvío estándar anualizado.", 0]; });
       o.pfC12 = [c.cor[0][1], "Correlación histórica en la misma ventana.", 2]; o.pfC13 = [c.cor[0][2], "Correlación histórica en la misma ventana.", 2]; o.pfC23 = [c.cor[1][2], "Correlación histórica en la misma ventana.", 2];

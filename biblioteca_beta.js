@@ -4,7 +4,7 @@
 
   const destinos = {
     vigencia: ["#ayuda", "vigTexto", "Ver la vigencia de las series en Metodología"],
-    frecuencias: ["#observatorio/cat", "freqBuscar", "Abrir el comparador de frecuencias"],
+    frecuencias: ["#observatorio/cat/frecuencias", "freqBuscar", "Abrir el comparador de frecuencias"],
     catalogo: ["#observatorio/cat", "masivoQ", "Búsqueda con filtros de calidad"],
     series: ["#econometria/ts", "masivoMetodo", "Ir al selector de estimador"],
     ingresos: ["#econometria/ts", "masivoEphEst", "Construir un indicador de ingresos"],

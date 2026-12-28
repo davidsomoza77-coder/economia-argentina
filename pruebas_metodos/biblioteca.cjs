@@ -116,7 +116,7 @@ async function navegador() {
     await q.fill("comparador semestral");
     await q.press("Enter");
     await box.getByRole("link",{name:"Abrir el comparador de frecuencias"}).click();
-    await page.waitForFunction(()=>location.hash==="#observatorio/cat" && document.activeElement.id==="freqBuscar" && document.getElementById("freqPanel").open);
+    await page.waitForFunction(()=>location.hash==="#observatorio/cat/frecuencias" && document.activeElement.id==="freqBuscar" && document.getElementById("freqPanel").open);
     assert.deepEqual(cargas,[]);
     await page.getByRole("link",{name:"Guías de métodos"}).click();
     await q.waitFor();

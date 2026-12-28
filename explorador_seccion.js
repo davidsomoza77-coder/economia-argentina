@@ -29,7 +29,7 @@
       if (titulo.textContent !== "Explorador de series") { leadCoyuntura = lead.textContent; titulo.textContent = "Explorador de series"; }
       if (lead.textContent !== LEAD) lead.textContent = LEAD;
       // la ruta canónica del Explorador, sin agregar otra entrada al historial
-      if (location.hash.split("/")[0] === "#observatorio" && location.hash !== "#observatorio/cat") history.replaceState(null, "", "#observatorio/cat");
+      if (location.hash.split("/")[0] === "#observatorio" && !/^#observatorio\/cat(\/|$)/.test(location.hash)) history.replaceState(history.state, "", "#observatorio/cat");  // v44: conserva la pestaña de Datos (#observatorio/cat/…)
     } else if (titulo.textContent === "Explorador de series") {
       titulo.textContent = "Coyuntura";
       if (leadCoyuntura != null) lead.textContent = leadCoyuntura;

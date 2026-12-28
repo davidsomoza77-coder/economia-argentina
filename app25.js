@@ -90,8 +90,12 @@
     const head = sec.querySelector(":scope > .head"); if (!head) return;
     let n = head.nextElementSibling;
     while (n && !n.matches(".sub, .partes") && n.matches("p.msg, .ruta-invalida")) n = n.nextElementSibling;
-    if (n && n.matches(".sub, .partes")) {
-      sec.insertBefore(n, head); n.classList.add("pestanas");
+    if (n && n.matches(".sub, .partes")) { sec.insertBefore(n, head); montarPestanas(n, sec); }
+  });
+  // v44: también la usan las pestañas propias de Datos (app26)
+  function montarPestanas(n, sec) {
+    {
+      n.classList.add("pestanas");
       // en celular: la pestaña actual y «Ver pestañas», que despliega las demás debajo (sin deslizar una tira a ciegas)
       const t = document.createElement("button"); t.type = "button"; t.className = "pest-toggle"; t.setAttribute("aria-expanded", "false");
       const nombre = () => { const a = n.querySelector("button[aria-pressed=true], a[aria-current=page]"); return a ? a.textContent.trim() : "Pestañas"; };
@@ -101,7 +105,8 @@
       new MutationObserver(rot).observe(n, { subtree: true, attributes: true, attributeFilter: ["aria-pressed", "aria-current"] });
       sec.insertBefore(t, n); rot();
     }
-  });
+  }
+  A.uxMontarPestanas = montarPestanas;
 
   /* ---------- pie con la firma y «Sobre el autor y contacto» ---------- */
   const BIO = "Soy David Martín Somoza, economista por la Universidad de Buenos Aires y maestrando en Economía Aplicada en la Facultad de Ciencias Económicas de la UBA. Trabajo en finanzas y soy ayudante docente de Macroeconomía y de Organización Industrial. Armé Economía Argentina para reunir en un mismo lugar los datos oficiales, las herramientas para analizarlos y los modelos para explorar qué cambia con cada supuesto.";

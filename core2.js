@@ -470,13 +470,14 @@
   const aA = o.auh * sc, aU = o.uni * sc, aJ = o.jub * sc, gI = 1 + o.inc / 100, perP = o.unit !== "h";
   const n = H.itf.length, R = {}, acc = () => ({ w: 0, p: 0, i: 0, ps: 0, is: 0, f1: 0, f1s: 0, f2: 0, f2s: 0, kw: 0, kp: 0, kps: 0 });
   const T = acc(); REGS.forEach(r => R[r] = acc());
-  const hist = Array(30).fill(0), histS = Array(30).fill(0); let cost = 0, nA = 0;
+  // v44: tramos de 0,1 veces la línea hasta 4 (40 tramos) y un último tramo abierto con quienes tienen 4 veces la línea o más
+  const NB = 40, hist = Array(NB + 1).fill(0), histS = Array(NB + 1).fill(0); let cost = 0, nA = 0;
   for (let j = 0; j < n; j++) {
     const lp = H.cbt[H.rg[j]] * H.ae[j] / 100, li = H.cba[H.rg[j]] * H.ae[j] / 100, tr = aA * H.k[j] * H.el[j] + aU * H.k[j] + aJ * H.jub[j];
     const y0 = H.itf[j], y1 = y0 * gI + tr, w = perP ? H.w[j] * H.n[j] : H.w[j], g0 = Math.max(0, 1 - y0 / lp), g1 = Math.max(0, 1 - y1 / lp);
     cost += H.w[j] * tr; nA += H.w[j] * H.k[j] * H.el[j];
     for (const ob of [T, R[H.rg[j]]]) { if (!ob) continue; ob.w += w; ob.p += w * (y0 < lp); ob.i += w * (y0 < li); ob.ps += w * (y1 < lp); ob.is += w * (y1 < li); ob.f1 += w * g0; ob.f1s += w * g1; ob.f2 += w * g0 * g0; ob.f2s += w * g1 * g1; ob.kw += H.w[j] * H.k14[j]; ob.kp += H.w[j] * H.k14[j] * (y0 < lp); ob.kps += H.w[j] * H.k14[j] * (y1 < lp); }
-    const b0 = Math.min(29, Math.floor(y0 / lp * 10)), b1 = Math.min(29, Math.floor(y1 / lp * 10)), wp = H.w[j] * H.n[j];
+    const b0 = Math.min(NB, Math.floor(y0 / lp * 10)), b1 = Math.min(NB, Math.floor(y1 / lp * 10)), wp = H.w[j] * H.n[j];
     hist[b0] += wp; histS[b1] += wp;
   }
   // Costo directo bruto: 12 veces la transferencia mensual, en pesos del trimestre simulado.

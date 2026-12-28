@@ -133,8 +133,9 @@ A.prepararInforme = function (an0) {
   propia = { indicadores: an.series.map(s => Object.assign({ serie: s.k, transformacion: s.tr }, s.tr === "b100" && base != null ? { base: iso(base) } : {})), analisis: an };
   location.hash = "#informes"; if (A.route) A.route();
   infInit();
-  const ult = A.SR.idx[z.I.length ? Math.max(...z.I) : A.SR.idx.length - 1], t0 = an.meses ? ult - an.meses + 1 : null;
-  $("ipFq").value = z.fq === "T" ? "T" : ""; $("ipDesde").value = t0 == null ? "" : iso(t0); $("ipHasta").value = an.meses ? iso(ult) : "";
+  const ult = A.SR.idx[z.I.length ? Math.max(...z.I) : A.SR.idx.length - 1], t0 = an.desde != null ? an.desde : an.meses ? ult - an.meses + 1 : null;
+  // v44: el período personalizado del explorador (desde y hasta) pasa tal cual al informe
+  $("ipFq").value = z.fq === "T" ? "T" : ""; $("ipDesde").value = t0 == null ? "" : iso(t0); $("ipHasta").value = an.hasta != null ? iso(an.hasta) : an.meses ? iso(ult) : "";
   $("ipEjes").value = an.trs.every(t => t === "b100") ? "base100" : "paneles";
   pintarLista(); guardar();
   msg("ipMsg", "Se cargaron " + an.series.length + " series del comparador, cada una con su transformación (" + an.series.map(s => E.TRANSF_INFORME[s.tr] || s.tr).join("; ") + (base != null ? "; base " + iso(base) : "") + "), frecuencia y período. Revisá título y modelos, y descargá el informe.");

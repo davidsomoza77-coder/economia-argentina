@@ -27,7 +27,9 @@
   const copiar = (ch, extra) => {
     const c = ch.config, d = c.data;
     const data = { labels: Array.isArray(d.labels) ? d.labels.slice() : d.labels, datasets: d.datasets.map(s => Object.assign({}, s, { data: Array.isArray(s.data) ? s.data.map(p => p && typeof p === "object" ? Object.assign({}, p) : p) : s.data })) };
-    return { type: c.type, data, options: Object.assign({}, c.options, extra || {}), plugins: (c.plugins || []).slice() };
+    // v44: la copia (ampliada o para el PNG) dibuja los mismos señaladores que el gráfico original
+    const o = Object.assign({}, c.options, extra || {}); o.plugins = Object.assign({}, c.options && c.options.plugins, { ecoSenales: { clave: claveSen(ch) } });
+    return { type: c.type, data, options: o, plugins: (c.plugins || []).slice() };
   };
   const partir = (g, t, ancho) => { const ps = t.split(" "), out = []; let l = ""; for (const p of ps) { const z = l ? l + " " + p : p; if (g.measureText(z).width > ancho && l) { out.push(l); l = p; } else l = z; } if (l) out.push(l); return out; };
 
@@ -84,6 +86,81 @@
 
   const ICONO_AMPLIAR = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
   const ICONO_BAJAR = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  /* v44 · señaladores: la persona marca en un gráfico una fecha (un shock, un cambio de política) o un período sombreado (un corte,
+     una recesión) con un texto propio. Se guardan en este navegador por gráfico y por fecha del eje; si la fecha no está en el eje
+     visible, no se dibujan. Aparecen también en el gráfico ampliado y en el PNG descargado. */
+  const SEN_K = "ecoarg.senales.v1";
+  const senLeer = () => { try { return JSON.parse(localStorage.getItem(SEN_K) || "{}") || {}; } catch (_) { return {}; } };
+  const senGuardar = m => { try { localStorage.setItem(SEN_K, JSON.stringify(m)); } catch (_) {} };
+  const claveSen = ch => (ch.options && ch.options.plugins && ch.options.plugins.ecoSenales && ch.options.plugins.ecoSenales.clave) || (ch.canvas && ch.canvas.id) || null;
+  const senDe = ch => { const k = claveSen(ch); return k ? (senLeer()[k] || []) : []; };
+  const conEje = ch => { const t = ch.config.type, L = ch.data && ch.data.labels; return (t === "line" || t === "bar") && Array.isArray(L) && L.length > 1 && ch.scales && ch.scales.x; };
+  Chart.register({
+    id: "ecoSenales",
+    defaults: { clave: null },
+    afterDatasetsDraw(ch) {
+      if (!conEje(ch)) return;
+      const lista = senDe(ch); if (!lista.length) return;
+      const L = ch.data.labels.map(String), x = ch.scales.x, a = ch.chartArea, g = ch.ctx, osc = oscuro();
+      const px = i => x.getPixelForValue(i);
+      const paso = L.length > 1 ? Math.abs(px(1) - px(0)) : 0;
+      g.save(); g.font = "600 11px Manrope, system-ui, sans-serif"; g.textBaseline = "top";
+      let fila = 0;
+      for (const s of lista) {
+        const i0 = L.indexOf(String(s.desde)); if (i0 < 0) continue;
+        const i1 = s.tipo === "periodo" ? L.indexOf(String(s.hasta)) : i0;
+        const color = s.tipo === "periodo" ? (osc ? "rgba(238,174,36,.22)" : "rgba(238,174,36,.18)") : null;
+        let xa = px(i0), xb = px(i1 < 0 ? i0 : i1);
+        if (s.tipo === "periodo") {
+          if (xb < xa) [xa, xb] = [xb, xa];
+          xa = Math.max(a.left, xa - paso / 2); xb = Math.min(a.right, xb + paso / 2);
+          g.fillStyle = color; g.fillRect(xa, a.top, Math.max(2, xb - xa), a.bottom - a.top);
+          g.strokeStyle = osc ? "rgba(238,174,36,.7)" : "rgba(176,122,0,.55)"; g.lineWidth = 1; g.setLineDash([]);
+          g.beginPath(); g.moveTo(xa, a.top); g.lineTo(xa, a.bottom); g.moveTo(xb, a.top); g.lineTo(xb, a.bottom); g.stroke();
+        } else {
+          g.strokeStyle = osc ? "#EEAE24" : "#B07A00"; g.lineWidth = 1.6; g.setLineDash([5, 4]);
+          g.beginPath(); g.moveTo(xa, a.top); g.lineTo(xa, a.bottom); g.stroke(); g.setLineDash([]);
+        }
+        if (s.texto) {
+          const t = String(s.texto).slice(0, 48), w = g.measureText(t).width + 10, y = a.top + 4 + (fila++ % 3) * 18;
+          let tx = (s.tipo === "periodo" ? xa : xa) + 4; if (tx + w > a.right) tx = Math.max(a.left, (s.tipo === "periodo" ? xb : xa) - w - 4);
+          g.fillStyle = osc ? "rgba(6,35,68,.92)" : "rgba(255,255,255,.92)"; g.fillRect(tx, y, w, 16);
+          g.fillStyle = osc ? "#F4D58A" : "#7A5200"; g.fillText(t, tx + 5, y + 2);
+        }
+      }
+      g.restore();
+    }
+  });
+  const ICONO_SENAL = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 21V4m0 0h11l-2.5 4L17 12H6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const escH = t => String(t == null ? "" : t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  function panelSenales(ch, sede, boton) {
+    let p = sede.querySelector(":scope > .gsen");
+    if (p) { p.remove(); boton.setAttribute("aria-expanded", "false"); return; }
+    const cvS = ch.canvas, actual = () => Chart.getChart(cvS) || ch;   // el gráfico se rehace al cambiar el período o las series
+    const L = ch.data.labels.map(String), ops = L.map(l => `<option>${escH(l)}</option>`).join("");
+    p = document.createElement("div"); p.className = "gsen"; p.setAttribute("role", "group"); p.setAttribute("aria-label", "Señaladores del gráfico");
+    p.innerHTML = `<p class="gsen-tit">Señalar en el gráfico</p>
+      <div class="gsen-fila"><label>Tipo<select data-s="tipo"><option value="linea">Una fecha (shock, anuncio)</option><option value="periodo">Un período sombreado</option></select></label>
+      <label><span data-s="rot">Fecha</span><select data-s="desde">${ops}</select></label><label data-s="hl" hidden>Hasta<select data-s="hasta">${ops}</select></label>
+      <label class="gsen-txt">Texto<input data-s="texto" maxlength="48" placeholder="Por ejemplo: salida del cepo"></label></div>
+      <p class="gsen-acc"><button type="button" class="btn" data-s="ok">Agregar</button><button type="button" class="btn alt" data-s="cerrar">Cerrar</button><span class="small mute" data-s="msg" role="status"></span></p>
+      <ul class="gsen-lista" data-s="lista"></ul>`;
+    const q = k => p.querySelector(`[data-s="${k}"]`);
+    q("desde").value = L[Math.floor(L.length * 0.7)] || L[0]; q("hasta").value = L[L.length - 1];
+    q("tipo").addEventListener("change", () => { const per = q("tipo").value === "periodo"; q("hl").hidden = !per; q("rot").textContent = per ? "Desde" : "Fecha"; });
+    const pintar = () => { const l = senDe(ch); q("lista").innerHTML = l.length ? l.map((s, i) => `<li><span>${s.tipo === "periodo" ? escH(s.desde + " a " + s.hasta) : escH(s.desde)}${s.texto ? " · " + escH(s.texto) : ""}${L.includes(String(s.desde)) ? "" : ' <span class="mute">(fuera del eje visible)</span>'}</span><button type="button" class="lnk" data-q="${i}" aria-label="Quitar el señalador">Quitar</button></li>`).join("") : '<li class="mute">Todavía no hay señaladores en este gráfico.</li>'; };
+    q("ok").addEventListener("click", () => {
+      const k = claveSen(ch); if (!k) return;
+      const tipo = q("tipo").value, desde = q("desde").value, hasta = q("hasta").value;
+      if (tipo === "periodo" && L.indexOf(hasta) < L.indexOf(desde)) { q("msg").textContent = "«Hasta» tiene que ser posterior a «Desde»."; return; }
+      const m = senLeer(); (m[k] = m[k] || []).push(Object.assign({ tipo, desde, texto: q("texto").value.trim() }, tipo === "periodo" ? { hasta } : {})); senGuardar(m);
+      q("texto").value = ""; q("msg").textContent = "Señalador agregado."; pintar(); actual().draw();
+    });
+    q("lista").addEventListener("click", e => { const b = e.target.closest("[data-q]"); if (!b) return; const k = claveSen(ch), m = senLeer(); (m[k] || []).splice(+b.dataset.q, 1); if (m[k] && !m[k].length) delete m[k]; senGuardar(m); pintar(); actual().draw(); });
+    q("cerrar").addEventListener("click", () => { p.remove(); boton.setAttribute("aria-expanded", "false"); boton.focus(); });
+    p.addEventListener("keydown", e => { if (e.key === "Escape") { e.stopPropagation(); p.remove(); boton.setAttribute("aria-expanded", "false"); boton.focus(); } });
+    sede.append(p); boton.setAttribute("aria-expanded", "true"); pintar(); q("tipo").focus();
+  }
   Chart.register({
     id: "ecoAcciones",
     afterInit(ch) {
@@ -96,7 +173,12 @@
       if (getComputedStyle(sede).position === "static") sede.style.position = "relative";
       const b = document.createElement("div"); b.className = "gacc";
       b.innerHTML = `<button type="button" data-g="ampliar" title="Ampliar gráfico" aria-label="Ampliar gráfico">${ICONO_AMPLIAR}</button><button type="button" data-g="bajar" title="Descargar imagen (PNG)" aria-label="Descargar imagen del gráfico">${ICONO_BAJAR}</button>`;
-      b.addEventListener("click", e => { const x = e.target.closest("button[data-g]"); if (!x) return; const c = Chart.getChart(cv); if (!c) return; x.dataset.g === "ampliar" ? abrir(c) : descargar(c); });
+      // v44: «Señalar» agrega una fecha o un período destacado (solo en gráficos con eje de fechas o categorías)
+      if (cv.id) { const sb = document.createElement("button"); sb.type = "button"; sb.dataset.g = "senalar"; sb.title = "Señalar una fecha o un período"; sb.setAttribute("aria-label", "Señalar una fecha o un período"); sb.setAttribute("aria-expanded", "false"); sb.innerHTML = ICONO_SENAL; b.prepend(sb); }
+      b.addEventListener("click", e => { const x = e.target.closest("button[data-g]"); if (!x) return; const c = Chart.getChart(cv); if (!c) return;
+        if (x.dataset.g === "senalar") { if (!conEje(c)) { x.title = "Este gráfico no tiene un eje de fechas para señalar"; return; } panelSenales(c, sede, x); return; }
+        x.dataset.g === "ampliar" ? abrir(c) : descargar(c); });
+      if (cv.id) setTimeout(() => { const c = Chart.getChart(cv), sb = b.querySelector('[data-g="senalar"]'); if (sb && c && !conEje(c)) sb.hidden = true; }, 0);
       sede.append(b);
     }
   });

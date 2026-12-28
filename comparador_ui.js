@@ -33,11 +33,14 @@ function montar({A,api,button,auxiliares,descargarJSON,hayModelo,cargarModelo}){
    objetivo.focus({preventScroll:true});
   });
   panel.open=true;
-  if(location.hash!=="#observatorio/cat"){
-   root.addEventListener("hashchange",enfocar,{once:true});
-   location.hash="#observatorio/cat";
+  // v44: Datos tiene pestañas; el comparador de frecuencias y «Mis variables» tienen la suya
+  const pestana=objetivo&&objetivo.closest&&objetivo.closest("#varPanel")?"variables":"frecuencias",destino="#observatorio/cat/"+pestana;
+  if(location.hash!==destino){
+   root.addEventListener("hashchange",()=>setTimeout(enfocar,40),{once:true});
+   location.hash=destino;
   }else{
    if(document.getElementById("obsCat").hidden)document.querySelector('#obsSub [data-v="cat"]')?.click();
+   A.datosPestana?.(pestana);
    enfocar();
   }
  }

@@ -116,9 +116,14 @@ function pobCalc(H, q) {
   $("pbN2").textContent = qLab(q) + (sim ? ", sin y con las políticas simuladas." : ".");
   const ds2 = [{ label: "Actual", data: REGS.map(g => r(R[g].p, R[g].w)), backgroundColor: PAL[1] }]; if (sim) ds2.push({ label: "Con las políticas", data: REGS.map(g => r(R[g].ps, R[g].w)), backgroundColor: PAL[0] });
   chart("pbC2", { type: "bar", data: { labels: REGS.map(g => RGN[g]), datasets: ds2 }, options: { scales: { x: { ticks: { autoSkip: false, maxRotation: 0 } }, y: { title: { display: true, text: "% pobres" } } } } });
-  const hw = hist.reduce((a, b) => a + b, 0), labs = hist.map((_, i) => i === 29 ? "2,9 o más" : nf(i / 10, 1));
-  const ds3 = [{ label: "Actual", data: hist.map(v => v / hw * 100), backgroundColor: hist.map((_, i) => i < 10 ? PAL[1] : "rgba(45,121,192,.55)") }]; if (sim) ds3.push({ type: "line", label: "Con las políticas", data: histS.map(v => v / hw * 100), borderColor: "#111", backgroundColor: "#111", pointRadius: 0, borderWidth: 2 });
-  chart("pbC3", { type: "bar", data: { labels: labs, datasets: ds3 }, options: { scales: { x: { title: { display: true, text: "Ingreso del hogar / línea de pobreza" }, ticks: { autoSkip: false, maxRotation: 0, callback: (v, i) => i % 5 === 0 || i === 29 ? labs[i] : "" } }, y: { title: { display: true, text: "% de las personas" } } } } });
+  // v44: el último tramo abierto (4 veces la línea o más) junta toda la cola de ingresos altos; dibujado como una barra de 0,1 deformaba
+  // la escala (antes, «2,9 o más» llegaba al 15%). Se grafica hasta 4 y la cola se informa con su porcentaje debajo del gráfico.
+  const hw = hist.reduce((a, b) => a + b, 0), NB = hist.length - 1, labs = hist.slice(0, NB).map((_, i) => nf(i / 10, 1));
+  const ds3 = [{ label: "Actual", data: hist.slice(0, NB).map(v => v / hw * 100), backgroundColor: hist.slice(0, NB).map((_, i) => i < 10 ? PAL[1] : "rgba(45,121,192,.55)") }]; if (sim) ds3.push({ type: "line", label: "Con las políticas", data: histS.slice(0, NB).map(v => v / hw * 100), borderColor: "#111", backgroundColor: "#111", pointRadius: 0, borderWidth: 2 });
+  chart("pbC3", { type: "bar", data: { labels: labs, datasets: ds3 }, options: { scales: { x: { title: { display: true, text: "Ingreso del hogar / línea de pobreza (tramos de 0,1)" }, ticks: { autoSkip: false, maxRotation: 0, callback: (v, i) => i % 5 === 0 ? labs[i] : "" } }, y: { title: { display: true, text: "% de las personas" } } } } });
+  { let c = $("pbC3Cola"); if (!c) { c = document.createElement("p"); c.id = "pbC3Cola"; c.className = "small"; $("pbC3").closest(".cv").after(c); }
+    const cola = hist[NB] / hw * 100, colaS = sim ? histS[NB] / hw * 100 : null;
+    c.innerHTML = `Fuera del gráfico: <b>${nf(cola, 1)}%</b> de las personas vive en hogares con un ingreso de 4 veces la línea o más${sim ? " (" + nf(colaS, 1) + "% con las políticas)" : ""}.`; }
   const near = hist.slice(8, 10).reduce((a, b) => a + b, 0) / hw * 100, above = hist.slice(10, 12).reduce((a, b) => a + b, 0) / hw * 100;
   const qa = qNext(q, -4), ag = P.agl.filter(z => z.q === q).map(z => { const o = P.agl.find(x => x.q === qa && x.ag === z.ag); return { ag: z.ag, p: z.p, o: o ? o.p : null }; }).sort((a, z) => z.p - a.p);
   $("pbTab").tBodies[0].innerHTML = ag.map(z => `<tr><td>${esc(AGN[z.ag] || "Aglomerado " + z.ag)}</td><td>${nf(z.p, 1)}%</td><td>${z.o != null ? nf(z.o, 1) + "%" : "–"}</td><td>${z.o != null ? sg(z.p - z.o, 1) : "–"}</td></tr>`).join("");

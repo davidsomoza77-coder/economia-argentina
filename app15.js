@@ -52,11 +52,18 @@ for (const [h, t] of [["empresas", "Empresas"], ["informes", "Informes"], ["proy
 // Revisión 15 (168): el índice global se reconstruye cuando cambia el catálogo (fórmulas creadas, importadas o borradas)
 let SERIES = E.catalogoSeries(SR, window.ECO_DATA, window.ECO_CAT).filter(r => r.key);
 if (A.catalogo) A.catalogo.suscribir(() => { SERIES = E.catalogoSeries(SR, window.ECO_DATA, window.ECO_CAT).filter(r => r.key); if ($("gq") && $("gq").value.trim()) pintarRes(); });
+// v44 (guía de UX, hallazgo de Datos): «Ver serie» abre el Explorador con la serie cargada en el comparador y su ficha, sin dejar
+// el identificador escrito como consulta. La ruta nueva es otra entrada del historial: «Atrás» vuelve a la vista de origen.
 const abrirSerie = k => {
-  location.hash = "#observatorio"; document.querySelector('#obsSub [data-v="cat"]').click();
+  if (location.hash !== "#observatorio/cat") location.hash = "#observatorio/cat";
+  document.querySelector('#obsSub [data-v="cat"]').click();
   for(const id of ["xpCat","xpF","xpO"]) $(id).value=""; $("xpFav").checked=false;
-  const r = SERIES.find(x => x.key === k); $("xpQ").value = k; $("xpQ").dispatchEvent(new Event("input"));
-  setTimeout(() => { const c = document.querySelector(`#xpTab [data-fi="${CSS.escape(k)}"]`); if (c) c.click(); }, 50);
+  $("xpQ").value = k; $("xpQ").dispatchEvent(new Event("input"));
+  setTimeout(() => {
+    const c = document.querySelector(`#xpTab [data-fi="${CSS.escape(k)}"]`); if (c) c.click();
+    const elegidas = ((A.xpEstado && A.xpEstado()) || { series: [] }).series.map(z => z.k); if (A.xpAgregar && !elegidas.includes(k)) A.xpAgregar(k);
+    $("xpQ").value = ""; $("xpQ").dispatchEvent(new Event("input"));
+  }, 50);
 };
 A.abrirSerie = abrirSerie;
 let res = [], sel = -1, consultaMasiva=0;

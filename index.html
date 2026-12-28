@@ -305,6 +305,135 @@ button,select,input{font:inherit;font-size:16px;color:inherit}[hidden]{display:n
 
 .ux43 .mh-acciones .top>div{flex-wrap:wrap}
 </style>
+<style id="estilo-ux44">
+/* ===== v44 · guía de UX, etapa 2 ===== */
+/* logo: sol, marca en dos renglones y bandera; el sol y la bandera ocupan la altura de los dos renglones */
+.ux43 #barra .marca{gap:12px;padding-right:20px}
+.ux43 #barra .marca .nm{border-left:0!important;padding-left:0!important;margin-left:0!important;justify-content:center}
+.ux43 #barra .marca .nm .n1,.ux43 #barra .marca .nm .n2{display:block;white-space:nowrap}
+.ux43 #barra .marca .bandera{display:block!important;width:51px!important;height:34px;margin:0!important;align-self:center;flex:0 0 auto;border-radius:3px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.35)}
+.ux43 #barra .marca .bandera svg{display:block;width:100%;height:100%}
+.ux43 #barra .marca .sol{width:52px!important;height:52px!important}
+@media(max-width:1180px){.ux43 #barra .marca .bandera{width:45px!important;height:30px}.ux43 #barra .marca .sol{width:44px!important;height:44px!important}}
+@media(max-width:560px){.ux43 #barra .marca{gap:8px;padding-right:6px}.ux43 #barra .marca .bandera{width:36px!important;height:24px}.ux43 #barra .marca .sol{width:38px!important;height:38px!important}}
+@media(max-width:360px){.ux43 #barra .marca .bandera{width:30px!important;height:20px}.ux43 #barra .marca .nm{font-size:16px!important}.ux43 #barra .marca .sol{width:30px!important;height:30px!important}.ux43 #menuBtn{padding:0 10px!important;font-size:15px!important;min-width:0!important}.ux43 #barra{gap:4px!important}}
+/* menú principal: un poco más grande */
+.ux43 #nav.navsup>a{font-size:clamp(17px,1.45vw,19px);padding:0 clamp(9px,.9vw,14px)}
+/* desplegable de cada módulo: azul, un tono más claro que la barra, para que se lea como su continuación */
+.nav-menu{position:absolute;top:100%;z-index:60;min-width:240px;max-width:340px;padding:8px 0 10px;background:#0b3a66;border:0;border-top:3px solid var(--ux-sel);border-radius:0 0 8px 8px;box-shadow:0 16px 32px rgba(3,18,36,.35)}
+.nav-menu[hidden]{display:none}
+.nav-menu-tit{margin:4px 18px 6px;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#EEAE24}
+.nav-menu a{display:block;padding:9px 18px;color:#fff!important;text-decoration:none;font-size:16px;line-height:1.3;border-left:3px solid transparent}
+.nav-menu a:hover,.nav-menu a:focus-visible{background:#14508a;outline:none;border-left-color:#DCEBF7}
+.nav-menu a[aria-current=page]{font-weight:700;border-left-color:var(--ux-sel)}
+.ux43 #nav.navsup>a{border-left:0!important;box-shadow:none}
+.ux43 #nav.navsup>a::before{display:none!important}
+
+/* portada: el título nunca queda debajo del grabado */
+.ux43 .por-hero{grid-template-columns:minmax(min-content,.8fr) minmax(0,1.2fr)}
+.ux43 .por-texto{position:relative;z-index:2}
+.ux43 .por-titulo{font-size:clamp(52px,6.3vw,112px)}
+/* ---------- Panorama: pie de tarjeta con «Ver serie» separado ---------- */
+.ux43 #observatorio .tile .pie{line-height:1.6}
+.ux43 #observatorio .tile .pie details{display:inline-block;margin-right:12px}
+.ux43 #observatorio .tile .pie .lnk,.ux43 #observatorio .tile .pie a{display:inline-block;margin-left:0;margin-right:12px}
+/* ---------- Datos: pestañas propias y paneles ---------- */
+#datosSub{display:none}
+.ux43 #observatorio:not(.modo-explorador) > .datos-toggle{display:none!important}
+.ux43 #observatorio.modo-explorador > .pest-toggle:not(.datos-toggle){display:none!important}
+.ux43 #observatorio.modo-explorador #datosSub{display:flex}
+.ux43 #observatorio.modo-explorador > .head{display:none}
+@media(max-width:760px){.ux43 #observatorio.modo-explorador #datosSub:not(.abiertas){display:none!important}}
+.datos-panel[hidden]{display:none!important}
+.datos-lead{margin:0 0 14px;max-width:78ch;color:#21384E;font-size:15px;line-height:1.5}
+.datos-tabs #obsCorte,.datos-tabs #freqPanel,.datos-tabs #varPanel{margin:0 0 16px}
+.datos-tabs #obsCorte>summary,.datos-tabs #freqPanel>summary,.datos-tabs #varPanel>summary{cursor:default;list-style:none;font-family:var(--ux-serif);font-size:20px;font-weight:700;color:#062344}
+.datos-tabs #obsCorte>summary::-webkit-details-marker,.datos-tabs #freqPanel>summary::-webkit-details-marker,.datos-tabs #varPanel>summary::-webkit-details-marker{display:none}
+.datos-tabs #obsCorte>summary::marker,.datos-tabs #freqPanel>summary::marker,.datos-tabs #varPanel>summary::marker{content:""}
+.datos-tabs #varPanel{background:#fff;border:1px solid #c9d6e3;border-radius:10px;padding:14px 18px}
+/* Explorador: selector arriba, comparador y ficha 2 a 1 */
+.ux43 #obsCat .xpw{display:block}
+.ux43 #obsCat .xp-selector{position:static;max-height:none;margin:0 0 16px;padding:16px 18px}
+.xp-selcab{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px}
+.xp-selcab h3{margin:0;font-family:var(--ux-serif);font-size:20px;color:#062344}
+.xp-filtros{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 14px}
+.xp-filtros .xp-buscar{flex:2 1 320px;margin:0}
+.xp-filtros .xpf{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 14px;flex:3 1 520px;margin:0}
+.xp-filtros .xpf>label{flex:1 1 150px;margin:0}
+.xp-filtros .xpf>label.chkl{flex:0 0 auto;align-self:center;padding-bottom:10px}
+.ux43 #obsCat .xp-selector #masivoPanel{margin:12px 0 4px!important}
+.ux43 #obsCat .xp-selector .xplist{max-height:360px;overflow:auto;margin-top:6px}
+.ux43 #obsCat .xp-selector .xplist[hidden],.ux43 #obsCat .xp-selector #xpPag[hidden]{display:none}
+.ux43 #obsCat .xp-trabajo{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;align-items:start}
+.ux43 #obsCat .xp-trabajo>*{grid-column:1;min-width:0}
+.ux43 #obsCat .xp-trabajo>.xp-ficha{grid-column:2;grid-row:1/span 4;position:sticky;top:80px;margin:0}
+@media(max-width:1100px){.ux43 #obsCat .xp-trabajo{grid-template-columns:minmax(0,1fr)}.ux43 #obsCat .xp-trabajo>.xp-ficha{grid-column:1;grid-row:auto;position:static}}
+.xp-comparador .prevbar h3{font-family:var(--ux-serif);font-size:22px;color:#062344}
+.xp-arriba{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
+.xp-salida{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 18px;margin:16px -16px -16px;padding:14px 16px;background:#eef4fa;border-top:1px solid #dbe6f1;border-radius:0 0 10px 10px}
+.xp-salida .xp-desc,.xp-salida .xp-fin{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.xp-salida .xp-vacio{display:none;flex:1 0 100%;margin:0;font-weight:600;color:#21384E}
+.xp-salida.sin-series .xp-vacio{display:block}
+.xp-link{background:none!important;border:0!important;color:#095591!important;text-decoration:underline;text-underline-offset:4px;padding:0 4px!important;box-shadow:none!important}
+.xp-prim{background:#062344!important;color:#fff!important;border-color:#062344!important;font-weight:700}
+.xp-prim:hover{background:#0b3a66!important}
+.xp-comparador.sin-series #xpV-gra .cv,.xp-comparador.sin-series #xpPaneles{display:none!important}
+.ux43 #obsCat .xp-selector #xpTab th:nth-child(3),.ux43 #obsCat .xp-selector #xpTab td:nth-child(3){min-width:210px}
+.xp-prim,.ux43 main a.xp-prim{text-decoration:none!important}
+.fin-salida .xp-desc{flex:1 1 320px}.fin-salida details.en-barra{flex:1 1 auto;margin:0;background:none;border:0;padding:0}
+.fin-salida{margin:16px 0 0;border-radius:10px;border:1px solid #dbe6f1}
+/* Empalmes */
+.emp-card{padding:16px 18px}
+.emp-filtros{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end}
+.emp-filtros .emp-q{flex:2 1 320px}.emp-filtros>label{flex:1 1 180px;margin:0}
+.emp-cuerpo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:18px;margin-top:10px;align-items:start}
+@media(max-width:900px){.emp-cuerpo{grid-template-columns:minmax(0,1fr)}}
+#empLista{list-style:none;margin:0;padding:0;max-height:640px;overflow:auto;border:1px solid #dbe6f1;border-radius:8px}
+#empLista li+li{border-top:1px solid #e3ebf3}
+#empLista button{display:block;width:100%;text-align:left;background:#fff;border:0;border-left:3px solid transparent;padding:10px 12px;cursor:pointer;color:#062344;font:inherit}
+#empLista button:hover{background:#f3f7fb}
+#empLista button[aria-pressed=true]{background:#eef4fa;border-left-color:var(--ux-sel)}
+#empLista b{display:block;font-size:15px}#empLista small{display:block;font-size:13px;color:#21384E}
+.emp-detalle h3{margin:0 0 6px;font-family:var(--ux-serif);font-size:22px;color:#062344}
+.emp-datos{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px 16px;margin:10px 0 14px}
+.emp-datos dt{font-size:12px;font-weight:700;color:#095591;text-transform:none}.emp-datos dd{margin:2px 0 0;font-size:14px}
+.emp-tramos{font-size:14px}.emp-tramos td small{display:block}.emp-tramos .num{text-align:right;font-variant-numeric:tabular-nums}
+.emp-acciones{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:14px 0 0}
+/* ---------- Empleo e ingresos: fila de filtros arriba, Aplicar y resumen del corte ---------- */
+.ux43 #microdatos.filtros-arriba > .grid{display:block}
+.ux43 #microdatos.filtros-arriba > .grid > .ctl{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 14px;position:static;width:auto;max-width:none;margin:0 0 12px;padding:14px 16px;background:#fff;border:1px solid #dbe6f1;border-radius:10px}
+.ux43 #microdatos.filtros-arriba > .grid > .ctl > label{flex:1 1 170px;margin:0;min-width:0}
+.ux43 #microdatos.filtros-arriba > .grid > .ctl > :not(label):not(.ctl-acciones):not(.ctl-mas){flex:1 0 100%}
+.ctl-acciones{display:flex;align-items:center;gap:10px 12px;flex:0 0 auto}
+.ctl-aplicar{min-height:44px;padding:0 22px;background:#062344;color:#fff;border-color:#062344;font-weight:700}
+.ctl-aplicar.alt{background:#fff;color:#062344}
+.ctl-pend{font-size:13px;font-weight:700;color:#8a5a00;background:#fff5dc;border-radius:6px;padding:4px 8px}
+.ctl.pendiente{box-shadow:inset 3px 0 0 var(--ux-sel)}
+.ctl-mas{display:none}
+.ux43 #microdatos #mdCtx{margin:0 0 12px}
+.envio-resumen{margin:10px 0}.envio-resumen p{margin:4px 0}
+.envio-aviso{margin:8px 0}.envio-op{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+@media(max-width:760px){
+  .ux43 #microdatos.filtros-arriba > .grid > .ctl{flex-direction:column;align-items:stretch}
+  .ux43 #microdatos.filtros-arriba > .grid > .ctl > label{flex:0 0 auto}
+  .ux43 #microdatos.filtros-arriba > .grid > .ctl > .ctl-mas{display:block;align-self:flex-start}
+  .ux43 #microdatos.filtros-arriba > .grid > .ctl:not(.mas-abiertos) > label:not(:first-of-type){display:none}
+  .xp-selcab{flex-wrap:wrap}
+}
+/* Mercados: fechas de cada mercado en su propio renglón */
+.visually-hidden-text{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+ul.cortes{margin:6px 0 12px;padding:0 0 0 18px;font-size:14px;line-height:1.55;color:#21384E}
+ul.cortes b{color:#062344}
+/* señaladores de los gráficos */
+.gsen{position:absolute;top:40px;right:4px;z-index:6;width:min(440px,calc(100% - 8px));padding:12px 14px;background:#fff;border:1px solid #c9d6e3;border-top:3px solid var(--ux-sel);border-radius:8px;box-shadow:0 12px 28px rgba(6,35,68,.18);color:#062344;font-size:14px}
+.gsen-tit{margin:0 0 8px;font-weight:800;font-size:13px;color:#095591}
+.gsen-fila{display:flex;flex-wrap:wrap;gap:8px 10px}.gsen-fila label{flex:1 1 130px;margin:0;font-size:13px}.gsen-fila .gsen-txt{flex:1 0 100%}
+.gsen-acc{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 6px}
+.gsen-lista{list-style:none;margin:0;padding:0;max-height:150px;overflow:auto;font-size:13px}.gsen-lista li{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid #e3ebf3}
+/* explorador: período personalizado */
+.xp-rango{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 12px;margin:2px 0 10px;padding:10px 12px;background:#eef4fa;border-radius:8px}.xp-rango[hidden]{display:none}
+.xp-rango label{margin:0;font-size:13px}
+</style>
 </head>
 <body>
 
@@ -1150,7 +1279,7 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
       <div class="card" data-solo="hist"><h3>Pobreza e indigencia, 2T2016 a 2T2026</h3><p class="note">Personas. Líneas trimestrales y semestrales calculadas con la EPH; puntos: dato oficial del INDEC.</p><div class="cv"><canvas id="pbC1"></canvas></div></div>
       <div class="two">
         <div class="card"><h3>Pobreza por región</h3><p class="note" id="pbN2"></p><div class="cv"><canvas id="pbC2"></canvas></div></div>
-        <div class="card"><h3>¿Qué tan lejos de la línea?</h3><p class="note">Distribución de las personas según el ingreso del hogar dividido por su línea de pobreza. La última barra agrupa a quienes tienen un ingreso de 2,9 veces la línea o más.</p><div class="cv"><canvas id="pbC3"></canvas></div></div>
+        <div class="card"><h3>¿Qué tan lejos de la línea?</h3><p class="note">Distribución de las personas según el ingreso del hogar dividido por su línea de pobreza, en tramos de 0,1 veces la línea hasta 4 veces.</p><div class="cv"><canvas id="pbC3"></canvas></div></div>
       </div>
       <div data-solo="hist"><p class="note">Tabla histórica por aglomerado.</p><div class="scroll"><table class="stack" id="pbTab"><thead><tr><th>Aglomerado</th><th>Pobreza (personas)</th><th>Un año antes</th><th>Cambio (pp)</th></tr></thead><tbody></tbody></table></div></div>
       <div class="card" data-solo="sim"><h3>Pobreza, brecha y severidad (FGT)</h3><p class="note" id="pbFn"></p><div class="scroll"><table class="stack" id="pbFgt"><thead><tr><th>Indicador</th><th>Sin políticas</th><th>Con las políticas</th><th>Cambio</th></tr></thead><tbody></tbody></table></div></div>
@@ -2020,6 +2149,7 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
 <script src="app23.js"></script>
 <script src="app24.js"></script>
 <script src="app25.js"></script>
+<script src="app26.js"></script>
 <style id="identidad">
 /* v34 · Identidad visual: marino, celeste y oro con un sol propio; títulos y cifras en Faustina (Omnibus-Type, SIL Open Font License), alojada junto con la plataforma */
 @font-face{font-family:Faustina;font-style:normal;font-display:swap;font-weight:300 800;src:url(vendor/faustina-latin-ext-wght-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}

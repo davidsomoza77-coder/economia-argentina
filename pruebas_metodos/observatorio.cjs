@@ -118,7 +118,7 @@ async function navegador() {
       const errores=[];
       pagina.on("pageerror",e=>errores.push(e.message));
       await pagina.route("**/*",r=>r.request().url().startsWith(origen+"/")?r.continue():r.abort());
-      await pagina.goto(origen+prefix+"#observatorio/coy");
+      await pagina.goto(origen+prefix+"#observatorio/cat/comparaciones");  // v44: Comparaciones frecuentes es una pestaña de Datos
       const panel=pagina.locator("#obsCorte");
       await panel.locator(":scope > summary").press("Enter");
       await pagina.waitForSelector("#obsResultado strong");
