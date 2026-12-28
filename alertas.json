@@ -1,5 +1,5 @@
 {
- "corrida": "20261228T140611",
+ "corrida": "20261228T145530",
  "alertas": [
   {
    "serie": "ripte",
@@ -267,6 +267,33 @@
     0.7392
    ],
    "regla": "cotizaciones contradictorias en la fuente: el día se descarta"
+  },
+  {
+   "serie": "cotizaciones/dolares/bolsa",
+   "fecha": "2026-12-24",
+   "compra": 1597,
+   "venta": 1928.8,
+   "diferencia": 0.172,
+   "maximo": 0.05,
+   "regla": "diferencia entre compra y venta mayor que 5% en la fuente: el día se descarta"
+  },
+  {
+   "serie": "cotizaciones/dolares/bolsa",
+   "fecha": "2026-12-25",
+   "compra": 1597,
+   "venta": 1928.8,
+   "diferencia": 0.172,
+   "maximo": 0.05,
+   "regla": "diferencia entre compra y venta mayor que 5% en la fuente: el día se descarta"
+  },
+  {
+   "serie": "cotizaciones/dolares/bolsa",
+   "fecha": "2026-12-26",
+   "compra": 1597,
+   "venta": 1928.8,
+   "diferencia": 0.172,
+   "maximo": 0.05,
+   "regla": "diferencia entre compra y venta mayor que 5% en la fuente: el día se descarta"
   }
  ]
 }
