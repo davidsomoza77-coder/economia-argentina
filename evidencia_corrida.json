@@ -1,13 +1,13 @@
 {
  "_doc": "Copia congelada al sellar: la entrada de bitacora_corridas.jsonl de la última corrida del release vigente.",
- "release": "20261228T130454",
+ "release": "20261228T140611",
  "corrida": {
   "tipo": "corrida",
-  "corrida": "20261228T130454",
-  "inicio_utc": "2026-12-28T13:18:44",
-  "duracion_s": 829.3,
+  "corrida": "20261228T140611",
+  "inicio_utc": "2026-12-28T14:22:52",
+  "duracion_s": 999.9,
   "codigo_salida": 0,
-  "release_vigente": "20261228T130454",
+  "release_vigente": "20261228T140611",
   "release_publicado": true,
   "series": 554,
   "resultados": {
@@ -575,9 +575,9 @@
   "reintentos": 0,
   "bytes": 32300954,
   "latencia_ms": {
-   "mediana": 737.0,
-   "p95": 3796,
-   "max": 7720
+   "mediana": 714.0,
+   "p95": 2500,
+   "max": 5340
   },
   "alertas": 1,
   "revisiones": 1,
@@ -585,18 +585,24 @@
    "periodos_coinciden": 64938,
    "bloqueantes": []
   },
-  "verificacion": "release 20261228T130454 · archivos distintos: ninguno",
+  "verificacion": "release 20261228T140611 · archivos distintos: ninguno",
   "fuentes_fallidas": [],
   "estado_por_fuente": {
-   "fred": {
-    "consultas": 11,
-    "ok": 11,
-    "fallas": 0,
-    "series_fallidas": []
-   },
    "bcraplanilla": {
     "consultas": 3,
     "ok": 3,
+    "fallas": 0,
+    "series_fallidas": []
+   },
+   "indec": {
+    "consultas": 187,
+    "ok": 187,
+    "fallas": 0,
+    "series_fallidas": []
+   },
+   "fred": {
+    "consultas": 11,
+    "ok": 11,
     "fallas": 0,
     "series_fallidas": []
    },
@@ -606,27 +612,9 @@
     "fallas": 0,
     "series_fallidas": []
    },
-   "trabajo": {
-    "consultas": 33,
-    "ok": 33,
-    "fallas": 0,
-    "series_fallidas": []
-   },
    "argdatos": {
     "consultas": 4,
     "ok": 4,
-    "fallas": 0,
-    "series_fallidas": []
-   },
-   "bcra": {
-    "consultas": 160,
-    "ok": 160,
-    "fallas": 0,
-    "series_fallidas": []
-   },
-   "indec": {
-    "consultas": 187,
-    "ok": 187,
     "fallas": 0,
     "series_fallidas": []
    },
@@ -639,6 +627,18 @@
    "datosgob": {
     "consultas": 339,
     "ok": 339,
+    "fallas": 0,
+    "series_fallidas": []
+   },
+   "bcra": {
+    "consultas": 160,
+    "ok": 160,
+    "fallas": 0,
+    "series_fallidas": []
+   },
+   "trabajo": {
+    "consultas": 33,
+    "ok": 33,
     "fallas": 0,
     "series_fallidas": []
    }
