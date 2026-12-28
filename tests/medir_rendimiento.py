@@ -26,7 +26,7 @@ def medir(d, port):
             b = p.chromium.launch(args=["--enable-precise-memory-info", "--js-flags=--expose-gc"])
             pg = b.new_page(); err = []
             pg.on("pageerror", lambda e: err.append(str(e)))
-            t0 = time.time(); pg.goto(f"http://127.0.0.1:{port}/index.html"); pg.wait_for_selector("#coyTiles .tile", timeout=60000); carga = time.time() - t0
+            t0 = time.time(); pg.goto(f"http://127.0.0.1:{port}/index.html#observatorio"); pg.wait_for_selector("#coyTiles .tile", timeout=60000); carga = time.time() - t0
             r = pg.evaluate("""() => { if (window.gc) gc(); const t0 = performance.now(); const SR = ECO.buildSeries(ECO_DATA, ECO_CAT); const t1 = performance.now();
                 return { heap_mb: performance.memory ? performance.memory.usedJSHeapSize / 1048576 : null, series_data: Object.keys(ECO_DATA).length, series_plataforma: Object.keys(SR.S).length, armado_ms: t1 - t0 }; }""")
             pg.evaluate("location.hash='#observatorio'"); pg.wait_for_timeout(300); pg.evaluate("location.hash='#observatorio/cat'"); pg.wait_for_timeout(500)

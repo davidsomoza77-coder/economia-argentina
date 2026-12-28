@@ -33,7 +33,7 @@ def main():
         pg = ctx.new_page(); errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)))
         pg.set_default_timeout(20000)
-        pg.goto(f"http://127.0.0.1:{PORT}/index.html"); pg.wait_for_function("document.querySelectorAll('#coyTiles .tile').length>0")
+        pg.goto(f"http://127.0.0.1:{PORT}/index.html#observatorio"); pg.wait_for_function("document.querySelectorAll('#coyTiles .tile').length>0")
 
         # R1 · «¿Cuánto del aumento del dólar pasa a la inflación?» → Econometría, especificación armada de traspaso
         pg.evaluate("location.hash='#econometria/ts'"); pg.wait_for_timeout(500)
@@ -130,9 +130,9 @@ def main():
         pub = pg.evaluate("!!(window.ECO_DATA||{}).pibr_indec_1980_2005_trim")
         if pub:
             pg.evaluate("location.hash='#observatorio/cat'"); pg.wait_for_timeout(400)
-            pg.fill("#gq", "PIB real histórico"); pg.wait_for_timeout(1500)
+            (pg.click("#gqAbrir") if pg.evaluate("document.getElementById('gqPanel').hidden") else None); pg.fill("#gq", "PIB real histórico"); pg.wait_for_timeout(1500)
             op = pg.eval_on_selector_all("#gqRes [role=option]", "e=>e.map(x=>x.textContent)")
-            pg.fill("#gq", ""); pg.fill("#xpQ", "PIB real histórico"); pg.wait_for_timeout(500)
+            (pg.click("#gqAbrir") if pg.evaluate("document.getElementById('gqPanel').hidden") else None); pg.fill("#gq", ""); pg.fill("#xpQ", "PIB real histórico"); pg.wait_for_timeout(500)
             pg.click("#xpTab [data-amp-fi='original:pibr_indec_1980_2005_trim']"); pg.wait_for_timeout(1500)
             nat = pg.evaluate("(()=>{const c=APP.CH.masivoNativoCanvas;return c?{n:c.data.datasets[0].data.filter(v=>v!=null).length,a:c.data.labels[0],b:c.data.labels.at(-1)}:null})()")
             check("R7 · el PIB histórico 1980–2005 se encuentra en el buscador y se abre desde el Explorador con sus 104 trimestres",
@@ -145,7 +145,7 @@ def main():
         pg.fill("#xpQ", "exportaciones"); pg.wait_for_timeout(3000)
         ex = pg.evaluate("""(()=>({tab:document.getElementById('xpTab').innerText,n:document.getElementById('xpN').innerText,
           ver:document.querySelectorAll('#xpTab [data-amp-ver]').length,origen:[...document.querySelectorAll('#xpO option')].map(o=>o.textContent)}))()""")
-        pg.fill("#gq", "exportaciones"); pg.wait_for_timeout(2500); gq = pg.inner_text("#gqRes"); pg.fill("#gq", "")
+        (pg.click("#gqAbrir") if pg.evaluate("document.getElementById('gqPanel').hidden") else None); pg.fill("#gq", "exportaciones"); pg.wait_for_timeout(2500); gq = pg.inner_text("#gqRes"); (pg.click("#gqAbrir") if pg.evaluate("document.getElementById('gqPanel').hidden") else None); pg.fill("#gq", "")
         limpio = lambda t: not re.search("catálogo ampliado|catalogo ampliado|base ampliada|archivo masivo|masiva", t, re.I)
         check("R8 · Explorador y buscador global sin rótulos de catálogo; el conteo es uno solo y explica la marca de verificación",
               limpio(ex["tab"]) and limpio(ex["n"]) and limpio(gq) and "✓" in ex["n"] and not any("ampliado" in o for o in ex["origen"]), [ex["n"][:200], ex["origen"]])

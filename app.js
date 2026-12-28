@@ -1009,6 +1009,8 @@ const MODS = { observatorio: () => { obsTiles(); obsDraw(); }, econometria: () =
 let routeReady = false;
 function route() {
   if (!routeReady) return;
+  // v43 (guía de UX, etapa 1): la dirección principal abre la portada, que es independiente de Panorama
+  if (["", "#", "#inicio"].includes(location.hash) && document.getElementById("inicio")) { document.querySelectorAll("main section").forEach(s => s.classList.toggle("on", s.id === "inicio")); document.querySelectorAll("#nav a").forEach(a => a.setAttribute("aria-current", "false")); if (window.APP && window.APP.uxPintar) window.APP.uxPintar(); return; }
   let [h,sub] = location.hash.slice(1).split("/"); if (!MODS[h]) { h="observatorio"; sub=null; }
   document.querySelectorAll("main section").forEach(s => s.classList.toggle("on", s.id === h));
   // v34: «Análisis» y «Mis trabajos» reúnen dos secciones cada uno (data-incluye) y quedan marcados en las dos

@@ -2,6 +2,20 @@
 
 Registro breve de las decisiones que condicionan el trabajo. Las más nuevas, arriba.
 
+## 28/12/2026 · guía de diseño y UX, etapa 1: estructura común y portada (versión 43)
+
+La guía integrada de diseño y UX (versión 2, 28/12/2026) se aplica en cinco etapas (decisión de la dirección): estructura común y portada; módulos de consulta; herramientas; archivo; validación. Rige la condición de cero pérdidas: ninguna función, cálculo, trabajo guardado o gráfico se pierde.
+
+- **Barra superior** (`app25.js`, `estilo_ux.css`): logo a la portada, los ocho módulos y la lupa. Reemplaza al menú lateral; el mismo `#nav` se mueve a la barra, así las rutas y los enlaces no cambian. En pantallas de hasta 1.180 px, «Módulos» despliega la grilla.
+- **Cabecera de cada módulo** con ceja, título serif y el grabado del kit (`img/cabecera_1..8.jpg`), fundido con el fondo (multiplicar y bordes desvanecidos, pedido de la dirección al aprobar la vista previa). La fecha de los datos, «Guardar análisis» y el menú «Ayuda» (Asistente, Metodología y guías) van junto al título.
+- **Pestañas** con marca dorada inmediatamente debajo de la cabecera; en celular, la pestaña actual y «Ver pestañas».
+- **Búsqueda** de ancho completo bajo la barra, con Cancelar; Escape cierra cada desplegable y devuelve el foco.
+- **Asistente** como bloque desplegable superior que conserva la pantalla.
+- **Portada** independiente en la dirección principal, con la alternativa colorida que eligió la dirección (`img/portada.jpg`, recortada de su imagen; título, textos y botones son texto real). Un enlace directo a un módulo la saltea.
+- **Firma y «Sobre el autor y contacto»** en la portada y en el pie de cada módulo: biografía redactada a partir del texto sugerido (la dirección pidió que la armara), mail y LinkedIn, sin teléfono ni domicilio (decisión de la dirección).
+- Al cargar, la página empieza arriba (el navegador saltaba a la sección cuyo id coincide con la ruta) y el asistente ya no desplaza la página al restaurar la conversación.
+- Las pruebas que abrían la dirección principal esperando Panorama abren `#observatorio`; el buscador se abre con la lupa; el asistente, desde «Ayuda».
+
 ## 28/12/2026 · auditoría integral, tercera entrega y dólar MEP (versión 42)
 
 - **Dólar MEP del 24/12/2026.** ArgentinaDatos informó compra $ 1.597 y venta $ 1.928,80 (y lo repitió el 26/12): una diferencia de 17%, con la venta por encima del contado con liquidación ($ 1.751) y del blue ($ 1.705). En 2.982 días de historia el percentil 99 de esa diferencia es 1,75%. Regla documentada, igual a la de las cotizaciones contradictorias del BCRA: si compra y venta difieren más de 5%, el día se descarta y queda registrado en alertas.json (serie mensual y diaria) y en los avisos de la corrida de mercado. Los crudos no se tocan.

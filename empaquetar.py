@@ -34,6 +34,8 @@ REQUERIDOS = ["index.html", "data.js", "catalogo.js", "manifiesto_datos.js", "ca
 
 REQUERIDOS += ["resultados_comunes.js", "app20.js", "app21.js", "calibracion.js", "app22.js", "valuacion.js", "app23.js", "app24.js", "consulta.js", "tests/test_consulta.js", "tests/test_rev23.js", "tests/test_rev23_seguridad.py", "tests/test_rev23_ui.py", "LEEME_Rev23_experimental.md"]
 
+REQUERIDOS += ["app25.js", "estilo_ux.css"] + [f"img/cabecera_{i}.jpg" for i in range(1, 9)] + ["img/portada.jpg", "img/portada_780.jpg"]
+
 REQUERIDOS += ["fuentes_indec.py", "tests/test_indec.py", "tests/datos_indec/sh_emae_mensual_base2004.xls", "tests/datos_indec/sh_emae_actividad_base2004.xls"]
 
 REQUERIDOS += ["eph_indicadores.js", "herramientas/eph_fuentes.json", "motor/eph_indicadores.py", "herramientas/eph_nuevo.py", "pruebas_metodos/eph_indicadores_prueba.py", "pruebas_metodos/eph_constructor.cjs", "planillas.py", "herramientas/migrar_fuentes.py", "pruebas_metodos/planillas_prueba.py", "tests/datos_indec/serie_supermercados.xlsx", "tests/datos_indec/serie_autoservicios_mayoristas.xlsx", "tests/datos_indec/sh_compras_11_26.xls", "tests/datos_indec/sh_capacidad_12_26.xls", "tests/datos_indec/indice_salarios.csv", "tests/datos_indec/sh_issp_2026.xls", "tests/datos_indec/sh_oferta_demanda_12_26.xls", "tests/datos_indec/trabajoregistrado_2609_estadisticas.xlsx", "tests/datos_indec/relevamiento-expectativas-mercado-historico.xlsx", "tests/datos_indec/cuadros_tasas_indicadores_eph_12_26.xls", "tests/datos_indec/cin_II_2026.xls", "tests/datos_indec/cin_III_2026.xls", "tests/datos_indec/ripte.html", "tests/datos_indec/cuadros_eph_informe_12_26.xls"]

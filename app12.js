@@ -49,7 +49,8 @@ function pintar() {
   const log = $("asLog"); log.replaceChildren();
   const L = conv.length ? conv : [{ rol: "el", texto: E.consulta.BIENVENIDA, sugerencias: E.consulta.SUGERENCIAS_INICIO }];
   for (const m of L) log.append(pintarMensaje(m));
-  requestAnimationFrame(() => { const u = log.lastElementChild; if (u) u.scrollIntoView({ block: "nearest" }); });
+  // v43: se desplaza solo la conversación, nunca la página (con el asistente cerrado, scrollIntoView movía la página al cargar)
+  requestAnimationFrame(() => { const u = log.lastElementChild; if (!u || log.closest("[hidden]")) return; log.scrollTop = log.scrollHeight; });
 }
 function preguntar(q) {
   q = String(q || "").trim(); if (!q) { $("asQ").focus(); return; }

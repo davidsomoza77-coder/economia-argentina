@@ -63,35 +63,37 @@ function verificarCSV(csv,informe,fechas){
    await page.waitForFunction(()=>location.hash==='#observatorio/cat'&&document.activeElement?.id==='varProyectos');
   };
 
+  // v43 (guía de UX, etapa 1): los ocho módulos están en la barra superior. En pantallas anchas se ven siempre y el botón
+  // «Módulos» no aparece; en angostas, el botón despliega la grilla y su aria-expanded coincide con lo que se ve.
   for(const [width,height] of [[1440,900],[1280,800],[390,844]]){
    await page.setViewportSize({width,height});
    for(const hash of ['#observatorio/cat','#econometria','#proyectos']){
     await ir(hash);
+    const estado=()=>page.evaluate(()=>({main:document.querySelector('main').getBoundingClientRect().width,nav:getComputedStyle(document.querySelector('#nav')).display!=='none',enBarra:!!document.querySelector('#barra #nav'),boton:getComputedStyle(document.querySelector('#menuBtn')).display!=='none',expanded:document.querySelector('#menuBtn').getAttribute('aria-expanded'),ancho:document.documentElement.scrollWidth}));
+    let m=await estado();
+    assert.ok(m.enBarra,JSON.stringify(m));
+    assert.ok(m.main>Math.min(width-2,900),JSON.stringify({width,hash,m}));
+    assert.ok(m.ancho<=width+1,JSON.stringify({width,hash,m}));
+    if(width>1180){assert.ok(m.nav&&!m.boton,JSON.stringify(m));continue;}
     for(let i=0;i<4;i++){
-     await $('menuBtn').press(i===0?'Enter':'Space');
-     const m=await page.evaluate(()=>({main:document.querySelector('main').getBoundingClientRect().width,app:document.querySelector('.app').getBoundingClientRect().width,visible:getComputedStyle(document.querySelector('#lateral')).display!=='none',expanded:document.querySelector('#menuBtn').getAttribute('aria-expanded')}));
-     assert.equal(m.expanded,String(m.visible));
-     assert.ok(m.main>Math.min(width-2,900),JSON.stringify({width,hash,m}));
-     if(width>900&&!m.visible)assert.ok(m.main>=Math.min(m.app,1280)-1,JSON.stringify(m));
+     await $('menuBtn').press(i%2===0?'Enter':'Space');
+     m=await estado();
+     assert.equal(m.expanded,String(m.nav),JSON.stringify(m));
+     assert.ok(m.ancho<=width+1,JSON.stringify({width,hash,m}));
     }
    }
-   await page.setViewportSize({width:width<=900?1280:390,height});
-   await page.waitForFunction(()=>{
-    const lateral=document.querySelector('#lateral');
-    return document.querySelector('#menuBtn').getAttribute('aria-expanded')===String(getComputedStyle(lateral).display!=='none');
-   });
    console.log('OK menú y navegación',width,height);
   }
-  // Cruzar el umbral móvil con el menú cerrado en escritorio podía conservar la grilla de dos columnas.
-  await page.setViewportSize({width:1440,height:900});
-  await ir('#observatorio/cat');
-  if(await $('menuBtn').getAttribute('aria-expanded')==='true')await $('menuBtn').press('Enter');
+  // Escape cierra la grilla de módulos y devuelve el foco al botón
   await page.setViewportSize({width:390,height:844});
-  await page.waitForFunction(()=>document.querySelector('main').getBoundingClientRect().width>=388);
+  await ir('#observatorio/cat');
+  await $('menuBtn').press('Enter');
+  assert.equal(await $('menuBtn').getAttribute('aria-expanded'),'true');
+  await page.keyboard.press('Escape');
   assert.equal(await $('menuBtn').getAttribute('aria-expanded'),'false');
+  assert.equal(await page.evaluate(()=>document.activeElement.id),'menuBtn');
   if(evidence)await page.screenshot({path:path.join(evidence,'menu-cambio-a-movil.png')});
   await page.setViewportSize({width:1440,height:900});
-  assert.equal(await $('menuBtn').getAttribute('aria-expanded'),'false');
 
   const casos=[
    {width:1440,height:900,frecuencia:'R/P3M',desde:'2019-02-17',hasta:'2023-11-15',tr:['vi','log']},

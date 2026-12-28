@@ -129,7 +129,7 @@ async function navegador() {
     assert.equal(await page.locator("#masivoMetodo").inputValue(),metodo);
     await page.getByRole("link",{name:"Guías de métodos"}).click();
     await q.waitFor();
-    await page.locator("#gq").fill("Kish PONDIIO");
+    await page.evaluate(()=>{const p=document.getElementById("gqPanel");if(p&&p.hidden)document.getElementById("gqAbrir").click();});await page.locator("#gq").fill("Kish PONDIIO");
     await page.locator("#gqRes [role=option]").filter({hasText:"Calcular la mediana de ingresos"}).click();
     assert.match(await box.locator("details[open]").innerText(),/Kish/);
     await page.reload();

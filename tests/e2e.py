@@ -40,6 +40,10 @@ def servidor():
     threading.Thread(target=s.serve_forever, daemon=True).start()
     return s
 
+def abrir_gq(pg):
+    """v43: el buscador global vive en el panel que abre la lupa de la barra."""
+    if pg.evaluate("!!document.getElementById('gqPanel') && document.getElementById('gqPanel').hidden"): pg.click("#gqAbrir"); pg.wait_for_timeout(100)
+
 def chromium():
     from playwright.sync_api import sync_playwright
     print("Chromium (Playwright)")
@@ -61,8 +65,26 @@ def chromium():
         pg = ctx.new_page()
         pg.on("pageerror", lambda e: errs.append("pageerror: " + str(e)))
         pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
-        t0 = time.time(); pg.goto(BASE); pg.wait_for_selector("#coyTiles .tile", state="attached", timeout=20000)
+        t0 = time.time(); pg.goto(BASE + "#observatorio"); pg.wait_for_selector("#coyTiles .tile", state="attached", timeout=20000)
         check("carga en frío sin conexión externa", time.time() - t0 < 20, f"{time.time()-t0:.1f}s")
+        # v43 · guía de UX, etapa 1: portada independiente, barra superior, cabecera con grabado, ayuda y firma
+        pg.evaluate("location.hash='#inicio'"); pg.wait_for_function("(()=>{const i=document.querySelector('#inicio .por-arte img');return i&&i.complete&&i.naturalWidth>0})()", timeout=20000)
+        por = pg.evaluate("""(()=>{const v=e=>!!(e&&e.offsetParent);return {portada:v(document.getElementById('inicio')), tablero:v(document.getElementById('coyTiles')), cab:v(document.getElementById('modHead')),
+          ver:document.querySelector('#inicio .por-prim').getAttribute('href'), explorar:document.querySelector('#inicio .por-sec').getAttribute('href'), logo:document.querySelector('#barra .marca').getAttribute('href'),
+          nav:[...document.querySelectorAll('#barra #nav > a')].map(a=>(a.querySelector('b')||a).textContent.trim()), firma:document.querySelector('#inicio .firma').textContent, img:document.querySelector('#inicio .por-arte img').complete && document.querySelector('#inicio .por-arte img').naturalWidth}})()""")
+        check("v43 · portada: se abre sola, sin el tablero ni la cabecera, con «Ver Panorama», «Explorar datos», el logo a la portada, los ocho módulos arriba, la firma y el grabado",
+              por["portada"] and not por["tablero"] and not por["cab"] and por["ver"] == "#observatorio" and por["explorar"] == "#observatorio/cat" and por["logo"] == "#inicio"
+              and por["nav"] == ["Panorama", "Datos", "Mercados", "Empleo e ingresos", "Análisis", "Simulación", "Empresas", "Mis trabajos"] and "David M. Somoza" in por["firma"] and por["img"] >= 600, por)
+        pg.click("#inicio .por-pie .firma-btn"); pg.wait_for_timeout(200)
+        ap = pg.inner_text("#autorPanel")
+        check("v43 · «Sobre el autor y contacto» despliega la biografía con el mail y LinkedIn, sin teléfono", "Martín Somoza" in ap and "davidsomoza.77@gmail.com" in ap and "linkedin.com/in/davidsomoza" in ap and "1154207307" not in ap, ap[:200])
+        pg.keyboard.press("Escape"); pg.click("#inicio .por-prim"); pg.wait_for_timeout(700)
+        cab = pg.evaluate("""(()=>({hash:location.hash, tablero:!!document.getElementById('coyTiles').offsetParent, titulo:document.querySelector('#modHead .mh-titulo').textContent, ilus:getComputedStyle(document.querySelector('#modHead .mh-ilus')).backgroundImage, actual:[...document.querySelectorAll('#nav > a[aria-current=page]')].map(a=>a.getAttribute('href'))}))()""")
+        check("v43 · «Ver Panorama» abre el tablero intacto, con su cabecera, su grabado y el módulo marcado en la barra", cab["hash"] == "#observatorio" and cab["tablero"] and cab["titulo"] == "Panorama" and "cabecera_1.jpg" in cab["ilus"] and cab["actual"] == ["#observatorio"], cab)
+        pg.click("#gqAbrir"); pg.wait_for_timeout(150); foco = pg.evaluate("document.activeElement.id"); pg.keyboard.press("Escape"); pg.wait_for_timeout(150)
+        check("v43 · la lupa abre la búsqueda de ancho completo con el foco en el campo y Escape la cierra devolviendo el foco", foco == "gq" and pg.evaluate("document.getElementById('gqPanel').hidden") and pg.evaluate("document.activeElement.id") == "gqAbrir", foco)
+        pg.click("#ayudaBtn"); pg.wait_for_timeout(150); ops = pg.inner_text("#ayudaMenu"); pg.keyboard.press("Escape")
+        check("v43 · «Ayuda» junto al título ofrece el Asistente y Metodología y guías", "Asistente" in ops and "Metodología y guías" in ops and pg.evaluate("document.getElementById('ayudaMenu').hidden"), ops)
         lent, fechas2 = [], []
         for h, nav, v in VISTAS:
             n0 = len(errs); t = time.time()
@@ -285,7 +307,7 @@ def chromium():
         check("etapa 6 · EPH: variable macro por trimestre con errores agrupados por trimestre y aviso de pocos grupos", "Inflación mensual" in pg.inner_text("#ceRes table") and "Por trimestre" in pg.inner_text("#ceRes .tiles") and "poco confiable" in pg.inner_text("#ceRes"), pg.inner_text("#ceEstado"))
         pg.select_option("#ecoMenu", "ts"); pg.wait_for_timeout(300)
         pg.evaluate("location.hash='#microdatos'"); pg.wait_for_timeout(1500)
-        check("etapa 6 · Empleo e ingresos: cinco vistas para mirar, sin constructores ni estimaciones en el menú", [x.strip() for x in pg.eval_on_selector_all("#mdSub button[data-v]", "e=>e.filter(b=>!b.hidden).map(x=>x.textContent)")] == ["Evolución 2016-2026", "Mercado laboral", "Transiciones laborales", "Ingresos y desigualdad", "Pobreza e indigencia"] and pg.locator("#mdSub [data-v=micro]").count() == 0 and "Empleo e ingresos" in pg.inner_text("#microdatos .head"), pg.inner_text("#mdSub"))
+        check("etapa 6 · Empleo e ingresos: cinco vistas para mirar, sin constructores ni estimaciones en el menú", [x.strip() for x in pg.eval_on_selector_all("#mdSub button[data-v]", "e=>e.filter(b=>!b.hidden).map(x=>x.textContent)")] == ["Evolución 2016-2026", "Mercado laboral", "Transiciones laborales", "Ingresos y desigualdad", "Pobreza e indigencia"] and pg.locator("#mdSub [data-v=micro]").count() == 0 and pg.inner_text("#modHead .mh-titulo") == "Empleo e ingresos", pg.inner_text("#mdSub"))
         check("etapa 6 · el menú principal tiene Empleo e ingresos y Análisis sin subpestañas", "Empleo e ingresos" in pg.inner_text("#nav") and pg.locator("#econometria > .partes, #microdatos > .partes").count() == 0)
         pg.click("#mdSub [data-v=ev]"); pg.wait_for_timeout(1200)
         check("etapa 6 · «Relacionar EPH con otras fuentes» solo en Evolución, al pie", pg.is_visible("#ephPuenteEco") and pg.evaluate("document.getElementById('mdEv').contains(document.getElementById('ephPuenteEco'))") and pg.is_hidden("#evNotaIng"))
@@ -528,18 +550,18 @@ def chromium():
         keys = [d["key"] for d in (snap.get("formulas") or [])]
         check("el proyecto exportado incluye la fórmula y su dependencia, con huella", sorted(keys) == ["fx_inflacion_propia", "fx_inflacion_propia_doble"] and all(d.get("huella") for d in snap["formulas"]), keys)
         ctx2 = b.new_context(viewport={"width": 1280, "height": 900}); ctx2.route("**/*", lambda r: r.continue_() if r.request.url.startswith(f"http://127.0.0.1:{PORT}/") or r.request.url.startswith("data:") or r.request.url.startswith("blob:") else r.abort())
-        p2 = ctx2.new_page(); p2.goto(BASE); p2.wait_for_selector("#coyTiles .tile", state="attached", timeout=20000)
+        p2 = ctx2.new_page(); p2.goto(BASE + "#observatorio"); p2.wait_for_selector("#coyTiles .tile", state="attached", timeout=20000)
         r2 = p2.evaluate("p => window.APP.pjRestore(p)", snap); p2.wait_for_timeout(300)
         coef2 = p2.inner_text("#tsTab") if p2.query_selector("#tsTab") else p2.inner_text("#tsTiles")
         check("perfil limpio: el proyecto importa las fórmulas en orden y reproduce la misma muestra y coeficientes", r2.get("same") and coef1 == coef2 and p2.evaluate("JSON.parse(localStorage.getItem('ecoarg.formulas.v1')||'[]').length") == 2, [r2, coef1[:120], coef2[:120]])
         ctx3 = b.new_context(viewport={"width": 1280, "height": 900}); ctx3.route("**/*", lambda r: r.continue_() if r.request.url.startswith(f"http://127.0.0.1:{PORT}/") or r.request.url.startswith("data:") or r.request.url.startswith("blob:") else r.abort())
-        p3 = ctx3.new_page(); p3.goto(BASE); p3.wait_for_selector("#coyTiles .tile", state="attached", timeout=20000)
-        p3.evaluate("localStorage.setItem('ecoarg.formulas.v1', JSON.stringify([{key:'fx_inflacion_propia',nombre:'Otra',expr:'vp(emae)',unidad:'',regla:'auto'}]))"); p3.goto(BASE); p3.wait_for_function("!!(window.APP && window.APP.pjRestore)", timeout=20000)
+        p3 = ctx3.new_page(); p3.goto(BASE + "#observatorio"); p3.wait_for_selector("#coyTiles .tile", state="attached", timeout=20000)
+        p3.evaluate("localStorage.setItem('ecoarg.formulas.v1', JSON.stringify([{key:'fx_inflacion_propia',nombre:'Otra',expr:'vp(emae)',unidad:'',regla:'auto'}]))"); p3.goto(BASE + "#observatorio"); p3.wait_for_function("!!(window.APP && window.APP.pjRestore)", timeout=20000)
         r3 = p3.evaluate("p => window.APP.pjRestore(p)", snap); p3.wait_for_timeout(200)
         local = p3.evaluate("JSON.parse(localStorage.getItem('ecoarg.formulas.v1'))[0].expr")
         check("conflicto de identificador: se informa y no se sobrescribe la fórmula local", (not r3.get("same")) and "conflicto" in p3.inner_text("#pjMsg") and local == "vp(emae)", [r3, p3.inner_text("#pjMsg")[:160], local])
         snap_mal = dict(snap); snap_mal["formulas"] = [dict(d, expr=d["expr"] + " + 0") if d["key"] == "fx_inflacion_propia" else d for d in snap["formulas"]]
-        p3.evaluate("localStorage.removeItem('ecoarg.formulas.v1')"); p3.goto(BASE); p3.wait_for_function("!!(window.APP && window.APP.pjRestore)", timeout=20000)
+        p3.evaluate("localStorage.removeItem('ecoarg.formulas.v1')"); p3.goto(BASE + "#observatorio"); p3.wait_for_function("!!(window.APP && window.APP.pjRestore)", timeout=20000)
         r4 = p3.evaluate("p => window.APP.pjRestore(p)", snap_mal)
         check("una fórmula alterada en el archivo del proyecto no coincide con su huella y no se importa", (not r4.get("same")) and "huella" in p3.inner_text("#pjMsg"), p3.inner_text("#pjMsg")[:160])
         ctx2.close(); ctx3.close()
@@ -592,7 +614,7 @@ def chromium():
         # v40 · Etapa 10: asistente de consulta rápida sin IA. Responde en lenguaje simple con fuente, sugerencias clickeables,
         # deriva lo avanzado a su herramienta sin ejecutar nada, no inserta HTML de la pregunta y la conversación no se borra.
         pg.evaluate("localStorage.removeItem('ecoarg.asistente.conversacion.v1')"); pg.reload(); pg.wait_for_function("document.readyState==='complete'&&!!document.querySelector('main section.on')", timeout=20000)
-        pg.click("#asBtn"); pg.wait_for_timeout(200)
+        pg.click("#ayudaBtn"); pg.click("#asBtn"); pg.wait_for_timeout(200)
         check("etapa 10 · el asistente abre con un saludo y sugerencias clickeables, sin selector de IA", pg.is_visible("#asQ") and "Hola" in pg.inner_text("#asLog") and pg.locator("#asLog button[data-q]").count() >= 4 and pg.locator("#asModo").count() == 0)
         pg.click("#asLog button[data-q='¿Cómo viene la actividad?']"); pg.wait_for_timeout(200)
         t1 = pg.locator("#asLog .as-el").last.inner_text()
@@ -607,7 +629,7 @@ def chromium():
         pg.fill("#asQ", "dólar hoy"); pg.press("#asQ", "Enter"); pg.wait_for_timeout(200)
         t3 = pg.locator("#asLog .as-el").last.inner_text()
         check("etapa 10 · el dólar del día muestra oficial, MEP, contado con liquidación y blue a la venta", all(x in t3 for x in ("oficial", "MEP", "contado con liquidación", "blue", "venta")), t3[:200])
-        n_conv = pg.locator("#asLog .as-yo").count(); pg.reload(); pg.wait_for_function("document.readyState==='complete'", timeout=20000); pg.click("#asBtn"); pg.wait_for_timeout(200)
+        n_conv = pg.locator("#asLog .as-yo").count(); pg.reload(); pg.wait_for_function("document.readyState==='complete'", timeout=20000); pg.click("#ayudaBtn"); pg.click("#asBtn"); pg.wait_for_timeout(200)
         check("etapa 10 · la conversación sigue después de recargar la página", pg.locator("#asLog .as-yo").count() == n_conv == 4, n_conv)
         pg.click("#asNueva"); pg.wait_for_timeout(100)
         check("etapa 10 · «Nueva conversación» la borra y vuelve al saludo", pg.locator("#asLog .as-yo").count() == 0 and "Hola" in pg.inner_text("#asLog")); pg.click("#asCerrar")
@@ -660,7 +682,7 @@ def chromium():
                       ("Engle y Granger", "location.hash==='#econometria' && document.getElementById('ecoMenu').value==='coi'"),
                       ("Curva de Phillips", "location.hash==='#econometria' && document.getElementById('ecoMenu').value==='ts' && document.getElementById('tsPreset').value==='ph'"),
                       ("Dornbusch", "location.hash==='#modelos/dorn'")]:
-            pg.fill("#gq", q); pg.wait_for_timeout(350); pg.press("#gq", "Enter"); pg.wait_for_timeout(900)
+            abrir_gq(pg); pg.fill("#gq", q); pg.wait_for_timeout(350); pg.press("#gq", "Enter"); pg.wait_for_timeout(900)
             dest.append((q, pg.evaluate("()=>" + js)))
         check("auditoría H12 · «control sintético», «valuación de empresas», «Engle y Granger», «curva de Phillips» y «Dornbusch» abren su herramienta desde el buscador", all(ok for _, ok in dest), dest)
         # v42 · auditoría H14: deciles con corte exacto en la EPH real (2T2026: 15.928 ocupados con ingreso, D10/D1 = 25,414)
@@ -731,7 +753,7 @@ wb.save({xl!r})"""], check=True)
                                       "MSCI MERVAL" if pg.evaluate("!!((window.ECO_MERC||{}).indicesBolsa||{}).filas") else "Tipo de cambio real multilateral", "Resultado primario (% del PIB)"], idn)
         check("v34 · las variaciones de las tarjetas: verde lo bueno, rojo lo malo, neutras las de lectura ambigua y los niveles sin color",
               vr == ["var malo:+1,7 p.p.", "var bueno:+7.099 millones", "var bueno:-0,6 p.p.", "var neutro:-9,6 p.p.", "var malo:-0,5%", "var neutro:-7,7%"], vr)
-        pg.fill("#gq", "desocupación"); pg.wait_for_timeout(200); pg.keyboard.press("Enter"); pg.wait_for_timeout(600)
+        abrir_gq(pg); pg.fill("#gq", "desocupación"); pg.wait_for_timeout(200); pg.keyboard.press("Enter"); pg.wait_for_timeout(600)
         check("T02 · el buscador global encuentra una serie y abre su ficha en el explorador", "observatorio" in pg.evaluate("location.hash") and pg.is_visible("#obsCat"), pg.evaluate("location.hash"))
         pg.evaluate("location.hash='#modelos/tph'"); pg.wait_for_timeout(2500)
         pg.evaluate("(()=>{const e=document.getElementById('pbA');e.value=100000;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))})()"); pg.wait_for_timeout(1500)
@@ -766,7 +788,7 @@ wb.save({xl!r})"""], check=True)
         # 163 · release de datos en el encabezado y período, frecuencia, fuente y condición en cada indicador (v32: el riesgo país es diario y lleva su propia fecha; ningún número crudo)
         pg.evaluate("location.hash='#observatorio'"); pg.click("#obsSub button[data-v=coy]"); pg.wait_for_timeout(300)
         pies = pg.eval_on_selector_all("#coyTiles .tile .pie", "e=>e.map(x=>x.textContent)")
-        check("163 · el encabezado muestra el release de datos y cada indicador su período, frecuencia, fuente y condición", "Datos actualizados el" in pg.inner_text("#barra") and "Datos hasta" not in pg.inner_text("#barra") and len(pies) == 7 and all(any(w in p for w in ("Publicado", "Calculado", "Parcial", "Estimado")) for p in pies) and "trimestral" in pies[2] and not re.search(r"\d\.\d{4,}", " ".join(pies)) and "pb" in pg.inner_text("#coyTiles [data-riesgo-diario]"), pies)
+        check("163 · el encabezado muestra el release de datos y cada indicador su período, frecuencia, fuente y condición", "Datos actualizados el" in pg.inner_text("#modHead") and "Datos hasta" not in pg.inner_text("#modHead") and len(pies) == 7 and all(any(w in p for w in ("Publicado", "Calculado", "Parcial", "Estimado")) for p in pies) and "trimestral" in pies[2] and not re.search(r"\d\.\d{4,}", " ".join(pies)) and "pb" in pg.inner_text("#coyTiles [data-riesgo-diario]"), pies)
         # P01 · explorador: buscar MEP por sinónimo, transformar cada serie por separado, comparar, exportar y enviar a econometría
         pg.evaluate("location.hash='#observatorio/cat'"); pg.wait_for_timeout(300)
         for k in list(pg.evaluate("[...document.querySelectorAll('#xpSel [data-quitar]')].map(b=>b.dataset.quitar)")):
@@ -880,7 +902,7 @@ wb.save({xl2!r})"""], check=True)
         heredado = pg.input_value("#tsXspec")
         elegir(["tc", "badlar"]); pg.click("#xpEco"); pg.wait_for_timeout(900)
         b_sucesivo = (pg.input_value("#tsXspec"), pg.inner_text("#tsTab tbody"), pg.input_value("#tsL"), pg.evaluate("APP.transferencia && APP.transferencia.origen"))
-        pg3 = ctx.new_page(); pg3.goto(BASE); pg3.wait_for_selector("#coyTiles .tile", state="attached", timeout=20000)
+        pg3 = ctx.new_page(); pg3.goto(BASE + "#observatorio"); pg3.wait_for_selector("#coyTiles .tile", state="attached", timeout=20000)
         pg3.evaluate("location.hash='#observatorio'"); pg3.evaluate("location.hash='#observatorio/cat'"); pg3.wait_for_timeout(250)
         for k in list(pg3.evaluate("[...document.querySelectorAll('#xpSel [data-quitar]')].map(b=>b.dataset.quitar)")): pg3.click(f"#xpSel [data-quitar='{k}']")
         pg3.select_option("#xpFq", "M"); pg3.click("#xpR button[data-r='0']")
@@ -892,11 +914,11 @@ wb.save({xl2!r})"""], check=True)
         pg.evaluate("location.hash='#observatorio'"); pg.evaluate("location.hash='#observatorio/cat'"); pg.wait_for_timeout(200)
         pg.click("#xpTabs button[data-x=fx]"); pg.fill("#xpFx", "tc*2"); pg.fill("#xpFxN", "Doble mayorista prueba"); pg.click("#xpFxAdd"); pg.wait_for_timeout(300)
         pg.fill("#xpFx", "fx_doble_mayorista_prueba/2"); pg.fill("#xpFxN", "Mitad del doble prueba"); pg.click("#xpFxAdd"); pg.wait_for_timeout(300)
-        pg.fill("#gq", "doble mayorista prueba"); pg.wait_for_timeout(250)
-        encontrado = "Doble mayorista prueba" in pg.inner_text("#gqRes"); pg.fill("#gq", "")
+        abrir_gq(pg); pg.fill("#gq", "doble mayorista prueba"); pg.wait_for_timeout(250)
+        encontrado = "Doble mayorista prueba" in pg.inner_text("#gqRes"); abrir_gq(pg); pg.fill("#gq", "")
         r1 = pg.evaluate("APP.fxBorrar('fx_doble_mayorista_prueba')")
         r2 = pg.evaluate("APP.fxBorrar('fx_mitad_del_doble_prueba')"); r3 = pg.evaluate("APP.fxBorrar('fx_doble_mayorista_prueba')")
-        pg.fill("#gq", "doble mayorista prueba"); pg.wait_for_timeout(250); quitado = "Doble mayorista prueba" not in pg.inner_text("#gqRes"); pg.fill("#gq", "")
+        abrir_gq(pg); pg.fill("#gq", "doble mayorista prueba"); pg.wait_for_timeout(250); quitado = "Doble mayorista prueba" not in pg.inner_text("#gqRes"); abrir_gq(pg); pg.fill("#gq", "")
         check("168 · A05: alta visible al instante en el buscador; no se borra una base con dependientes; la baja la quita del índice y de los selectores", encontrado and not r1["ok"] and "fx_mitad_del_doble_prueba" in r1["motivo"] and r2["ok"] and r3["ok"] and quitado and not pg.query_selector("#tsY option[value='fx_doble_mayorista_prueba']"), [encontrado, r1, r2, r3, quitado])
         pg.click("#xpTabs button[data-x=gra]")
         # A01 · 171 en el editor: «1.25» con formato es-AR se rechaza; con punto decimal se toma 1,25
@@ -974,10 +996,10 @@ wb.save({xl2!r})"""], check=True)
         check("v30 · acciones: se informan las divisiones de acciones detectadas", "10 a 1" in pg.inner_text("#acEventos"), pg.inner_text("#acEventos")[:160])
         # sin la consulta en vivo (fuente caída): foto de respaldo con su hora
         ctxF = b.new_context(viewport={"width": 1280, "height": 900}); ctxF.route("**/*", lambda r: r.continue_() if r.request.url.startswith(f"http://127.0.0.1:{PORT}/") or r.request.url.startswith(("data:", "blob:")) else r.abort())
-        pF = ctxF.new_page(); pF.goto(BASE); pF.wait_for_selector("#coyTiles .tile", state="attached", timeout=20000); pF.evaluate("location.hash='#finanzas'"); pF.wait_for_timeout(1500)
+        pF = ctxF.new_page(); pF.goto(BASE + "#observatorio"); pF.wait_for_selector("#coyTiles .tile", state="attached", timeout=20000); pF.evaluate("location.hash='#finanzas'"); pF.wait_for_timeout(1500)
         check("v30 · si DolarApi no responde, se muestra la foto de la última actualización con su hora", "No se pudo consultar en vivo" in pF.inner_text("#dvEstado") and len(pF.query_selector_all("#dvTiles .tile")) == 5, pF.inner_text("#dvEstado")[:160])
         pF.uncheck("#dvAuto"); n_v = []
-        ctxF.route("https://dolarapi.com/**", lambda r: (n_v.append(1), r.abort())); pF.goto("about:blank"); pF.goto(BASE); pF.wait_for_selector("#coyTiles .tile", state="attached", timeout=20000); pF.evaluate("location.hash='#finanzas'"); pF.wait_for_timeout(800)
+        ctxF.route("https://dolarapi.com/**", lambda r: (n_v.append(1), r.abort())); pF.goto("about:blank"); pF.goto(BASE + "#observatorio"); pF.wait_for_selector("#coyTiles .tile", state="attached", timeout=20000); pF.evaluate("location.hash='#finanzas'"); pF.wait_for_timeout(800)
         check("v30 · con la consulta automática desactivada, la página no se conecta a DolarApi al abrir", not n_v and not pF.is_checked("#dvAuto"), n_v)
         ctxF.close()
         # Vista móvil
@@ -995,7 +1017,7 @@ wb.save({xl2!r})"""], check=True)
         AVANZ = ("asistente.js", "servicio.js", "registro.js", "empresas.js", "app12.js", "app13.js")
         ctx2.route("**/*", lambda r: r.abort() if any(r.request.url.split("?")[0].endswith("/" + f) for f in AVANZ) or not (r.request.url.startswith(f"http://127.0.0.1:{PORT}/") or r.request.url.startswith(("data:", "blob:"))) else r.continue_())
         pg2 = ctx2.new_page(); pg2.on("pageerror", lambda e: errs2.append(str(e)))
-        pg2.goto(BASE); pg2.wait_for_selector("#coyTiles .tile", state="attached", timeout=20000)
+        pg2.goto(BASE + "#observatorio"); pg2.wait_for_selector("#coyTiles .tile", state="attached", timeout=20000)
         pg2.evaluate("location.hash='#informes'"); pg2.wait_for_timeout(300)
         with pg2.expect_download(timeout=30000) as dl: pg2.click("#infCoyPdf")
         pdf2 = open(dl.value.path(), "rb").read(5) == b"%PDF-"
@@ -1014,7 +1036,7 @@ def webkit():
     except Exception as e:
         check("WebKit: abre el navegador", False, e); return
     try:
-        d.set_window_size(1280, 900); d.get(BASE); time.sleep(3)
+        d.set_window_size(1280, 900); d.get(BASE + "#observatorio"); time.sleep(3)
         d.execute_script("window.__errs=[];window.addEventListener('error',e=>__errs.push(String(e.message)));const ce=console.error;console.error=(...a)=>{__errs.push(a.join(' '));ce(...a)};")
         check("WebKit: carga la página y dibuja gráficos", d.execute_script("return document.querySelectorAll('#coyTiles .tile').length>0 && !!window.Chart"), "")
         for h, nav, v in VISTAS:

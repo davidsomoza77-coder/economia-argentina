@@ -29,7 +29,7 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict"),http
  if(await page.locator("#masivoNativo").count()){
   await page.waitForFunction(()=>APP.CH.masivoNativoCanvas?.data?.labels?.length>0);
   const annual=await page.evaluate(async()=>{const r=await APP.masivo.api.buscar("",{frecuencia:"R/P1Y",limit:100});for(const m of r.items){try{const s=await APP.masivo.api.serie(m.id);if(ECO_NATIVO.malla(s).length>=3)return m}catch{}}return null});assert.ok(annual,"serie anual real");
-  await page.locator("#gq").fill(annual.id);
+  await page.evaluate(()=>{const p=document.getElementById("gqPanel");if(p&&p.hidden)document.getElementById("gqAbrir").click();});await page.locator("#gq").fill(annual.id);
   await page.waitForFunction(id=>Array.from(document.querySelectorAll("#gqRes button")).some(b=>b.textContent.includes(id)||b.textContent.includes("R/P1Y")),annual.id);
   await page.locator("#gqRes button").filter({hasText:annual.titulo}).last().click();
   await page.waitForFunction(id=>document.querySelector("#masivoFicha")?.textContent.includes(id)&&APP.CH.masivoNativoCanvas?.data?.labels?.length>0,annual.id);
