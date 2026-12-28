@@ -2,7 +2,7 @@
 un servicio real. Casos: sin configurar, sin clave, proveedor caído, respuesta malformada, presupuesto agotado (día y mes),
 tiempo agotado, plan con herramienta ajena, demasiados pasos, plan válido (Anthropic y compatible con OpenAI), registro de uso
 sin el texto de la consulta, la clave no aparece en el HTML ni en el paquete, y el endpoint del servicio local."""
-import datetime as dt, http.server, json, os, sys, tempfile, threading, time, urllib.error, urllib.request
+import datetime as dt, http.server, json, os, re, sys, tempfile, threading, time, urllib.error, urllib.request
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(R, "motor"))
 import asistente  # noqa: E402
@@ -111,7 +111,7 @@ def clave_fuera():
     for f in ("index.html", "asistente.js", "servicio.js", "app12.js"):
         ruta = os.path.join(R, f)
         if os.path.exists(ruta):
-            s = open(ruta, encoding="utf-8").read(); assert "ECOARG_IA_CLAVE" not in s or f != "index.html"; assert "sk-" not in s and "x-api-key" not in s, f
+            s = open(ruta, encoding="utf-8").read(); assert "ECOARG_IA_CLAVE" not in s or f != "index.html"; assert not re.search(r"(?<![A-Za-z0-9])sk-[A-Za-z0-9_-]{8,}", s) and "x-api-key" not in s, f  # v43: «mask-image» del CSS ya no da falso positivo
     emp = open(os.path.join(R, "empaquetar.py"), encoding="utf-8").read(); assert "motor/asistente_uso.jsonl" in emp and "motor/asistente.json" in emp
 T("la clave no está en la página y la configuración y el uso no entran al paquete", clave_fuera)
 def endpoint():
