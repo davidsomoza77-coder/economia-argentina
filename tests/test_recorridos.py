@@ -12,6 +12,11 @@ PORT = int(os.environ.get("ECOARG_PORT_RECORRIDOS", "8794"))
 resultados = []
 
 
+def abrir_modulos(pg):
+    # v43: el menú de módulos queda plegado bajo el botón «Módulos» de la barra superior
+    if not pg.locator('#nav').is_visible():
+        pg.click('#menuBtn'); pg.wait_for_timeout(200)
+
 def check(nombre, ok, detalle=""):
     resultados.append((nombre, bool(ok)))
     print(("  ok    " if ok else "  FALLA ") + nombre + ("" if ok else " → " + str(detalle)[:400]), flush=True)
@@ -49,7 +54,7 @@ def main():
         check("R1 · la vista no muestra fechas con año de 2 dígitos", not DOS_DIGITOS.search(txt), DOS_DIGITOS.findall(txt)[:5])
 
         # R2 · «Comparar la desocupación del Noreste con la de la Patagonia» → Explorador, series trimestrales del INDEC
-        pg.click('#nav a[href="#observatorio/cat"]'); pg.wait_for_timeout(600)
+        abrir_modulos(pg); pg.click('#nav a[href="#observatorio/cat"]'); pg.wait_for_timeout(600)
         for k in pg.evaluate("[...document.querySelectorAll('#xpSel [data-quitar]')].map(b=>b.dataset.quitar)"):
             pg.click(f"#xpSel [data-quitar='{k}']"); pg.wait_for_timeout(60)
         pg.fill("#xpQ", "desocupación noreste"); pg.wait_for_timeout(300)
@@ -76,7 +81,7 @@ def main():
               hay and serie >= 30 and re.search(r"inflaci|IPC|deflact", aviso, re.I), [hay, serie, aviso[:300]])
 
         # R4 · «¿Está al día el RIPTE?» → Metodología y ayuda, vigencia de las series
-        pg.click('#nav a[href="#ayuda"]'); pg.wait_for_timeout(500)
+        pg.click('#ayudaBtn'); pg.click('#ayudaMenu a[href="#ayuda"]'); pg.wait_for_timeout(500)
         pg.click("#vigPanel > summary"); pg.wait_for_timeout(400)
         if AMPLIADO: pg.fill("#vigTexto", "ripte"); pg.wait_for_timeout(1200)
         viv = pg.evaluate("({n: document.querySelectorAll('#vigLista article').length, t: document.getElementById('vigLista').innerText.slice(0,400), estado: document.getElementById('vigEstado').innerText})")

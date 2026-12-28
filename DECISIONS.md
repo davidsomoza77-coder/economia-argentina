@@ -6,7 +6,7 @@ Registro breve de las decisiones que condicionan el trabajo. Las más nuevas, ar
 
 La guía integrada de diseño y UX (versión 2, 28/12/2026) se aplica en cinco etapas (decisión de la dirección): estructura común y portada; módulos de consulta; herramientas; archivo; validación. Rige la condición de cero pérdidas: ninguna función, cálculo, trabajo guardado o gráfico se pierde.
 
-- **Barra superior** (`app25.js`, `estilo_ux.css`): logo a la portada, los ocho módulos y la lupa. Reemplaza al menú lateral; el mismo `#nav` se mueve a la barra, así las rutas y los enlaces no cambian. En pantallas de hasta 1.180 px, «Módulos» despliega la grilla.
+- **Barra superior** (`app25.js` y el bloque de estilos `estilo-ux43` de `index.html`): logo a la portada, los ocho módulos y la lupa. Reemplaza al menú lateral; el mismo `#nav` se mueve a la barra, así las rutas y los enlaces no cambian. En pantallas de hasta 1.180 px, «Módulos» despliega la grilla.
 - **Cabecera de cada módulo** con ceja, título serif y el grabado del kit (`img/cabecera_1..8.jpg`), fundido con el fondo (multiplicar y bordes desvanecidos, pedido de la dirección al aprobar la vista previa). La fecha de los datos, «Guardar análisis» y el menú «Ayuda» (Asistente, Metodología y guías) van junto al título.
 - **Pestañas** con marca dorada inmediatamente debajo de la cabecera; en celular, la pestaña actual y «Ver pestañas».
 - **Búsqueda** de ancho completo bajo la barra, con Cancelar; Escape cierra cada desplegable y devuelve el foco.
