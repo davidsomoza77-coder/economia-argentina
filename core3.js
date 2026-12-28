@@ -56,9 +56,9 @@
     const out = []; let Pprev = P0;
     for (let t = 0; t <= H; t++) {
       const q = { ...p0 }; let mkt = 1, Yn = p0.Yn;
-      if (t >= 1) { if (sh.k === "G") q.G += sh.z; else if (sh.k === "M") q.M *= 1 + sh.z / 100; else if (sh.k === "I") q.I0 -= sh.z; else if (sh.k === "mu") mkt = 1 + sh.z / 100; else if (sh.k === "Yn") Yn = p0.Yn * (1 + sh.z / 100); }
-      if (sh.k === "mu" && sh.temp && t > 1) mkt = 1;
-      if (sh.k === "G" && sh.temp && t > 1) q.G = p0.G;
+      // v42 (auditoría M11): una sola regla de duración para los cinco shocks; el transitorio está activo solo en t = 1
+      const activo = t >= 1 && !(sh.temp && t > 1);
+      if (activo) { if (sh.k === "G") q.G += sh.z; else if (sh.k === "M") q.M *= 1 + sh.z / 100; else if (sh.k === "I") q.I0 -= sh.z; else if (sh.k === "mu") mkt = 1 + sh.z / 100; else if (sh.k === "Yn") Yn = p0.Yn * (1 + sh.z / 100); }
       const qLR = { ...q, Yn }, PLR = pLR(qLR);
       const Pe = p.exp === "rac" ? (PLR ?? Pprev) * (sh.k === "mu" ? mkt : 1) : Pprev;
       const f = lp => { const P = Math.exp(lp); return lp - Math.log(Pe * mk * mkt) - (C.daY(q, P) - Yn) / p.theta; };
@@ -137,10 +137,15 @@
     const H = Math.max(T * 1.6, T + 6), N = 240, path = [];
     for (let k = 0; k <= N; k++) {
       const t = H * k / N, D = D0 + mu * t;
-      if (t < T) path.push({ t, R: R0 - mu * t, S, Ssh: D / beta + alpha * mu / beta ** 2 - (Rmin || 0) / beta });
-      else { const Ssh = (D - (Rmin || 0)) / beta + alpha * mu / beta ** 2; path.push({ t, R: Rmin || 0, S: Ssh, Ssh }); }
+      // v42 (auditoría M18): las reservas mínimas siguen en el balance, así que después del ataque M = D + Rmín y el tipo sombra es
+      // (D + Rmín)/β + αμ/β². Con ataque interior el sombra alcanza al fijo justo en T (sin salto); antes se restaba el piso.
+      const Ssh = (D + (Rmin || 0)) / beta + alpha * mu / beta ** 2;
+      if (t < T) path.push({ t, R: R0 - mu * t, S, Ssh });
+      else path.push({ t, R: Rmin || 0, S: Math.max(S, Ssh), Ssh });
     }
-    return { T, Tex, Ratk, attack: Ratk - (Rmin || 0), path, D0, adelanto: Tex - T, deprec: mu / beta / S * 100 };
+    // la venta en el ataque no puede superar las reservas utilizables (las que exceden el piso) que quedan en ese momento
+    const usables = Math.max(0, R0 - (Rmin || 0)), attack = Math.min(Ratk - (Rmin || 0), usables);
+    return { T, Tex, Ratk, attack, usables, inmediato: R0 <= Ratk, path, D0, adelanto: Tex - T, deprec: mu / beta / S * 100 };
   };
 
   /* ---------- Señoreaje e impuesto inflacionario (Cagan 1956) ----------
@@ -159,7 +164,11 @@
   C.swan = p => {
     const { m, x0, x1, Yp, NXs } = p, IB = A => (Yp - x0 - (1 - m) * A) / x1, EB = A => (NXs - x0 + m * A) / x1;
     const A = Yp - NXs, e = (NXs - x0 + m * A) / x1, Y = q => (1 - m) * q.A + x0 + x1 * q.e, NX = q => x0 + x1 * q.e - m * q.A;
-    const zone = q => { const y = Y(q) - Yp, n = NX(q) - NXs; return (y > 0 ? "inflación" : "desempleo") + " y " + (n < 0 ? "déficit externo" : "superávit externo"); };
+    // v42 (auditoría M20/H09): cada eje se clasifica con tolerancia; en el doble equilibrio no hay desempleo ni superávit
+    const tol = 1e-6 * Math.max(1, Math.abs(Yp));
+    const zone = q => { const y = Y(q) - Yp, n = NX(q) - NXs, iy = Math.abs(y) <= tol, ix = Math.abs(n) <= tol;
+      if (iy && ix) return "doble equilibrio: pleno empleo y equilibrio externo";
+      return (iy ? "pleno empleo" : y > 0 ? "inflación" : "desempleo") + " y " + (ix ? "equilibrio externo" : n < 0 ? "déficit externo" : "superávit externo"); };
     return { IB, EB, A, e, Y, NX, zone };
   };
 
@@ -174,8 +183,11 @@
     for (let t = 0; t < H; t++) {
       const P = Math.pow(e, p.th) * Math.pow(W, 1 - p.th), w = Math.pow(W / e, p.th), q = e / P;
       const Y = Yof(A, w), X = p.X * Math.pow(q, p.ex), M = p.m * Y * Math.pow(q, -p.em), inf = (P / Pprev - 1) * 100;
-      out.push({ t, Y, R, X, M, ca: X - M, w, q, e, P, inf, A, phase });
-      R += X - M; Pprev = P;
+      // v42 (auditoría M20): las reservas no pueden ser negativas. Si las divisas no alcanzan, las importaciones se racionan a lo
+      // disponible (exportaciones más reservas) en lugar de suponer un financiamiento externo que el modelo no especifica
+      const Mef = Math.min(M, X + R), rac = Mef < M - 1e-12;
+      out.push({ t, Y, R, X, M: Mef, Mdem: M, rac, ca: X - Mef, w, q, e, P, inf, A, phase });
+      R = rac ? 0 : R + X - M; Pprev = P;
       let dev = false;
       if (R < p.Rmin && phase === "go") { e *= 1 + p.dev / 100; A *= 1 - p.cut / 100; phase = "stop"; dev = true; }
       else if (phase === "stop" && R > p.Rgo) phase = "go";
@@ -185,6 +197,6 @@
       out[out.length - 1].dev = dev;
     }
     const devs = out.filter(z => z.dev).length;
-    return { path: out, devs, Yof };
+    return { path: out, devs, Yof, racionados: out.filter(z => z.rac).length, primerRac: (out.find(z => z.rac) || {}).t ?? null };
   };
 })(window.ECO);

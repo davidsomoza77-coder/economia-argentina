@@ -2,6 +2,27 @@
 
 Registro breve de las decisiones que condicionan el trabajo. Las más nuevas, arriba.
 
+## 28/12/2026 · auditoría integral, segunda entrega: modelos (versión 42)
+
+Los 16 modelos de prioridad alta y media. Cada caso que falló queda como prueba (sección N42 de `tests/run_tests.js` y `tests/e2e.py`).
+
+- **M07 · Mercado sectorial (H05).** La esquina se resuelve antes de integrar excedentes: si el impuesto supera a/b + c/d no hay intercambio, la recaudación es cero y la pérdida es todo el excedente inicial. Con precio máximo vinculante la cantidad es la menor entre oferta y demanda.
+- **M08 · Cournot.** Se conserva el costo pedido. Si a ≤ c no hay ventas y no se informan Lerner ni HHI.
+- **M11 · Oferta y demanda agregadas.** Una sola regla de duración para los cinco shocks (el transitorio dura un período). El comentario sale del signo del shock y de la trayectoria calculada; un margen permanente deja el producto en Yn − θ·ln(1 + margen). La oferta se traza con 41 puntos.
+- **M12 · Tres ecuaciones.** Se calcula un período más para que la tasa del último período use la brecha buscada; el eje de la brecha cubre toda la trayectoria.
+- **M13 · DSGE.** Al rechazar una solución se borran los gráficos y la explicación anteriores.
+- **M18 · Crisis de balanza de pagos.** Tipo sombra (D + Rmín)/β + αμ/β², continuo en el ataque. La venta del ataque se limita a las reservas utilizables.
+- **M19 · Cuenta corriente (H06).** Valor presente con cola analítica. Dos tipos de límite: al stock (la deuda que excede se cancela de inmediato) y a la deuda nueva (la existente se refinancia pagando intereses). Textos según el signo del shock.
+- **M20 · Economía dependiente (H09).** Cada eje del diagrama de Swan se clasifica con tolerancia. En el ciclo, las reservas no pueden ser negativas: si las divisas no alcanzan, las importaciones se racionan a lo disponible y se avisa. Se eligió racionar en lugar de detener porque un ciclo normal puede tocar cero un trimestre antes de que llegue la devaluación.
+- **M28 · Ramsey.** Se rechaza un consumo estacionario no positivo y un sendero que no converge, y se borran los gráficos. Una reducción del gasto que parte de cero se rechaza. El disparo usa un horizonte de 600 años.
+- **M38 · Restricción intertemporal.** Tres regímenes: r > g, r = g (sostenible solo con superávit no negativo) y r < g.
+- **M02 · Sostenibilidad de la deuda.** Una sola fecha de partida: la deuda inicial sale del mismo dato que usa el resto de la plataforma (US$ sobre PIB en dólares de cuatro trimestres) y se declara su fecha. Las bandas no incluyen riesgo de reestructuración.
+- **M04 · Carteras (H10).** Con medias iguales la frontera se reduce a la mínima varianza. Sin tangente no hay recomendación automática; se informa la cota del ratio de Sharpe.
+- **M05 · Corridas bancarias.** Umbral analítico, f = 1 excluido, y los dos equilibrios condicionados a los pagos y al seguro.
+- **M06 · Estrés bancario.** Se exige activos ≥ depósitos + capital; con retiro cero la liquidez dice «sin salidas». Las comparaciones con 7% y 3% se presentan como referencias de Basilea, no como cumplimiento regulatorio.
+- **M33 · Monopolio natural.** Se separa factibilidad financiera de conveniencia social: cada régimen se compara con no operar.
+- **M35 · Exceso de carga.** Sin recaudación la razón pérdida/recaudación es indefinida; se informa por separado la alícuota con la que desaparece el mercado.
+
 ## 28/12/2026 · auditoría integral, primera entrega (versión 41)
 
 La auditoría del 27/12/2026 se corrige en tres entregas (decisión de la dirección). Cada caso que falló queda como prueba de regresión (sección N41 de `tests/run_tests.js`, `tests/test_consulta.js` y `tests/e2e.py`).

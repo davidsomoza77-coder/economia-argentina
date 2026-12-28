@@ -67,6 +67,8 @@ function chart(id, cfg) {
   for (const k in sc) { sc[k].grid = Object.assign(k === "x" ? { display: false } : { color: grilla, lineWidth: 1.2 }, sc[k].grid || {}); sc[k].border = { color: line, display: k === "x" }; }
   CH[id] = new Chart($(id), cfg);
 }
+// v42 (auditoría M13 y M28): al rechazar un cálculo se borran los gráficos anteriores para que no queden resultados viejos
+const sinGraf = ids => ids.forEach(id => { if (CH[id]) { CH[id].destroy(); delete CH[id]; } });
 const ds = (label, data, i, extra) => Object.assign({ label, data, borderColor: PAL[i % PAL.length], backgroundColor: PAL[i % PAL.length], borderWidth: 2, pointRadius: 0, tension: 0.15, spanGaps: true }, extra || {});
 const tile = (l, v, d, key) => `<div class="tile${key ? " key" : ""}"><div class="l">${l}</div><div class="v">${v}</div><div class="d">${d || ""}</div></div>`;
 // v34: en la línea chica de cada tarjeta, las variaciones se pintan por su lectura económica (pedido de la dirección del proyecto):
@@ -723,7 +725,10 @@ function merRun() {
   $("m_p").disabled = !$("m_pm").checked;
   const r = E.mercado(p);
   if (r.Q0 <= 0) { $("merTiles").innerHTML = '<p class="msg warn">Con estos parámetros no hay intercambio a precios positivos.</p>'; return; }
-  $("merTiles").innerHTML = [
+  if (r.sinMercado) {
+    $("merTiles").innerHTML = `<p class="msg warn">${p.pmax != null && p.t < r.tmax ? "Con el precio máximo de " + nf(p.pmax) + " y el impuesto, los productores no ofrecen nada" : "El impuesto de " + nf(p.t) + " por unidad supera el máximo de " + nf(r.tmax) + ", la disposición a pagar de la primera unidad menos el precio mínimo al que se ofrece"}: no hay intercambio. La recaudación es cero y se pierde todo el excedente inicial.</p>` + [
+      tile("Cantidad", "0", "Sin intervención " + nf(r.Q0), true), tile("Recaudación", nf(0), ""), tile("Pérdida de eficiencia", nf(r.PIM), "Todo el excedente inicial")].join("");
+  } else $("merTiles").innerHTML = [
     tile("Precio que paga el consumidor", nf(r.Pc), "Sin impuesto " + nf(r.P0), true), tile("Precio que recibe el productor", nf(r.Pv), ""),
     tile("Cantidad", nf(r.Q), "Sin intervención " + nf(r.Q0)), tile("Recaudación", nf(r.rec), ""),
     tile("Pérdida de eficiencia", nf(r.PIM), "Excedente que nadie captura"), tile(r.esc ? "Escasez" : "Excedentes", r.esc ? nf(r.esc) : nf(r.EC, 0) + " / " + nf(r.EP, 0), r.esc ? "Demanda insatisfecha al precio máximo" : "Consumidor / productor")
@@ -734,12 +739,17 @@ function merRun() {
   const sets = [ds("Demanda", dem, 0, { showLine: true }), ds("Oferta", of(0), 1, { showLine: true })];
   if (p.t) sets.push(ds("Oferta con impuesto", of(p.t), 1, { showLine: true, borderDash: [5, 4] }));
   if (p.pmax != null) sets.push(ds("Precio máximo", [{ x: 0, y: p.pmax }, { x: Qm, y: p.pmax }], 3, { showLine: true }));
-  sets.push(ds("Equilibrio", [{ x: r.Q, y: r.Pc }], 4, { pointRadius: 6 }));
+  if (!r.sinMercado) sets.push(ds("Equilibrio", [{ x: r.Q, y: r.Pc }], 4, { pointRadius: 6 }));
   chart("merChart", { type: "scatter", data: { datasets: sets }, options: { interaction: { mode: "nearest", intersect: false }, scales: { x: { min: 0, title: { display: true, text: "Cantidad" } }, y: { min: 0, title: { display: true, text: "Precio" } } } } });
 }
 function couRun() {
   [["c_a", 0], ["c_c", 0], ["c_n", 0]].forEach(([i, d]) => out(i, d));
-  const p = { a: val("c_a"), b: 1, c: Math.min(val("c_c"), val("c_a") - 1), n: val("c_n") }, r = E.cournot(p), m = E.cournot({ ...p, n: 1 });
+  const p = { a: val("c_a"), b: 1, c: val("c_c"), n: val("c_n") }, r = E.cournot(p), m = E.cournot({ ...p, n: 1 });
+  if (r.sinVentas) {   // v42 (auditoría M08): sin sustituir el costo pedido
+    $("couTiles").innerHTML = `<p class="msg warn">El costo marginal (${nf(p.c)}) es igual o mayor que el precio máximo que paga la demanda (${nf(p.a)}): ninguna empresa vende con ganancia, así que no hay producción. No se calculan precio, índice de Lerner ni concentración.</p>`;
+    chart("couChart", { type: "scatter", data: { datasets: [ds("Demanda", [{ x: 0, y: p.a }, { x: p.a, y: 0 }], 0, { showLine: true }), ds("Costo marginal", [{ x: 0, y: p.c }, { x: p.a, y: p.c }], 1, { showLine: true })] }, options: { scales: { x: { min: 0, title: { display: true, text: "Cantidad" } }, y: { min: 0, title: { display: true, text: "Precio" } } } } });
+    return;
+  }
   $("couTiles").innerHTML = [tile("Precio", nf(r.P), "Costo marginal " + nf(p.c), true), tile("Cantidad total", nf(r.Q), "Competencia perfecta " + nf(r.Qc)), tile("Índice de Lerner", nf(r.L, 2), "(P − CMg) / P"), tile("Índice HHI", nf(r.HHI, 0), p.n === 1 ? "Monopolio" : p.n + " empresas simétricas"), tile("Pérdida de eficiencia", nf(r.PIM), "Monopolio " + nf(m.PIM)), tile("Beneficio por empresa", nf(r.ben / p.n), "Total " + nf(r.ben))].join("");
   const qs = [0, p.a];
   chart("couChart", { type: "scatter", data: { datasets: [
@@ -816,13 +826,14 @@ function csRun() {
   const p = { al: val("csA"), be: val("csB"), a: val("csI"), piT: val("csT"), shock: $("csS").value, size: val("csZ") }, r = E.cs3(p, 12), P = r.path;
   const sac = P.reduce((s, z) => s + Math.min(0, z.y), 0), half = P.findIndex((z, t) => t > 0 && Math.abs(z.pi - r.piStar) < 0.1 * Math.abs(P[0].pi - r.piStar || p.size));
   $("csTiles").innerHTML = [tile("Inflación en el período del shock", nf(P[0].pi, 2) + "%", "Meta " + nf(r.piStar, 1) + "%", true), tile("Respuesta de la tasa real", sg(P[0].r - r.rs, 2) + " pp", "Tasa neutral " + nf(r.rsNew, 2) + "%"), tile("Producto perdido acumulado", nf(sac, 2), "Suma de brechas negativas"), tile("Períodos para cerrar el 90%", half > 0 ? half : "más de 12", "Del desvío inicial de la inflación")].join("");
-  const ys = [-4, 4], MR = ps => ys.map(y => ({ x: y, y: ps - y / (p.al * p.be) }));
+  // v42 (auditoría M12): el eje de la brecha se ajusta a la trayectoria completa
+  const yM = Math.max(4, Math.ceil(Math.max(...P.map(z => Math.abs(z.y))) * 1.15)), ys = [-yM, yM], MR = ps => ys.map(y => ({ x: y, y: ps - y / (p.al * p.be) }));
   const sets = [ds("Regla monetaria (MR)", MR(r.piStar), 4, { showLine: true, pointRadius: 0 })];
   if (p.shock === "meta") sets.push(ds("MR con la meta anterior", MR(p.piT), 4, { showLine: true, pointRadius: 0, borderDash: [5, 4] }));
   P.slice(0, 4).forEach((z, t) => sets.push(ds("PC del período " + t, ys.map(y => ({ x: y, y: z.piPrev + p.al * y + z.eps })), 2, { showLine: true, pointRadius: 0, borderWidth: 1, borderDash: t ? [3, 3] : [] })));
   sets.push(ds("Trayectoria", P.map(z => ({ x: z.y, y: z.pi })), 1, { showLine: true, pointRadius: 4, tension: 0 }));
   const piv = P.map(z => z.pi).concat([p.piT, r.piStar]);
-  chart("csDia", { type: "scatter", data: { datasets: sets }, options: { plugins: { legend: { labels: { filter: i => !i.text.startsWith("PC del período 1") && !i.text.startsWith("PC del período 2") && !i.text.startsWith("PC del período 3") } } }, interaction: { mode: "nearest", intersect: true }, scales: { x: { min: -4, max: 4, title: { display: true, text: "Brecha de producto (y)" } }, y: { min: Math.min(...piv) - 2, max: Math.max(...piv) + 2, title: { display: true, text: "Inflación (π, %)" } } } } });
+  chart("csDia", { type: "scatter", data: { datasets: sets }, options: { plugins: { legend: { labels: { filter: i => !i.text.startsWith("PC del período 1") && !i.text.startsWith("PC del período 2") && !i.text.startsWith("PC del período 3") } } }, interaction: { mode: "nearest", intersect: true }, scales: { x: { min: -yM, max: yM, title: { display: true, text: "Brecha de producto (y)" } }, y: { min: Math.min(...piv) - 2, max: Math.max(...piv) + 2, title: { display: true, text: "Inflación (π, %)" } } } } });
   chart("csIrf", { type: "line", data: { labels: P.map(z => z.t), datasets: [ds("Inflación", P.map(z => z.pi), 1), ds("Brecha de producto", P.map(z => z.y), 0), ds("Tasa real", P.map(z => z.r), 3)] }, options: { scales: { x: { title: { display: true, text: "Período" } }, y: { title: { display: true, text: "%" } } } } });
   const MSG = { inf: "El shock de costos sube la inflación y desplaza la curva de Phillips hacia arriba. El banco central sube la tasa real para abrir una brecha negativa y la economía baja por la regla monetaria hasta volver a la meta.", dem: "La demanda sube el producto y, con un período de rezago, la inflación. Como el shock es permanente, la tasa neutral sube y el banco central tiene que llevar la tasa por encima de ese nuevo nivel para desinflar.", meta: "Con una meta más baja la regla monetaria se desplaza hacia abajo. El banco central sube la tasa y acepta una recesión transitoria hasta que la inflación converge a la nueva meta." };
   $("csMsg").innerHTML = `<p class="msg">${MSG[p.shock]} Con más aversión a la inflación (β) la regla se aplana: la desinflación es más rápida pero la recesión es más profunda.</p>`;
@@ -833,11 +844,13 @@ function ramRun() {
   const p = { al: val("r_al"), de: val("r_de"), rho: val("r_rh"), th: val("r_th"), n: val("r_n"), g: val("r_g"), A: 1, G: 0, k0: val("r_k") }, sh = $("r_sh").value, sz = val("r_sz");
   $("r_k").disabled = sh !== "none"; $("r_sz").disabled = sh === "none";
   const okP = q => q.rho + q.th * q.g > q.n + q.g;
-  if (!okP(p)) { $("ramTiles").innerHTML = '<p class="msg warn">Hace falta ρ + θg mayor que n + g para que la utilidad sea acotada. Subí la tasa de descuento o la aversión al riesgo.</p>'; return; }
+  const ramNo = txt => { sinGraf(["ramPh", "ramT", "ramR"]); $("ramMsg").innerHTML = ""; $("ramTiles").innerHTML = '<p class="msg warn">' + txt + '</p>'; };
+  if (!okP(p)) { sinGraf(["ramPh", "ramT", "ramR"]); $("ramMsg").innerHTML = ""; $("ramTiles").innerHTML = '<p class="msg warn">Hace falta ρ + θg mayor que n + g para que la utilidad sea acotada. Subí la tasa de descuento o la aversión al riesgo.</p>'; return; }
   const lineXY = (arr, kmax) => arr.filter(z => z.k <= kmax && z.c >= 0).map(z => ({ x: z.k, y: z.c }));
   const xT = t => ({ x: { title: { display: true, text: t }, ticks: { maxTicksLimit: 8 } } });
   if (sh === "none") {
-    const r = E.ramsey(p), ys = r.f(r.ks);
+    const r = E.ramsey(p); if (r.err) return ramNo(r.err);
+    const ys = r.f(r.ks);
     $("ramTiles").innerHTML = [tile("Capital por trabajador efectivo", nf(r.ks, 2), "Regla de oro " + nf(r.kgold, 2), true), tile("Consumo de estado estacionario", nf(r.cs, 3), "Producto " + nf(ys, 3)), tile("Tasa de ahorro implícita", nf((1 - r.cs / ys) * 100) + "%", "Regla de oro: " + nf(p.al * 100, 0) + "%"), tile("Consumo inicial elegido", nf(r.path[0].c, 3), r.path[0].c < r.cs ? "Debajo del estacionario: se ahorra para acumular" : "Encima del estacionario: se desacumula")].join("");
     const cmax = Math.max(...r.loci.map(z => z.c)) * 1.15, kmax = Math.max(r.ks * 2.2, r.path[0].k * 1.1);
     chart("ramPh", { type: "scatter", data: { datasets: [ds("k̇ = 0", lineXY(r.loci, kmax), 2, { showLine: true, pointRadius: 0 }), ds("ċ = 0", [{ x: r.ks, y: 0 }, { x: r.ks, y: cmax }], 3, { showLine: true, pointRadius: 0 }), ds("Sendero de ensilladura", r.path.map(z => ({ x: z.k, y: z.c })), 0, { showLine: true, pointRadius: 0, borderWidth: 3 }), ds("Punto inicial", [{ x: r.path[0].k, y: r.path[0].c }], 1, { pointRadius: 6 }), ds("Estado estacionario", [{ x: r.ks, y: r.cs }], 4, { pointRadius: 6 })] }, options: { interaction: { mode: "nearest", intersect: true }, scales: { x: { min: 0, max: kmax, title: { display: true, text: "Capital por trabajador efectivo (k)" } }, y: { min: 0, max: cmax, title: { display: true, text: "Consumo por trabajador efectivo (c)" } } } } });
@@ -846,9 +859,11 @@ function ramRun() {
     chart("ramR", { type: "line", data: { labels: T.map(z => nf(z.t, 0)), datasets: [ds("Tasa de interés real", T.map(z => z.r), 3)] }, options: { plugins: { legend: { display: false } }, scales: { ...xT("Años"), y: { title: { display: true, text: "% anual" } } } } });
     $("ramMsg").innerHTML = ""; return;
   }
-  const p1 = { ...p }; if (sh === "G") { const r0 = E.ramsey(p); p1.G = Math.max(0, sz / 100 * r0.f(r0.ks)); } else p1[sh] = p[sh] * (1 + sz / 100);
-  if (!okP(p1)) { $("ramTiles").innerHTML = '<p class="msg warn">Con ese shock deja de cumplirse ρ + θg > n + g.</p>'; return; }
-  const R = E.ramseyShock(p, p1, 10), r0 = R.r0, r1 = R.r1, jump = r1.path[0].c;
+  const p1 = { ...p };
+  if (sh === "G") { if (sz < 0) return ramNo("El gasto público parte de cero: no se puede reducir. Elegí un aumento."); const r0 = E.ramsey(p); if (r0.err) return ramNo(r0.err); p1.G = sz / 100 * r0.f(r0.ks); } else p1[sh] = p[sh] * (1 + sz / 100);
+  if (!okP(p1)) return ramNo("Con ese shock deja de cumplirse ρ + θg > n + g.");
+  const R = E.ramseyShock(p, p1, 10); if (R.err) return ramNo(R.err);
+  const r0 = R.r0, r1 = R.r1, jump = r1.path[0].c;
   $("ramTiles").innerHTML = [tile("Salto del consumo al anunciarse", sg((jump / r0.cs - 1) * 100) + "%", "De " + nf(r0.cs, 3) + " a " + nf(jump, 3), true), tile("Consumo de largo plazo", sg((r1.cs / r0.cs - 1) * 100) + "%", "Nuevo valor " + nf(r1.cs, 3)), tile("Capital de largo plazo", sg((r1.ks / r0.ks - 1) * 100) + "%", "Nuevo valor " + nf(r1.ks, 2)), tile("Tasa real de largo plazo", nf((r1.fp(r1.ks) - p1.de) * 100, 2) + "%", "Antes " + nf((r0.fp(r0.ks) - p.de) * 100, 2) + "%")].join("");
   const kmax = Math.max(r0.ks, r1.ks) * 2, cmax = Math.max(...r0.loci.concat(r1.loci).filter(z => z.k <= kmax).map(z => z.c)) * 1.2;
   chart("ramPh", { type: "scatter", data: { datasets: [
@@ -869,7 +884,7 @@ function dgRun() {
   const sh = $("dgS").value, z = val("dgZ") / 4, rz = val("dgR");
   const q = { be: val("dgB"), sig: val("dgSg"), kap: val("dgK"), fpi: val("dgP"), fx: val("dgX"), ri: val("dgI"), rr: sh === "dem" ? rz : 0.5, ru: sh === "cos" ? rz : 0.5, rv: sh === "mon" ? rz : 0.5 };
   const r = E.dsgeIrf(q, sh, z, 16), r2 = $("dgCmp").checked ? E.dsgeIrf({ ...q, fpi: q.fpi * 2 }, sh, z, 16) : null;
-  if (!r.ok) { $("dgTiles").innerHTML = '<p class="msg warn">' + (r.det ? "El modelo no tiene una solución estable con estos parámetros." : "Con estos parámetros no se cumple el principio de Taylor (κ(φπ − 1) + (1 − β)φx ≤ 0): hay múltiples equilibrios y no se informa una solución.") + '</p>'; return; }
+  if (!r.ok) { sinGraf(["dg1", "dg2", "dg3", "dg4"]); $("dgMsg").innerHTML = ""; $("dgTiles").innerHTML = '<p class="msg warn">' + (r.det ? "El modelo no tiene una solución estable con estos parámetros." : "Con estos parámetros no se cumple el principio de Taylor (κ(φπ − 1) + (1 − β)φx ≤ 0): hay múltiples equilibrios y no se informa una solución.") + '</p>'; return; }
   const P = r.path;
   $("dgTiles").innerHTML = [tile("Brecha de producto al impacto", sg(P[0].x, 2) + "%", "Desvío respecto del potencial", true), tile("Inflación al impacto", sg(P[0].pi, 2) + " pp", "Anualizada"), tile("Tasa nominal al impacto", sg(P[0].i, 2) + " pp", "Anualizada"), tile("Determinación", r.det ? "Sí" : "No", r.det ? "Se cumple el principio de Taylor" : "Hay múltiples equilibrios")].join("");
   const L = P.map(z => z.t);

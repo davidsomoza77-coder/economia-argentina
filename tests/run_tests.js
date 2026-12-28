@@ -772,8 +772,9 @@ t("N37", "frontera eficiente: el portafolio tangente maximiza el ratio de Sharpe
 t("N37", "Diamond-Dybvig: pago a quien espera = (1 − f r₁/L) R/(1 − f), el umbral de corrida cruza el pago prometido y se atiende L/r₁ de los depósitos", () => {
   const o = { pi: 0.25, R: 1.5, L: 1, r1: 1.1 }, r = E.diamondDybvig(o), c2 = f => (1 - f * o.r1 / o.L) * o.R / (1 - f);
   if (!cerca(r.good, c2(o.pi))) return "pago " + r.good;
-  const th = r.th; if (th == null) return "sin umbral"; const i = r.curve.findIndex(z => z.f === th);
-  return r.curve[i - 1].c2 >= o.r1 && r.curve[i].c2 < o.r1 && cerca(r.served, Math.min(1, o.L / o.r1)) || "umbral o servicio";
+  // v42 (auditoría M05): el umbral es el cruce analítico c2(f*) = r1, no el punto de grilla siguiente
+  const th = r.th; if (th == null) return "sin umbral";
+  return cerca(c2(th), o.r1, 1e-12) && c2(th - 1e-6) > o.r1 && c2(th + 1e-6) < o.r1 && r.curve.every(z => z.f < 1) && cerca(r.served, Math.min(1, o.L / o.r1)) || "umbral o servicio " + th;
 });
 t("N37", "estrés bancario: pérdida, capital sobre activos ponderados, apalancamiento y liquidez con las fórmulas del balance estilizado", () => {
   const o = { A: 1000, liq: 20, rwaD: 70, cap: 90, dep: 800, npl: 8, lgd: 45, run: 30 }, r = E.bankStress(o), pres = o.A * (1 - o.liq / 100), loss = pres * o.npl / 100 * o.lgd / 100, rwa = pres * o.rwaD / 100;
@@ -948,6 +949,82 @@ t("N41", "H11 · la ayuda del WACC rechaza un impuesto de 150% y acepta el contr
   const V = E.valuacion, a = { rf: 4, beta: 1.2, prima: 5, riesgo_pais: 3, kd: 8, deuda: 40, patrimonio: 60, moneda: "ARS", devaluacion: 20 };
   const mal = V.wacc(Object.assign({}, a, { t: 150 })), bien = V.wacc(Object.assign({}, a, { t: 30 }));
   return !!mal.err && cerca(bien.ke, 13, 1e-12) && cerca(bien.wacc_usd, 10.04, 1e-12) && cerca(bien.wacc, 32.048, 1e-10) || JSON.stringify([mal, bien]);
+});
+}
+
+/* ---------- N42 · Auditoría integral, segunda entrega: cada caso de los modelos que falló queda como prueba ---------- */
+{
+const OAB = { c0: 10, c: 0.6, T: 20, I0: 30, b: 2, G: 20, M: 42, k: 0.5, h: 2, Yn: 100 };
+t("N42", "M07 · mercado con impuesto mayor que a/b + c/d (a = 50, b = d = 3, c = 0, t = 40): Q = 0, recaudación 0 y pérdida igual al excedente inicial 208,33; el interior no cambia", () => {
+  const r = E.mercado({ a: 50, b: 3, c: 0, d: 3, t: 40, pmax: null }), i = E.mercado({ a: 50, b: 3, c: 0, d: 3, t: 6, pmax: null });
+  const Pc = (50 + 18) / 6, Q = 50 - 3 * Pc;
+  return r.sinMercado && r.Q === 0 && r.rec === 0 && cerca(r.PIM, 625 / 3, 1e-9) && cerca(r.tmax, 50 / 3, 1e-12) && cerca(i.Q, Q, 1e-12) && cerca(i.rec, 6 * Q, 1e-12) && cerca(i.PIM, 3 * 6 * 6 / 4, 1e-9) || JSON.stringify(r);
+});
+t("N42", "M07 · precio máximo vinculante con impuesto: la cantidad es la oferta al precio neto y los excedentes cierran con la pérdida", () => {
+  const p = { a: 100, b: 1, c: 0, d: 1, t: 10, pmax: 40 }, r = E.mercado(p), Qs = 40 - 10, W0 = 50 * 100 / 2;
+  const EC = Qs * ((100 + (100 - Qs)) / 2 - 40), EP = Qs * (30 - Qs / 2);
+  return cerca(r.Q, Qs, 1e-12) && cerca(r.esc, 60 - 30, 1e-12) && cerca(r.EC, EC, 1e-9) && cerca(r.EP, EP, 1e-9) && cerca(r.PIM, W0 - EC - EP - 10 * Qs, 1e-9) || JSON.stringify(r);
+});
+t("N42", "M08 · Cournot con a = 40 y costo 60: se conserva el costo pedido, Q = 0 y no se informan Lerner ni HHI", () => {
+  const r = E.cournot({ a: 40, b: 1, c: 60, n: 1 });
+  return r.sinVentas && r.Q === 0 && r.Pc === 60 && r.L == null && r.HHI == null || JSON.stringify(r);
+});
+t("N42", "M11 · con shock transitorio los cinco shocks salen desde t = 2 y la economía vuelve al punto de partida; el margen permanente deja Y = 100 − 20·ln(1,1) = 98,09", () => {
+  let ok = true; const L = [];
+  for (const k of ["M", "G", "I", "mu", "Yn"]) { const P = E.oada({ ...OAB, theta: 20, exp: "ada" }, { k, z: 10, temp: true }, 30).path; const dY = P[30].Y / P[0].Y - 1, dP = P[30].P / P[0].P - 1; L.push(k, dY, dP); ok = ok && Math.abs(dY) < 1e-3 && Math.abs(dP) < 1e-3; }
+  const m = E.oada({ ...OAB, theta: 20, exp: "ada" }, { k: "mu", z: 10, temp: false }, 30).path;
+  return ok && cerca(m[30].Y, 100 - 20 * Math.log(1.1), 1e-3) || JSON.stringify(L);
+});
+t("N42", "M12 · tres ecuaciones con inflación 31,899%, meta 5%, α = 0,2, a = β = 1: π₁₂ = 21,801%, r₁₂ = 5,231% (no 2%) y la tasa no depende del horizonte", () => {
+  const p = { al: 0.2, be: 1, a: 1, piT: 5, shock: "inf", size: 26.899 }, r = E.cs3(p, 12), r2 = E.cs3(p, 40);
+  return cerca(r.path[12].pi, 21.801, 1e-4) && cerca(r.path[12].r, 5.231, 1e-3) && cerca(r.path[1].y, -5.173, 1e-3) && r.path.length === 13 && r.path.every((z, t) => cerca(z.r, r2.path[t].r, 1e-12)) || JSON.stringify(r.path[12]);
+});
+t("N42", "M18 · el tipo sombra con piso es (D + Rmín)/β + αμ/β²: con reservas 60%, piso 20%, μ = 5% y α = 2 el ataque es en t = 6, sin salto, y en t = 12 el tipo es 1,30", () => {
+  const r = E.krugman({ S: 1, beta: 1, alpha: 2, mu: 0.05, R0: 0.6, Rmin: 0.2 }), k12 = r.path.find(z => Math.abs(z.t - 12) < 1e-6), kT = r.path.filter(z => z.t >= r.T)[0];
+  const r2 = E.krugman({ S: 1, beta: 1, alpha: 2, mu: 0.05, R0: 0.05, Rmin: 0 });
+  return cerca(r.T, 6, 1e-12) && cerca(k12.S, 1.3, 1e-9) && Math.abs(kT.S - 1) < 0.01 && cerca(r2.attack, 0.05, 1e-12) && r2.T === 0 || JSON.stringify([r.T, k12, kT, r2.attack]);
+});
+t("N42", "M19 · cuenta corriente con cola analítica: sin shock ni activos el consumo es 100 y los activos 0; al impacto c = Y + rB + rΔY/(1 + r − ρ); límite al stock frente a límite a la deuda nueva", () => {
+  const a = E.currentAccount({ r: 1, b0: 0, ybar: 100, shock: 0, rho: 0.5, t0: 2, H: 20, stop: false, limit: 0 });
+  const b = E.currentAccount({ r: 4, b0: 30, ybar: 100, shock: -10, rho: 0.5, t0: 2, H: 20, stop: false, limit: 0 });
+  const s = E.currentAccount({ r: 4, b0: -60, ybar: 100, shock: -20, rho: 0.5, t0: 2, H: 20, stop: true, limit: 0 }), n = E.currentAccount({ r: 4, b0: -60, ybar: 100, shock: -20, rho: 0.5, t0: 2, H: 20, stop: true, limit: 0, tipo: "nueva" });
+  return a.every(z => cerca(z.c, 100, 1e-9) && cerca(z.b, 0, 1e-9)) && cerca(b[2].c, 100 + 0.04 * 30 + 0.04 * (-10) / (1.04 - 0.5), 1e-9)
+    && cerca(s[2].c, 17.6, 1e-9) && cerca(n[2].c, 80 - 2.4, 1e-9) && cerca(n[2].b, -60, 1e-9) || JSON.stringify([a[19], b[2], s[2], n[2]]);
+});
+t("N42", "M20 · Swan con A = 100, e = 2, m = 0,30, x₀ = −10, x₁ = 20: doble equilibrio (antes decía desempleo y superávit); el ciclo nunca tiene reservas negativas", () => {
+  const w = E.swan({ m: 0.3, x0: -10, x1: 20, Yp: 100, NXs: 0 }), cp = 0.3, dif = 0.6, l = 0.5;
+  const r = E.stopGo({ A0: 100 * (1 - cp - dif * l), R0: 10, cw: cp + dif, cp, l, th: 0.4, X: 60, m: 0.6, ex: 0, em: 0.3, Rmin: 2, Rgo: 6, dev: 5, cut: 3, g: 5, idx: 1, rec: 0.25 }, 48);
+  return /^doble equilibrio/.test(w.zone({ A: 100, e: 2 })) && r.path.every(z => z.R >= 0) && r.racionados > 0 && r.path.every(z => z.M <= z.X + z.R + 1e-9) || JSON.stringify([w.zone({ A: 100, e: 2 }), r.racionados]);
+});
+t("N42", "M28 · Ramsey con α = 0,60, δ = 0,12, ρ = 0,015, θ = 1, n = 0,01, g = 0 y gasto igual al 50% del producto: c* negativo se rechaza (antes daba −0,729)", () => {
+  const p = { al: 0.6, de: 0.12, rho: 0.015, th: 1, n: 0.01, g: 0, A: 1, G: 0, k0: 0.5 }, r0 = E.ramsey(p), y = r0.f(r0.ks);
+  const r = E.ramsey({ ...p, G: 0.5 * y }), R = E.ramseyShock(p, { ...p, G: 0.5 * y });
+  return !r0.err && !!r.err && r.cs < 0 && !!R.err || JSON.stringify([r.cs, r.err]);
+});
+t("N42", "M38 · deuda 60, r = g = 3% y s = −2%: con r = g un déficit permanente no es sostenible (antes «Alcanza»); la deuda llega a 120 en 30 años", () => {
+  const r = E.ibc({ d0: 60, r: 3, g: 3, s: -2, H: 30, N: 5 }), r0 = E.ibc({ d0: 60, r: 3, g: 3, s: 0, H: 30, N: 5 }), rm = E.ibc({ d0: 60, r: 2, g: 3, s: -1, H: 30, N: 5 });
+  return r.regimen === "igual" && !r.solvente && cerca(r.dH, 120, 1e-9) && r0.solvente && rm.regimen === "menor" && rm.solvente || JSON.stringify([r.regimen, r.solvente, r.dH]);
+});
+t("N42", "M04 · medias iguales: la frontera se reduce a la mínima varianza (sin puntos con menos riesgo); sin tangente no hay recomendación y se informa la cota del Sharpe", () => {
+  const cor = [[1, 0.3, 0.1], [0.3, 1, 0.2], [0.1, 0.2, 1]], F = E.frontier([10, 10, 10], [12, 20, 30], cor, 2);
+  const G = E.frontier([2, 14, 2], [20, 20, 20], [[1, 0, 0], [0, 1, 0], [0, 0, 1]], 10);
+  return F.degenerada && F.pts.length === 1 && F.pts.every(z => z.s >= F.mv.s - 1e-12) && !G.tan.existe && cerca(G.mv.m, 6, 1e-12) && G.sharpeSup > 0.2 && G.pts.every(z => z.s >= G.mv.s - 1e-12) || JSON.stringify([F.pts, G.sharpeSup]);
+});
+t("N42", "M05 · Diamond y Dybvig con L = r₁ = 1 y R = 1,5: no hay corrida ni umbral; el umbral es el cruce analítico y la curva excluye f = 1", () => {
+  const a = E.diamondDybvig({ pi: 0.25, R: 1.5, L: 1, r1: 1 }), b = E.diamondDybvig({ pi: 0.25, R: 1.5, L: 0.8, r1: 1.1 });
+  return !a.run && a.th == null && a.curve.every(z => z.f < 1 && cerca(z.c2, 1.5, 1e-12)) && cerca(b.th, 0.4 * 0.8 / (1.1 * 0.7), 1e-12) || JSON.stringify([a.th, b.th]);
+});
+t("N42", "M06 · estrés bancario: activos 100 con depósitos 9.000 y capital 90 se rechazan; con retiro cero la liquidez dice «sin salidas» en lugar de 20 billones %", () => {
+  const a = E.bankStress({ A: 100, liq: 20, rwaD: 75, cap: 90, dep: 9000, npl: 5, lgd: 45, run: 10 }), b = E.bankStress({ A: 1000, liq: 20, rwaD: 75, cap: 90, dep: 800, npl: 5, lgd: 45, run: 0 });
+  return !!a.err && b.lcr === null && cerca(b.otros, 110, 1e-12) || JSON.stringify([a, b.lcr]);
+});
+t("N42", "M33 · monopolio natural con a = 100, b = 1, c = 20, F = 2.500 y λ = 1: el precio igual al costo marginal es viable pero su bienestar (−1.800) es peor que no operar", () => {
+  const r = E.monNat({ a: 100, b: 1, c: 20, F: 2500, lam: 1 });
+  return cerca(r.fb, 700, 1e-9) && cerca(r.reg.cmg.W, -1800, 1e-9) && !r.reg.cmg.conviene && r.mejor.k !== "cmg" && (r.mejor.k === "cierre" || r.mejor.W > 0) || JSON.stringify(r.mejor);
+});
+t("N42", "M35 · exceso de carga con elasticidades 3 y 3 e impuesto 100%: el mercado desaparece al 66,67%, la pérdida es 33,33 y la razón con lo recaudado queda indefinida", () => {
+  const r = E.excesoCarga({ eD: 3, eS: 3 }), z = r.at(1);
+  return cerca(r.tMax, 2 / 3, 1e-12) && z.sinMercado && z.R === 0 && cerca(z.D, 100 / 3, 1e-9) && z.razon === null && cerca(r.at(0.2).razon, r.at(0.2).D / r.at(0.2).R, 1e-12) || JSON.stringify(z);
 });
 }
 

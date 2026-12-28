@@ -374,12 +374,18 @@
   C.currentAccount = function (o) { // o: {r, b0, ybar, shock, rho, t0, H, stop, limit}
     const r = o.r / 100, H = o.H, Y = Array.from({ length: H }, (_, t) => o.ybar * (1 + (t >= o.t0 ? o.shock / 100 * Math.pow(o.rho, t - o.t0) : 0)));
     // v37: el shock es una sorpresa en t0. Antes de t0 los hogares esperan el ingreso de siempre; desde t0 conocen la trayectoria.
-    const pv = t => { let s = 0; for (let j = t; j < H + 400; j++) { const yj = t < o.t0 ? o.ybar : j < H ? Y[j] : o.ybar * (1 + (j >= o.t0 ? o.shock / 100 * Math.pow(o.rho, j - o.t0) : 0)); s += yj / Math.pow(1 + r, j - t); } return s; };
+    // v42 (auditoría M19): valor presente del ingreso con la cola analítica (antes se cortaba en H + 400 períodos):
+    // ȳ(1 + r)/r + ȳ·s·ρ^(t − t0)·(1 + r)/(1 + r − ρ) desde t0; antes de t0 los hogares esperan ȳ.
+    if (!(r > 0) || !(o.rho < 1 + r)) return [];
+    const pv = t => t < o.t0 ? o.ybar * (1 + r) / r : o.ybar * (1 + r) / r + o.ybar * o.shock / 100 * Math.pow(o.rho, t - o.t0) * (1 + r) / (1 + r - o.rho);
+    // límite «stock»: la deuda no puede superar el límite y la que lo excede se cancela de inmediato; límite «nueva»: no se toma
+    // deuda nueva por encima del límite, pero la existente se refinancia pagando los intereses
+    const nueva = o.tipo === "nueva";
     let B = o.b0; const out = [];
     for (let t = 0; t < H; t++) {
       let c = r / (1 + r) * ((1 + r) * B + pv(t)), bind = false;
-      const Bn = (1 + r) * B + Y[t] - c;
-      if (o.stop && t >= o.t0 && Bn < -o.limit) { c = (1 + r) * B + Y[t] + o.limit; bind = true; }
+      const Bn = (1 + r) * B + Y[t] - c, piso = nueva ? Math.min(B, -o.limit) : -o.limit;
+      if (o.stop && t >= o.t0 && Bn < piso) { c = (1 + r) * B + Y[t] - piso; bind = true; }
       const ca = Y[t] + r * B - c; B = (1 + r) * B + Y[t] - c;
       out.push({ t, y: Y[t], c, ca, b: B, bind });
     }
@@ -402,26 +408,39 @@
   C.frontier = function (mu, sd, cor, rf) {
     const n = mu.length, S = sd.map((a, i) => sd.map((b, j) => a * b * cor[i][j])), Si = inv(S); if (!Si) return null;
     const one = mu.map(() => 1), A = dot(one, Si.map(r => dot(r, one))), B = dot(one, Si.map(r => dot(r, mu))), Cc = dot(mu, Si.map(r => dot(r, mu))), D = A * Cc - B * B;
-    const pts = []; for (let i = 0; i <= 60; i++) { const m = Math.min(...mu) - 4 + i * (Math.max(...mu) - Math.min(...mu) + 8) / 60; pts.push({ m, s: Math.sqrt((A * m * m - 2 * B * m + Cc) / D) }); }
-    const ex = mu.map(v => v - rf), wt = Si.map(r => dot(r, ex)), sw = wt.reduce((a, b) => a + b, 0), w = wt.map(v => v / sw);
     const wmv = Si.map(r => dot(r, one)).map(v => v / A), mv = { w: wmv, m: B / A, s: Math.sqrt(1 / A) };
+    // v42 (auditoría M04/H10): con medias iguales AC − B² = 0 y la frontera se reduce a la cartera de mínima varianza; se detecta
+    // antes de dividir. Ningún punto de la frontera puede tener menos riesgo que el mínimo.
+    const degenerada = !(D > 1e-10 * Math.max(1, A * Cc));
+    const pts = []; if (degenerada) pts.push({ m: mv.m, s: mv.s });
+    else for (let i = 0; i <= 60; i++) { const m = Math.min(...mu) - 4 + i * (Math.max(...mu) - Math.min(...mu) + 8) / 60; pts.push({ m, s: Math.max(mv.s, Math.sqrt(Math.max(0, (A * m * m - 2 * B * m + Cc) / D))) }); }
+    const ex = mu.map(v => v - rf), wt = Si.map(r => dot(r, ex)), sw = wt.reduce((a, b) => a + b, 0), w = wt.map(v => v / sw);
+    // sin tangente, el ratio de Sharpe de la rama eficiente se acerca a la pendiente de su asíntota, √(D/A), sin alcanzarla
+    const sharpeSup = degenerada ? null : Math.sqrt(D / A);
     // v37: el portafolio tangente existe solo si la tasa libre de riesgo es menor que el retorno de la cartera de mínima
     // varianza (rf < B/A). Si no, Σ⁻¹(μ − rf) suma no positivo y la «tangente» cae en la rama ineficiente.
-    if (!(rf < mv.m - 1e-12) || !(sw > 0)) return { pts, tan: { existe: false, w: null, m: null, s: null, sharpe: null }, mv };
+    if (!(rf < mv.m - 1e-12) || !(sw > 0)) return { pts, degenerada, sharpeSup, tan: { existe: false, w: null, m: null, s: null, sharpe: null }, mv };
     const mt = dot(w, mu), st = Math.sqrt(dot(w, S.map(r => dot(r, w))));
-    return { pts, tan: { existe: true, w, m: mt, s: st, sharpe: (mt - rf) / st }, mv };
+    return { pts, degenerada, sharpeSup, tan: { existe: true, w, m: mt, s: st, sharpe: (mt - rf) / st }, mv };
   };
   C.diamondDybvig = function (o) { // o: {pi (impacientes), R, L (valor de liquidación en t1), r1 (pago prometido en t1)}
     const c2 = f => { const need = f * o.r1; if (need >= o.L) return 0; return (1 - need / o.L) * o.R / (1 - f); };
-    const curve = Array.from({ length: 51 }, (_, i) => { const f = o.pi + (1 - o.pi) * i / 50; return { f, c2: f >= 0.9999 ? 0 : c2(f) }; });
-    let th = null; for (let i = 1; i < curve.length; i++) if (curve[i - 1].c2 >= o.r1 && curve[i].c2 < o.r1) { th = curve[i].f; break; }
-    const good = c2(o.pi);
-    return { curve, good, goodOK: good >= o.r1, th, run: o.r1 * 1 > o.L, served: Math.min(1, o.L / o.r1) };
+    // v42 (auditoría M05): f = 1 se excluye (no queda nadie esperando) y el umbral se resuelve en forma analítica igualando
+    // c2(f) = r1: f* = (R − r1)·L / [r1·(R − L)]. Existe dentro de (0, 1) solo si L < r1 < R; con L ≥ r1 esperar siempre paga
+    // al menos lo prometido y no hay corrida que se autocumpla.
+    const curve = Array.from({ length: 50 }, (_, i) => { const f = o.pi + (1 - o.pi) * i / 50; return { f, c2: c2(f) }; });
+    const good = c2(o.pi), goodOK = good >= o.r1;
+    let th = null;
+    if (!goodOK) th = o.pi;
+    else if (o.L < o.r1 && o.R > o.L) { const f = (o.R - o.r1) * o.L / (o.r1 * (o.R - o.L)); if (f > 0 && f < 1) th = Math.max(o.pi, f); }
+    return { curve, good, goodOK, th, run: o.r1 > o.L, served: Math.min(1, o.L / o.r1) };
   };
   C.bankStress = function (o) { // o: {A, rwaD, npl, lgd, cap, dep, liq, run}
+    // v42 (auditoría M06): el balance tiene que cerrar con otros pasivos no negativos (activos ≥ depósitos + capital)
+    if (!(o.A >= o.dep + o.cap - 1e-9)) return { err: "El balance no cierra: los depósitos más el capital (" + (o.dep + o.cap).toLocaleString("es-AR") + ") superan a los activos (" + o.A.toLocaleString("es-AR") + "). Harían falta otros pasivos negativos." };
     const loss = o.A * (1 - o.liq / 100) * o.npl / 100 * o.lgd / 100, capAfter = o.cap - loss, rwa = o.A * (1 - o.liq / 100) * o.rwaD / 100;
     const out = o.dep * o.run / 100, liqAssets = o.A * o.liq / 100, gap = Math.max(0, out - liqAssets);
-    return { loss, capAfter, cet1: capAfter / rwa * 100, cet1_0: o.cap / rwa * 100, lev: capAfter / o.A * 100, liqAssets, out, gap, lcr: liqAssets / Math.max(1e-9, out) * 100 };
+    return { loss, capAfter, cet1: capAfter / rwa * 100, cet1_0: o.cap / rwa * 100, lev: capAfter / o.A * 100, liqAssets, out, gap, lcr: out > 0 ? liqAssets / out * 100 : null, otros: o.A - o.dep - o.cap };
   };
 
   /* ---------- Futuros de dólar: devaluación al vencimiento y tasas equivalentes ---------- */

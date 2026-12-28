@@ -70,8 +70,11 @@
     const disc = (a - c) ** 2 - 4 * b * F;
     reg.cme = disc >= 0 ? (() => { const Q = ((a - c) + Math.sqrt(disc)) / (2 * b), P = a - b * Q; return { Q, P, prof: 0, W: TS(Q, P), ok: true }; })() : { Q: 0, P: null, prof: 0, W: 0, ok: false, msg: "Ningún precio cubre el costo medio: la actividad no se sostiene sin subsidio." };
     reg.dos = CS(Qc) >= F ? { Q: Qc, P: c, cargo: F, prof: 0, W: fb, ok: true } : { Q: 0, P: null, prof: 0, W: 0, ok: false, msg: "El excedente de los consumidores no alcanza a pagar el cargo fijo." };
-    Object.values(reg).forEach(r => { r.dwl = fb > 0 ? fb - r.W : 0; });
-    return { reg, fb, Qc, D: Q => a - b * Q, IMg: Q => a - 2 * b * Q, CMe: Q => F / Q + c, c, sub: Q => 2 * F + c * Q > F + c * Q };
+    Object.values(reg).forEach(r => { r.dwl = fb > 0 ? fb - r.W : 0; r.conviene = r.ok && r.W > 1e-9; });
+    // v42 (auditoría M33): la factibilidad financiera (ok) no implica conveniencia social: cada régimen se compara con no operar,
+    // que da bienestar 0. Con un subsidio costoso el bienestar del precio igual al costo marginal es fb − λF y puede ser negativo.
+    const mejor = Object.entries(reg).filter(([, r]) => r.ok).reduce((m, [k, r]) => r.W > m.W + 1e-9 ? { k, W: r.W } : m, { k: "cierre", W: 0 });
+    return { reg, fb, mejor, Qc, D: Q => a - b * Q, IMg: Q => a - 2 * b * Q, CMe: Q => F / Q + c, c, sub: Q => 2 * F + c * Q > F + c * Q };
   };
 
   /* ---------- Incidencia impositiva en equilibrio parcial ----------
@@ -132,7 +135,9 @@
     const { eD, eS } = q, P0 = 1, Q0 = 100, al = eD * Q0 / P0, ga = eS * Q0 / P0;
     if (!(eD > 0 && eS > 0)) return { err: "Las dos elasticidades tienen que ser positivas." };
     const m = al * ga / (al + ga), tMax = Q0 / m; // con t = tMax la cantidad llega a cero
-    const at = t => { const tt = Math.min(Math.max(t, 0), tMax), Q = Q0 - m * tt, R = tt * Q, D = tt * (Q0 - Q) / 2; return { t: tt, Q, R, D, meb: (m * tt) / (Q0 - 2 * m * tt) }; };
+    // v42 (auditoría M35): con la cantidad en cero la razón pérdida/recaudación es indefinida; se informa la alícuota pedida y la
+    // efectiva (la que deja el mercado en cero) por separado
+    const at = t => { const tt = Math.min(Math.max(t, 0), tMax), Q = Q0 - m * tt, R = tt * Q, D = tt * (Q0 - Q) / 2; return { t: tt, pedida: t, sinMercado: t >= tMax - 1e-12, Q, R, D, razon: R > 1e-12 ? D / R : null, meb: (m * tt) / (Q0 - 2 * m * tt) }; };
     return { at, tMax, tLaffer: Q0 / (2 * m), harb: t => 0.5 * t * t * P0 * Q0 * eD * eS / (eD + eS) / (P0 * P0) };
   };
 
@@ -186,8 +191,12 @@
     const grad = S => t => t < N ? s + (S - s) * t / N : S;
     const endN = S => { let d = d0; for (let t = 1; t <= N; t++) d = d * rho - grad(S)(t); return d; };
     let S = sStar; if (N > 0) { const rr = C.root(Sx => Sx - endN(Sx) * (rho - 1), -100, 100); S = rr.ok ? rr.x : NaN; }
-    const pv = rho > 1 ? s / (rho - 1) : Infinity, lim = rho < 1 ? -s / (1 - rho) : null;
-    return { rho, sStar, cur, est, gradual: path(grad(S)), S, pv, dH: cur[H], lim, solvente: rho > 1 ? s >= sStar - 1e-12 : true };
+    // v42 (auditoría M38): tres regímenes. Con r = g la ley es lineal (d_t = d0 − s·t): solo es sostenible con s ≥ 0, y un
+    // déficit permanente eleva la deuda sin límite. Con r < g converge a −s/(1 − ρ); con r > g hace falta s ≥ s*.
+    const regimen = Math.abs(rho - 1) < 1e-12 ? "igual" : rho > 1 ? "mayor" : "menor";
+    const pv = regimen === "mayor" ? s / (rho - 1) : Infinity, lim = regimen === "menor" ? -s / (1 - rho) : null;
+    const solvente = regimen === "mayor" ? s >= sStar - 1e-12 : regimen === "igual" ? s >= -1e-12 : true;
+    return { rho, regimen, sStar, cur, est, gradual: path(grad(S)), S, pv, dH: cur[H], lim, solvente };
   };
   // Conversor de tasas (v16). Todo pasa por la efectiva anual con año de B días.
   C.tasas = {

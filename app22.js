@@ -152,7 +152,7 @@
     valores: c => { const f = "Rendimiento mensual en pesos descontada la inflación, " + c.desde + " a " + c.hasta + " (" + c.n + " meses), anualizado.", o = {};
       [0, 1, 2].forEach(i => { o["pfM" + (i + 1)] = [c.mu[i], c.nombres[i] + ": promedio. " + f, 1]; o["pfS" + (i + 1)] = [c.sd[i], c.nombres[i] + ": desvío estándar anualizado.", 0]; });
       o.pfC12 = [c.cor[0][1], "Correlación histórica en la misma ventana.", 2]; o.pfC13 = [c.cor[0][2], "Correlación histórica en la misma ventana.", 2]; o.pfC23 = [c.cor[1][2], "Correlación histórica en la misma ventana.", 2];
-      o.pfRf = [c.rfPf, "Tasa libre de riesgo: rendimiento real promedio del plazo fijo en la ventana (supuesto: movelo si preferís otra).", 2]; return o; },
+      o.pfRf = [c.rfPf, "Tasa libre de riesgo: rendimiento real promedio del plazo fijo en la ventana (supuesto: movelo si preferís otra). En términos reales el plazo fijo también tiene riesgo, porque la inflación lo vuelve variable.", 2]; return o; },
     nota: c => `Rendimientos reales observados de ${c.desde} a ${c.hasta}. Son historia, no un pronóstico: con pocos años y un período de inflación muy alta al principio, los promedios cambian mucho según la ventana elegida.`,
     limites: { pfC12: [-0.99, 0.99], pfC13: [-0.99, 0.99], pfC23: [-0.99, 0.99], pfS1: [0.5, null], pfS2: [0.5, null], pfS3: [0.5, null] },
     alCambiarModo: st => { const ex = $("calib-pf").querySelector(".calib-extra"); ex.hidden = st.modo !== "arg"; renombrar(st); },

@@ -153,12 +153,17 @@ pintarRegs();
   const S = SR.S, lastv = k => { const v = S[k] && S[k].v; if (!v) return null; for (let i = v.length - 1; i >= 0; i--) if (v[i] != null) return { v: v[i], t: SR.idx[i] }; return null; };
   const ctl = $("obsDeu").querySelector(".ctl"), lab = id => $(id).closest("label"), rp = lastv("rprimp");
   if (rp) { $("dbPb").step = "0.01"; $("dbPb").value = String(Math.round(rp.v * 100) / 100); $("dbPb").defaultValue = $("dbPb").value; }
+  // v42 (auditoría M02): una sola fecha de partida. La deuda inicial sale del mismo dato que usa el resto de la plataforma
+  // (deuda bruta de la Administración Central en dólares sobre el PIB en dólares de los cuatro trimestres a esa fecha).
+  const DD = E.DEUDA, nm = v => new Intl.NumberFormat("es-AR", { maximumFractionDigits: 0 }).format(v);
+  if (DD && Number.isFinite(DD.pct)) { $("dbD").step = "0.01"; $("dbD").value = String(Math.round(DD.pct * 100) / 100); $("dbD").defaultValue = $("dbD").value; }
+  const corte = DD && Number.isFinite(DD.pct) ? `Deuda bruta de la Administración Central a ${esc(E.lab(DD.t))}: US$ ${nm(DD.usd)} millones sobre un PIB de US$ ${nm(DD.pibusd)} millones en los cuatro trimestres a esa fecha (Secretaría de Finanzas e INDEC)` : "Deuda bruta de la Administración Central a marzo de 2026 (Secretaría de Finanzas)";
   const obs = document.createElement("div"); obs.className = "ficha";
-  obs.innerHTML = `<p class="small" style="margin:0 0 4px"><b>Punto de partida observado</b></p><p class="small mute" style="margin:0 0 6px">Deuda bruta de la Administración Central a marzo de 2026 (Secretaría de Finanzas)${rp ? " y resultado primario de los 12 meses a " + esc(E.labQ(rp.t)) + " (Secretaría de Hacienda, base caja)" : ""}. Se pueden mover para explorar, pero el valor inicial es el dato.</p>`;
+  obs.innerHTML = `<p class="small" style="margin:0 0 4px"><b>Punto de partida observado</b></p><p class="small mute" style="margin:0 0 6px">${corte}${rp ? " y resultado primario de los 12 meses a " + esc(E.labQ(rp.t)) + " (Secretaría de Hacienda, base caja)" : ""}. Se pueden mover para explorar, pero el valor inicial es el dato.</p>`;
   obs.appendChild(lab("dbD")); obs.appendChild(lab("dbPb"));
   ctl.querySelector("p.note").after(obs);
   const sup = document.createElement("p"); sup.className = "small"; sup.style.margin = "8px 0 0"; sup.innerHTML = "<b>Supuestos</b> <span class=\"mute\">(ilustrativos, ajustables)</span>"; obs.after(sup);
-  const aviso = $("mod-deu").querySelector("p.msg"); if (aviso) aviso.textContent = "Proyección condicional: parte de la deuda y el resultado primario observados y aplica los supuestos de la izquierda. El escenario base es la trayectoria con esos supuestos, no una serie observada ni un pronóstico.";
+  const aviso = $("mod-deu").querySelector("p.msg"); if (aviso) aviso.textContent = "Proyección condicional: parte de la deuda y el resultado primario observados y aplica los supuestos de la izquierda. El escenario base es la trayectoria con esos supuestos, no una serie observada ni un pronóstico. Las bandas salen de shocks normales independientes y no incluyen el riesgo de una reestructuración.";
   const nota = ctl.querySelector("p.note"); if (nota) nota.textContent = "Dinámica de la deuda pública sobre el PIB, con una parte en moneda extranjera.";
   // Simulador de políticas: escenario de referencia con su fecha (UX-44)
   const op = $("siBaseRem"); if (op && A.REMB) op.textContent = "Escenario de referencia: REM de " + A.REMB.enc;

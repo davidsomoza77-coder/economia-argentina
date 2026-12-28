@@ -667,22 +667,31 @@
 
   /* ---------- Modelos de equilibrio parcial ---------- */
   C.mercado = function (p) { // D: Q = a - bP ; S: Q = c + dP ; impuesto t por unidad a vendedores; precio máximo pmax
-    const { a, b, c, d, t, pmax } = p;
-    const Pc0 = (a - c) / (b + d), Q0 = a - b * Pc0;
-    let Pc = (a - c + d * t) / (b + d), Qt = a - b * Pc, Pv = Pc - t;
-    const r = { P0: Pc0, Q0, Pc, Pv, Q: Qt, rec: t * Qt };
-    if (pmax != null && pmax < Pc) { const Qs = Math.max(0, c + d * (pmax - t)), Qd = a - b * pmax; r.Pc = pmax; r.Pv = pmax - t; r.Q = Math.min(Qs, Qd); r.esc = Qd - Qs; r.rec = t * r.Q; }
-    const Pmaxd = a / b, Pmins = -c / d;
-    const Pd = Q => (a - Q) / b, Ps = Q => (Q - c) / d;
-    r.EC = (Pmaxd - r.Pc) * r.Q / 2 + 0; // aproximación con precio pagado (sin racionamiento eficiente se subestima)
-    if (r.esc) r.EC = r.Q * ((Pmaxd + Pd(r.Q)) / 2 - r.Pc);
+    // v42 (auditoría M07/H05): la esquina se resuelve antes de integrar excedentes. Si el impuesto supera a/b + c/d (disposición a
+    // pagar de la primera unidad menos el precio mínimo de oferta) no hay intercambio: Q = 0, recaudación 0 y la pérdida es todo el
+    // excedente inicial. Con precio máximo vinculante la cantidad es la menor entre oferta y demanda (racionamiento eficiente).
+    const { a, b, c, d } = p, t = p.t || 0, pmax = p.pmax;
+    const Pmaxd = a / b, Pmins = -c / d, Pd = Q => (a - Q) / b, Ps = Q => (Q - c) / d;
+    const Pc0 = (a - c) / (b + d), Q0 = Math.max(0, a - b * Pc0);
+    const r = { P0: Pc0, Q0, tmax: Pmaxd - Pmins };
+    let Pc = (a - c + d * t) / (b + d), Q = a - b * Pc;
+    if (!(Q > 0)) { Q = 0; Pc = Pmaxd; r.sinMercado = true; }
+    r.Pc = Pc; r.Pv = Pc - t; r.Q = Q;
+    if (pmax != null && pmax < r.Pc) {
+      const Qs = Math.max(0, c + d * (pmax - t)), Qd = Math.max(0, a - b * pmax);
+      r.Pc = pmax; r.Pv = pmax - t; r.Q = Math.min(Qs, Qd); r.esc = Qd - r.Q; r.sinMercado = !(r.Q > 0);
+    }
+    r.rec = t * r.Q;
+    r.EC = r.Q * ((Pmaxd + Pd(r.Q)) / 2 - r.Pc);
     r.EP = r.Q * (r.Pv - (Ps(0) + Ps(r.Q)) / 2);
-    const W0 = (Pmaxd - Pmins) * Q0 / 2;
-    r.PIM = Math.max(0, W0 - r.EC - r.EP - r.rec);
+    r.W0 = Q0 * (Pmaxd - Pmins) / 2;
+    r.PIM = Math.max(0, r.W0 - r.EC - r.EP - r.rec);
     return r;
   };
   C.cournot = function (p) { // P = a - bQ, CMg constante c, n firmas
+    // v42 (auditoría M08): se conserva el costo pedido; si a ≤ c no hay ventas rentables (Q = 0) y no se informan Lerner ni HHI
     const { a, b, c, n } = p;
+    if (!(a > c)) return { Q: 0, P: null, q: 0, L: null, HHI: null, PIM: 0, Qc: 0, Pc: c, ben: 0, sinVentas: true };
     const Q = n * (a - c) / (b * (n + 1)), P = a - b * Q, Qc = (a - c) / b;
     return { Q, P, q: Q / n, L: (P - c) / P, HHI: 10000 / n, PIM: (P - c) * (Qc - Q) / 2, Qc, Pc: c, ben: (P - c) * Q };
   };
@@ -935,14 +944,15 @@
     else { piStar = piT - size; y = 0; pi = piT; }
     const rsNew = shock === "dem" ? rs + size / a : rs;
     out.push({ t: 0, y, pi, piPrev: pi0, eps: shock === "inf" ? size : 0, r: rs, piStar });
-    for (let t = 1; t <= H; t++) {
+    // v42 (auditoría M12): se calcula un período más para que la tasa del último período use la brecha que efectivamente
+    // busca (y_{H+1}) en lugar de suponer brecha cero; así la trayectoria no depende del horizonte mostrado
+    for (let t = 1; t <= H + 1; t++) {
       const piPrev = pi; pi = piStar + (piPrev - piStar) / (1 + al * al * be); y = -al * be * (pi - piStar);
-      out[t - 1].r = rsNew + (A - y) / a - (shock === "dem" ? size / a : 0) + (shock === "dem" ? 0 : 0);
       out.push({ t, y, pi, piPrev, eps: 0, r: null, piStar });
     }
     // tasa real que fija el banco central en t para lograr y_{t+1}: r_t = r_s' − y_{t+1}/a
-    for (let t = 0; t < out.length; t++) { const yn = t + 1 < out.length ? out[t + 1].y : 0; out[t].r = rsNew - yn / a; }
-    return { path: out, piStar, rs, rsNew };
+    for (let t = 0; t < out.length - 1; t++) out[t].r = rsNew - out[t + 1].y / a;
+    return { path: out.slice(0, H + 1), piStar, rs, rsNew };
   };
 
   /* ---------- Modelo de Ramsey-Cass-Koopmans (tiempo continuo, por disparo) ---------- */
@@ -950,12 +960,16 @@
     const { al, de, rho, th, n, g, A } = p, dk = n + g + de, G = p.G || 0;
     const f = k => A * Math.pow(k, al), fp = k => A * al * Math.pow(k, al - 1);
     const ks = Math.pow(A * al / (de + rho + th * g), 1 / (1 - al)), cs = f(ks) - dk * ks - G;
-    const k0 = p.k0abs != null ? p.k0abs : p.k0 * ks, dt = 0.05, T = 4000;
+    // v42 (auditoría M28): la restricción de recursos exige consumo estacionario positivo; la utilidad acotada no lo asegura
+    if (!(cs > 0)) return { err: "El consumo de estado estacionario sería " + (Math.round(cs * 1000) / 1000).toLocaleString("es-AR") + ": con este gasto público y estos parámetros el producto no alcanza para reponer el capital y consumir. No hay equilibrio con consumo positivo.", ks, cs };
+    const k0 = p.k0abs != null ? p.k0abs : p.k0 * ks, dt = 0.05, T = 12000;   // v42: horizonte de 600 años para que el disparo no se quede sin clasificar en dinámicas lentas
     const sim = c0 => { let k = k0, c = c0; const path = [{ t: 0, k, c }]; for (let i = 1; i <= T; i++) { const kd = f(k) - c - G - dk * k, cd = c * (fp(k) - de - rho - th * g) / th; k += kd * dt; c += cd * dt; if (k <= 0) return { path, out: "alto" }; if (c <= 0 || (cd < 0 && kd > 0 && k > ks)) return { path, out: "bajo" }; if (i % 10 === 0) path.push({ t: i * dt, k, c }); if (Math.abs(k - ks) < 1e-4 * ks && Math.abs(c - cs) < 1e-4 * cs) { path.push({ t: i * dt, k, c }); return { path, out: "ok" }; } } return { path, out: "fin" }; };
     let lo = 0, hi = f(k0) + (1 - de) * k0, best = null;
     for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2, r = sim(m); best = r; if (r.out === "alto") hi = m; else if (r.out === "bajo") lo = m; else break; }
     const loci = []; const kmax = Math.pow(A / dk, 1 / (1 - al)); for (let i = 0; i <= 80; i++) { const k = Math.max(1e-3, kmax * i / 80); loci.push({ k, c: f(k) - dk * k - G }); }
     best.path.forEach(z => { z.r = (fp(z.k) - de) * 100; z.y = f(z.k); });
+    const ult = best.path[best.path.length - 1];
+    if (best.out !== "ok" && !(Math.abs(ult.k - ks) < 0.01 * ks && Math.abs(ult.c - cs) < 0.01 * cs)) return { err: "El sendero de ensilladura no converge al estado estacionario con estos parámetros; no se informa una trayectoria.", ks, cs };
     return { ks, cs, f, fp, path: best.path.filter(z => z.t <= 150), loci, kmax, kgold: Math.pow(A * al / dk, 1 / (1 - al)) };
   };
 
@@ -977,7 +991,8 @@
 
   /* ---------- Shocks en Ramsey: cambio inesperado y permanente desde el estado estacionario ---------- */
   C.ramseyShock = function (p0, p1, pre = 10) {
-    const r0 = C.ramsey({ ...p0, k0: 1 }), r1 = C.ramsey({ ...p1, k0abs: r0.ks });
+    const r0 = C.ramsey({ ...p0, k0: 1 }); if (r0.err) return { err: r0.err };
+    const r1 = C.ramsey({ ...p1, k0abs: r0.ks }); if (r1.err) return { err: r1.err };
     const prePath = []; for (let t = -pre; t < 0; t += 0.5) prePath.push({ t, k: r0.ks, c: r0.cs, r: (r0.fp(r0.ks) - p0.de) * 100, y: r0.f(r0.ks) });
     return { r0, r1, path: prePath.concat(r1.path.filter(z => z.t <= 100)) };
   };
