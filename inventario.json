@@ -1,8 +1,8 @@
 {
- "generado": "2026-12-28T15:14:07",
- "release_datos": "20261228T173328",
- "id_datos": "478b3daf2a84d469f75d",
- "corrida_evidencia": "20261228T173328",
+ "generado": "2026-12-28T18:29:45",
+ "release_datos": "20261228T181702",
+ "id_datos": "5004236bbe65fa05cdbc",
+ "corrida_evidencia": "20261228T181702",
  "series": {
   "actualizador": 554,
   "certificadas_ultimo_release": 554,
@@ -49,55 +49,55 @@
  "modelos": {
   "arima": {
    "motor": "2.1.0",
-   "datos": "478b3daf2a84d469f75d",
+   "datos": "5004236bbe65fa05cdbc",
    "statsmodels": "0.15.0",
    "clasificacion": "éxito",
    "especificaciones": {
     "infm": {
      "estado": "vigente",
      "huella_insumos": "46420b484760be02c3c860caaa1f310a",
-     "huella_resultado": "9f473396006d0aabcfc9c467306ad8b0"
+     "huella_resultado": "91ffe1a2be941057b6cb6fd5a8f198f8"
     },
     "infnuc": {
      "estado": "vigente",
      "huella_insumos": "666cf9d7ebfc53ecea47287592ef228e",
-     "huella_resultado": "ec15465124c71e9569af481aec01ffad"
+     "huella_resultado": "4a97788b762cff017fdfbdbfd4285290"
     },
     "emae": {
      "estado": "vigente",
      "huella_insumos": "9e15fe6b86e3a16e95b8786967e39690",
-     "huella_resultado": "0c45c07848174cb218951dad915cc1d9"
+     "huella_resultado": "37e8c1295e39d473519709df14c046cb"
     },
     "ipi": {
      "estado": "vigente",
      "huella_insumos": "b02e99ca4bdc89412d60d7e64ee4cd27",
-     "huella_resultado": "bc2804d5742e8096302f09bad525249f"
+     "huella_resultado": "0b8ab30c2e476c10caef490969f552d9"
     },
     "expo": {
      "estado": "vigente",
      "huella_insumos": "bd6637103293fd3530c6fced976eb887",
-     "huella_resultado": "fccf0f1ff221ad984868205b8bd0fee4"
+     "huella_resultado": "16d7b4396a809b392799815d5bb0e3c7"
     },
     "badlar": {
      "estado": "vigente",
      "huella_insumos": "1cd44b24c2d16f6be51031753baddf58",
-     "huella_resultado": "0c266d15a4f99f6b4e276a2afed6bede"
+     "huella_resultado": "9e3a5948ec60a48c3dbc8495dc67cd13"
     },
     "pibr": {
      "estado": "vigente",
      "huella_insumos": "fed5e0f1f39de54bae64e7ae821b8914",
-     "huella_resultado": "66898051b229e3f700954b9f06132ac1"
+     "huella_resultado": "6ff7ce818d397dbf3b83cb3501f953a0"
     },
     "desoc": {
      "estado": "vigente",
      "huella_insumos": "cad25e715e3f29b3897cf9dd3e35f5eb",
-     "huella_resultado": "977ef9fc153586b7fe6405cda9ba42b2"
+     "huella_resultado": "d4a175a8df3870fe6c90fe314bb58365"
     }
    }
   },
   "cointegracion": {
    "version": "1.2.0",
-   "datos": "478b3daf2a84d469f75d",
+   "datos": "5004236bbe65fa05cdbc",
    "clasificacion": "éxito",
    "especificaciones": {
     "ccl_mep": {
