@@ -1,4 +1,4 @@
-Inventario de contenido generado el 2026-12-28 08:54 para el release de datos 20261227T130043 (datos cefcf091b38e12366ffa). La decisión técnica está en la atestación separada.
+Inventario de contenido generado el 2026-12-28 12:18 para el release de datos 20261228T115803 (datos ad9d4373be82ea36c6fb). La decisión técnica está en la atestación separada.
 - Series del actualizador: 554 (indec 207, bcra 149, datosgob 127, trabajo 33, bcracamb 20, fred 11, argdatos 4, bcraplanilla 3); certificadas en el último release: 554; el universo esperado reconcilia.
 - Series publicadas en data.js: 556 (556 con datos). Con las derivadas que calcula la página, el navegador muestra 1272 series con datos.
 - Indicadores por vigencia: vigente 553, indicador discontinuado 1.
