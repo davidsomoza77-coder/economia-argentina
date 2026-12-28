@@ -1,12 +1,12 @@
 {
  "tipo": "atestacion-tecnica-v1",
- "generado": "2026-12-28T14:24:38",
- "paquete_id": "4ddc6cdf2ca5f8b58c3c",
- "sha256_manifiesto": "e89eb2aa31cfc803d9450ff9d51ec1f1ab8db3fe69d0f34e4dc1f9dd5b31aa1a",
+ "generado": "2026-12-28T14:52:12",
+ "paquete_id": "55e980cca0d29594fcd9",
+ "sha256_manifiesto": "f15f83e39c57c878c29c1f226c6c686da4efc1d425eb87574666073a76d0afe2",
  "release_datos": "20261228T140611",
  "id_datos": "0436334bbb7599c96ac3",
- "sha256_inventario": "751207367d739515bf9976595c0b00f584e31fc2aa8f1117c4fa1f39b53dbd7f",
- "alcance": "datos y modelos",
+ "sha256_inventario": "4d0bae0371340f7fc799c085692615db94154def9908975e1a2aa773d8f24742",
+ "alcance": "completo",
  "estado": "aprobado",
  "aprobado": true,
  "flujos": {
@@ -162,14 +162,14 @@
    "flujo": "pruebas",
    "control": "batería cálculo (JavaScript): código 0, sin fallas y completa",
    "ok": true,
-   "detalle": "código 0, 352 pasaron (mínimo 301), 0 fallaron",
+   "detalle": "código 0, 357 pasaron (mínimo 301), 0 fallaron",
    "degradado": false
   },
   {
    "flujo": "pruebas",
    "control": "batería actualizador: código 0, sin fallas y completa",
    "ok": true,
-   "detalle": "código 0, 74 pasaron (mínimo 69), 0 fallaron",
+   "detalle": "código 0, 76 pasaron (mínimo 69), 0 fallaron",
    "degradado": false
   },
   {
@@ -211,7 +211,7 @@
    "flujo": "pruebas",
    "control": "batería aprobación técnica y publicación: código 0, sin fallas y completa",
    "ok": true,
-   "detalle": "código 0, 56 pasaron (mínimo 52), 0 fallaron",
+   "detalle": "código 0, 57 pasaron (mínimo 52), 0 fallaron",
    "degradado": false
   },
   {
@@ -274,7 +274,7 @@
    "flujo": "pruebas",
    "control": "batería cotizaciones: dólar, soberanos y acciones (actualizador): código 0, sin fallas y completa",
    "ok": true,
-   "detalle": "código 0, 31 pasaron (mínimo 26), 0 fallaron",
+   "detalle": "código 0, 32 pasaron (mínimo 26), 0 fallaron",
    "degradado": false
   },
   {
@@ -328,9 +328,37 @@
   },
   {
    "flujo": "pruebas",
+   "control": "batería navegación (Chromium y WebKit): código 0, sin fallas y completa",
+   "ok": true,
+   "detalle": "código 0, 296 pasaron (mínimo 201), 0 fallaron",
+   "degradado": false
+  },
+  {
+   "flujo": "pruebas",
+   "control": "batería navegación (Chromium y WebKit) · WebKit: código 0, sin fallas y completa",
+   "ok": true,
+   "detalle": "código 0, 82 pasaron (mínimo 80), 0 fallaron",
+   "degradado": false
+  },
+  {
+   "flujo": "pruebas",
+   "control": "batería Rev23 interfaz inline: código 0, sin fallas y completa",
+   "ok": true,
+   "detalle": "código 0, 20 pasaron (mínimo 20), 0 fallaron",
+   "degradado": false
+  },
+  {
+   "flujo": "pruebas",
+   "control": "batería Rev24 interfaz dirigida: código 0, sin fallas y completa",
+   "ok": true,
+   "detalle": "código 0, 28 pasaron (mínimo 28), 0 fallaron",
+   "degradado": false
+  },
+  {
+   "flujo": "pruebas",
    "control": "los totales coinciden con las baterías",
    "ok": true,
-   "detalle": "totales 1795/0, baterías 1795/0",
+   "detalle": "totales 1807/0, baterías 1807/0",
    "degradado": false
   },
   {
@@ -339,14 +367,21 @@
    "ok": true,
    "detalle": "",
    "degradado": false
+  },
+  {
+   "flujo": "pruebas",
+   "control": "incluyen la navegación en el navegador",
+   "ok": true,
+   "detalle": "",
+   "degradado": false
   }
  ],
  "huellas_software": {
-  "codigo": "87f1b7953e41f896",
-  "configuracion": "f69dc3b32fd13138",
-  "catalogo": "393595ce8e7bbe8d",
+  "codigo": "0ac3934f940940d7",
+  "configuracion": "d6ab11e213e16653",
+  "catalogo": "28ec8fb2ebc9773b",
   "motor": "a6fd0136b346bd12",
-  "interfaz": "9a562061d0dbd488"
+  "interfaz": "c438a304c17c37be"
  },
  "historial": {
   "dias_observados": 10,
