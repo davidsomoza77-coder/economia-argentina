@@ -2,6 +2,19 @@
 
 Registro breve de las decisiones que condicionan el trabajo. Las más nuevas, arriba.
 
+## 28/12/2026 · auditoría integral, tercera entrega y dólar MEP (versión 42)
+
+- **Dólar MEP del 24/12/2026.** ArgentinaDatos informó compra $ 1.597 y venta $ 1.928,80 (y lo repitió el 26/12): una diferencia de 17%, con la venta por encima del contado con liquidación ($ 1.751) y del blue ($ 1.705). En 2.982 días de historia el percentil 99 de esa diferencia es 1,75%. Regla documentada, igual a la de las cotizaciones contradictorias del BCRA: si compra y venta difieren más de 5%, el día se descarta y queda registrado en alertas.json (serie mensual y diaria) y en los avisos de la corrida de mercado. Los crudos no se tocan.
+- **M01 · Simulador de políticas.** Diagnóstico de estabilidad del sistema, que no depende del tamaño del shock (radio espectral de la matriz de transición de brecha, inflación, tasa y tipo de cambio real), arriba de los gráficos y separado del diagnóstico de divergencia de la trayectoria. Avisa cuando la vida media supera los 16 trimestres mostrados.
+- **M14 · Señoreaje.** Error estándar robusto a autocorrelación y sensibilidad a la muestra. El señoreaje observado se rotula como tal: no identifica el déficit monetizado. El equilibrio estacionario no se presenta como estable.
+- **M16 · Marshall-Lerner.** Coeficiente bruto siempre visible (también con signo contrario), contraste con los índices de cantidades del INDEC y condición conjunta con intervalo de 95% (supone independencia entre las dos estimaciones). No incluye actividad de los socios comerciales.
+- **M26 · Empresas heterogéneas.** Una sola normalización (δ f_e = 0,02) y promedio simple separado del promedio CES.
+- **H12 · Buscador.** Alias por técnica y por autor; cinco búsquedas de la auditoría probadas hasta su destino.
+- **H13 · Pobreza.** El asistente rotula el cálculo propio trimestral y cita aparte el oficial semestral.
+- **H14 · Deciles (decisión de la dirección: corte exacto).** El ponderador que cruza un corte se divide; cada decil tiene 10% exacto. En 2T2026, D10/D1 = 25,414.
+- **H15 · Simulacro semanal.** Corre en la corrida programada de las 09:17 los lunes (antes comparaba con un horario inexistente) y registra si salió bien.
+- **H16 · Prueba de cuentas nacionales.** Resuelve el XLS original desde el archivo de pares y verifica su huella.
+
 ## 28/12/2026 · auditoría integral, segunda entrega: modelos (versión 42)
 
 Los 16 modelos de prioridad alta y media. Cada caso que falló queda como prueba (sección N42 de `tests/run_tests.js` y `tests/e2e.py`).

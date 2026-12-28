@@ -166,9 +166,14 @@ def descartes_unicos():
         k = (d["moneda"], d["fecha"])
         if k not in vistos:
             vistos.add(k); out.append(dict(d, regla="cotizaciones contradictorias en la fuente: el día se descarta"))
+    for d in DESCARTES_ARGDATOS:
+        k = (d["serie"], d["fecha"])
+        if k not in vistos:
+            vistos.add(k); out.append(dict(d, regla=f"diferencia entre compra y venta mayor que {d['maximo']:.0%} en la fuente: el día se descarta"))
     return out
 
 
+DESCARTES_ARGDATOS = []  # v42: días de ArgentinaDatos con una diferencia entre compra y venta fuera de rango (ver nota_regla del catálogo)
 DESCARTES_BCRACAMB = []  # días que la API cambiaria del BCRA informa con cotizaciones distintas para la misma moneda (ver nota del catálogo)
 
 
@@ -225,7 +230,17 @@ def leer_pagina(src, body):
             campo = src.get("campo", "valor")
             if not isinstance(j, list) or any(not isinstance(r, dict) or "fecha" not in r or campo not in r for r in j):
                 raise FalloFuente(f"cambio de esquema: se esperaba una lista con 'fecha' y '{campo}'")
-            return [(r["fecha"], r[campo]) for r in j], None, {}
+            # v42: regla documentada para cotizaciones con compra y venta (dólar MEP): si la diferencia supera «diferencia_max» de la
+            # venta, el día se descarta y queda registrado (ArgentinaDatos informó el 24/12/2026 compra 1.597 y venta 1.928,80)
+            dm, pares = src.get("diferencia_max"), []
+            for r in j:
+                c, v = r.get("compra"), r.get(campo)
+                if dm is not None and isinstance(c, (int, float)) and isinstance(v, (int, float)) and v > 0 and c > 0 and (v - c) / v > dm:
+                    DESCARTES_ARGDATOS.append({"serie": src["id"], "fecha": r["fecha"], "compra": c, "venta": v, "diferencia": round((v - c) / v, 4), "maximo": dm})
+                    pares.append((r["fecha"], None))
+                else:
+                    pares.append((r["fecha"], r[campo]))
+            return pares, None, {}
         if k == "bcraxlsx":
             import io
             import pandas as pd

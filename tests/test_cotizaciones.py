@@ -67,6 +67,8 @@ except RuntimeError as e:
 check("v30 · dólar: una serie al día pasa; una con el último dato de hace más de 10 días no", v1 is True and "último dato" in str(v2), (v1, v2))
 check("v30 · dólar: un salto de más de 60% en un día se rechaza (no se publica la serie)", "salto" in str(v3), v3)
 check("v30 · dólar: no entran fechas futuras ni anteriores a 2017 ni precios no positivos", AC.serie_dolar([{"fecha": "2016-12-30", "venta": 1}, {"fecha": "2026-12-20", "venta": 5}, {"fecha": "2026-12-10", "venta": 0}, {"fecha": "2026-12-11", "venta": 7}], D(2026, 12, 15)) == [(D(2026, 12, 11), 7.0)])
+AC.DESCARTADOS.clear(); _sd = AC.serie_dolar([{"fecha": "2026-12-23", "compra": 1655.9, "venta": 1663.1}, {"fecha": "2026-12-24", "compra": 1597, "venta": 1928.8}], dt.date(2026, 12, 28), "bolsa")
+check("v42 · dólar MEP: un día con compra y venta separadas más de 5% no entra y queda informado", [str(f) for f, _ in _sd] == ["2026-12-23"] and AC.DESCARTADOS[0]["fecha"] == "2026-12-24", (_sd, AC.DESCARTADOS))
 # ADR: solo después del cierre de Nueva York y con volumen
 reg = [{"symbol": t, "c": 10.0, "v": 100, "pct_change": 1.0} for t in AC.ADRS] + [{"symbol": "GGAL", "c": 9.0, "v": 0}]
 check("v30 · ADR: antes de las 18:30 no se toma un precio del día", AC.adrs_en_vivo(reg, dt.datetime(2026, 12, 15, 17, 0), AM.Calendario())[0] is None)
@@ -81,7 +83,7 @@ def simulacion(d, salto_blue=False, sin_bonos=False):
     def put(url, obj, nombre):
         open(os.path.join(d, nombre), "w").write(json.dumps(obj)); mapa[url] = nombre
     for k, c in enumerate(AC.CASAS):
-        filas = [{"casa": c, "compra": 1000 + k, "venta": 1010 + k + i * 0.5, "fecha": (D(2025, 12, 1) + dt.timedelta(days=i)).isoformat()} for i in range(380)]
+        filas = [{"casa": c, "compra": 1000 + k + i * 0.5, "venta": 1010 + k + i * 0.5, "fecha": (D(2025, 12, 1) + dt.timedelta(days=i)).isoformat()} for i in range(380)]
         if salto_blue and c == "blue":
             filas[-1]["venta"] = 9999
         put(AC.AD.format(casa=c), filas, f"ad_{c}.json")

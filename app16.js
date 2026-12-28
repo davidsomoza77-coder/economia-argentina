@@ -126,6 +126,7 @@ pintarRegs();
     samu: ["¿Cuánto bien público es eficiente proveer?", "Samuelson", "teorico"], lind: ["¿Cómo repartir el costo de un bien público según la disposición a pagar?", "Lindahl", "teorico"], pig: ["¿Qué impuesto corrige una externalidad?", "Pigou", "teorico"], coa: ["¿Cuándo la negociación privada resuelve una externalidad?", "Coase", "teorico"], mon: ["¿Cómo regular un monopolio natural?", "Regulación de tarifas", "teorico"],
     inc: ["¿Quién paga realmente un impuesto?", "Incidencia impositiva", "teorico"], exc: ["¿Cuánta eficiencia se pierde por un impuesto?", "Harberger", "teorico"], rms: ["¿Cómo gravar bienes para recaudar con la menor distorsión?", "Ramsey", "teorico"], oat: ["¿Qué nivel de gobierno debe proveer cada bien?", "Oates", "teorico"], ibc: ["¿Qué superávits futuros exige la deuda actual?", "Restricción intertemporal", "supuesto"], tph: ["¿Cuánto bajaría la pobreza con una transferencia a los hogares?", "Microsimulación con la EPH", "supuesto"]
   };
+  A.FICHAS_MODELOS = F;   // v42 (auditoría H12): el buscador global usa autores y preguntas como alias
   const NAT = { real: ["Datos observados", "real"], supuesto: ["Datos y supuestos", "supuesto"], teorico: ["Teórico: parámetros elegidos", "teorico"] };
   const grp = $("modGrp"), sub = $("modSub"), G = Object.fromEntries([...grp.querySelectorAll("button")].map(b => [b.dataset.g, b.textContent]));
   const M = [...sub.querySelectorAll("button[data-v]")].map(b => ({ v: b.dataset.v, g: b.dataset.g, t: b.textContent, f: F[b.dataset.v] || ["", "", "teorico"] }));

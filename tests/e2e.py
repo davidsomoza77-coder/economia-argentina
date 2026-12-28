@@ -653,6 +653,23 @@ def chromium():
         check("auditoría M35 · con impuesto 100% y elasticidades 3 la razón pérdida/recaudación queda indefinida y se informa el 66,67%", "no está definida" in t and "66,67%" in t, t[:300])
         pg.evaluate("APP.abrirModelo('deu')"); pg.wait_for_timeout(700)
         check("auditoría M02 · la deuda inicial del simulador sale del mismo dato que el resto del sitio y declara su fecha", abs(float(pg.input_value("#dbD")) - round(pg.evaluate("ECO.DEUDA.pct"), 2)) < 1e-9 and "sobre un PIB de US$" in pg.inner_text("#obsDeu"), pg.input_value("#dbD"))
+        # v42 · auditoría H12: el buscador global encuentra cada técnica y abre su herramienta
+        dest = []
+        for q, js in [("control sintético", "location.hash==='#econometria' && document.getElementById('ecoMenu').value==='did'"),
+                      ("valuación de empresas", "location.hash==='#empresas/valuacion'"),
+                      ("Engle y Granger", "location.hash==='#econometria' && document.getElementById('ecoMenu').value==='coi'"),
+                      ("Curva de Phillips", "location.hash==='#econometria' && document.getElementById('ecoMenu').value==='ts' && document.getElementById('tsPreset').value==='ph'"),
+                      ("Dornbusch", "location.hash==='#modelos/dorn'")]:
+            pg.fill("#gq", q); pg.wait_for_timeout(350); pg.press("#gq", "Enter"); pg.wait_for_timeout(900)
+            dest.append((q, pg.evaluate("()=>" + js)))
+        check("auditoría H12 · «control sintético», «valuación de empresas», «Engle y Granger», «curva de Phillips» y «Dornbusch» abren su herramienta desde el buscador", all(ok for _, ok in dest), dest)
+        # v42 · auditoría H14: deciles con corte exacto en la EPH real (2T2026: 15.928 ocupados con ingreso, D10/D1 = 25,414)
+        dd = pg.evaluate("""() => new Promise(res => APP.loadQ('2026T2', Q => { const inc=[],w=[]; for(let i=0;i<Q.y.length;i++){ const ww=Q.wi[i]; if(Q.y[i]>0 && ww>0){inc.push(Q.y[i]);w.push(ww);} } const d=ECO.deciles(inc,w); res([inc.length, d.sh[9]/d.sh[0], d.peso.every(p=>Math.abs(p-0.1)<1e-12)]); }))""")
+        check("auditoría H14 · 2T2026: 15.928 observaciones, D10/D1 = 25,414 con corte exacto y cada decil con 10% del peso", dd[0] == 15928 and abs(dd[1] - 25.414) < 5e-4 and dd[2], dd)
+        # v42 · auditoría M01: el diagnóstico de estabilidad del sistema aparece antes de los gráficos del simulador
+        pg.evaluate("APP.abrirModelo('sim')"); pg.wait_for_timeout(2500)
+        t = pg.inner_text("#siDiag")
+        check("auditoría M01 · el simulador informa la estabilidad del sistema antes de los gráficos: estructuralista inestable (radio 1,134) y keynesiana muy persistente", "estructuralista (radio 1,134) es inestable" in t and "vida media" in t, t[:300])
         # Rev. 13 · 142: Empresas. El caso de la revisión con la empresa de ejemplo, Excel con fórmulas y PDF, sin pedidos externos
         pg.evaluate("location.hash='#empresas'"); pg.wait_for_timeout(500)
         check("UX-34 · Empresas abre en la pantalla de inicio sin simular nada", pg.is_visible("#emInicio") and not pg.is_visible("#emTrabajo") and not pg.query_selector_all("#emRes tbody tr"), "")

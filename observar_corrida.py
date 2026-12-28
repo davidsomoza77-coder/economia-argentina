@@ -141,12 +141,13 @@ def simulacro():
     paso["caida_api_codigo"] = correr_actualizador(["--solo", "tc,reservas,ipc"], env_red)[0]
     despues = open(os.path.join(pub, "data.js"), "rb").read()
     paso["caida_api_conserva_release"] = antes == despues and correr_actualizador(["--verificar"], env)[0] == 0
-    e = {"tipo": "simulacro", "inicio_utc": dt.datetime.now(dt.timezone.utc).replace(tzinfo=None).isoformat(timespec="seconds"), **paso}
+    exito = bool(paso["falla_detectada"] and paso["restaurado"] and paso["caida_api_conserva_release"] and paso["corrupcion_detectada"])
+    e = {"tipo": "simulacro", "inicio_utc": dt.datetime.now(dt.timezone.utc).replace(tzinfo=None).isoformat(timespec="seconds"), "exito": exito, **paso}
     with open(BITACORA, "a", encoding="utf-8") as f:
         f.write(json.dumps(e, ensure_ascii=False) + "\n")
     shutil.rmtree(tmp, ignore_errors=True)
     print(json.dumps(e, ensure_ascii=False))
-    return 0 if paso["falla_detectada"] and paso["restaurado"] and paso["caida_api_conserva_release"] and paso["corrupcion_detectada"] else 1
+    return 0 if exito else 1
 
 
 def evaluar(rid, texto):

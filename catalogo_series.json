@@ -616,9 +616,11 @@
      "id": "cotizaciones/dolares/bolsa",
      "agregacion": "avg",
      "campo": "venta",
-     "frecuencia_nativa": "D"
+     "frecuencia_nativa": "D",
+     "diferencia_max": 0.05
     }
    ],
+   "nota_regla": "Si la fuente informa un día con una diferencia entre compra y venta mayor que 5% (en la historia desde 2018 el percentil 99 es 1,75%; pasó el 24 y el 26/12/2026, con venta de $ 1.928,80 por encima del contado con liquidación), ese día se descarta y queda registrado en alertas.json; el promedio mensual se calcula con los días restantes.",
    "rango": [
     0,
     10000000000000.0

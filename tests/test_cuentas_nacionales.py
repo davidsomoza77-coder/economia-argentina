@@ -12,6 +12,21 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import cuentas_nacionales as cn
 
 
+def xls_original(crudos, pares_crudo):
+    """XLS íntegro que dio origen al archivo de pares, con su huella verificada."""
+    import hashlib
+    nombre = Path(str(pares_crudo.get("crudo") or "")).name
+    if not nombre or nombre in (".", ".."):
+        raise AssertionError("El archivo de pares no declara el XLS original.")
+    ruta = Path(crudos) / "indec" / "_archivos" / nombre
+    datos = ruta.read_bytes()
+    if hashlib.sha256(datos).hexdigest() != pares_crudo.get("sha256_archivo"):
+        raise AssertionError("La huella del XLS original no coincide con la del archivo de pares.")
+    if not datos.startswith(bytes.fromhex("d0cf11e0a1b11ae1")):
+        raise AssertionError("El archivo original no es un XLS.")
+    return datos
+
+
 def probar(raiz):
     catalogo = json.loads((raiz / "catalogo_series.json").read_text(encoding="utf-8"))
     claves = [k for k, c in catalogo["series"].items() if c.get("cuentas_nacionales")]
@@ -21,7 +36,10 @@ def probar(raiz):
     fichas = sorted((crudos / "indec" / y).glob("*.meta.json"), reverse=True)
     ficha = next(f for f in fichas if json.loads(f.read_text(encoding="utf-8"))["estado_http"] == 200)
     revision = json.loads(ficha.read_text(encoding="utf-8"))
-    original = cn.ruta_crudo(ficha.parent, revision["archivo"], crudos).read_bytes()
+    # v42 (auditoría H16): el crudo de la serie es el archivo de pares con la referencia al XLS original; se resuelve ese XLS en
+    # el archivo compartido y se verifica su huella antes de armar el caso (antes se pasaba el JSON de pares a xlrd)
+    pares_crudo = json.loads(cn.ruta_crudo(ficha.parent, revision["archivo"], crudos).read_text(encoding="utf-8"))
+    original = xls_original(crudos, pares_crudo)
     ahora = dt.datetime.now().replace(microsecond=0)
     base_url = cn.PAGINA_VIGENTE
     cuadro_url = revision["url"]
@@ -45,8 +63,8 @@ def probar(raiz):
     fixture = raiz / "staging" / "fixture-cuentas-nacionales"
     fixture.mkdir(parents=True, exist_ok=True)
     (fixture / "pagina.html").write_text(f'<a href="{ruta}">Cuadro</a>')
-    src = {**catalogo["series"][y]["fuentes"][0], "frecuencia_nativa": "T"}
-    datos, _ = cn.leer(src, original)
+    # los pares son los que el lector de planillas del INDEC extrajo de ese mismo XLS (el lector de producción)
+    datos = [tuple(x) for x in pares_crudo["pares"]]
     _, ultimo = datos[-1]
     cell = struct.pack("<d", ultimo)
     assert original.count(cell) == 1, "La fixture exige una celda XLS inequívoca."

@@ -100,7 +100,7 @@
     const x = P.nat[n - 1], q = P.q[n - 1], ya = n > 4 ? P.nat[n - 5] : null;
     const qT = s => { const m = /^(\d{4})T(\d)$/.exec(s); return m ? ORD[+m[2] - 1] + " trimestre de " + m[1] : s; };
     const sT = k => { const m = /^(\d{4})S(\d)$/.exec(k); return m ? (m[2] === "1" ? "primer" : "segundo") + " semestre de " + m[1] : k; };
-    let txt = "En el " + qT(q) + ", " + fmt(x.p) + "% de las personas estaba bajo la línea de pobreza y " + fmt(x.i) + "% bajo la de indigencia, en los 31 aglomerados urbanos" + (ya ? " (un año antes, " + fmt(ya.p) + "% de pobreza)" : "") + ".";
+    let txt = "Según el cálculo propio de la plataforma con la EPH, en el " + qT(q) + " " + fmt(x.p) + "% de las personas estaba bajo la línea de pobreza y " + fmt(x.i) + "% bajo la de indigencia, en los 31 aglomerados urbanos" + (ya ? " (un año antes, " + fmt(ya.p) + "% de pobreza)" : "") + ".";
     // v41 (auditoría H13): el dato oficial del INDEC (semestral) y el cálculo propio de la plataforma se citan por separado
     const OF = ctx.POB_OF || {}, okS = k => { if (!per) return true; const m = /^(\d{4})S(\d)$/.exec(k), t = m ? +m[1] * 12 + (m[2] === "1" ? 5 : 11) : NaN; return t >= per.desde && t <= per.hasta + 5; };
     const sOf = Object.keys(OF.p || {}).sort().filter(okS).pop();

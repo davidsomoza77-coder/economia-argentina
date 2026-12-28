@@ -126,9 +126,16 @@ jobs:
         id: vecm
         run: |
           set +e; python motor/cointegracion.py; echo "vecm=$?" >> "$GITHUB_OUTPUT"
+      # v42 (auditoría H15): la condición comparaba con "17 12 * * 1", que no es ninguno de los dos horarios declarados, así que el
+      # simulacro programado nunca corría. Ahora corre en la corrida macro de las 09:17 y verifica el día (lunes) en Buenos Aires.
       - name: Simulacro semanal de falla y vuelta atrás (lunes)
-        if: github.event_name == 'workflow_dispatch' || github.event.schedule && format('{0}', github.run_number) != '' && (github.event.schedule == '17 12 * * 1')
-        run: python observar_corrida.py --simulacro
+        if: github.event_name == 'workflow_dispatch' || github.event.schedule == '17 12 * * *'
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "$(TZ=America/Argentina/Buenos_Aires date +%u)" = "1" ]; then
+            python observar_corrida.py --simulacro
+          else
+            echo "Simulacro semanal: corre los lunes en la corrida programada de las 09:17 (hoy no es lunes)"
+          fi
       - name: Inventario de contenido, manifiesto sellado y verificación del artefacto
         id: paquete
         run: |

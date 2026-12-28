@@ -120,14 +120,15 @@
 
   /* ---------- Empresas heterogéneas (Melitz 2003; productividades con distribución de Pareto, Chaney 2008) ----------
      σ: elasticidad de sustitución; k: parámetro de Pareto (k > σ − 1); τ: costo de transporte iceberg; f, fx: costos fijos;
-     n: socios comerciales simétricos. Normalización: f = 1, δ f_e = 0,2, productividad mínima 1. */
-  // Normalización: f = 1, δ f_e = 0,02 y productividad mínima 1. Las fórmulas cerradas valen solo en el régimen interior:
+     n: socios comerciales simétricos. */
+  // v42 (auditoría M26): una sola normalización, f = 1, δ f_e = 0,02 y productividad mínima 1 (el comentario anterior decía 0,2).
+  // Cambiarla mueve el nivel de los cortes por un factor común, pero no las razones ni la ganancia del comercio. Las fórmulas cerradas valen solo en el régimen interior:
   // corte de autarquía y corte doméstico mayores que el mínimo y exportadoras como subconjunto de las que producen (τ^{σ−1} fx ≥ f).
   // Fuera de ese dominio el modelo se rechaza con una explicación en lugar de truncar los cortes.
   C.melitz = q => {
     const { sig, k, tau, fx, n } = q, f = 1, dfe = q.dfe || 0.02;
     if (!(sig > 1)) return { err: "La elasticidad de sustitución tiene que ser mayor que 1." };
-    if (!(k > sig - 1)) return { err: "El parámetro de Pareto k tiene que ser mayor que σ − 1 (ahora k = " + k + " y σ − 1 = " + (sig - 1) + "): si no, la productividad promedio no es finita." };
+    if (!(k > sig - 1)) return { err: "El parámetro de Pareto k tiene que ser mayor que σ − 1 (ahora k = " + k + " y σ − 1 = " + (sig - 1) + "): si no, el promedio de la productividad elevada a σ − 1, que es el que entra en el índice de precios, no es finito." };
     if (!(tau >= 1 && fx > 0 && n >= 0)) return { err: "El costo de transporte tiene que ser al menos 1 y el costo fijo de exportar, positivo." };
     const C0 = (sig - 1) / (k - sig + 1) / dfe, ratio = tau * Math.pow(fx / f, 1 / (sig - 1));
     if (n > 0 && ratio < 1) return { err: "Con estos costos exportar es más barato que vender en el mercado propio (τ^(σ−1) fx < f): todas las empresas que producen exportarían y aparecerían empresas que solo exportan, un régimen que este modelo no resuelve." };
@@ -135,7 +136,9 @@
     if (pa < 1 || pd < 1) return { err: "Con estos parámetros el corte de productividad queda por debajo del mínimo de la distribución: producirían todas las empresas que entran y las fórmulas de corte no valen." };
     const Rd = f * Math.pow(pd, -k), Rx = fx * Math.pow(px, -k), lam = Rd / (Rd + n * Rx);
     const expShare = n > 0 ? Math.pow(px / pd, -k) : 0, expRev = n > 0 ? (Math.pow(px / pd, sig - 1 - k) * Rd + n * Rx) / (Rd + n * Rx) : 0;
-    return { pa, pd, px, lam, gain: (pd / pa - 1) * 100, acr: (Math.pow(lam, -1 / k) - 1) * 100, expShare: expShare * 100, exitA: (1 - Math.pow(pa, -k)) * 100, exitT: (1 - Math.pow(pd, -k)) * 100, expRev: expRev * 100, sig, k, fx, n };
+    // promedio simple de las que producen (k φ*/(k − 1), finito si k > 1) y promedio CES, [k/(k − σ + 1)]^(1/(σ−1)) φ*
+    const media = c => k > 1 ? k * c / (k - 1) : null, ces = c => Math.pow(k / (k - sig + 1), 1 / (sig - 1)) * c;
+    return { pa, pd, px, lam, gain: (pd / pa - 1) * 100, media: { autarquia: media(pa), comercio: media(pd) }, ces: { autarquia: ces(pa), comercio: ces(pd) }, acr: (Math.pow(lam, -1 / k) - 1) * 100, expShare: expShare * 100, exitA: (1 - Math.pow(pa, -k)) * 100, exitT: (1 - Math.pow(pd, -k)) * 100, expRev: expRev * 100, sig, k, fx, n };
   };
 
   /* ---------- Devaluación y balanza comercial: condición de Marshall-Lerner y curva J ----------

@@ -452,5 +452,16 @@ check("períodos entre la fecha pedida y la primera observación (trimestral y m
 u = ad2.url_de({"fuente": "bcracamb", "id": "EUR#pase"}, "2016-12", 1000)
 check("cotizaciones del BCRA: la consulta pide la moneda, el rango y la página", "/Cotizaciones/EUR?" in u and "fechadesde=2016-12-01" in u and "offset=1000" in u, u)
 
+# v42: el MEP de ArgentinaDatos del 24/12/2026 (compra 1.597, venta 1.928,80) se descarta por la diferencia entre compra y venta
+ad2.DESCARTES_ARGDATOS.clear()
+fil = [{"fecha": "2026-12-23", "compra": 1655.9, "venta": 1663.1}, {"fecha": "2026-12-24", "compra": 1597, "venta": 1928.8}, {"fecha": "2026-12-27", "compra": 1664.79, "venta": 1664.79}]
+pm, _, _ = ad2.leer_pagina({"fuente": "argdatos", "id": "cotizaciones/dolares/bolsa", "campo": "venta", "diferencia_max": 0.05}, json.dumps(fil).encode())
+pb, _, _ = ad2.leer_pagina({"fuente": "argdatos", "id": "cotizaciones/dolares/blue", "campo": "venta"}, json.dumps(fil).encode())
+dsc = [d for d in ad2.descartes_unicos() if d.get("serie")]
+check("v42 · MEP con compra y venta separadas más de 5% en la fuente: el día se descarta, queda registrado y sin la regla no se toca",
+      pm == [("2026-12-23", 1663.1), ("2026-12-24", None), ("2026-12-27", 1664.79)] and pb[1] == ("2026-12-24", 1928.8) and len(dsc) == 1 and dsc[0]["fecha"] == "2026-12-24" and "5%" in dsc[0]["regla"], (pm, dsc))
+cat = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "catalogo_series.json"), encoding="utf-8"))
+check("v42 · el catálogo declara la regla para el MEP con su nota", cat["series"]["mep"]["fuentes"][0].get("diferencia_max") == 0.05 and "5%" in cat["series"]["mep"].get("nota_regla", ""), cat["series"]["mep"].get("fuentes"))
+
 print(f"\n{len(OK)} pasaron, {len(FAIL)} fallaron.")
 sys.exit(1 if FAIL else 0)

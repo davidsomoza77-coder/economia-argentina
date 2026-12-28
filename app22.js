@@ -73,9 +73,9 @@
     params: { cgK: 1, cgA: 1, cgG: 1, cgD: 1 },
     estimar: () => K.cagan(SR),
     valores: c => ({ cgK: [c.kap, `Estimada: ln(base/PIB) contra la inflación, ${c.n} trimestres de ${c.desde} a ${c.hasta}.`, 1],
-      cgA: [c.alpha, `Estimada en la misma regresión (error estándar ${num(c.alphaSe, 2)}).`, 2],
+      cgA: [c.alpha, `Estimada en la misma regresión, con la inflación en tasa continua (error estándar ${num(c.alphaSe, 2)}${c.alphaHac != null ? "; robusto a autocorrelación, " + num(c.alphaHac, 2) : ""}).${c.sens && c.sens.length === 2 && c.sens.every(v => v != null) ? ` Sensible a la muestra: sin los primeros 8 trimestres da ${num(c.sens[0], 2)} y sin los últimos 8, ${num(c.sens[1], 2)}.` : ""}`, 2],
       cgG: [c.g, `Crecimiento promedio del PIB real desde ${c.gDesde}.`, 1],
-      cgD: [c.d, `Señoreaje: suba de la base monetaria en los 12 meses a ${c.tSen}, sobre el PIB.`, 2] }),
+      cgD: [c.d, `Señoreaje observado: suba de la base monetaria en los 12 meses a ${c.tSen}, sobre el PIB. Se usa como el déficit a financiar, pero no es el déficit monetizado: con crecimiento y demanda de dinero cambiantes, la suba de la base no lo identifica.`, 2] }),
     nota: c => `Parámetros estimados con la base monetaria, el PIB y el IPC de la plataforma. La inflación observada (${num(c.infObs, 1)}% interanual a ${c.tInf}) se marca en el gráfico para comparar.`,
     limites: { cgA: [0.05, null], cgK: [0.5, null], cgG: [-5, null], cgD: [0, null] },
     extra: st => {
@@ -117,7 +117,8 @@
 
   /* ---------- Devaluación y Marshall-Lerner ---------- */
   const PT = (() => { try { const fin = Math.max(E.mi("2026-09"), E.finDatos(SR, ["infm", "dep"])); const r = E.passThrough(SR, E.mi("2017-02"), fin); return r.err ? null : r; } catch (_) { return null; } })();
-  const fSig = (b, se, nombre) => Math.abs(b / se) >= 1.96 ? `${nombre}: ${num(b, 2)} (error estándar ${num(se, 2)}).` : `${nombre}: la estimación (${num(b, 2)}, error estándar ${num(se, 2)}) no es significativa, se usa 0.`;
+  // v42 (auditoría M16): el coeficiente bruto se informa siempre, también cuando la simulación usa 0
+  const fSig = (b, se, nombre) => Math.abs(b / se) < 1.96 ? `${nombre}: la estimación (${num(b, 2)}, error estándar ${num(se, 2)}) no es significativa, se usa 0.` : b < 0 ? `${nombre}: la estimación (${num(b, 2)}, error estándar ${num(se, 2)}) tiene el signo contrario al del modelo, se usa 0.` : `${nombre}: ${num(b, 2)} (error estándar ${num(se, 2)}).`;
   calibrar("ml", {
     params: { mjP: 2, mjXs: 2, mjMs: 2, mjXl: 2, mjMl: 2, mjXM: 2 },
     estimar: () => K.comercio(SR),
@@ -128,7 +129,7 @@
       mjXl: [c.exL, fSig(c.exLraw, c.exLse, "Variaciones interanuales, exportaciones contra tipo de cambio real"), 2],
       mjMl: [c.emL, fSig(c.emLraw, c.emLse, "Variaciones interanuales, importaciones contra tipo de cambio real y EMAE"), 2],
       mjXM: [c.xm, `Exportaciones sobre importaciones de los 12 meses a ${c.tXM}.`, 2] }),
-    nota: c => `Elasticidades estimadas con las exportaciones e importaciones en dólares, el tipo de cambio real multilateral y el EMAE, de ${c.desde} a ${c.hasta}, con errores robustos a la autocorrelación. Las exportaciones dependen más de los precios internacionales y de las cosechas que del tipo de cambio. La devaluación y la velocidad de ajuste son supuestos tuyos.`,
+    nota: c => `Elasticidades estimadas con las exportaciones e importaciones en dólares, el tipo de cambio real multilateral y el EMAE, de ${c.desde} a ${c.hasta}, con errores robustos a la autocorrelación. Los valores en dólares mezclan cantidades y precios, y el modelo las usa como elasticidades de cantidades: las exportaciones dependen más de los precios internacionales y de las cosechas que del tipo de cambio, y la estimación no incluye la actividad de los socios comerciales.${c.vol ? ` Con los índices de cantidades del INDEC (${c.vol.desde} a ${c.vol.hasta}) las elasticidades interanuales dan ${num(c.vol.x, 2)} para las exportaciones (error ${num(c.vol.xSe, 2)}) y ${num(c.vol.m, 2)} para las importaciones (error ${num(c.vol.mSe, 2)}).` : ""}${c.ml ? ` Condición de Marshall-Lerner con los coeficientes brutos y el saldo actual, (X/M)·εx + εm − 1: ${num(c.ml.c, 2)}, intervalo de 95% de ${num(c.ml.lo, 2)} a ${num(c.ml.hi, 2)} (supone independencia entre las dos estimaciones)${c.ml.lo > 0 ? "; se cumple" : c.ml.hi < 0 ? "; no se cumple" : "; los datos no permiten afirmar si se cumple"}.` : ""} El ajuste entre 3 y 12 meses, la devaluación y la velocidad de ajuste son supuestos tuyos.`,
     limites: { mjP: [0, 1], mjXs: [0, null], mjMs: [0, null], mjXl: [0, null], mjMl: [0, null], mjXM: [0.2, null] }
   });
 

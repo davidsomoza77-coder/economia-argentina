@@ -204,5 +204,12 @@ check("164 · el mapa empieza por los seis módulos y el Explorador (v33, entrad
 open(g, "w", encoding="utf-8").write("### Inventario del release\n\n" + bloque.replace(f"actualizador: {inv['series']['actualizador']}", "actualizador: 201") + "- Línea agregada a mano.\n")
 e = INV.verificar_guia(g, inv)
 check("guía: cifras viejas (201 series) y líneas agregadas a mano se detectan", any("201" in x for x in e) and any("a mano" in x for x in e), e)
+# v42 (auditoría H15): el simulacro semanal tiene que poder correr con alguno de los horarios declarados
+import re as _re
+_crons = _re.findall(r'cron: "([^"]+)"', wf)
+_paso = wf[wf.index("Simulacro semanal de falla"):]; _paso = _paso[:_paso.index("- name:", 10)]
+_cond = _re.findall(r"github\.event\.schedule == '([^']+)'", _paso)
+check("v42 · el simulacro semanal se dispara con un horario declarado del flujo y verifica el lunes en Buenos Aires",
+      _cond and all(c in _crons for c in _cond) and 'TZ=America/Argentina/Buenos_Aires date +%u)" = "1"' in _paso and "--simulacro" in _paso, (_crons, _cond))
 print(f"\n{len(OK)} pasaron, {len(FAIL)} fallaron.")
 sys.exit(1 if FAIL else 0)

@@ -25,13 +25,18 @@
     if (x.length < 12) return { err: "Hay menos de 12 trimestres con base monetaria, PIB e inflación." };
     const r = ols(y, x.map(v => [1, v])); if (!r) return { err: "No se pudo estimar la demanda de dinero." };
     const alpha = -r.b[1], kap = Math.exp(r.b[0]) * 100;
+    // v42 (auditoría M14): error estándar robusto a autocorrelación (Newey-West, 4 rezagos) y sensibilidad a la muestra: la misma
+    // regresión sin los primeros 8 trimestres y sin los últimos 8
+    const rh = E.ols(y, x.map(v => [1, v]), { se: "hac", lags: 4 }), alphaHac = rh && !rh.err ? rh.se[1] : null;
+    const sub = (a, b) => { const q = ols(y.slice(a, b), x.slice(a, b).map(v => [1, v])); return q ? -q.b[1] : null; };
+    const sens = x.length >= 24 ? [sub(8, x.length), sub(0, x.length - 8)] : [];
     const ub = ult(SR, "base"), up = ult(SR, "pibn"), ib = SR.idx.indexOf(ub.t - 12);
     if (ib < 0 || S.base.v[ib] == null) return { err: "Falta la base monetaria de hace 12 meses." };
     const d = (ub.v - S.base.v[ib]) / up.v * 100;
     const pr = S.pibr.v.map((v, i) => [v, SR.idx[i]]).filter(z => z[0] != null && z[1] >= Math.max(desde, E.mi("2017-01")));
     const g = (Math.pow(pr[pr.length - 1][0] / pr[0][0], 12 / (pr[pr.length - 1][1] - pr[0][1])) - 1) * 100;
     const uf = ult(SR, "infa");
-    return { kap, alpha, alphaSe: r.se[1], g, d, n: x.length, desde: lab(ts[0]), hasta: lab(ts[ts.length - 1]), tSen: lab(ub.t), gDesde: lab(pr[0][1]), infObs: uf.v, tInf: lab(uf.t), r2: r.r2 };
+    return { kap, alpha, alphaSe: r.se[1], alphaHac, sens, g, d, n: x.length, desde: lab(ts[0]), hasta: lab(ts[ts.length - 1]), tSen: lab(ub.t), gDesde: lab(pr[0][1]), infObs: uf.v, tInf: lab(uf.t), r2: r.r2 };
   }
 
   /* Comercio: elasticidades con variaciones interanuales (respuesta a un año, «largo plazo» del modelo) y trimestrales
@@ -39,11 +44,11 @@
      exportaciones en dólares contra tipo de cambio real. Una elasticidad que no es significativa al 5% se informa como 0. */
   function comercio(SR) {
     const S = SR.S; for (const k of ["expo", "impo", "itcrm", "emae"]) if (!S[k]) return { err: "Falta la serie " + k + "." };
-    const est = h => {
+    const est = (h, kx = "expo", km = "impo") => {
       const fi = [], fx = [];
       for (let i = h; i < SR.idx.length; i++) {
         const g = k => S[k].v[i] != null && S[k].v[i - h] != null && S[k].v[i] > 0 && S[k].v[i - h] > 0 ? Math.log(S[k].v[i] / S[k].v[i - h]) : null;
-        const m = g("impo"), x = g("expo"), q = g("itcrm"), y = g("emae");
+        const m = g(km), x = g(kx), q = g("itcrm"), y = g("emae");
         if (m != null && q != null && y != null) fi.push([m, q, y, SR.idx[i]]);
         if (x != null && q != null) fx.push([x, q, SR.idx[i]]);
       }
@@ -54,6 +59,8 @@
                x: { b: rx.b[1], se: rx.se[1], n: fx.length } };
     };
     const L = est(12), C = est(3); if (!L || !C) return { err: "No se pudieron estimar las elasticidades." };
+    // v42 (auditoría M16): contraste con los índices de cantidades del INDEC (trimestrales), que separan volumen de precios
+    const V = S.qx_expo && S.qx_impo ? est(12, "qx_expo", "qx_impo") : null;
     const sig = (b, se) => Math.abs(b / se) >= 1.96;
     const tot = (k, n) => { const u = ult(SR, k); let s = 0, c = 0; for (let j = 0; j < n; j++) { const v = S[k].v[u.i - j]; if (v != null) { s += v; c++; } } return c === n ? { s, t: u.t } : null; };
     const X12 = tot("expo", 12), M12 = tot("impo", 12);
@@ -66,7 +73,11 @@
       exL: sig(L.x.b, L.x.se) && L.x.b > 0 ? L.x.b : 0, exLraw: L.x.b, exLse: L.x.se,
       emS: sig(C.m.b, C.m.se) ? Math.max(0, C.m.b) : 0, emSraw: C.m.b, emSse: C.m.se,
       exS: sig(C.x.b, C.x.se) && C.x.b > 0 ? C.x.b : 0, exSraw: C.x.b, exSse: C.x.se,
-      ey: L.m.ey, eySe: L.m.eySe, xm: X12 && M12 ? X12.s / M12.s : null, tXM: X12 ? lab(X12.t) : null,
+      ey: L.m.ey, eySe: L.m.eySe, xm: X12 && M12 ? X12.s / M12.s : null,
+      // condición conjunta de Marshall-Lerner con el saldo inicial, (X/M)·εx + εm − 1 > 0, con los coeficientes brutos interanuales y un
+      // intervalo de 95% que supone independencia entre las dos regresiones (no se estima su covarianza)
+      ml: X12 && M12 ? (() => { const xm = X12.s / M12.s, c = xm * L.x.b + L.m.b - 1, se = Math.sqrt(xm * xm * L.x.se * L.x.se + L.m.se * L.m.se); return { c, se, lo: c - 1.96 * se, hi: c + 1.96 * se }; })() : null,
+      vol: V ? { x: V.x.b, xSe: V.x.se, m: V.m.b, mSe: V.m.se, n: V.m.n, desde: V.m.desde, hasta: V.m.hasta } : null, tXM: X12 ? lab(X12.t) : null,
       mY, insY, tPib: py ? E.labQ ? E.labQ(py.t) : lab(py.t) : null, n: L.m.n, desde: L.m.desde, hasta: L.m.hasta
     };
   }

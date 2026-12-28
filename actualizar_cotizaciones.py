@@ -92,14 +92,22 @@ def sumar_cierre(hist, fecha, valor, max_dias=3000):
 
 
 # ---------------------------------------------------------------- dólar
-def serie_dolar(registros, hasta):
+# v42: misma regla que el catálogo de series para el MEP: un día con compra y venta separadas más de 5% se descarta (el percentil
+# 99 histórico es 1,75%; ArgentinaDatos informó el 24/12/2026 compra 1.597 y venta 1.928,80, por encima del contado con liquidación)
+DIFERENCIA_MAX = {"bolsa": 0.05}
+DESCARTADOS = []
+
+
+def serie_dolar(registros, hasta, casa=None):
     """Lista ordenada de (fecha, venta) desde 2017, sin fechas futuras ni precios no positivos; un valor por día (el último)."""
-    por_dia = {}
+    por_dia, dm = {}, DIFERENCIA_MAX.get(casa)
     for r in registros if isinstance(registros, list) else []:
         if not isinstance(r, dict):
             continue
-        f = AM._fecha(r.get("fecha")); v = r.get("venta")
+        f = AM._fecha(r.get("fecha")); v = r.get("venta"); c = r.get("compra")
         if f and DESDE <= f <= hasta and isinstance(v, (int, float)) and v > 0:
+            if dm is not None and isinstance(c, (int, float)) and c > 0 and (v - c) / v > dm:
+                DESCARTADOS.append({"casa": casa, "fecha": f.isoformat(), "compra": c, "venta": v}); por_dia.pop(f, None); continue
             por_dia[f] = float(v)
     return sorted(por_dia.items())
 
@@ -374,9 +382,10 @@ def main(argv):
     try:
         nuevo = {}
         for casa in CASAS:
-            s = serie_dolar(AM.json_de(AD.format(casa=casa), simular), hoy); validar_dolar(casa, s, hoy); nuevo[casa] = s
+            s = serie_dolar(AM.json_de(AD.format(casa=casa), simular), hoy, casa); validar_dolar(casa, s, hoy); nuevo[casa] = s
         C["dolar"] = {"base": DESDE.isoformat(), "fuente": "ArgentinaDatos (api.argentinadatos.com), cotización de venta por día", "descarga": desc_tz,
                       "casas": {c: compactar(s) for c, s in nuevo.items()}}
+        if DESCARTADOS: avisos.append("dólar histórico: se descartaron " + ", ".join(f"{d['casa']} {d['fecha']} (compra {d['compra']}, venta {d['venta']})" for d in DESCARTADOS) + " porque compra y venta difieren más de 5%")
         u = min(s[-1][0] for s in nuevo.values())
         est["dolar_historico"] = AM._estado(0, f"{sum(len(s) for s in nuevo.values())} cotizaciones diarias", u.isoformat(), desc, "informada por la fuente", u.isoformat())
     except Exception as e:  # noqa: BLE001

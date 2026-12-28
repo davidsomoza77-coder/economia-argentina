@@ -627,7 +627,23 @@
   };
   C.wq = function (vals, w, q) { const z = vals.map((v, i) => [v, w[i]]).sort((a, b) => a[0] - b[0]); const W = z.reduce((s, v) => s + v[1], 0); let c = 0; for (const [v, ww] of z) { c += ww; if (c >= q * W) return v; } return z.length ? z[z.length - 1][0] : null; };
   C.gini = function (vals, w) { const z = vals.map((v, i) => [v, w[i]]).sort((a, b) => a[0] - b[0]); const W = z.reduce((s, v) => s + v[1], 0), Y = z.reduce((s, v) => s + v[0] * v[1], 0); let cw = 0, cy = 0, B = 0; const lor = [[0, 0]]; for (const [v, ww] of z) { const py = cy; cw += ww; cy += v * ww; B += ww / W * (py + cy) / Y; lor.push([cw / W, cy / Y]); } return { g: 1 - B, lor }; };
-  C.deciles = function (vals, w) { const z = vals.map((v, i) => [v, w[i]]).sort((a, b) => a[0] - b[0]); const W = z.reduce((s, v) => s + v[1], 0), Y = z.reduce((s, v) => s + v[0] * v[1], 0); const sh = Array(10).fill(0), mn = Array(10).fill(0), wd = Array(10).fill(0); let c = 0; for (const [v, ww] of z) { const d = Math.min(9, Math.floor(c / W * 10)); sh[d] += v * ww / Y * 100; mn[d] += v * ww; wd[d] += ww; c += ww; } return { sh, mean: mn.map((v, i) => v / wd[i]) }; };
+  // v42 (auditoría H14, decisión de David: corte exacto). El ponderador de una observación que cruza un corte se divide entre los
+  // dos deciles, así cada decil tiene exactamente el 10% de la población ponderada (antes todo el peso iba a la franja donde
+  // empezaba la observación y los deciles podían tener distinta masa). La misma regla se usa en todas las comparaciones.
+  C.deciles = function (vals, w) {
+    const z = vals.map((v, i) => [v, w[i]]).filter(p => p[1] > 0).sort((a, b) => a[0] - b[0]);
+    const W = z.reduce((s, v) => s + v[1], 0), Y = z.reduce((s, v) => s + v[0] * v[1], 0);
+    const sh = Array(10).fill(0), mn = Array(10).fill(0), wd = Array(10).fill(0), corte = k => k === 10 ? W : W * k / 10; let c = 0;
+    for (const [v, ww] of z) {
+      const a = c, b = c + ww;
+      for (let d = Math.min(9, Math.floor(a / W * 10)); d < 10 && corte(d) < b; d++) {
+        const parte = Math.min(b, corte(d + 1)) - Math.max(a, corte(d)); if (!(parte > 0)) continue;
+        sh[d] += v * parte / Y * 100; mn[d] += v * parte; wd[d] += parte;
+      }
+      c = b;
+    }
+    return { sh, mean: mn.map((v, i) => v / wd[i]), peso: wd.map(x => x / W), regla: "corte exacto" };
+  };
 
   /* ---------- Panel sintético para diferencias en diferencias ---------- */
   C.QS = Array.from({ length: 20 }, (_, k) => mi("2022-01") + 3 * k); // 1T2022 a 4T2026
@@ -715,6 +731,44 @@
     est: { n: "Variante estructuralista", lam: 0.12, kap: 0.05, sig: 0.2, rho: 0.75, mul: 1.3, h: 0.12, chi: 0.4, zet: 0.08, qe: -0.025, thetaK: 1.5, d: "Inflación de costos y de puja distributiva, traspaso alto e indexación, devaluación contractiva por caída del salario real, histéresis del producto y tasa de interés poco efectiva." }
   };
   C.REGLAS = { taylor: "Regla de Taylor", agreg: "Meta de agregados monetarios", fija: "Tasa nominal fija" };
+  // un período del simulador: el mismo paso sirve para simular y para armar la matriz de transición del diagnóstico de estabilidad
+  const pasoSim = (P, regla, z, e) => {
+    const pe = (1 - P.lam) * z.pi;
+    const y = P.rho * z.y - P.sig * (z.i - pe) / 4 + P.qe * z.q + P.mul * e.g + e.d - 0.4 * e.cc;
+    const de = P.chi * z.pi / 4 - P.zet * (z.i - pe) / 4 - 0.1 * z.q + e.ee;
+    const pi = pe + P.kap * y + 4 * P.theta * de + 4 * e.cc;
+    let i;
+    if (regla === "taylor") i = 0.5 * z.i + 0.5 * (1.5 * pi + 0.5 * y) + e.m;
+    else if (regla === "agreg") i = 0.5 * z.i + 0.5 * 1.2 * (pi + 4 * (y - z.y)) + e.m;
+    else i = e.m;
+    const q = z.q + de - pi / 4;
+    const yp = z.yp + P.h * z.y;
+    return { y, pi, i, de, q, yp };
+  };
+  // radio espectral de una matriz real chica: polinomio característico (Faddeev–LeVerrier) y raíces complejas (Durand–Kerner)
+  C.radioEspectral = function (M) {
+    const n = M.length, I = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => +(i === j)));
+    const mul = (A, B) => A.map(r => B[0].map((_, j) => r.reduce((s, v, k) => s + v * B[k][j], 0)));
+    const c = [1]; let Mk = I;
+    for (let k = 1; k <= n; k++) { const AM = mul(M, Mk), ck = -AM.reduce((s, r, i) => s + r[i], 0) / k; c.push(ck); Mk = AM.map((r, i) => r.map((v, j) => v + (i === j ? ck : 0))); }
+    const ev = (x) => c.reduce((acc, ci) => ({ re: acc.re * x.re - acc.im * x.im + ci, im: acc.re * x.im + acc.im * x.re }), { re: 0, im: 0 });
+    let z = Array.from({ length: n }, (_, k) => ({ re: Math.pow(0.4, k) * Math.cos(0.9 * k + 0.3), im: Math.pow(0.4, k) * Math.sin(0.9 * k + 0.3) }));
+    for (let it = 0; it < 500; it++) {
+      let mx = 0;
+      z = z.map((zi, i) => { let den = { re: 1, im: 0 }; z.forEach((zj, j) => { if (i !== j) { const a = zi.re - zj.re, b = zi.im - zj.im; den = { re: den.re * a - den.im * b, im: den.re * b + den.im * a }; } });
+        const f = ev(zi), d2 = den.re * den.re + den.im * den.im || 1e-300, q = { re: (f.re * den.re + f.im * den.im) / d2, im: (f.im * den.re - f.re * den.im) / d2 }; mx = Math.max(mx, Math.hypot(q.re, q.im)); return { re: zi.re - q.re, im: zi.im - q.im }; });
+      if (mx < 1e-14) break;
+    }
+    return { radio: Math.max(...z.map(x => Math.hypot(x.re, x.im))), raices: z };
+  };
+  // v42 (auditoría M01): estabilidad del sistema sin depender del tamaño del shock. Estado: brecha, inflación, tasa y tipo de cambio
+  // real (se excluye el producto potencial acumulado, que con histéresis puede guardar una pérdida permanente).
+  C.estabilidadSim = function (P, regla) {
+    const K = ["y", "pi", "i", "q"], e0 = { d: 0, g: 0, m: 0, ee: 0, cc: 0 };
+    const cols = K.map(k => { const z = { y: 0, pi: 0, i: 0, de: 0, q: 0, yp: 0, [k]: 1 }, r = pasoSim(P, regla, z, e0); return K.map(j => r[j]); });
+    const M = K.map((_, i) => K.map((_, j) => cols[j][i])), { radio } = C.radioEspectral(M);
+    return { radio, estable: radio < 1 - 1e-9, vidaMedia: radio < 1 - 1e-9 && radio > 0 ? Math.log(0.5) / Math.log(radio) : null, M };
+  };
   C.simular = function (P, regla, shocks, H = 16) {
     shocks = Array.isArray(shocks) ? shocks : [shocks];
     const z = { y: 0, pi: 0, i: 0, de: 0, q: 0, yp: 0 }, out = [];
@@ -722,16 +776,7 @@
       let d = 0, g = 0, m = 0, ee = 0, cc = 0;
       shocks.forEach(sk => { const st = (sk.t0 || 1); const sh = t < st ? 0 : sk.size * Math.pow(sk.pers, t - st);
         if (sk.k === "dem") d += sh; else if (sk.k === "fis") g += sh; else if (sk.k === "mon") m += sh; else if (sk.k === "cos") cc += sh; else if (sk.k === "dev" && t === st) ee += sk.size; });
-      const pe = (1 - P.lam) * z.pi;
-      const y = P.rho * z.y - P.sig * (z.i - pe) / 4 + P.qe * z.q + P.mul * g + d - 0.4 * cc;
-      const de = P.chi * z.pi / 4 - P.zet * (z.i - pe) / 4 - 0.1 * z.q + ee;
-      const pi = pe + P.kap * y + 4 * P.theta * de + 4 * cc;
-      let i;
-      if (regla === "taylor") i = 0.5 * z.i + 0.5 * (1.5 * pi + 0.5 * y) + m;
-      else if (regla === "agreg") i = 0.5 * z.i + 0.5 * 1.2 * (pi + 4 * (y - z.y)) + m;
-      else i = m;
-      const q = z.q + de - pi / 4;
-      const yp = z.yp + P.h * z.y;
+      const { y, pi, i, de, q, yp } = pasoSim(P, regla, z, { d, g, m, ee, cc });
       Object.assign(z, { y, pi, i, de, q, yp });
       out.push({ t, y, pi, i, q, de, Y: y + yp, r: i - (1 - P.lam) * pi });
     }

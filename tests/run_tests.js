@@ -1028,6 +1028,33 @@ t("N42", "M35 · exceso de carga con elasticidades 3 y 3 e impuesto 100%: el mer
 });
 }
 
+/* ---------- N43 · Auditoría integral, tercera entrega ---------- */
+t("N43", "M01 · estabilidad del simulador sin depender del shock: radios espectrales de la auditoría (nueva keynesiana 0,9150; keynesiana con tasa fija 1,0156; estructuralista con Taylor 1,1337)", () => {
+  const th = 0.24438, P = k => Object.assign({}, E.ESCUELAS[k], { theta: th * (E.ESCUELAS[k].thetaK ?? 1) });
+  const a = E.estabilidadSim(P("nk"), "taylor"), b = E.estabilidadSim(P("key"), "fija"), c = E.estabilidadSim(P("est"), "taylor"), d = E.estabilidadSim(P("key"), "taylor");
+  const M = [[0.5, 0.2], [-0.3, 0.9]], r2 = E.radioEspectral(M).radio, ex = Math.sqrt(0.5 * 0.9 + 0.2 * 0.3);   // autovalores complejos de módulo √det
+  return cerca(a.radio, 0.9150, 5e-5) && a.estable && cerca(b.radio, 1.0156, 5e-5) && !b.estable && cerca(c.radio, 1.1337, 5e-5) && !c.estable && cerca(d.vidaMedia, Math.log(0.5) / Math.log(d.radio), 1e-12) && d.vidaMedia > 170 && cerca(r2, ex, 1e-10) || JSON.stringify([a.radio, b.radio, c.radio, d.vidaMedia, r2]);
+});
+t("N43", "M26 · Melitz: promedio simple k φ*/(k − 1) y promedio CES [k/(k − σ + 1)]^(1/(σ−1)) φ* por separado; ambos suben en la proporción del corte", () => {
+  const r = E.melitz({ sig: 4, k: 4.5, tau: 1.3, fx: 1.5, n: 1 }); if (r.err) return r.err;
+  return cerca(r.media.autarquia, 4.5 * r.pa / 3.5, 1e-12) && cerca(r.ces.comercio, Math.pow(4.5 / 1.5, 1 / 3) * r.pd, 1e-12) && cerca(r.ces.comercio / r.ces.autarquia, r.pd / r.pa, 1e-12) && r.ces.autarquia !== r.media.autarquia || JSON.stringify([r.media, r.ces]);
+});
+t("N43", "M16 · Marshall-Lerner: condición conjunta (X/M)·εx + εm − 1 con intervalo de 95% y contraste con los índices de cantidades del INDEC", () => {
+  const c = E.calib.comercio(SR); if (c.err) return c.err;
+  return !!c.ml && !!c.vol && c.vol.n >= 20 && c.ml.lo < c.ml.c && c.ml.c < c.ml.hi && cerca(c.ml.c, c.xm * c.exLraw + c.emLraw - 1, 1e-12) || JSON.stringify([c.ml, c.vol]);
+});
+t("N43", "M14 · señoreaje: además del error estándar clásico se informa el robusto a autocorrelación (4 rezagos) y la sensibilidad a la muestra", () => {
+  const c = E.calib.cagan(SR); if (c.err) return c.err;
+  return c.n >= 24 && c.alphaHac > 0 && c.alphaHac > c.alphaSe && c.sens.length === 2 && c.sens.every(v => Number.isFinite(v)) || JSON.stringify([c.n, c.alpha, c.alphaSe, c.alphaHac, c.sens]);
+});
+t("N43", "H14 · deciles con corte exacto: cada decil tiene exactamente 10% del peso, las participaciones suman 100 y una observación que cruza un corte se reparte", () => {
+  let sd = 5; const rn = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
+  const v = Array.from({ length: 997 }, () => Math.exp(rn() * 4)), w = v.map(() => 1 + Math.floor(rn() * 300)), d = E.deciles(v, w);
+  const dos = E.deciles([1, 2], [3, 7]);   // 30% en 1 y 70% en 2: los deciles 1 a 3 valen 1 y del 4 al 10 valen 2
+  return d.peso.every(p => cerca(p, 0.1, 1e-12)) && cerca(d.sh.reduce((a, b) => a + b, 0), 100, 1e-9) && d.regla === "corte exacto"
+    && dos.mean.every((m, i) => m === (i < 3 ? 1 : 2)) && cerca(dos.sh[0], 100 / 17, 1e-12) || JSON.stringify([d.peso, dos]);
+});
+
 (async () => {
   for (const [id, name, fn] of asinc) {
     try { const r = await fn(); if (r === true) { pass++; out.push("  ok    " + id + " · " + name); } else { fail++; out.push("  FALLA " + id + " · " + name + (r ? " → " + r : "")); } }

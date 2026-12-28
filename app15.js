@@ -34,8 +34,20 @@ for (const [sec, sub] of [["observatorio", "obsSub"], ["finanzas", "finSub"], ["
   const secN = { observatorio: "Coyuntura", finanzas: "Mercados y finanzas", microdatos: "Empleo e ingresos" }[sec];  // v34: el menú ya no tiene una entrada por sección
   $(sub).querySelectorAll("button[data-v]").forEach(b => VISTAS.push({ t: b.textContent, alias: sec==="finanzas"&&b.dataset.v==="rf"?"lecap letras capitalizables renta fija": "", d: secN, ir: () => { location.hash = "#" + sec; b.click(); } }));
 }
-document.querySelectorAll("#ecoMenu option").forEach(o => VISTAS.push({ t: o.textContent, d: "Econometría", ir: () => { location.hash = "#econometria"; $("ecoMenu").value = o.value; $("ecoMenu").dispatchEvent(new Event("change")); } }));
-document.querySelectorAll("#modSub button[data-v]").forEach(b => VISTAS.push({ t: b.textContent, alias:b.dataset.v==="sim"?"taylor regla monetaria": "", d: "Modelos y simulación", ir: () => { location.hash = "#modelos"; if (A.abrirModelo) A.abrirModelo(b.dataset.v); else { document.querySelector(`#modGrp [data-g="${b.dataset.g}"]`).click(); b.click(); } } }));
+// v42 (auditoría H12): alias por técnica, para que «control sintético», «Engle y Granger» o «curva de Phillips» lleven a su
+// herramienta aunque no figuren en el nombre de la vista
+const ALIAS_ECO = { coi: "engle granger johansen cointegracion raiz unitaria dickey fuller adf kpss causalidad granger", var: "vector autorregresivo impulso respuesta descomposicion varianza vecm",
+  fc: "autorregresivo pronostico", ari: "arima sarima box jenkins pronostico", now: "nowcast rem", mc: "monte carlo simulacion inflacion", did: "control sintetico sintetico abadie diferencias en diferencias did",
+  stg: "did escalonado callaway santanna sun abraham", rd: "regresion discontinua rdd", iv: "variables instrumentales mc2e 2sls minimos cuadrados en dos etapas", bin: "probit logit binaria",
+  pan: "panel efectos fijos efectos aleatorios hausman", exp: "experimentos potencia aleatorizacion", ej: "ejercicios", csv: "datos propios csv", mod: "regresion mco minimos cuadrados ordinarios", ts: "regresion series de tiempo curva de phillips traspaso" };
+const ALIAS_MOD = { tri: "curva de phillips regla monetaria", dsge: "curva de phillips nueva keynesiana galí gali", sim: "taylor regla monetaria curva de phillips", dorn: "dornbusch overshooting", mf: "mundell fleming",
+  kru: "krugman flood garber ataque especulativo", ca: "frenazo subito sudden stop", oada: "oferta agregada demanda agregada", islm: "is lm hicks", ram: "ramsey cass koopmans", sol: "solow swan" };
+document.querySelectorAll("#ecoMenu option").forEach(o => VISTAS.push({ t: o.textContent, v: o.value, alias: ALIAS_ECO[o.value] || "", d: "Econometría", ir: () => { location.hash = "#econometria"; $("ecoMenu").value = o.value; $("ecoMenu").dispatchEvent(new Event("change")); } }));
+VISTAS.push({ t: "Curva de Phillips (estimación con las series)", alias: "phillips inflacion actividad", d: "Econometría", ir: () => { location.hash = "#econometria"; $("ecoMenu").value = "ts"; $("ecoMenu").dispatchEvent(new Event("change")); setTimeout(() => { const p = $("tsPreset"); if (p) { p.value = "ph"; p.dispatchEvent(new Event("change")); } }, 0); } });
+VISTAS.push({ t: "Valuación de empresas", alias: "dcf flujo de fondos descontados wacc valor de la empresa valuacion", d: "Empresas", ir: () => { location.hash = "#empresas/valuacion"; } });
+VISTAS.push({ t: "Presupuesto y escenarios", alias: "presupuesto empresa escenarios dolar inflacion rem", d: "Empresas", ir: () => { location.hash = "#empresas"; } });
+document.querySelectorAll("#modSub button[data-v]").forEach(b => { const F = (A.FICHAS_MODELOS || {})[b.dataset.v]; VISTAS.push({ t: b.textContent, v: b.dataset.v, alias: [ALIAS_MOD[b.dataset.v] || "", F ? F[1] + " " + F[0] : ""].join(" "), d: "Modelos y simulación", ir: () => { location.hash = "#modelos"; if (A.abrirModelo) A.abrirModelo(b.dataset.v); else { document.querySelector(`#modGrp [data-g="${b.dataset.g}"]`).click(); b.click(); } } }); });
+A.VISTAS_GLOBALES = VISTAS;
 for (const [h, t] of [["empresas", "Empresas"], ["informes", "Informes"], ["proyectos", "Mis trabajos guardados"], ["ayuda", "Metodología y ayuda"]]) VISTAS.push({ t, d: "Sección", ir: () => { location.hash = "#" + h; } });
 // Revisión 15 (168): el índice global se reconstruye cuando cambia el catálogo (fórmulas creadas, importadas o borradas)
 let SERIES = E.catalogoSeries(SR, window.ECO_DATA, window.ECO_CAT).filter(r => r.key);
