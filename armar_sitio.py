@@ -24,7 +24,7 @@ import sys
 
 RAIZ = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(RAIZ))
-CARPETAS = ["microdatos", "nativas", "vendor"]
+CARPETAS = ["microdatos", "nativas", "vendor", "img"]  # v43: img guarda la portada y los grabados de las cabeceras
 
 
 def scripts_de_index(html):
@@ -148,6 +148,12 @@ def armar(destino):
     faltan = [s for s in scripts_de_index(html) if not s.startswith("http") and not (RAIZ / s).exists()]
     if faltan:
         raise SystemExit("Faltan scripts que carga index.html: " + ", ".join(faltan))
+    # v43: cada imagen que nombran la página o sus scripts (img/…) tiene que existir y viaja al sitio con la carpeta img
+    textos = [html] + [js.read_text(encoding="utf-8") for js in sorted(RAIZ.glob("*.js"))]
+    imagenes = sorted({m for t in textos for m in re.findall(r'img/[A-Za-z0-9_.-]+\.(?:jpg|png|svg|webp)', t)})
+    sin_imagen = [i for i in imagenes if not (RAIZ / i).is_file()]
+    if sin_imagen:
+        raise SystemExit("Faltan imágenes que usa la página: " + ", ".join(sin_imagen))
     archivos = 0
     shutil.copy2(RAIZ / "index.html", destino / "index.html")
     archivos += 1

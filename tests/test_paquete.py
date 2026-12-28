@@ -164,6 +164,14 @@ import empaquetar as _EMP
 _ls = _EMP.archivos(enl)
 check("v32 · con releases enlazado a la rama datos-crudos, el sello incluye releases/ACTUAL y no las carpetas de cada release ni ramas/",
       "releases/ACTUAL" in _ls and not any(x.startswith(("releases/2", "ramas/")) for x in _ls), _ls)
+import armar_sitio as _AS
+_sit = os.path.join(tmp, "_sitio_v43")
+import contextlib, io
+with contextlib.redirect_stdout(io.StringIO()):
+    _AS.armar(_sit)
+_img = ["img/portada.jpg", "img/portada_780.jpg"] + [f"img/cabecera_{i}.jpg" for i in range(1, 9)]
+check("v43 · el sitio publicado lleva la portada y los ocho grabados de las cabeceras",
+      all(os.path.isfile(os.path.join(_sit, x)) for x in _img), [x for x in _img if not os.path.isfile(os.path.join(_sit, x))])
 shutil.rmtree(tmp, ignore_errors=True)
 print(f"\n{len(OK)} pasaron, {len(FAIL)} fallaron.")
 sys.exit(1 if FAIL else 0)
