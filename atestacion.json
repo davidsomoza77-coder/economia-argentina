@@ -1,11 +1,11 @@
 {
  "tipo": "atestacion-tecnica-v1",
- "generado": "2026-12-29T21:06:53",
- "paquete_id": "1c1ade6201b5577bf0e2",
- "sha256_manifiesto": "43b4852cb123d06b7f1e93ed22d3fb62eef75056162b6f999a32efe43e1025f6",
+ "generado": "2026-12-29T23:14:12",
+ "paquete_id": "a1013e6ca0cef1785b85",
+ "sha256_manifiesto": "cc3c1739fd8fecaa6a3637c3f51d2e776bc7b9675f8792637d1dbfbd808bfc3b",
  "release_datos": "20261229T165128",
  "id_datos": "153490ffd5157ab96fff",
- "sha256_inventario": "45697dcfa2d20f8947e5545c7656d360d3538900f054cc973b23e4a9ccb438a6",
+ "sha256_inventario": "29a8ba2be2f4c94739759192883b80abbc7dae01fcc51313b005bd55db3adafe",
  "alcance": "completo",
  "estado": "aprobado",
  "aprobado": true,
@@ -162,7 +162,7 @@
    "flujo": "pruebas",
    "control": "batería cálculo (JavaScript): código 0, sin fallas y completa",
    "ok": true,
-   "detalle": "código 0, 357 pasaron (mínimo 301), 0 fallaron",
+   "detalle": "código 0, 360 pasaron (mínimo 301), 0 fallaron",
    "degradado": false
   },
   {
@@ -218,7 +218,7 @@
    "flujo": "pruebas",
    "control": "batería informes PDF y Excel: código 0, sin fallas y completa",
    "ok": true,
-   "detalle": "código 0, 21 pasaron (mínimo 21), 0 fallaron",
+   "detalle": "código 0, 23 pasaron (mínimo 21), 0 fallaron",
    "degradado": false
   },
   {
@@ -358,7 +358,7 @@
    "flujo": "pruebas",
    "control": "los totales coinciden con las baterías",
    "ok": true,
-   "detalle": "totales 1939/0, baterías 1939/0",
+   "detalle": "totales 1958/0, baterías 1958/0",
    "degradado": false
   },
   {
@@ -377,11 +377,11 @@
   }
  ],
  "huellas_software": {
-  "codigo": "d427eb1a7d6dd48d",
+  "codigo": "40b42b8073d9524b",
   "configuracion": "93a88f5b48b12ede",
   "catalogo": "28ec8fb2ebc9773b",
-  "motor": "a6fd0136b346bd12",
-  "interfaz": "32d2fcb61eb1e314"
+  "motor": "a505ac1fc295441a",
+  "interfaz": "c23753c6d0c1dda2"
  },
  "historial": {
   "dias_observados": 11,

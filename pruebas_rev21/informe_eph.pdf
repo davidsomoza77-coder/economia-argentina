@@ -38,7 +38,7 @@ stream
 0.42 0.42 0.45 rg BT /F1 7.2 Tf 61 800.89 Td (Datos al 2026-12-29 16:51 \267 release 20261229T165128) Tj ET
 0.06 0.15 0.26 rg BT /F2 20 Tf 46 745.89 Td (EPH Rev21) Tj ET
 0.42 0.42 0.45 rg BT /F1 9.5 Tf 46 719.89 Td (Per\355odo enero de 2025 a junio de 2026 \267 datos al 2026-12-29 16:51) Tj ET
-0.42 0.42 0.45 rg BT /F1 8 Tf 46 706.89 Td (Release 20261229T165128 \267 identidad de los datos 153490ffd5157ab96fff \267 generado 2026-12-29 22:22) Tj ET
+0.42 0.42 0.45 rg BT /F1 8 Tf 46 706.89 Td (Release 20261229T165128 \267 identidad de los datos 153490ffd5157ab96fff \267 generado 2026-12-29 22:58) Tj ET
 0.95 0.96 0.98 rg 46 607.89 119.82 78 re f
 0 0.35 0.45 rg 46 682.89 119.82 3 re f
 0.2 0.22 0.28 rg BT /F2 7.5 Tf 52 670.89 Td (Gini del ingreso per c\341pita) Tj ET
@@ -76,7 +76,7 @@ stream
 0.06 0.15 0.26 rg 46 349.99 4 20 re f
 0.06 0.15 0.26 rg BT /F2 16 Tf 58 353.99 Td (2. Resultados econom\351tricos) Tj ET
 0.06 0.15 0.26 rg BT /F2 10.5 Tf 46 327.99 Td (Logit auditado \267 EPH) Tj ET
-0.42 0.42 0.45 rg BT /F3 7.5 Tf 46 313.99 Td (Del registro de an\341lisis \(\253Logit auditado\273, d042e045-fd6e-4411-bc40-019697674f65\): asociaci\363n microeconom\351trica exploratoria \(logit\); no) Tj ET
+0.42 0.42 0.45 rg BT /F3 7.5 Tf 46 313.99 Td (Del registro de an\341lisis \(\253Logit auditado\273, 3c9e7a3a-14ca-4957-9f04-194e4639e861\): asociaci\363n microeconom\351trica exploratoria \(logit\); no) Tj ET
 0.42 0.42 0.45 rg BT /F3 7.5 Tf 46 303.09 Td (autenticado: la huella prueba que el contenido no cambi\363, no qui\351n lo calcul\363.) Tj ET
 0.1 0.1 0.12 rg BT /F1 8.8 Tf 46 292.19 Td (Muestra 2026T2 \(20668 observaciones\); errores Exploratorios; dise\361o complejo no reconstruido; Pseudo-R\262 \(McFadden\) 0,051.) Tj ET
 0.91 0.93 0.97 rg 46 275.99 503.28 14 re f
@@ -204,7 +204,7 @@ endobj
 << /Type /Catalog /Pages 5 0 R >>
 endobj
 13 0 obj
-<< /Title (EPH Rev21) /Producer (Econom\355a Argentina, motor de informes 2.0.0) /Subject (Release 20261229T165128 \267 datos 153490ffd5157ab96fff) /CreationDate (D:20261229222255) >>
+<< /Title (EPH Rev21) /Producer (Econom\355a Argentina, motor de informes 2.0.0) /Subject (Release 20261229T165128 \267 datos 153490ffd5157ab96fff) /CreationDate (D:20261229225848) >>
 endobj
 xref
 0 14
