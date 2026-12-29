@@ -1,29 +1,9 @@
 {
- "corrida": "20261228T215210",
+ "corrida": "20261229T024609",
  "alertas": [
   {
    "serie": "ripte",
    "detalle": "2025-12: la fuente lo dejó sin valor; se conserva el publicado (1633547.0) hasta que haya un retiro oficial declarado"
-  },
-  {
-   "serie": "usd_por_pyg",
-   "detalle": "la fuente empieza en 2022-12, después de lo publicado (2016-01): no se pierde historia"
-  },
-  {
-   "serie": "usd_por_bob",
-   "detalle": "la fuente no trajo ningún período cerrado"
-  },
-  {
-   "serie": "usd_por_pen",
-   "detalle": "la fuente no trajo ningún período cerrado"
-  },
-  {
-   "serie": "usd_por_cop",
-   "detalle": "la fuente no trajo ningún período cerrado"
-  },
-  {
-   "serie": "usd_por_mxp",
-   "detalle": "la fuente no trajo ningún período cerrado"
   }
  ],
  "descartes_documentados": [
@@ -78,6 +58,87 @@
    "valores": [
     0.034518,
     0.035091
+   ],
+   "regla": "cotizaciones contradictorias en la fuente: el día se descarta"
+  },
+  {
+   "moneda": "PYG",
+   "fecha": "2017-09-06",
+   "valores": [
+    0.000171,
+    0.000177
+   ],
+   "regla": "cotizaciones contradictorias en la fuente: el día se descarta"
+  },
+  {
+   "moneda": "PYG",
+   "fecha": "2016-11-22",
+   "valores": [
+    0.000172,
+    0.000173
+   ],
+   "regla": "cotizaciones contradictorias en la fuente: el día se descarta"
+  },
+  {
+   "moneda": "BOB",
+   "fecha": "2016-11-22",
+   "valores": [
+    0.144196,
+    0.144718
+   ],
+   "regla": "cotizaciones contradictorias en la fuente: el día se descarta"
+  },
+  {
+   "moneda": "PEN",
+   "fecha": "2017-09-06",
+   "valores": [
+    0.301033,
+    0.309052
+   ],
+   "regla": "cotizaciones contradictorias en la fuente: el día se descarta"
+  },
+  {
+   "moneda": "PEN",
+   "fecha": "2016-11-22",
+   "valores": [
+    0.292398,
+    0.29482
+   ],
+   "regla": "cotizaciones contradictorias en la fuente: el día se descarta"
+  },
+  {
+   "moneda": "COP",
+   "fecha": "2017-09-06",
+   "valores": [
+    0.000324,
+    0.000343
+   ],
+   "regla": "cotizaciones contradictorias en la fuente: el día se descarta"
+  },
+  {
+   "moneda": "COP",
+   "fecha": "2016-11-22",
+   "valores": [
+    0.000317,
+    0.000334
+   ],
+   "regla": "cotizaciones contradictorias en la fuente: el día se descarta"
+  },
+  {
+   "moneda": "MXP",
+   "fecha": "2017-09-06",
+   "valores": [
+    0.051743,
+    0.056194
+   ],
+   "regla": "cotizaciones contradictorias en la fuente: el día se descarta"
+  },
+  {
+   "moneda": "MXP",
+   "fecha": "2016-11-22",
+   "valores": [
+    0.048299,
+    0.048536
    ],
    "regla": "cotizaciones contradictorias en la fuente: el día se descarta"
   },
