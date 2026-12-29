@@ -39,6 +39,8 @@ def main():
         ctx = b.new_context(viewport={"width": 1440, "height": 900}); ctx.route("**/*", local)
         pg = ctx.new_page(); pg.set_default_timeout(20000); pg.on("pageerror", lambda e: errs.append(str(e)))
         pg.goto(BASE + "#observatorio"); pg.wait_for_timeout(3000)
+        ok("todos los estilos están en la cabecera del documento (la primera pintura sale con estilo)",
+           pg.evaluate("[...document.querySelectorAll('style')].every(e=>e.closest('head'))") and pg.evaluate("document.querySelectorAll('head style#identidad, head style#estilo-ux48').length") == 2)
         ok("en las pruebas automáticas la página no anima (sin la clase ecoanim)", "ecoanim" not in pg.evaluate("document.documentElement.className"))
         ok("la paleta de los gráficos es la del catálogo", pg.evaluate("APP.PAL.slice(0,5)") == ["#005872", "#B4610C", "#15704E", "#AC5434", "#83449D"], pg.evaluate("APP.PAL"))
         ok("los colores viejos escritos en los gráficos se llevan a su equivalente del catálogo",
