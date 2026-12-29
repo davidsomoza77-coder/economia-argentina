@@ -12,14 +12,14 @@ const ctx = () => ({ SR: A.SR, META: window.ECO_META, CAT: window.ECO_CAT, MANIF
   ahora: (d => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 19))(new Date()) });
 let propia = lsGet() || null, ultimo = null;
 const msg = (id, t, warn) => { const el = $(id); el.hidden = !t; el.className = "msg" + (warn ? " warn" : ""); el.textContent = t || ""; };
-const nombreArchivo = (sp, ext) => (sp.tipo === "coyuntura" ? "informe_coyuntura" : "informe_" + (sp.titulo || "personalizado").normalize("NFD").replace(/[^\w]+/g, "_").replace(/_+/g, "_").slice(0, 40)) + "_" + ((window.ECO_META || {}).release || "datos") + "." + ext;
+const nombreArchivo = (sp, ext) => (sp.tipo === "coyuntura" ? "informe_coyuntura" : E.tituloInforme(sp).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^\w]+/g, "_").replace(/_+/g, "_").replace(/^_|_$/g, "").slice(0, 48)) + "_" + ((window.ECO_META || {}).release || "datos") + "." + ext;
 
 async function generar(sp, formato, msgId) {
   try {
     msg(msgId, "Armando el informe con los datos publicados…");
     const regs = E.registro ? await E.registro.listar() : [];
     const m = await E.armarInforme(sp, Object.assign(ctx(), { REGISTROS: new Map(regs.map(r => [r.id, r])) })); ultimo = m;
-    if (formato === "pdf") bajar(nombreArchivo(sp, "pdf"), E.pdfInforme(m), "application/pdf");
+    if (formato === "pdf") { await E.cargarImagenesInforme(); bajar(nombreArchivo(sp, "pdf"), E.pdfInforme(m), "application/pdf"); }
     else if (formato === "xlsx") bajar(nombreArchivo(sp, "xlsx"), E.xlsxInforme(m), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
     else vista(m);
     msg(msgId, (formato === "vista" ? "Informe armado" : "Informe descargado") + ": " + m.secciones.length + " secciones, datos al " + (m.corte || "").replace("T", " ") + " (release " + m.release + ")." + (m.avisos.length ? " Sin dato: " + m.avisos.join("; ") + "." : ""), m.avisos.length > 0);
@@ -52,7 +52,7 @@ function vista(m) {
 const MEDIDAS = E.TRANSF_INFORME;
 function espec() {
   const s = propia || {}, inds = (s.indicadores || []).map(x => Object.assign({}, x));
-  return { version: E.INFORME_VERSION, tipo: "personalizado", titulo: $("ipTit").value.trim() || "Informe personalizado", notas: $("ipNotas").value.trim() || null,
+  return { version: E.INFORME_VERSION, tipo: "personalizado", titulo: $("ipTit").value.trim() || E.TITULO_SEGUIMIENTO, notas: $("ipNotas").value.trim() || null,
     periodo: { desde: $("ipDesde").value || null, hasta: $("ipHasta").value || null, meses: $("ipDesde").value ? null : 36 }, frecuencia: $("ipFq").value || null,
     incluir_datos_propios: $("ipPropios").checked,
     secciones: [{ id: "series", titulo: "Series seleccionadas", notas: null, indicadores: inds,
@@ -109,15 +109,15 @@ const LSL = "ecoarg.informes.v1";
 const infLeer = () => { try { const x = JSON.parse(localStorage.getItem(LSL) || "[]"); return Array.isArray(x) ? x : []; } catch (e) { return []; } };
 const infEscribir = L => { try { localStorage.setItem(LSL, JSON.stringify(L.slice(0, 100))); return true; } catch (e) { return false; } };
 $("ipGuardar").addEventListener("click", conSeries(sp => {
-  const L = infLeer(), tit = sp.titulo || "Informe personalizado", i = L.findIndex(x => (x.sp.titulo || "Informe personalizado") === tit);
+  const L = infLeer(), tit = E.tituloInforme(sp), i = L.findIndex(x => E.tituloInforme(x.sp) === tit);
   const x = { id: i >= 0 ? L[i].id : "i" + Date.now().toString(36), fecha: new Date().toISOString(), sp };
   if (i >= 0) L[i] = x; else L.unshift(x);
   const ok = infEscribir(L);
   msg("ipMsg", ok ? (i >= 0 ? "Se actualizó el informe «" + tit + "»" : "Informe «" + tit + "» guardado") + " en este navegador. Lo encontrás en Mis trabajos › Guardados." : "No se pudo guardar: el almacenamiento del navegador está lleno o bloqueado.", !ok);
 }));
-A.informesGuardados = () => infLeer().map(x => ({ id: x.id, fecha: x.fecha, titulo: x.sp.titulo || "Informe personalizado", series: (x.sp.secciones || []).flatMap(s => s.indicadores || []).length }));
+A.informesGuardados = () => infLeer().map(x => ({ id: x.id, fecha: x.fecha, titulo: E.tituloInforme(x.sp), series: (x.sp.secciones || []).flatMap(s => s.indicadores || []).length }));
 A.informesTodos = () => infLeer();
-A.abrirInforme = id => { const x = infLeer().find(z => z.id === id); if (!x) return false; location.hash = "#informes"; setTimeout(() => { infInit(); try { const av = cargarEspec(x.sp); msg("ipMsg", "Se abrió el informe «" + (x.sp.titulo || "Informe personalizado") + "»." + (av.length ? " " + av.join("; ") + "." : "")); } catch (e) { msg("ipMsg", "No se pudo abrir el informe: " + e.message, true); } document.getElementById("ipTit").scrollIntoView({ block: "center" }); }, 0); return true; };
+A.abrirInforme = id => { const x = infLeer().find(z => z.id === id); if (!x) return false; location.hash = "#informes"; setTimeout(() => { infInit(); try { const av = cargarEspec(x.sp); msg("ipMsg", "Se abrió el informe «" + E.tituloInforme(x.sp) + "»." + (av.length ? " " + av.join("; ") + "." : "")); } catch (e) { msg("ipMsg", "No se pudo abrir el informe: " + e.message, true); } document.getElementById("ipTit").scrollIntoView({ block: "center" }); }, 0); return true; };
 A.borrarInforme = id => infEscribir(infLeer().filter(z => z.id !== id));
 A.importarInformes = L => { if (!Array.isArray(L)) return 0; const act = infLeer(), vistos = new Set(act.map(x => JSON.stringify(x.sp))); let n = 0;
   for (const x of L) { if (!x || !x.sp || vistos.has(JSON.stringify(x.sp))) continue; try { if (E.validarEspecInforme(E.migrarInforme(x.sp, A.SR).sp).length) continue; } catch (e) { continue; } const c = JSON.parse(JSON.stringify(x)); if (act.some(z => z.id === c.id)) c.id = "i" + Date.now().toString(36) + n; act.push(c); vistos.add(JSON.stringify(c.sp)); n++; }
@@ -196,6 +196,11 @@ $("rgImp").addEventListener("change", async ev => {
   } catch (e) { msg("rgMsg", "No se pudo importar: " + e.message, true); }
   ev.target.value = "";
 });
+// v52: los informes temáticos de cada módulo se arman con el mismo motor; «Personalizar» pasa sus series al informe de seguimiento
+A.generarInforme = generar;
+A.personalizarInforme = sp => { location.hash = "#informes"; setTimeout(() => { infInit(); try { const base = JSON.parse(JSON.stringify(sp)); base.tipo = "personalizado"; delete base.tema; base.titulo = E.TITULO_SEGUIMIENTO + " · " + sp.titulo.replace(/^Informe (de |del )?/i, "").replace(/^./, c => c.toUpperCase());
+  base.secciones = [{ id: "series", titulo: "Series seleccionadas", notas: null, indicadores: sp.secciones.flatMap(x => x.indicadores || []).slice(0, 40), graficos: [] }];
+  cargarEspec(base); A.informeElegir && A.informeElegir("per"); msg("ipMsg", "Se cargaron las " + base.secciones[0].indicadores.length + " series del " + sp.titulo + ". Agregá, quitá o reordená las que quieras y descargalo."); } catch (e) { msg("ipMsg", "No se pudo cargar: " + e.message, true); } }, 120); };
 A.informeCtx = ctx; A.bajarInforme = (m, sp, formato) => formato === "pdf" ? bajar(nombreArchivo(sp, "pdf"), E.pdfInforme(m), "application/pdf") : formato === "xlsx" ? bajar(nombreArchivo(sp, "xlsx"), E.xlsxInforme(m), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet") : vista(m);
 A.pintarRegistro = pintarRegistro;
 // v27: Informes es una sección propia y el registro de resultados vive en Proyectos

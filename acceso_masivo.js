@@ -82,6 +82,19 @@ function tituloLegible(x){
   if(t.length>160)t=t.slice(0,157).replace(/\s+\S*$/,"")+"…";
   return {...x,titulo:t,titulo_fuente:x.titulo};
 }
+// v52 (auditoría H02): en la familia de oferta y demanda global de las cuentas nacionales, el título de origen nombra el componente
+// (consumo público, exportaciones, IBIF…). Si la descripción de origen nombra otro, no se sabe cuál de los dos corresponde a los valores:
+// la serie queda «en revisión», se muestra con su título de origen, va al final de las búsquedas y no se elige sola. Se conservan los dos
+// textos de origen para cotejarlos con el cuadro del INDEC. Los tres casos detectados: 1.2_DGCP_D_1993_T_30, 1.2_DGE_D_1993_T_26 y 1.2_DGI_D_1993_T_19.
+const COMPONENTES=[[/ibif|inversion_bruta/,/inversion bruta interna fija|ibif/,"la inversión bruta interna fija"],[/consumo_pub/,/consumo publico|gasto publico|consumo del gobierno/,"el consumo público"],
+  [/consumo_priv/,/consumo privado/,"el consumo privado"],[/export/,/exportac/,"las exportaciones"],[/import/,/importac/,"las importaciones"],[/pib/,/pib|producto interno bruto/,"el PIB"],[/existencia/,/existencias/,"la variación de existencias"]];
+function revisarConcepto(x){
+  const t=x.titulo_fuente||"",d=String(x.descripcion||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+  if(!/^(demanda|oferta)_global_/.test(t))return x;
+  const c=COMPONENTES.find(([a])=>a.test(t));if(!c||c[1].test(d))return x;
+  const legible=t.replace(/_/g," ").replace(/^./,m=>m.toUpperCase());
+  return {...x,titulo:"En revisión: "+legible,revision:{estado:"en revisión",motivo:"El título de origen («"+t+"») indica "+c[2]+", pero la descripción de origen dice «"+String(x.descripcion).trim()+"». Hasta cotejarla con el cuadro original del INDEC (período, unidad y base), no se sabe cuál de los dos corresponde a los valores.",titulo_fuente:t,descripcion_fuente:x.descripcion}};
+}
 function crear(base="series-masivas",fetcher=globalThis.fetch){
   const path=base.replace(/\/$/,""),norm=s=>String(s??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
   let catalogo,aliases,manifestPromise,indiceUniversal;const cache=new Map();
@@ -90,8 +103,8 @@ function crear(base="series-masivas",fetcher=globalThis.fetch){
     if(version&&m.id!==version)throw Error("Cambió el catálogo durante la sesión. Recargá la página para trabajar con la nueva versión.");
     return m;})().catch(e=>{manifestPromise=null;throw e});return manifestPromise;}
   async function json(file){const m=await manifest(),expected=m.archivos[file];if(!expected)throw Error("Archivo no declarado: "+file);const res=await fetcher(path+"/"+file+"?v="+expected.sha256.slice(0,20));if(!res.ok)throw Error("No se pudo cargar "+file+": "+res.status);const raw=await res.arrayBuffer();if(raw.byteLength!==expected.bytes)throw Error("Tamaño inválido: "+file);const hash=Array.from(new Uint8Array(await globalThis.crypto.subtle.digest("SHA-256",raw))).map(b=>b.toString(16).padStart(2,"0")).join("");if(hash!==expected.sha256)throw Error("Huella inválida: "+file);return JSON.parse(new TextDecoder().decode(raw));}
-  async function catalog(){if(!catalogo)catalogo=(async()=>{const data=await json("catalogo.json");if(!Array.isArray(data))throw Error("Catálogo incompatible");return data.map(frecuenciaObservada).map(tituloLegible).map(x=>({...x,_texto:norm([x.id,x.titulo,x.titulo_fuente,x.descripcion,x.fuente,x.catalogo,x.dataset,x.unidad,x.dataset_titulo,x.distribucion_titulo,x.responsable].join(" "))}));})().catch(e=>{catalogo=null;throw e});return catalogo;}
-  async function buscar(q="",opt={}){const all=await catalog(),terms=norm(q).trim().split(/\s+/).filter(Boolean);const items=all.filter(s=>terms.every(t=>s._texto.includes(t))&&(!opt.frecuencia||s.frecuencia===opt.frecuencia)&&(!opt.catalogo||s.catalogo===opt.catalogo)&&(!opt.minObs||s.n>=opt.minObs)&&(opt.maxFaltantes==null||(s.calidad?.faltantes_pct!=null&&s.calidad.faltantes_pct<=opt.maxFaltantes))&&(!opt.vigencia||s.calidad?.vigencia===opt.vigencia)&&(!opt.sinConstantes||s.calidad?.constante===false)&&(!opt.calendarioValido||s.calidad?.calendario_valido===true)&&(!opt.alerta||s.calidad?.alertas.includes(opt.alerta)));const off=Math.max(0,opt.offset||0),lim=Math.min(200,Math.max(1,opt.limit||40));return {total:items.length,items:items.slice(off,off+lim).map(({_texto,...s})=>s)};}
+  async function catalog(){if(!catalogo)catalogo=(async()=>{const data=await json("catalogo.json");if(!Array.isArray(data))throw Error("Catálogo incompatible");return data.map(frecuenciaObservada).map(tituloLegible).map(revisarConcepto).map(x=>({...x,_texto:norm([x.id,x.titulo,x.titulo_fuente,x.descripcion,x.fuente,x.catalogo,x.dataset,x.unidad,x.dataset_titulo,x.distribucion_titulo,x.responsable].join(" "))}));})().catch(e=>{catalogo=null;throw e});return catalogo;}
+  async function buscar(q="",opt={}){const all=await catalog(),terms=norm(q).trim().split(/\s+/).filter(Boolean);const items=all.filter(s=>terms.every(t=>s._texto.includes(t))&&(!opt.frecuencia||s.frecuencia===opt.frecuencia)&&(!opt.catalogo||s.catalogo===opt.catalogo)&&(!opt.minObs||s.n>=opt.minObs)&&(opt.maxFaltantes==null||(s.calidad?.faltantes_pct!=null&&s.calidad.faltantes_pct<=opt.maxFaltantes))&&(!opt.vigencia||s.calidad?.vigencia===opt.vigencia)&&(!opt.sinConstantes||s.calidad?.constante===false)&&(!opt.calendarioValido||s.calidad?.calendario_valido===true)&&(!opt.alerta||s.calidad?.alertas.includes(opt.alerta)));items.sort((a,b)=>(a.revision?1:0)-(b.revision?1:0));const off=Math.max(0,opt.offset||0),lim=Math.min(200,Math.max(1,opt.limit||40));return {total:items.length,items:items.slice(off,off+lim).map(({_texto,...s})=>s)};}
   async function serie(id){if(id.startsWith("empalme:"))return serieEmpalmada(id);const all=await catalog(),m=all.find(x=>x.id===id);if(!m)throw Error("Serie no disponible: "+id);if(!/^[a-f0-9]{2}$/.test(m.bloque))throw Error("Bloque inválido");if(!cache.has(m.bloque)){const v=await json("bloques/"+m.bloque+".json");cache.set(m.bloque,v);if(cache.size>8)cache.delete(cache.keys().next().value);}const data=cache.get(m.bloque)[id];if(!Array.isArray(data)||data.filter(x=>x[1]!=null).length!==m.n)throw Error("Serie incompleta");const correccion=m.correccion_frecuencia?verificarFrecuencia(m,data,await serie(m.correccion_frecuencia.referencia)):null;const {_texto,...meta}=m;return {meta:{...meta,...(correccion?{correccion_frecuencia:correccion,calidad_fuente:meta.calidad}:{}),vintage:(await manifest()).id},observaciones:data.map(x=>x.slice())};}
   async function legacy(clave){aliases??=await json("alias.json");const a=aliases[clave];if(!a)return null;return {...await serie(a.id),escalaLegacy:a.escala};}
   async function calidad(){return json('calidad.json');}
@@ -459,5 +472,5 @@ function crear(base="series-masivas",fetcher=globalThis.fetch){
   }
   return {buscar,serie,legacy,manifest,calidad,copiasDe,utilidadDe,empalmes,coincidencias,revisiones,armonizacion,canonica,cobertura,buscarUniversal,serieUniversal,registrarDerivada,derivadas,estadoDerivadas,eliminarDerivada,repararDerivadas,restaurarDerivadas};
 }
-if(typeof module==="object"&&module.exports)module.exports={crear,revisarEmpalmes,frecuenciaObservada,verificarFrecuencia};else root.ECO_MASIVO={crear,revisarEmpalmes};
+if(typeof module==="object"&&module.exports)module.exports={crear,revisarEmpalmes,frecuenciaObservada,verificarFrecuencia,revisarConcepto,tituloLegible};else root.ECO_MASIVO={crear,revisarEmpalmes};
 })(typeof window!=="undefined"?window:globalThis);

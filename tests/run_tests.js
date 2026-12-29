@@ -841,18 +841,52 @@ t("N38", "Amadeus a mano: flujos 2019 a 2021 al 15% más el valor terminal (fluj
   return cerca(r.valor_terminal, vt, 1e-12) && cerca(r.valor, v + vt / Math.pow(1.15, 3), 1e-9) && ok22 && cerca(r.filas.dct[4], 0.066 * (r.filas.ventas[4] - r.filas.ventas[3]), 1e-9)
     && cerca(r.valor, 11822.758, 1e-6) && cerca(r.por_accion, 26.2786, 1e-4) && cerca(r.peso_terminal, vt / Math.pow(1.15, 3) / r.valor, 1e-12) || JSON.stringify([r.valor, r.por_accion]);
 });
-t("N38", "fechas: el valor al cierre del balance se lleva a la fecha de valuación con (1 + WACC)^(meses/12); 31/12 → 30/6 son 6 meses y 31/12 → 31/12 del año siguiente, 12", () => {
-  const x = JSON.parse(JSON.stringify(AM)); x.supuestos.fecha_valuacion = "2019-06-30"; const r6 = V.calcular(x);
-  x.supuestos.fecha_valuacion = "2019-12-31"; const r12 = V.calcular(x), r0 = V.calcular(AM);
-  return cerca(V.meses("2018-12-31", "2019-06-30"), 6, 1e-12) && cerca(V.meses("2025-03-15", "2025-04-30"), 1 + 15 / 30, 1e-12) && cerca(r6.valor, r0.valor * Math.pow(1.15, 0.5), 1e-9)
-    && cerca(r12.valor, r0.valor * 1.15, 1e-9) && cerca(r12.valor_balance, r0.valor, 1e-9) || JSON.stringify([r6.valor, r12.valor]);
+t("N38", "v52 (auditoría H04) · el plazo se mide en días sobre 365: cero con la misma fecha, positivo y creciente al día siguiente (31/01 → 01/02 ya no da negativo)", () => {
+  const a = V.anios("2021-01-31", "2021-02-01"), m = V.anios("2018-12-31", "2019-06-30"), seq = ["2021-01-31", "2021-02-01", "2021-02-28", "2021-03-01", "2021-03-31", "2024-02-29", "2024-03-01"].map(d => V.anios("2021-01-31", d));
+  const x = plano(3, 10, 0); x.supuestos.convencion_fechas = "acumulada"; x.supuestos.fecha_valuacion = "2026-01-01"; const r1 = V.calcular(x);
+  return V.anios("2021-01-31", "2021-01-31") === 0 && cerca(a, 1 / 365, 1e-12) && cerca(m, 181 / 365, 1e-12) && seq.every((v, k) => k === 0 || v > seq[k - 1]) && cerca(r1.valor, 1000 * Math.pow(1.1, 1 / 365), 1e-9) && r1.valor > 1000
+    || JSON.stringify([a, m, seq, r1.valor]);
 });
+t("N38", "v52 (auditoría H05) · ex flujo: la perpetuidad plana de 100 al 10% vale 1.000 justo después de cada pago anual; con «acumulada», 1.100 y 1.210", () => {
+  const ex = [1, 2].map(k => { const x = plano(3, 10, 0); x.supuestos.fecha_valuacion = (2025 + k) + "-12-31"; return V.calcular(x); });
+  const ac = [1, 2].map(k => { const x = plano(3, 10, 0); x.supuestos.fecha_valuacion = (2025 + k) + "-12-31"; x.supuestos.convencion_fechas = "acumulada"; return V.calcular(x).valor; });
+  const lejos = plano(3, 10, 0); lejos.supuestos.fecha_valuacion = "2030-12-31"; const rl = V.calcular(lejos);
+  const medio = plano(3, 10, 0); medio.supuestos.fecha_valuacion = "2026-07-02"; const rm = V.calcular(medio);
+  return ex.every(r => cerca(r.valor, 1000, 1e-9) && r.convencion === "ex_flujo") && cerca(ac[0], 1100, 1e-9) && cerca(ac[1], 1210, 1e-9) && cerca(rl.valor, 1000 * Math.pow(1.1, rl.anios_capitalizacion - 5), 1e-9)
+    && cerca(rm.valor, 1100 / Math.pow(1.1, 1 - rm.anios_capitalizacion), 1e-9) && ex[0].notas.some(n => /ex flujo/.test(n)) || JSON.stringify([ex.map(r => r.valor), ac, rl.valor, rm.valor]);
+});
+t("N38", "v52 (auditoría H05) · quebrantos: con EBIT negativo no hay crédito fiscal inmediato; la pérdida se compensa con las ganancias siguientes", () => {
+  const x = plano(4, 10, 0); x.supuestos.t1 = 30; x.supuestos.t = 30; x.supuestos.g_ventas = 0; x.base.costos = 200;
+  // ventas 300 y costos que dan EBIT −50 en el año 1 y +100 después: se simula con costos crecientes y luego ventas
+  x.base.ventas = 150; x.supuestos.g_ventas = 100; x.supuestos.g_costos = 0;   // ventas 300, 600, 1200…; costos 200 → EBIT 100, 400, 1000…
+  const y = plano(3, 10, 0); y.base.ventas = 150; y.supuestos.t1 = 30; y.supuestos.t = 30; y.supuestos.g_ventas = 0;   // EBIT −50 todos los años
+  const z = plano(3, 10, 0); z.base.ventas = 150; z.supuestos.g_ventas = 120; z.supuestos.t1 = 30; z.supuestos.t = 30;   // ventas 330, 726…: EBIT 130 desde el año 1
+  const z2 = plano(3, 10, 0); z2.base.ventas = 150; z2.supuestos.g_ventas = 20; z2.supuestos.t1 = 30; z2.supuestos.t = 30;   // EBIT −20, 16, 59,2…
+  const ry = V.calcular(y), r2 = V.calcular(z2), F = r2.filas;
+  const imp2 = 0.3 * Math.max(0, F.ebt[2] - 20), imp3 = 0.3 * Math.max(0, F.ebt[3] - Math.max(0, 20 - F.ebt[2]));
+  return ry.filas.impuesto.slice(1, 4).every(v => v === 0) && ry.filas.escudo.slice(1).every(v => Math.abs(v) < 1e-12) && cerca(ry.filas.flujo[1], -50, 1e-12)
+    && F.impuesto[1] === 0 && cerca(F.impuesto[2], imp2, 1e-9) && cerca(F.impuesto[3], imp3, 1e-9) && r2.notas.some(n => /quebranto/.test(n)) || JSON.stringify([ry.filas.impuesto, F.ebt, F.impuesto]);
+});
+
+// v52 (auditoría H02): títulos y descripciones de origen que nombran componentes distintos de la oferta y demanda global
+{ const M = require(path.join(ROOT, "acceso_masivo.js")), R = x => M.revisarConcepto(M.tituloLegible(x));
+  t("H02", "v52 · los tres ID con concepto contradictorio quedan en revisión, con su título de origen; los consistentes no cambian", () => {
+    const a = R({ id: "1.2_DGCP_D_1993_T_30", titulo: "demanda_global_consumo_publico", descripcion: "Inversion bruta interna fija, en millones de pesos de 1993 y Anual." });
+    const b = R({ id: "1.2_DGE_D_1993_T_26", titulo: "demanda_global_exportacion", descripcion: "Oferta global total a precios de comprador, en millones de pesos de 1993 y Anual." });
+    const c = R({ id: "1.2_DGI_D_1993_T_19", titulo: "demanda_global_ibif", descripcion: "Consumo privado, en millones de pesos de 1993 y Anual." });
+    const ok1 = R({ id: "3.2_DGI_D_2004_T_19", titulo: "demanda_global_ibif", descripcion: "Inversion bruta interna fija, en millones de pesos de 2004 y Anual." });
+    const ok2 = R({ id: "x", titulo: "demanda_global_ibif_equipo_durable_produccion_importado", descripcion: "Inversion bruta interna fija de equipo durable de produccion importado" });
+    const ok3 = R({ id: "y", titulo: "oferta_global_importacion", descripcion: "Importación a precios de comprador, en millones de pesos de 1993 y Anual." });
+    return [a, b, c].every(z => z.revision && /^En revisión: /.test(z.titulo) && z.revision.titulo_fuente && z.revision.descripcion_fuente) && /consumo público/.test(a.revision.motivo)
+      && [ok1, ok2, ok3].every(z => !z.revision && !/En revisión/.test(z.titulo)) || JSON.stringify([a.titulo, ok1.titulo, ok2.titulo]);
+  });
+}
 t("N38", "fechas: sin fecha de valuación se usa hoy, sin fecha de balance el 31/12 del año base; la valuación anterior al balance se rechaza y a más de un año se advierte", () => {
   const x = JSON.parse(JSON.stringify(AM)); x.supuestos.fecha_valuacion = null; delete x.supuestos.fecha_balance;
   const r = V.calcular(x, { hoy: "2019-03-31" }), y = JSON.parse(JSON.stringify(AM)); y.supuestos.fecha_valuacion = "2018-06-30";
   const z = JSON.parse(JSON.stringify(AM)); z.supuestos.fecha_valuacion = "2020-06-30"; const rz = V.calcular(z);
   const w = JSON.parse(JSON.stringify(AM)); w.supuestos.fecha_balance = "2018-02-30";
-  return cerca(r.anios_capitalizacion, 0.25, 1e-12) && r.notas.some(n => /31 de diciembre de 2018/.test(n)) && V.calcular(y).err.some(e => /anterior al cierre/.test(e))
+  return cerca(r.anios_capitalizacion, 90 / 365, 1e-12) && r.notas.some(n => /31 de diciembre de 2018/.test(n)) && V.calcular(y).err.some(e => /anterior al cierre/.test(e))
     && rz.notas.some(n => /más de un año/.test(n)) && V.calcular(w).err.some(e => /fecha inválida/.test(e)) || JSON.stringify([r.anios_capitalizacion, r.notas]);
 });
 t("N38", "escudo fiscal con la tasa de Ganancias de cada año (35% en el base y el primero, 30% después) y capital de trabajo por su variación", () => {

@@ -1874,6 +1874,7 @@
      "t": "str",
      "enum": [
       "coyuntura",
+      "tematico",
       "personalizado"
      ]
     },
@@ -2027,6 +2028,10 @@
     },
     "plantilla": {
      "t": "str"
+    },
+    "tema": {
+     "t": "str",
+     "re": "[a-z0-9_]{1,40}"
     }
    },
    "opc": [
@@ -2038,7 +2043,8 @@
     "creado",
     "id_datos",
     "motor_informe",
-    "plantilla"
+    "plantilla",
+    "tema"
    ]
   },
   "mco": {

@@ -95,7 +95,8 @@
       <h4>Fechas</h4>
       <label>Cierre del balance<input type="date" id="vaS_fecha_balance" value="${esc(s.fecha_balance || (va.anio_base ? va.anio_base + "-12-31" : ""))}"></label>
       <label>Fecha de valuación<input type="date" id="vaS_fecha_valuacion" value="${esc(s.fecha_valuacion || hoy())}"></label>
-      <p class="va-f">Los flujos se descuentan al cierre del balance y ese valor se lleva a la fecha de valuación con el WACC. Por defecto, la valuación es a hoy.</p>`;
+      <label>Flujos ya devengados<select id="vaS_convencion_fechas"><option value="ex_flujo"${s.convencion_fechas === "acumulada" ? "" : " selected"}>Se descuentan solo los pendientes (ex flujo)</option><option value="acumulada"${s.convencion_fechas === "acumulada" ? " selected" : ""}>Se suman reinvertidos al WACC (riqueza acumulada)</option></select></label>
+      <p class="va-f">Cada flujo ocurre al cierre de su año. A la fecha de valuación se descuentan los flujos pendientes desde esa fecha; los ya devengados no se cuentan, salvo que elijas sumarlos reinvertidos. El plazo se mide en días sobre 365 (ACT/365). Por defecto, la valuación es a hoy.</p>`;
     pintarWacc();
   }
   const numDe = id => { const el = $(id); if (!el || el.value.trim() === "") return null; const v = Number(el.value); return Number.isFinite(v) ? v : NaN; };
@@ -107,6 +108,7 @@
     for (const k of ["g_ventas", "g_costos", "g_amort", "g_intereses", "g_capex", "g_lp", "wacc", "t_base", "t1", "t", "ct_pct"]) va.supuestos[k] = numDe("vaS_" + k);
     for (const k of ["fecha_balance", "fecha_valuacion"]) va.supuestos[k] = $("vaS_" + k).value || null;
     delete va.supuestos.medio_anio;
+    va.supuestos.convencion_fechas = $("vaS_convencion_fechas") ? $("vaS_convencion_fechas").value : "ex_flujo";
   }
   $("vaForm").addEventListener("input", e => { if (e.target.closest("#vaWacc")) { calcWacc(); return; } leerForm(); pintarResultado(); });
 
@@ -155,9 +157,9 @@
     $("vaInfo").innerHTML = `<b>${esc(va.nombre)}</b> · ${esc(va.unidad)} · año base ${esc(va.anio_base ?? "sin año")}`;
     if (r.err) {
       $("vaTiles").innerHTML = ""; $("vaTabla").tHead.innerHTML = ""; $("vaTabla").tBodies[0].innerHTML = ""; $("vaSens").tHead.innerHTML = ""; $("vaSens").tBodies[0].innerHTML = "";
-      $("vaNotas").innerHTML = `<p class="msg warn">Falta corregir: ${esc(r.err.slice(0, 4).map(x => x.replace(/^[^:]+: /, "")).join("; "))}.</p>`; $("vaXls").disabled = true; return;
+      $("vaNotas").innerHTML = `<p class="msg warn">Falta corregir: ${esc(r.err.slice(0, 4).map(x => x.replace(/^[^:]+: /, "")).join("; "))}.</p>`; $("vaXls").disabled = true; if ($("vaPdf")) $("vaPdf").disabled = true; return;
     }
-    $("vaXls").disabled = false;
+    $("vaXls").disabled = false; if ($("vaPdf")) $("vaPdf").disabled = false;
     const u = va.unidad, accion = va.moneda === "USD" ? "US$ " : va.moneda === "EUR" ? "€ " : "$ ";
     $("vaTiles").innerHTML = [tile("Valor de la empresa", n1(r.valor), "Valor presente de los flujos" + (r.fecha_valuacion ? " al " + fDia(r.fecha_valuacion) : "") + ", en " + esc(u), true),
       tile("Valor del patrimonio", n1(r.patrimonio), r.deuda_neta ? "Restada la deuda financiera neta de " + n1(r.deuda_neta) : "Sin deuda financiera neta cargada"),
@@ -171,12 +173,15 @@
     $("vaNotas").innerHTML = r.notas.map(t => `<p class="note">${esc(t)}</p>`).join("") +
       `<p class="note">Valor terminal al cierre de ${esc(fin_)} = flujo del año siguiente (${n1(r.filas.flujo[N + 1])}) / (WACC ${n2(va.supuestos.wacc)}% − largo plazo ${n2(va.supuestos.g_lp)}%) = ${n1(r.valor_terminal)}.</p>` +
       `<p class="note">Valor al cierre del balance${r.fecha_balance ? " (" + fDia(r.fecha_balance) + ")" : ""} = flujos de ${N === 1 ? esc(fin_) : esc(String(r.columnas[1])) + " a " + esc(fin_)} descontados (${n1(r.vp_explicitos_balance)}) + valor terminal descontado ${N} ${N === 1 ? "año" : "años"} (${n1(r.vp_terminal_balance)}) = ${n1(r.valor_balance)}. El flujo del año base ya ocurrió y no se suma.</p>` +
-      (r.fecha_balance ? `<p class="note">${mesesCap > 0 ? "Llevado a la fecha de valuación (" + fDia(r.fecha_valuacion) + "), " + nf(mesesCap, 1) + " meses después, con el WACC: × " + nf(r.factor_fechas, 4) + " = " + n1(r.valor) + "." : "La fecha de valuación coincide con el cierre del balance."}</p>` : "");
+      (r.fecha_balance ? `<p class="note">${mesesCap > 0 ? (r.convencion === "acumulada" ? "Llevado a la fecha de valuación (" + fDia(r.fecha_valuacion) + "), " + nf(r.anios_capitalizacion, 3) + " años después (ACT/365), con el WACC: × " + nf(r.factor_fechas, 4) + " = " + n1(r.valor) + ", como si los flujos devengados se hubieran reinvertido a esa tasa." : "A la fecha de valuación (" + fDia(r.fecha_valuacion) + "), " + nf(r.anios_capitalizacion, 3) + " años después del cierre (ACT/365), se descuentan los flujos pendientes desde esa fecha y la perpetuidad: " + n1(r.valor) + ".") : "La fecha de valuación coincide con el cierre del balance."}</p>` : "");
     const W = va.supuestos.wacc, G = va.supuestos.g_lp, ws = [-4, -2, 0, 2, 4].map(d => Math.round((W + d) * 100) / 100), gs = [-2, -1, 0, 1, 2].map(d => Math.round((G + d) * 100) / 100);
     const S = V.sensibilidad(va, ws, gs);   // misma fecha de valuación que el caso cargado
     $("vaSens").tHead.innerHTML = "<tr><th>WACC \\ largo plazo</th>" + gs.map(g => `<th>${n2(g)}%</th>`).join("") + "</tr>";
     $("vaSens").tBodies[0].innerHTML = ws.map((w, i) => `<tr><td>${n2(w)}%</td>${S[i].map((v, j) => `<td${i === 2 && j === 2 ? ' class="va-c"' : ""}>${v == null ? "–" : n2(v)}</td>`).join("")}</tr>`).join("");
   }
+  // v52: Informe de Valuación en PDF, con la misma sensibilidad que la pantalla
+  $("vaPdf").addEventListener("click", async () => { const r = V.calcular(va); if (r.err) return; const W = va.supuestos.wacc, G = va.supuestos.g_lp, ws = [-4, -2, 0, 2, 4].map(d => Math.round((W + d) * 100) / 100), gs = [-2, -1, 0, 1, 2].map(d => Math.round((G + d) * 100) / 100);
+    await E.cargarImagenesInforme(); bajar("informe_de_valuacion_" + (va.nombre || "empresa").toLowerCase().replace(/[^a-z0-9áéíóúñ]+/gi, "_").slice(0, 40) + ".pdf", V.pdf(va, r, { ws, gs, S: V.sensibilidad(va, ws, gs) }), "application/pdf"); });
   $("vaXls").addEventListener("click", () => { const r = V.calcular(va); if (r.err) return; bajar("valuacion_" + (va.nombre || "empresa").toLowerCase().replace(/[^a-z0-9áéíóúñ]+/gi, "_").slice(0, 40) + ".xlsx", V.xlsx(va, r), XLSX); });
 
   function abrir(x, id) {

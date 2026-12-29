@@ -82,9 +82,9 @@ def main():
         pc = pg.evaluate("""[document.getElementById('coyTitular').textContent, document.querySelectorAll('#coyLista li').length, document.querySelectorAll('#coyTiles .tile').length, document.getElementById('coyTiles').hidden]""")
         import re as _re
         ok("Panorama: el titular dice cómo cambió la inflación del último mes", _re.match(r"La inflación mensual (bajó al|subió al|se mantuvo en|fue de) [\d,]+% en [a-z]+$", pc[0]), pc)
-        ok("Panorama: un indicador clave por cada tarjeta, y las tarjetas plegadas", pc[1] == pc[2] and pc[2] >= 6 and pc[3], pc)
-        pg.click("#coyVerTodos"); pg.wait_for_timeout(300)
-        ok("«Ver todos los indicadores» muestra las tarjetas completas", pg.evaluate("!document.getElementById('coyTiles').hidden && !!document.querySelector('#coyTiles .tile').offsetParent"))
+        ok("Panorama: un indicador clave por cada tarjeta, y debajo las tarjetas con sus gráficos, a la vista", pc[1] == pc[2] and pc[2] >= 6 and not pc[3] and pg.evaluate("!!document.querySelector('#coyTiles .tile .spark, #coyTiles .tile svg, #coyTiles .tile canvas') && !!document.querySelector('#coyTiles .tile').offsetParent"), pc)
+        pg.click("#coyVerTodos"); pg.wait_for_timeout(600)
+        ok("«Ver todas las variables clave» abre la tabla completa", pg.evaluate("document.getElementById('coyTodas').open"))
         # 5. Datos: la lista de series se abre desde el buscador
         pg.evaluate("location.hash='#observatorio/cat'"); pg.wait_for_timeout(3000)
         d0 = pg.evaluate("[document.querySelector('#obsCat aside.xp-selector').classList.contains('lista-cerrada'), !!document.getElementById('xpQ').offsetParent]")

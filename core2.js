@@ -237,10 +237,17 @@
   /* ---------- Potencia y efecto mínimo detectable ---------- */
   const zq = p => { let lo = -10, hi = 10; for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2; C.Phi(m) < p ? lo = m : hi = m; } return lo; };
   C.zq = zq;
+  // v52 (auditoría H03): potencia de la prueba bilateral con sus dos colas de rechazo, Φ(δ − z) + Φ(−δ − z), con δ = |efecto| / EE y
+  // z = Φ⁻¹(1 − α/2). Bajo la nula vale α, es simétrica en el efecto y crece con su valor absoluto. El efecto mínimo detectable es la
+  // inversa exacta de esta misma función (la fórmula cerrada z(1 − α/2) + z(potencia) omitía la cola opuesta).
+  const eeDiseno = o => o.sd * Math.sqrt((1 + ((o.m || 1) - 1) * (o.icc || 0)) / (o.P * (1 - o.P) * o.N));
+  C.power = function (o, eff) { const d = Math.abs(eff) / eeDiseno(o), z = zq(1 - o.alpha / 2); return C.Phi(d - z) + C.Phi(-d - z); };
   C.mde = function (o) { // o: {N, P, sd, alpha, power, icc, m}
-    const deff = 1 + ((o.m || 1) - 1) * (o.icc || 0); return (zq(1 - o.alpha / 2) + zq(o.power)) * o.sd * Math.sqrt(deff / (o.P * (1 - o.P) * o.N));
+    const se = eeDiseno(o); if (!(o.power > o.alpha && o.power < 1)) return NaN;
+    let lo = 0, hi = (zq(1 - o.alpha / 2) + zq(o.power)) * se * 1.5 + se;
+    for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2; C.power(o, m) < o.power ? lo = m : hi = m; }
+    return (lo + hi) / 2;
   };
-  C.power = function (o, eff) { const deff = 1 + ((o.m || 1) - 1) * (o.icc || 0), se = o.sd * Math.sqrt(deff / (o.P * (1 - o.P) * o.N)); return C.Phi(Math.abs(eff) / se - zq(1 - o.alpha / 2)); };
 
   /* ---------- Variables instrumentales y Monte Carlo de instrumentos débiles ---------- */
   C.tsls = function (y, X, Zx, w, o = {}) { // X: [const, exógenas..., endógenas...]; Zx: [const, exógenas..., instrumentos]

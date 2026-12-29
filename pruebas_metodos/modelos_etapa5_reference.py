@@ -68,18 +68,26 @@ se = np.sqrt((rf.bse[1] / fs.params[1]) ** 2 + (rf.params[1] * fs.bse[1] / fs.pa
 check("regresión discontinua difusa: primera etapa, LATE y error por método delta con la covarianza conjunta", abs(o["fs"] - fs.params[1]) < 1e-9 and abs(o["late"] - late) < 1e-9
       and abs(o["latese"] - se) < 1e-6 * se, (o.get("late"), late, o.get("latese"), se))
 
-# 3. Potencia y efecto mínimo detectable (aproximación normal de una cola, como en la página)
+# 3. Potencia y efecto mínimo detectable (v52, auditoría H03): prueba bilateral con sus dos colas, contra una referencia independiente
+from scipy.optimize import brentq
 casos = [dict(N=400, P=0.5, sd=1.0, alpha=0.05, power=0.8, icc=0, m=1), dict(N=1200, P=0.3, sd=2.5, alpha=0.01, power=0.9, icc=0.05, m=20)]
-calls = [{"f": "mde", "a": [c]} for c in casos] + [{"f": "power", "a": [c, 0.25]} for c in casos]
+efectos = [0.0, 0.02, 0.10, 0.25, -0.25]
+calls = [{"f": "mde", "a": [c]} for c in casos] + [{"f": "power", "a": [c, e]} for c in casos for e in efectos]
 out = js(calls)
 for i, c in enumerate(casos):
-    deff = 1 + (c["m"] - 1) * c["icc"]; se = c["sd"] * np.sqrt(deff / (c["P"] * (1 - c["P"]) * c["N"]))
-    mde = (norm.ppf(1 - c["alpha"] / 2) + norm.ppf(c["power"])) * se; pw = norm.cdf(0.25 / se - norm.ppf(1 - c["alpha"] / 2))
+    deff = 1 + (c["m"] - 1) * c["icc"]; se = c["sd"] * np.sqrt(deff / (c["P"] * (1 - c["P"]) * c["N"])); z = norm.ppf(1 - c["alpha"] / 2)
+    pot = lambda e: norm.cdf(abs(e) / se - z) + norm.cdf(-abs(e) / se - z)
+    pw = out[2 + i * len(efectos): 2 + (i + 1) * len(efectos)]
     # la normal de la página (C.Phi) usa una aproximación de erf con error del orden de 1e-8: tolerancia 1e-6
-    check(f"efecto mínimo detectable y potencia, caso {i + 1}", abs(out[i] - mde) < 1e-6 * max(1, mde) and abs(out[2 + i] - pw) < 1e-6, (out[i], mde, out[2 + i], pw))
+    check(f"potencia bilateral con sus dos colas, caso {i + 1}", all(abs(pw[k] - pot(e)) < 1e-6 for k, e in enumerate(efectos)), (pw, [pot(e) for e in efectos]))
+    check(f"bajo la nula la potencia es el nivel α, es simétrica y crece con el efecto, caso {i + 1}", abs(pw[0] - c["alpha"]) < 1e-6 and abs(pw[3] - pw[4]) < 1e-12 and pw[0] < pw[1] < pw[2] < pw[3], pw)
+    mde = brentq(lambda e: pot(e) - c["power"], 1e-9, 10 * se * (z + 3))
+    check(f"efecto mínimo detectable exacto (inversa de la potencia bilateral), caso {i + 1}", abs(out[i] - mde) < 1e-6 * max(1, mde), (out[i], mde))
     if c["icc"] == 0:
         ref = NormalIndPower().power(effect_size=0.25 / c["sd"], nobs1=c["N"] * c["P"], ratio=(1 - c["P"]) / c["P"], alpha=c["alpha"])
-        check(f"potencia contra statsmodels (dos colas), caso {i + 1}: la cola omitida es despreciable", abs(out[2 + i] - ref) < 1e-4, (out[2 + i], ref))
+        check(f"potencia contra statsmodels (dos colas), caso {i + 1}", abs(pw[3] - ref) < 1e-6, (pw[3], ref))
+        r0 = NormalIndPower().power(effect_size=0.02 / c["sd"], nobs1=c["N"] * c["P"], ratio=(1 - c["P"]) / c["P"], alpha=c["alpha"])
+        check(f"cerca de cero coincide con statsmodels (el caso de la auditoría: 5,4595% para 0,02), caso {i + 1}", abs(pw[1] - r0) < 1e-6, (pw[1], r0))
 
 # 4. Panel balanceado: efectos fijos y aleatorios (Swamy-Arora) contra NumPy y, si está instalado, contra linearmodels
 U, Tt = 40, 10; rows = []; a = rng.normal(size=U)

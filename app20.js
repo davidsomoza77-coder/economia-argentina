@@ -23,6 +23,14 @@ function toolbar(sec){const host=$(sec),bar=node('nav',null,'rev23-taskbar');bar
  const guardar=btn('Guardar configuración',()=>$('pjOpen').click());if(sec==='econometria')guardar.id='ecoGuardar22';bar.append(guardar,status);
  if(sec==='econometria'){$('ecoConfig22').closest('.rev22-eco-nav').replaceWith(bar);}else{const sub=$({microdatos:'mdSub',modelos:'modSub',finanzas:'finSub'}[sec]);sub.after(bar);} }
 for(const s of ['econometria','microdatos','modelos'])toolbar(s);
+// v52 (auditoría H01): al editar la configuración de una vista se invalida su resultado capturado, antes de que la herramienta recalcule
+// (fase de captura). Si el nuevo cálculo termina bien, la herramienta lo vuelve a capturar; si falla, no queda nada para registrar ni
+// descargar, y los botones se ocultan. Así nunca se exporta una estimación anterior como si respondiera a la configuración vigente.
+for(const sec of ['econometria','microdatos']){const host=$(sec);if(!host)continue;
+ const inv=e=>{const t=e.target;if(!t||!t.matches||!t.matches('input,select,textarea')||t.matches('[data-efimero],[type=search]')||t.closest('.rev23-taskbar,.franja-pie'))return;
+  const root=sectionView(sec);if(!root||!captured.has(root.id)||!root.contains(t))return;E.invalidarComun?.(root.id);E.invalidarNativo?.(root.id);
+  if(root.id==='microLab')A.microResultado=null;};
+ host.addEventListener('input',inv,true);host.addEventListener('change',inv,true);}
 // Accesos directos a las tres tareas de informes. No se duplican formularios.
 const inf=$('obsInf'),ib=node('nav',null,'rev23-taskbar');ib.setAttribute('aria-label','Tareas de informes');ib.append(btn('Informe de coyuntura',()=>focus($('infCoyPdf').closest('.card'))),btn('Personalizar informe',()=>focus($('ipTit'))),btn('Vista previa',()=>{if($('infPrev').hidden)$('ipVer')?.click();focus($('infPrev'));}),btn('Resultados guardados',()=>{location.hash='#proyectos';setTimeout(()=>focus($('rgCard')),100);}));inf.prepend(ib);
 // Comparación conservadora: selección de dos registros, verificación de integridad antes de mostrar.

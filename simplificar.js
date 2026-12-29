@@ -196,13 +196,13 @@
       box = document.createElement("div"); box.id = "coyPortada"; box.className = "coy-portada";
       box.innerHTML = `<div class="coy-tit"><p class="coy-ceja">Precios · <span id="coyTitMes"></span></p><h2 id="coyTitular"></h2><p class="coy-baj" id="coyBajada"></p><div class="coy-barras" id="coyBarras"></div>
         <p class="coy-fte"><span>Fuente: INDEC · IPC nacional</span><a href="#observatorio/cat" class="coy-lnk">Explorar la serie</a></p></div>
-        <div class="coy-ind"><h3>Indicadores clave</h3><ul id="coyLista"></ul><button type="button" class="lnk coy-lnk" id="coyVerTodos" aria-expanded="false" aria-controls="coyTiles">Ver todos los indicadores</button></div>`;
+        <div class="coy-ind"><h3>Indicadores clave</h3><ul id="coyLista"></ul><button type="button" class="lnk coy-lnk" id="coyVerTodos" aria-controls="coyTodas">Ver todas las variables clave</button></div>`;
       const dol = $("coyDolar"); (dol || tiles).before(box);
       const herr = document.createElement("nav"); herr.className = "coy-herr"; herr.setAttribute("aria-label", "Herramientas");
       herr.innerHTML = '<b>Herramientas</b><a href="#observatorio/cat">Explorar series</a><a href="#econometria">Estimar un modelo</a><a href="#modelos/sim">Simular escenarios</a>';
       (dol || box).after(herr);
-      tiles.hidden = true; tiles.classList.add("coy-todas");
-      $("coyVerTodos").addEventListener("click", () => { tiles.hidden = !tiles.hidden; const ab = !tiles.hidden; $("coyVerTodos").setAttribute("aria-expanded", String(ab)); $("coyVerTodos").textContent = ab ? "Ocultar las tarjetas de indicadores" : "Ver todos los indicadores"; if (ab) tiles.scrollIntoView({ block: "nearest", behavior: "smooth" }); });
+      // v52: debajo del titular siguen las ocho tarjetas con sus gráficos; el enlace abre la tabla de todas las variables clave
+      $("coyVerTodos").addEventListener("click", () => { const d = $("coyTodas"); if (!d) return; d.open = true; d.scrollIntoView({ block: "start", behavior: "smooth" }); });
       new MutationObserver(lista).observe(tiles, { childList: true, subtree: true, characterData: true });
       const nota = $("coyNota"), two = coy.querySelector(":scope > .two"); if (nota && two) two.after(nota);
     }

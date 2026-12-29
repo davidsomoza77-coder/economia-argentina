@@ -367,7 +367,7 @@
         if (us.length < 2 && !st.reg.ylags && !st.reg.dummies.length && !st.reg.estacionales && m !== "ardl") { if (explicito) throw Error("Marcá al menos una explicativa, rezagos de Y o una dummy."); return; }
         const r = C.estimar(E, N, specReg()); st.res = { tipo: "reg", r, esp: espacio(us) }; estado(r.n + " observaciones · " + r.etiquetas[0] + " a " + r.etiquetas.at(-1)); pintarResReg(r);
       } else if (m === "coi") resCoi(); else if (m === "var") resVar(); else if (m === "pro") resPro();
-    } catch (e) { estado(e.message, true); if (explicito) $("cmRes").hidden = true; }
+    } catch (e) { estado(e.message, true); if (explicito) $("cmRes").hidden = true; E.invalidarComun && E.invalidarComun("ecoMod"); E.invalidarNativo && E.invalidarNativo("ecoMod"); st.res = null; }   // v52 (auditoría H01): un error no deja exportable la estimación anterior
   }
   const tiles = arr => `<div class="tiles">${arr.map(t => A.tile(t[0], t[1], t[2] || "")).join("")}</div>`;
   const tabla = (cab, filas) => `<div class="scroll"><table class="stack"><thead><tr>${cab.map(c => `<th>${c}</th>`).join("")}</tr></thead><tbody>${filas.map(f => `<tr>${f.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;

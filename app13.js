@@ -311,7 +311,7 @@ $("emResT").addEventListener("click", e => { const b = e.target.closest("button[
 /* ---------- exportación: solo con resultados vigentes ---------- */
 const exigir = () => { if (vigente()) return true; estado(); msg("No se exporta: los resultados no corresponden al presupuesto y los escenarios actuales. Volvé a calcular.", true); return false; };
 $("emXls").addEventListener("click", () => { if (exigir()) bajar("escenarios_empresa.xlsx", E.xlsxEmpresa(calc.snap.presupuesto, resultados), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"); });
-$("emPdf").addEventListener("click", () => { if (exigir()) bajar("escenarios_empresa.pdf", E.pdfEmpresa(calc.snap.presupuesto, resultados, sens), "application/pdf"); });
+$("emPdf").addEventListener("click", async () => { if (!exigir()) return; await E.cargarImagenesInforme(); bajar("informe_presupuesto_y_escenarios.pdf", E.pdfEmpresa(calc.snap.presupuesto, resultados, sens), "application/pdf"); });
 $("emReg").addEventListener("click", async () => {
   if (!exigir() || !E.registro) return;
   try { for (const r of resultados) await E.registro.guardar("escenario", r, { origen: "Empresas", etiqueta: calc.snap.presupuesto.nombre + " · " + r.nombre + " (verificación " + calc.huella + ")" }); if (A.pintarRegistro) A.pintarRegistro(); msg("Se guardaron " + resultados.length + " escenarios en Mis trabajos › Guardados › Estimaciones registradas (en este navegador)."); }

@@ -106,9 +106,13 @@ P = paginas(pdf); txt = "\n".join(P)
 falt = [k for k, v in m["formatos"].items() if v["valor"] not in txt]
 check("el PDF muestra cada cifra de las tablas con el mismo valor que el Excel y el modelo", not falt, falt[:5])
 check("el PDF lleva la fecha de corte y el release en el encabezado de cada página interior", all(m["release"] in p for p in P[1:]) and m["id_datos"] in txt)
-check("portada funcional: indicadores destacados y resumen ejecutivo en la primera página", "Resumen ejecutivo" in P[0] and all(m["formatos"][k]["valor"] in P[0] for k in m["destacados"][:4]), m["destacados"][:4])
+# v52: la página 1 es la carátula de la marca (imagen, título fijo y fecha de los datos); los destacados y el resumen pasan a la 2
+check("carátula: el título fijo «Informe de Coyuntura» y la fecha de los datos", "Informe de Coyuntura" in P[0] and "Datos al" in P[0] and m["titulo"] == "Informe de Coyuntura", P[0][:200])
+raw = open(pdf, "rb").read()
+check("la carátula y la cabecera van como imágenes JPEG (DCTDecode), una sola vez cada una", raw.count(b"/Filter /DCTDecode") == 2 and b"/ImP Do" in raw and raw.count(b"/ImC Do") == len(P) - 1)
+check("primera página interior: indicadores destacados y resumen ejecutivo", "Resumen ejecutivo" in P[1] and all(m["formatos"][k]["valor"] in P[1] for k in m["destacados"][:4]), m["destacados"][:4])
 lineas = [len([l for l in p.splitlines() if l.strip()]) for p in P]
-check(f"sin páginas casi vacías: todas menos la última con 30 líneas o más ({lineas})", all(n >= 30 for n in lineas[:-1]), lineas)
+check(f"sin páginas casi vacías: todas menos la carátula y la última con 30 líneas o más ({lineas})", all(n >= 30 for n in lineas[1:-1]), lineas)
 n, mal, rc = recalculo(xlsx)
 check(f"coyuntura: LibreOffice recalcula las {n} fórmulas sin diferencias", rc == 0 and not mal, mal[:4])
 d2, m2 = generar("coyuntura2")
@@ -125,7 +129,7 @@ uno = {"version": ESP["version"], "tipo": "personalizado", "titulo": "Informe de
 d1, m1 = generar("una", uno)
 P1 = paginas(os.path.join(d1, "informe.pdf"))
 l1 = [len([l for l in p.splitlines() if l.strip()]) for p in P1]
-check(f"una sección: PDF de {len(P1)} páginas, sin páginas casi vacías salvo la última ({l1})", 1 <= len(P1) <= 4 and all(n >= 30 for n in l1[:-1]), l1)
+check(f"una sección: PDF de {len(P1)} páginas, sin páginas casi vacías salvo la carátula y la última ({l1})", 2 <= len(P1) <= 5 and all(n >= 30 for n in l1[1:-1]) and "Informe de una sección" in P1[0], l1)
 g2 = m1["secciones"][0]["graficos"][1]
 z1 = zipfile.ZipFile(os.path.join(d1, "informe.xlsx")); dual = [z1.read(n).decode() for n in z1.namelist() if n.startswith("xl/charts/")]
 check("dos ejes elegidos: un gráfico con eje derecho rotulado en el PDF y en el Excel", g2["ejes"] == "dos_ejes" and any(c.count("<c:valAx>") == 2 and 'val="r"' in c for c in dual) and "eje derecho" in "\n".join(P1), g2["ejes"])
@@ -133,7 +137,7 @@ ocho = json.loads(json.dumps(ESP)); ocho["secciones"] = ocho["secciones"] + [dic
 d8, m8 = generar("ocho", ocho)
 P8 = paginas(os.path.join(d8, "informe.pdf"))
 l8 = [len([l for l in p.splitlines() if l.strip()]) for p in P8]
-check(f"ocho secciones: {len(P8)} páginas, ninguna casi vacía salvo la última ({l8})", all(n >= 30 for n in l8[:-1]), l8)
+check(f"ocho secciones: {len(P8)} páginas, ninguna casi vacía salvo la carátula y la última ({l8})", all(n >= 30 for n in l8[1:-1]), l8)
 check("Excel abre en LibreOffice con gráficos (conversión a PDF)", subprocess.run(["soffice", "--headless", "--convert-to", "pdf", "--outdir", os.path.join(tmp, "lo"), os.path.join(d8, "informe.xlsx")], capture_output=True, timeout=240).returncode == 0 and os.path.exists(os.path.join(tmp, "lo", "informe.pdf")))
 shutil.rmtree(tmp, ignore_errors=True)
 print(f"\n{len(OK)} pasaron, {len(FAIL)} fallaron.")

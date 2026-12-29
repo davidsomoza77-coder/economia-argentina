@@ -38,7 +38,7 @@
   const I = (serie, transformacion, extra) => Object.assign({ serie, transformacion: transformacion || "niv" }, extra || {});
   const D_ = { destacado: true };
   C.ESPEC_COYUNTURA = {
-    version: VERSION, tipo: "coyuntura", titulo: "Informe de coyuntura económica", notas: null, periodo: { desde: null, hasta: null, meses: 36 }, frecuencia: null, incluir_datos_propios: false,
+    version: VERSION, tipo: "coyuntura", titulo: "Informe de Coyuntura", notas: null, periodo: { desde: null, hasta: null, meses: 36 }, frecuencia: null, incluir_datos_propios: false,
     secciones: [
       { id: "precios", titulo: "Precios", indicadores: [I("infm", "niv", D_), I("infa", "niv", D_), I("infnuc"), I("infreg"), I("infest"), I("rem12"), I("ipib", "vi")],
         graficos: [{ titulo: "Inflación mensual e interanual", indicadores: [I("infm"), I("infa")] }, { titulo: "Inflación mensual por categoría", indicadores: [I("infnuc"), I("infreg"), I("infest")] }] },
@@ -54,6 +54,26 @@
         graficos: [{ titulo: "Resultado primario y financiero, 12 meses", indicadores: [I("rprimp"), I("rfinp")] }] }],
     modelos: [{ tipo: "arima", id: "infm" }, { tipo: "arima", id: "emae" }]
   };
+
+  /* v52: informes temáticos predeterminados, uno por módulo, con título fijo. Usan las mismas secciones del Informe de Coyuntura
+     (mismas series y transformaciones), así sus cifras coinciden con las del Panorama. Cada uno se puede personalizar: sus series
+     pasan al informe de seguimiento, donde se agregan, quitan o reordenan. */
+  const SEC = id => JSON.parse(JSON.stringify(C.ESPEC_COYUNTURA.secciones.find(x => x.id === id)));
+  const TEMA = (tema, titulo, modulo, secciones) => (C.MODULO_INFORME[tema] = modulo, { version: VERSION, tipo: "tematico", tema, titulo, notas: null, periodo: { desde: null, hasta: null, meses: 36 }, frecuencia: null, incluir_datos_propios: false, secciones, modelos: [] });
+  C.MODULO_INFORME = {};
+  C.INFORMES_TEMATICOS = {
+    precios: TEMA("precios", "Informe de Precios e Inflación", "Panorama › Inflación y expectativas", [SEC("precios"), { id: "cambio", titulo: "Tipo de cambio", indicadores: [I("tc", "niv", D_), I("ccl"), I("brccl"), I("itcrm")], graficos: [{ titulo: "Tipo de cambio oficial y contado con liquidación", indicadores: [I("tc"), I("ccl")] }] }]),
+    actividad: TEMA("actividad", "Informe de Actividad", "Panorama › Actividad", [SEC("actividad"), SEC("empleo")]),
+    fiscal: TEMA("fiscal", "Informe Fiscal", "Panorama › Fiscal", [SEC("fiscal"), SEC("dinero")]),
+    externo: TEMA("externo", "Informe Monetario y del Sector Externo", "Panorama › Monetario y externo", [SEC("dinero"), SEC("externo")]),
+    mercados: TEMA("mercados", "Informe de Mercados", "Mercados", [{ id: "cambio", titulo: "Tipo de cambio", indicadores: [I("tc", "niv", D_), I("ccl", "niv", D_), I("brccl", "niv", D_), I("itcrm")], graficos: [{ titulo: "Tipo de cambio oficial y contado con liquidación", indicadores: [I("tc"), I("ccl")] }, { titulo: "Brecha con el contado con liquidación", indicadores: [I("brccl")] }] },
+      { id: "tasas", titulo: "Tasas y reservas", indicadores: [I("badlar", "niv", D_), I("pf30"), I("trealx"), I("res", "niv", D_)], graficos: [{ titulo: "Tasas de interés", indicadores: [I("badlar"), I("pf30")] }, { titulo: "Reservas internacionales", indicadores: [I("res")] }] }]),
+    empleo: TEMA("empleo", "Informe de Empleo e Ingresos", "Empleo e ingresos", [SEC("empleo"), { id: "precios_ref", titulo: "Precios de referencia", indicadores: [I("infm"), I("infa")], graficos: [{ titulo: "Inflación mensual e interanual", indicadores: [I("infm"), I("infa")] }] }])
+  };
+  // títulos fijos de los predeterminados; el de seguimiento lo elige quien lo arma (por defecto, «Informe de seguimiento»)
+  C.TITULO_SEGUIMIENTO = "Informe de seguimiento";
+  C.tituloInforme = sp => sp.tipo === "coyuntura" ? "Informe de Coyuntura" : sp.tipo === "tematico" && C.INFORMES_TEMATICOS[sp.tema] ? C.INFORMES_TEMATICOS[sp.tema].titulo
+    : (!sp.titulo || /^informe personalizado$/i.test(String(sp.titulo).trim()) ? C.TITULO_SEGUIMIENTO : sp.titulo);
 
   /* Una especificación v1 (medida nivel, vm o via) se convierte a v2 sin cambiar su significado: en v1 la variación de una tasa
      se informaba en puntos porcentuales, así que pasa a dif o difa; en una serie en niveles pasa a vp o vi. Queda el aviso. */
@@ -525,7 +545,7 @@
     const avisos = mg.avisos.concat(secciones.flatMap(s => s.filas.filter(r => r.falta).map(r => s.titulo + ": " + r.nombre + " sin dato (" + r.motivo + ")")),
       secciones.flatMap(s => s.graficos.filter(g => g.aviso).map(g => s.titulo + ", gráfico «" + g.titulo + "»: " + g.aviso)));
     return {
-      version: VERSION, motor_informe: MOTOR, plantilla: PLANTILLA, tipo: sp.tipo, titulo: sp.titulo, notas: sp.notas || null, especificacion: sp,
+      version: VERSION, motor_informe: MOTOR, plantilla: PLANTILLA, tipo: sp.tipo, titulo: C.tituloInforme(sp), notas: sp.notas || null, especificacion: sp,
       generado: ctx.ahora || new Date().toISOString().slice(0, 19), corte: M.generado || null, release: M.release || null, id_datos: man.id || null,
       identidad: { release: M.release || null, id_datos: man.id || null, corte: M.generado || null, motor_informe: MOTOR, plantilla: PLANTILLA, version: VERSION },
       periodo: { desde: iso(win.desde), hasta: iso(win.hasta) },
@@ -593,13 +613,70 @@
   // sello de cada gráfico, abajo a la derecha del área de dibujo, como en la plataforma
   const selloGrafico = (x1, y0) => { const t = 6.5, w = ancho(MARCA, t, true); return "q /GSg gs " + solOps(x1 - w - 12, y0 + 7, 4.2, AZUL) + " BT /F2 " + t + " Tf " + AZUL.map(f2).join(" ") + " rg " + f2(x1 - w - 4) + " " + f2(y0 + 5) + " Td " + pdfStr(MARCA) + " Tj ET Q"; };
   const RECURSOS_SELLO = "/ExtGState << /GSm << /Type /ExtGState /ca 0.05 /CA 0.05 >> /GSg << /Type /ExtGState /ca 0.22 /CA 0.22 >> >>";
+  /* v52: carátula y cabecera de los informes en PDF. Las dos imágenes (img/informe_portada.jpg y img/informe_cabecera.jpg) van como
+     JPEG sin recomprimir (DCTDecode). Se cargan una vez con C.cargarImagenesInforme(); si no están (por ejemplo, en las pruebas sin
+     navegador), el informe sale igual, con la carátula y la cabecera dibujadas. El título de la carátula va en Times negrita, como en
+     el modelo de la dirección; el resto del informe, en Helvetica. */
+  const TIMES_B = [250, 333, 555, 500, 500, 1000, 833, 278, 333, 333, 500, 570, 250, 333, 250, 278, 500, 500, 500, 500, 500, 500, 500, 500, 500, 500, 333, 333, 570, 570, 570, 500, 930, 722, 667, 722, 722, 667, 611, 778, 778, 389, 500, 778, 667, 944, 722, 778, 611, 778, 722, 556, 667, 722, 722, 1000, 722, 722, 667, 333, 278, 333, 581, 500, 333, 500, 556, 444, 556, 444, 333, 500, 556, 278, 333, 556, 278, 833, 556, 500, 556, 556, 444, 389, 333, 556, 500, 722, 500, 500, 444, 394, 220, 394, 520, 500, 500, 500, 333, 500, 500, 1000, 500, 500, 333, 1000, 556, 333, 1000, 500, 667, 500, 500, 333, 333, 500, 500, 350, 500, 1000, 333, 1000, 389, 333, 722, 500, 444, 722, 500, 333, 500, 500, 500, 500, 220, 500, 333, 747, 300, 500, 570, 500, 747, 333, 400, 570, 500, 500, 333, 556, 540, 250, 333, 500, 330, 500, 750, 750, 750, 500, 722, 722, 722, 722, 722, 722, 1000, 722, 667, 667, 667, 667, 389, 389, 389, 389, 722, 722, 778, 778, 778, 778, 778, 570, 778, 722, 722, 722, 722, 722, 611, 556, 500, 500, 500, 500, 500, 500, 722, 444, 444, 444, 444, 444, 278, 278, 278, 278, 500, 556, 500, 500, 500, 500, 500, 570, 500, 556, 556, 556, 556, 500, 556, 500];
+  const anchoT = (s, tam) => cp1252(s).reduce((a, c) => a + (TIMES_B[c - 32] || 500), 0) * tam / 1000;
+  const MESES_CAP = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+  function dimsJpeg(b) {
+    if (!b || b[0] !== 0xFF || b[1] !== 0xD8) return null;
+    for (let i = 2; i < b.length - 9;) { if (b[i] !== 0xFF) { i++; continue; } const m = b[i + 1], L = (b[i + 2] << 8) | b[i + 3];
+      if (m >= 0xC0 && m <= 0xCF && m !== 0xC4 && m !== 0xC8 && m !== 0xCC) return { h: (b[i + 5] << 8) | b[i + 6], w: (b[i + 7] << 8) | b[i + 8], comp: b[i + 9] };
+      i += 2 + L; }
+    return null;
+  }
+  C.IMG_INFORME = C.IMG_INFORME || null;
+  C.fijarImagenesInforme = (portada, cabecera) => { const a = dimsJpeg(portada), b = dimsJpeg(cabecera); C.IMG_INFORME = a && b && a.comp === 3 && b.comp === 3 ? { portada: Object.assign({ bytes: portada }, a), cabecera: Object.assign({ bytes: cabecera }, b) } : null; return !!C.IMG_INFORME; };
+  C.cargarImagenesInforme = async (base) => {
+    if (C.IMG_INFORME) return true;
+    try { const leer = async n => new Uint8Array(await (await fetch((base || "img/") + n, { cache: "force-cache" })).arrayBuffer());
+      return C.fijarImagenesInforme(await leer("informe_portada.jpg"), await leer("informe_cabecera.jpg")); } catch (e) { return false; }
+  };
+  // fecha de la carátula: «Diciembre de 2026» y «Datos al 29 de diciembre de 2026»
+  const fechaCaratula = iso => { const m = String(iso || "").match(/^(\d{4})-(\d{2})-(\d{2})/); if (!m) return { periodo: "", datos: "" };
+    const mes = MESES_CAP[+m[2] - 1]; return { periodo: mes.charAt(0).toUpperCase() + mes.slice(1) + " de " + m[1], datos: "Datos al " + (+m[3]) + " de " + mes + " de " + m[1] }; };
+  // operaciones de la carátula (una página entera) y de la cabecera de las páginas interiores
+  function opsCaratula(W, H, titulo, iso, f) {
+    const o = [], img = C.IMG_INFORME, fc = fechaCaratula(iso);
+    if (img) o.push("q " + f(W) + " 0 0 " + f(H) + " 0 0 cm /ImP Do Q");
+    else { o.push(AZUL.map(f).join(" ") + " rg 0 " + f(H - 8) + " " + f(W) + " 8 re f"); o.push(solOps(W / 2 - 92, H - 120, 11, ORO)); o.push(AZUL.map(f).join(" ") + " rg BT /F2 22 Tf " + f(W / 2 - 74) + " " + f(H - 128) + " Td " + pdfStr(MARCA) + " Tj ET"); }
+    let tam = 40; while (anchoT(titulo, tam) > W - 100 && tam > 24) tam -= 1;
+    const lineas = anchoT(titulo, tam) > W - 100 ? envolver(titulo, tam * 0.95, W - 100, true) : [titulo];
+    let yy = H * 0.755 + (lineas.length - 1) * tam * 0.55;
+    const centrado = (t, sz, fuente, col, ancho_) => o.push(col.map(f).join(" ") + " rg BT /" + fuente + " " + f(sz) + " Tf " + f((W - ancho_(t, sz)) / 2) + " " + f(yy) + " Td " + pdfStr(t) + " Tj ET");
+    for (const l of lineas) { centrado(l, tam, "F4", [0.357, 0.212, 0.043], anchoT); yy -= tam * 1.12; }
+    yy -= 14; if (fc.periodo) centrado(fc.periodo, 19, "F1", [0.596, 0.408, 0.133], (t, z) => ancho(t, z));
+    yy -= 34; if (fc.datos) centrado(fc.datos, 11.5, "F1", [0.37, 0.31, 0.25], (t, z) => ancho(t, z));
+    return o.join("\n");
+  }
+  const ALTO_CAB = 78;
+  function opsCabecera(W, H, MX, titulo, linea2, f) {
+    const o = [], img = C.IMG_INFORME;
+    if (img) o.push("q " + f(W) + " 0 0 " + f(W * img.cabecera.h / img.cabecera.w) + " 0 " + f(H - W * img.cabecera.h / img.cabecera.w) + " cm /ImC Do Q");
+    else { o.push(AZUL.map(f).join(" ") + " rg 0 " + f(H - 6) + " " + f(W) + " 6 re f " + ORO.map(f).join(" ") + " rg 0 " + f(H - 7.5) + " " + f(W) + " 1.5 re f"); }
+    o.push(solOps(MX + 5, H - 27.3, 5, ORO));
+    o.push(AZUL.map(f).join(" ") + " rg BT /F2 8.5 Tf " + f(MX + 15) + " " + f(H - 30) + " Td " + pdfStr(recortar(MARCA + " · " + titulo, 8.5, W * 0.42 - MX, true)) + " Tj ET");
+    if (linea2) o.push(GRIS.map(f).join(" ") + " rg BT /F1 7.2 Tf " + f(MX + 15) + " " + f(H - 41) + " Td " + pdfStr(recortar(linea2, 7.2, W * 0.42 - MX)) + " Tj ET");
+    return o.join("\n");
+  }
+  // objetos de imagen y recursos de página; los objetos binarios se escriben tal cual en el ensamblado
+  const objImg = im => ({ cab: "<< /Type /XObject /Subtype /Image /Width " + im.w + " /Height " + im.h + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + im.bytes.length + " >>", bytes: im.bytes });
+  function escribirObjetos(objs, partes, off, pos) {
+    objs.forEach((o, i) => {
+      if (o && typeof o === "object") { const h = cp1252Bytes((i + 1) + " 0 obj\n" + o.cab + "\nstream\n"), t = cp1252Bytes("\nendstream\nendobj\n"); off.push(pos); partes.push(h, o.bytes, t); pos += h.length + o.bytes.length + t.length; }
+      else { const b = cp1252Bytes((i + 1) + " 0 obj\n" + o + "\nendobj\n"); off.push(pos); partes.push(b); pos += b.length; }
+    });
+    return pos;
+  }
   const signo = (d, u) => (d > 0 ? "+" : d < 0 ? "-" : "") + nfmt(Math.abs(d), esPct(u) ? (Math.abs(d) < 10 ? 2 : 1) : decimales(u, d));
 
   /* PDF con plantilla editorial (revisión 12, punto 126): encabezado con fecha de corte y release en todas las páginas, portada
      con indicadores destacados y resumen ejecutivo, secciones que fluyen sin forzar páginas casi vacías, gráficos en grilla de
      dos columnas y paneles por unidad. Todo sale del mismo modelo que el Excel y la vista. */
   C.pdfInforme = function (mod) {
-    const W = 595.28, H = 841.89, MX = 46, AN = W - 2 * MX, TOPE = H - 62, PISO = 50, paginas = [];
+    const W = 595.28, H = 841.89, MX = 46, AN = W - 2 * MX, TOPE = H - ALTO_CAB - 18, PISO = 50, paginas = [];
     let ops = null, y = 0, nPag = 0;
     const f = n => (Math.round(n * 100) / 100).toString();
     const fuente = b => b === "i" ? "F3" : b ? "F2" : "F1";
@@ -607,13 +684,7 @@
     const linea = (x1, y1, x2, y2, col, w) => ops.push((col || [0.75, 0.75, 0.75]).map(f).join(" ") + " RG " + f(w || 0.5) + " w " + f(x1) + " " + f(y1) + " m " + f(x2) + " " + f(y2) + " l S");
     const caja = (x, yy, w, h, col) => ops.push(col.map(f).join(" ") + " rg " + f(x) + " " + f(yy) + " " + f(w) + " " + f(h) + " re f");
     const corte = mod.corte ? mod.corte.replace("T", " ").slice(0, 16) : "sin dato";
-    const encabezado = () => {
-      caja(0, H - 6, W, 6, AZUL); caja(0, H - 7.5, W, 1.5, ORO);
-      ops.push(solOps(MX + 5, H - 27.3, 5, ORO));
-      texto(MX + 15, H - 30, recortar(MARCA + " · " + mod.titulo, 8, AN - 225, true), 8, true, AZUL);
-      const d = "Datos al " + corte + " · release " + (mod.release || "–"); texto(W - MX - ancho(d, 8), H - 30, d, 8, false, GRIS);
-      linea(MX, H - 38, W - MX, H - 38, [0.82, 0.84, 0.88], 0.6);
-    };
+    const encabezado = () => { ops.push(opsCabecera(W, H, MX, mod.titulo, "Datos al " + corte + " · release " + (mod.release || "–"), f)); };
     const pie = () => {
       linea(MX, 38, W - MX, 38, [0.85, 0.85, 0.88], 0.4);
       texto(MX, 26, "Período " + lab(mi(mod.periodo.desde), "M") + " a " + lab(mi(mod.periodo.hasta), "M") + " · identidad de los datos " + (mod.id_datos || "–") + " · " + mod.version, 7, false, GRIS);
@@ -621,7 +692,8 @@
       texto(MX, 15, AUTORIA, 6.5, false, GRIS);
       ops.push(selloPagina(W, H));
     };
-    const nueva = () => { if (ops) { pie(); paginas.push(ops.join("\n")); } ops = []; nPag++; if (nPag > 1) encabezado(); y = nPag > 1 ? TOPE : H - 40; };
+    // v52: la página 1 es la carátula (sin pie ni cabecera); desde la 2, cabecera con la imagen de la marca
+    const nueva = () => { if (ops) { pie(); paginas.push(ops.join("\n")); } ops = []; nPag++; encabezado(); y = TOPE; };
     const queda = () => y - PISO;
     const lugar = h => { if (y - h < PISO) nueva(); };
     const parrafo = (s, tam, b, col, sangria, ancho_) => { for (const l of envolver(s, tam, (ancho_ || AN) - (sangria || 0), b === true)) { lugar(tam + 4); texto(MX + (sangria || 0), y, l, tam, b, col); y -= tam + 3.4; } };
@@ -629,15 +701,13 @@
     const titulo = (s, num) => { lugar(70); caja(MX, y - 4, 4, 20, AZUL); texto(MX + 12, y, (num ? num + ". " : "") + s, 16, true, AZUL); y -= 26; };
     const filasPorId = new Map(mod.secciones.flatMap(s => s.filas).filter(r => r.columna).map(r => [r.columna, r]));
 
-    /* ---------- portada funcional ---------- */
+    /* ---------- carátula (v52) y primera página interior ---------- */
+    paginas.push(opsCaratula(W, H, mod.titulo, mod.corte || mod.generado, f)); nPag = 1;
     nueva();
-    caja(0, H - 168, W, 168, AZUL); caja(0, H - 170.5, W, 2.5, ORO);
-    ops.push(solOps(MX + 8, H - 48.5, 8, ORO));
-    texto(MX + 22, H - 52, MARCA, 11, true, ORO);
-    let yy = H - 86; for (const l of envolver(mod.titulo, 22, AN, true).slice(0, 2)) { texto(MX, yy, l, 22, true, [1, 1, 1]); yy -= 27; }
-    texto(MX, H - 146, "Período " + labLargo(mi(mod.periodo.desde), "M") + " a " + labLargo(mi(mod.periodo.hasta), "M") + " · datos al " + corte, 9.5, false, [0.86, 0.9, 0.96]);
-    texto(MX, H - 159, "Release " + (mod.release || "–") + " · identidad de los datos " + (mod.id_datos || "–") + " · generado " + mod.generado.replace("T", " ").slice(0, 16), 8, false, [0.75, 0.84, 0.95]);
-    y = H - 190;
+    let yy = y; for (const l of envolver(mod.titulo, 20, AN, true).slice(0, 2)) { texto(MX, yy, l, 20, true, AZUL); yy -= 24; }
+    texto(MX, yy - 2, "Período " + labLargo(mi(mod.periodo.desde), "M") + " a " + labLargo(mi(mod.periodo.hasta), "M") + " · datos al " + corte, 9.5, false, GRIS);
+    texto(MX, yy - 15, "Release " + (mod.release || "–") + " · identidad de los datos " + (mod.id_datos || "–") + " · generado " + mod.generado.replace("T", " ").slice(0, 16), 8, false, GRIS);
+    y = yy - 36;
     if (mod.ventana && mod.ventana.retrospectivo) { const ls = envolver(mod.ventana.nota_retrospectiva, 8.5, AN - 20); caja(MX, y - ls.length * 11 - 4, AN, ls.length * 11 + 14, [0.99, 0.95, 0.89]); ls.forEach((l, i) => texto(MX + 10, y - 4 - i * 11, l, 8.5, false, NARANJA)); y -= ls.length * 11 + 22; }
     // tarjetas de indicadores destacados (4 por fila)
     const dest = (mod.destacados || []).map(id => filasPorId.get(id)).filter(Boolean);
@@ -828,20 +898,20 @@
     for (let i = 0; i < paginas.length; i++) paginas[i] = paginas[i].split("@@N@@").join(total);
     // ensamblado
     const objs = [], add = s => { objs.push(s); return objs.length; };
-    const fonts = ["Helvetica", "Helvetica-Bold", "Helvetica-Oblique"].map(n => add("<< /Type /Font /Subtype /Type1 /BaseFont /" + n + " /Encoding /WinAnsiEncoding >>"));
+    const fonts = ["Helvetica", "Helvetica-Bold", "Helvetica-Oblique", "Times-Bold"].map(n => add("<< /Type /Font /Subtype /Type1 /BaseFont /" + n + " /Encoding /WinAnsiEncoding >>"));
+    const IMG = C.IMG_INFORME, xo = IMG ? " /XObject << /ImP " + add(objImg(IMG.portada)) + " 0 R /ImC " + add(objImg(IMG.cabecera)) + " 0 R >>" : "";
     const pagesId = objs.length + 1; objs.push(null);
     const kids = [];
     for (const c of paginas) {
       const bytes = cp1252Bytes(c), cid = add("<< /Length " + bytes.length + " >>\nstream\n" + c + "\nendstream");
-      kids.push(add("<< /Type /Page /Parent " + pagesId + " 0 R /MediaBox [0 0 " + f(W) + " " + f(H) + "] /Resources << /Font << /F1 " + fonts[0] + " 0 R /F2 " + fonts[1] + " 0 R /F3 " + fonts[2] + " 0 R >> " + RECURSOS_SELLO + " >> /Contents " + cid + " 0 R >>"));
+      kids.push(add("<< /Type /Page /Parent " + pagesId + " 0 R /MediaBox [0 0 " + f(W) + " " + f(H) + "] /Resources << /Font << /F1 " + fonts[0] + " 0 R /F2 " + fonts[1] + " 0 R /F3 " + fonts[2] + " 0 R /F4 " + fonts[3] + " 0 R >> " + RECURSOS_SELLO + xo + " >> /Contents " + cid + " 0 R >>"));
     }
     objs[pagesId - 1] = "<< /Type /Pages /Kids [" + kids.map(k => k + " 0 R").join(" ") + "] /Count " + kids.length + " >>";
     const cat = add("<< /Type /Catalog /Pages " + pagesId + " 0 R >>");
     const fecha = mod.generado.replace(/[-:T]/g, "").slice(0, 14);
     const info = add("<< /Title " + pdfStr(mod.titulo) + " /Producer " + pdfStr("Economía Argentina, motor de informes " + mod.motor_informe) + " /Subject " + pdfStr("Release " + (mod.release || "") + " · datos " + (mod.id_datos || "")) + " /CreationDate (D:" + fecha + ") >>");
     const partes = [cp1252Bytes("%PDF-1.4\n%âãÏÓ\n")], off = [];
-    let pos = partes[0].length;
-    objs.forEach((o, i) => { const b = cp1252Bytes((i + 1) + " 0 obj\n" + o + "\nendobj\n"); off.push(pos); partes.push(b); pos += b.length; });
+    let pos = escribirObjetos(objs, partes, off, partes[0].length);
     const xref = "xref\n0 " + (objs.length + 1) + "\n0000000000 65535 f \n" + off.map(o => String(o).padStart(10, "0") + " 00000 n \n").join("") + "trailer\n<< /Size " + (objs.length + 1) + " /Root " + cat + " 0 R /Info " + info + " 0 R >>\nstartxref\n" + pos + "\n%%EOF\n";
     partes.push(cp1252Bytes(xref));
     return concatenar(partes);
@@ -855,10 +925,12 @@
     const texto = (x, yy, t, tam, b, col) => ops.push((col ? col.map(f).join(" ") + " rg " : "0.1 0.1 0.12 rg ") + "BT /" + fu(b) + " " + f(tam) + " Tf " + f(x) + " " + f(yy) + " Td " + pdfStr(t) + " Tj ET");
     const linea = (x1, y1, x2, y2) => ops.push("0.8 0.8 0.82 RG 0.5 w " + f(x1) + " " + f(y1) + " m " + f(x2) + " " + f(y2) + " l S");
     const pie = () => { linea(MX, 38, W - MX, 38); texto(MX, 26, recortar(doc.pie || MARCA, 7, AN - 70), 7, false, GRIS); texto(MX, 15, AUTORIA, 6.5, false, GRIS); ops.push(selloPagina(W, H)); const pp = "Pág. " + nPag + " de @@N@@"; texto(W - MX - ancho(pp.replace("@@N@@", "99"), 7), 26, pp, 7, false, GRIS); };
-    const nueva = () => { if (ops) { pie(); paginas.push(ops.join("\n")); } ops = []; nPag++; ops.push(AZUL.map(f).join(" ") + " rg 0 " + f(H - 6) + " " + f(W) + " 6 re f " + ORO.map(f).join(" ") + " rg 0 " + f(H - 7.5) + " " + f(W) + " 1.5 re f"); ops.push(solOps(MX + 5, H - 27.3, 5, ORO)); texto(MX + 15, H - 30, recortar(MARCA + " · " + doc.titulo, 8, AN - 15, true), 8, true, AZUL); linea(MX, H - 38, W - MX, H - 38); y = H - 60; };
+    const nueva = () => { if (ops) { pie(); paginas.push(ops.join("\n")); } ops = []; nPag++; ops.push(opsCabecera(W, H, MX, doc.titulo, doc.subtitulo || "", f)); y = H - ALTO_CAB - 18; };
     const lugar = h => { if (y - h < PISO) nueva(); };
     const parrafo = (t, tam, b, sang) => { for (const l of envolver(String(t), tam, AN - (sang || 0), !!b)) { lugar(tam + 4); texto(MX + (sang || 0), y, l, tam, b); y -= tam + 3.4; } };
-    nueva(); y = H - 70;
+    // v52: carátula con el título del informe y la fecha de los datos; desde la página 2, la cabecera de la marca
+    paginas.push(opsCaratula(W, H, doc.titulo, doc.generado || new Date().toISOString(), f)); nPag = 1;
+    nueva();
     parrafo(doc.titulo, 18, true); y -= 4;
     if (doc.subtitulo) { parrafo(doc.subtitulo, 10, false); y -= 6; }
     for (const b of doc.bloques || []) {
@@ -877,13 +949,13 @@
     pie(); paginas.push(ops.join("\n"));
     const total = String(paginas.length);
     const objs = [], add = t => { objs.push(t); return objs.length; };
-    const fonts = ["Helvetica", "Helvetica-Bold"].map(nm => add("<< /Type /Font /Subtype /Type1 /BaseFont /" + nm + " /Encoding /WinAnsiEncoding >>"));
+    const fonts = ["Helvetica", "Helvetica-Bold", "Times-Bold"].map(nm => add("<< /Type /Font /Subtype /Type1 /BaseFont /" + nm + " /Encoding /WinAnsiEncoding >>"));
+    const IMG = C.IMG_INFORME, xo = IMG ? " /XObject << /ImP " + add(objImg(IMG.portada)) + " 0 R /ImC " + add(objImg(IMG.cabecera)) + " 0 R >>" : "";
     const pagesId = objs.length + 1; objs.push(null); const kids = [];
-    for (const c0 of paginas) { const c = c0.split("@@N@@").join(total), bytes = cp1252Bytes(c), cid = add("<< /Length " + bytes.length + " >>\nstream\n" + c + "\nendstream"); kids.push(add("<< /Type /Page /Parent " + pagesId + " 0 R /MediaBox [0 0 " + f(W) + " " + f(H) + "] /Resources << /Font << /F1 " + fonts[0] + " 0 R /F2 " + fonts[1] + " 0 R >> " + RECURSOS_SELLO + " >> /Contents " + cid + " 0 R >>")); }
+    for (const c0 of paginas) { const c = c0.split("@@N@@").join(total), bytes = cp1252Bytes(c), cid = add("<< /Length " + bytes.length + " >>\nstream\n" + c + "\nendstream"); kids.push(add("<< /Type /Page /Parent " + pagesId + " 0 R /MediaBox [0 0 " + f(W) + " " + f(H) + "] /Resources << /Font << /F1 " + fonts[0] + " 0 R /F2 " + fonts[1] + " 0 R /F4 " + fonts[2] + " 0 R >> " + RECURSOS_SELLO + xo + " >> /Contents " + cid + " 0 R >>")); }
     objs[pagesId - 1] = "<< /Type /Pages /Kids [" + kids.map(k => k + " 0 R").join(" ") + "] /Count " + kids.length + " >>";
     const cat = add("<< /Type /Catalog /Pages " + pagesId + " 0 R >>"), info = add("<< /Title " + pdfStr(doc.titulo) + " /Producer " + pdfStr("Economía Argentina") + " >>");
-    const partes = [cp1252Bytes("%PDF-1.4\n%âãÏÓ\n")], off = []; let pos = partes[0].length;
-    objs.forEach((o, i) => { const bb = cp1252Bytes((i + 1) + " 0 obj\n" + o + "\nendobj\n"); off.push(pos); partes.push(bb); pos += bb.length; });
+    const partes = [cp1252Bytes("%PDF-1.4\n%âãÏÓ\n")], off = []; let pos = escribirObjetos(objs, partes, off, partes[0].length);
     partes.push(cp1252Bytes("xref\n0 " + (objs.length + 1) + "\n0000000000 65535 f \n" + off.map(o => String(o).padStart(10, "0") + " 00000 n \n").join("") + "trailer\n<< /Size " + (objs.length + 1) + " /Root " + cat + " 0 R /Info " + info + " 0 R >>\nstartxref\n" + pos + "\n%%EOF\n"));
     return concatenar(partes);
   };

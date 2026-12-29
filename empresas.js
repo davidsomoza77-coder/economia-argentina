@@ -684,6 +684,7 @@
     }
     if (sens) bloques.push({ h: "Sensibilidad" }, { p: sens.nota + " EBITDA total según el traspaso (filas) y el rezago en meses (columnas)." }, { tabla: { cols: ["Traspaso"].concat(sens.rezago.map(r => r + " meses")), filas: sens.filas.map((f, i) => [n(sens.traspaso[i])].concat(f.map(x => n(x.ebitda)))) } });
     bloques.push({ h: "Alcance" }, { p: "Escenarios condicionales con supuestos explícitos: no pronostican ni identifican efectos causales y no llevan probabilidad. Impuestos no incluidos (montos sin IVA). Los datos del presupuesto se procesaron en el navegador y no se enviaron a ningún servidor." });
-    return C.pdfSimple({ titulo: "Escenarios de " + p.nombre, subtitulo: p.meses[0] + " a " + p.meses[p.meses.length - 1] + " · " + resultados.length + " escenarios · presupuesto " + (resultados[0] ? resultados[0].presupuesto.huella : ""), pie: "Escenarios de empresa · " + PRES + " · " + ESC, bloques });
+    // v52: título fijo del informe predeterminado; la empresa va en la bajada
+    return C.pdfSimple({ titulo: "Informe de Presupuesto y Escenarios", generado: new Date().toISOString(), subtitulo: p.nombre + " · " + p.meses[0] + " a " + p.meses[p.meses.length - 1] + " · " + resultados.length + " escenarios · presupuesto " + (resultados[0] ? resultados[0].presupuesto.huella : ""), pie: "Escenarios de empresa · " + PRES + " · " + ESC, bloques });
   };
 })(window.ECO);
