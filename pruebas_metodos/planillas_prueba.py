@@ -25,7 +25,7 @@ def T(n, c, d=""):
 
 FIX = RAIZ / "tests/datos_indec"
 FIJ = {"serie_supermercados.xlsx": "serie_supermercados.xlsx", "serie_autoservicios_mayoristas.xlsx": "serie_autoservicios_mayoristas.xlsx",
-       "sh_compras_MM_AA.xls@3-1-36": "sh_compras_11_26.xls", "sh_capacidad_MM_AA.xls@3-6-15": "sh_capacidad_12_26.xls",
+       "sh_compras_MM_AA.xls@3-1-36": "sh_compras_12_26.xls", "sh_capacidad_MM_AA.xls@3-6-15": "sh_capacidad_12_26.xls",
        "sociedad/indice_salarios.csv": "indice_salarios.csv", "sh_issp_AAAA.xls": "sh_issp_2026.xls",
        "sh_oferta_demanda_MM_AA.xls@3-9-47": "sh_oferta_demanda_12_26.xls",
        "ica_cuadros_DD_MM_AA.xls@3-2-40": "ica_cuadros_18_12_26.xls", "sociedad/serie_cba_cbt.xls": "serie_cba_cbt.xls", "serie_ipi_minero.xlsx": "serie_ipi_minero.xlsx",
