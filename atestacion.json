@@ -1,12 +1,12 @@
 {
  "tipo": "atestacion-tecnica-v1",
- "generado": "2026-12-29T04:52:52",
- "paquete_id": "8a90d5a47e567b2aeaa4",
- "sha256_manifiesto": "ba50b08544adc55c046ca78431b67cafd34246e3768b663e5f0da4fd4af0f225",
+ "generado": "2026-12-29T06:54:14",
+ "paquete_id": "e260ef86b22ed55a80c9",
+ "sha256_manifiesto": "3a46330cf8379020befb222c4c728eeb1b310dbec65cc4e1088f2763fd72e495",
  "release_datos": "20261229T043134",
  "id_datos": "d22403e60e922e1f755d",
- "sha256_inventario": "93a623dfbaed6ae412167bf8b30fcabed6a4311d4812039837c5ca2bc62d3f72",
- "alcance": "datos y modelos",
+ "sha256_inventario": "5244761dc95a5d0305de1339236c8f2a42d8690be5cb1c96f50fa90b02289bca",
+ "alcance": "completo",
  "estado": "aprobado",
  "aprobado": true,
  "flujos": {
@@ -328,14 +328,49 @@
   },
   {
    "flujo": "pruebas",
+   "control": "batería navegación (Chromium y WebKit): código 0, sin fallas y completa",
+   "ok": true,
+   "detalle": "código 0, 327 pasaron (mínimo 201), 0 fallaron",
+   "degradado": false
+  },
+  {
+   "flujo": "pruebas",
+   "control": "batería navegación (Chromium y WebKit) · WebKit: código 0, sin fallas y completa",
+   "ok": true,
+   "detalle": "código 0, 82 pasaron (mínimo 80), 0 fallaron",
+   "degradado": false
+  },
+  {
+   "flujo": "pruebas",
+   "control": "batería Rev23 interfaz inline: código 0, sin fallas y completa",
+   "ok": true,
+   "detalle": "código 0, 20 pasaron (mínimo 20), 0 fallaron",
+   "degradado": false
+  },
+  {
+   "flujo": "pruebas",
+   "control": "batería Rev24 interfaz dirigida: código 0, sin fallas y completa",
+   "ok": true,
+   "detalle": "código 0, 28 pasaron (mínimo 28), 0 fallaron",
+   "degradado": false
+  },
+  {
+   "flujo": "pruebas",
    "control": "los totales coinciden con las baterías",
    "ok": true,
-   "detalle": "totales 1871/0, baterías 1871/0",
+   "detalle": "totales 1876/0, baterías 1876/0",
    "degradado": false
   },
   {
    "flujo": "pruebas",
    "control": "las pruebas corresponden al código evaluado (si cambió, hay que repetirlas)",
+   "ok": true,
+   "detalle": "",
+   "degradado": false
+  },
+  {
+   "flujo": "pruebas",
+   "control": "incluyen la navegación en el navegador",
    "ok": true,
    "detalle": "",
    "degradado": false
@@ -346,7 +381,7 @@
   "configuracion": "93a88f5b48b12ede",
   "catalogo": "28ec8fb2ebc9773b",
   "motor": "a6fd0136b346bd12",
-  "interfaz": "5055f620cf1d6307"
+  "interfaz": "db134abe7af378c8"
  },
  "historial": {
   "dias_observados": 11,
