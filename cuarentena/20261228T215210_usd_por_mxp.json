@@ -1,0 +1,16 @@
+{
+ "serie": "usd_por_mxp",
+ "corrida": "20261228T215210",
+ "motivo": "la fuente no trajo ningún período cerrado",
+ "consultas": [
+  {
+   "fuente": "bcracamb",
+   "url": "https://api.bcra.gob.ar/estadisticascambiarias/v1.0/Cotizaciones/MXP?fechadesde=2016-01-01&fechahasta=2026-12-28&limit=1000&offset=0",
+   "consulta": "2026-12-28T21:52:10",
+   "sha256": "2c03d27eb7a335768d1a050f5a15286e62513311474a0f767101d18f495f6191",
+   "intentos": 1,
+   "ms": 219,
+   "estado_http": 200
+  }
+ ]
+}

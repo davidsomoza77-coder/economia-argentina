@@ -1,0 +1,26 @@
+{
+ "serie": "usd_por_pyg",
+ "corrida": "20261228T215210",
+ "motivo": "la fuente empieza en 2022-12, después de lo publicado (2016-01): no se pierde historia",
+ "cambios": [],
+ "consultas": [
+  {
+   "fuente": "bcracamb",
+   "url": "https://api.bcra.gob.ar/estadisticascambiarias/v1.0/Cotizaciones/PYG?fechadesde=2016-01-01&fechahasta=2026-12-28&limit=1000&offset=0",
+   "consulta": "2026-12-28T21:52:10",
+   "sha256": "8cb3d37ea15f738d84f3514a41563c07a51b592daa88b03ebbdfcca43e282781",
+   "intentos": 1,
+   "ms": 3902,
+   "estado_http": 200
+  },
+  {
+   "fuente": "bcracamb",
+   "url": "https://api.bcra.gob.ar/estadisticascambiarias/v1.0/Cotizaciones/PYG?fechadesde=2016-01-01&fechahasta=2026-12-28&limit=1000&offset=1000",
+   "consulta": "2026-12-28T21:52:10",
+   "sha256": "af9f92720716d7d54018a4b0d53b2941aeb6af00abbeacca19796556ba0c42c5",
+   "intentos": 1,
+   "ms": 604,
+   "estado_http": 200
+  }
+ ]
+}
