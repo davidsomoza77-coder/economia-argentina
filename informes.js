@@ -7,7 +7,8 @@
    salvo que la especificación lo pida explícitamente. Todo es JavaScript puro: corre igual en la página y en las pruebas. */
 (function (C) {
   "use strict";
-  const ANCHOS = { r: [278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584,333,556,333,222,556,333,1000,556,556,333,1000,667,333,1000,333,611,333,333,222,222,333,333,350,556,1000,333,1000,500,333,944,333,500,667,278,333,556,556,556,556,260,556,333,737,370,556,584,333,737,333,400,584,333,333,333,556,537,278,333,333,365,556,834,834,834,611,667,667,667,667,667,667,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,500,556,556,556,556,278,278,278,278,556,556,556,556,556,556,556,584,611,556,556,556,556,500,556,500], b: [278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584,333,556,333,278,556,500,1000,556,556,333,1000,667,333,1000,333,611,333,333,278,278,500,500,350,556,1000,333,1000,556,333,944,333,500,667,278,333,556,556,556,556,280,556,333,737,370,556,584,333,737,333,400,584,333,333,333,611,556,278,333,333,365,556,834,834,834,611,722,722,722,722,722,722,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,556,556,556,556,556,278,278,278,278,611,611,611,611,611,611,611,584,611,611,611,611,611,556,611,556] };
+  // v52: anchos de Manrope (texto) para medir y envolver el texto del PDF; la fuente va incrustada (vendor/informe_manrope_*.ttf)
+  const ANCHOS = { r: [200, 314, 392, 920, 589, 902, 652, 214, 426, 426, 436, 576, 266, 420, 254, 388, 610, 390, 570, 553, 590, 578, 620, 502, 580, 620, 299, 306, 614, 750, 614, 524, 904, 634, 613, 716, 672, 570, 504, 705, 684, 234, 464, 594, 510, 840, 684, 724, 604, 724, 630, 616, 596, 702, 604, 936, 606, 556, 614, 407, 388, 407, 670, 660, 490, 556, 592, 554, 592, 584, 354, 592, 594, 234, 250, 496, 234, 848, 594, 592, 592, 592, 360, 525, 400, 594, 508, 768, 527, 528, 530, 420, 254, 420, 662, 524, 648, 524, 266, 524, 372, 632, 524, 524, 524, 524, 524, 614, 1120, 524, 524, 524, 524, 222, 222, 372, 372, 654, 540, 780, 540, 894, 524, 614, 1019, 524, 524, 524, 200, 314, 554, 571, 642, 556, 254, 525, 510, 804, 315, 536, 600, 420, 625, 490, 450, 600, 400, 390, 490, 604, 634, 226, 397, 321, 345, 536, 974, 934, 980, 524, 634, 634, 634, 634, 634, 634, 918, 716, 570, 570, 570, 570, 234, 234, 234, 234, 666, 684, 724, 724, 724, 724, 724, 488, 724, 702, 702, 702, 702, 556, 594, 598, 556, 556, 556, 556, 556, 556, 942, 554, 584, 584, 584, 584, 234, 234, 234, 234, 582, 594, 592, 592, 592, 592, 592, 540, 592, 594, 594, 594, 594, 528, 592, 528], b: [200, 360, 467, 932, 628, 900, 668, 260, 453, 453, 464, 572, 304, 420, 304, 433, 658, 438, 596, 582, 608, 586, 622, 534, 612, 622, 342, 344, 638, 750, 638, 553, 914, 670, 631, 738, 700, 585, 524, 732, 722, 280, 500, 647, 534, 855, 718, 750, 638, 750, 660, 658, 606, 720, 640, 976, 656, 612, 664, 424, 433, 424, 680, 660, 538, 576, 616, 576, 617, 602, 378, 616, 626, 280, 288, 538, 280, 899, 626, 618, 616, 617, 399, 542, 433, 626, 553, 802, 554, 560, 534, 449, 300, 449, 716, 553, 682, 553, 304, 553, 451, 710, 553, 553, 581, 553, 553, 638, 1113, 553, 553, 553, 553, 284, 284, 451, 451, 704, 540, 780, 578, 920, 553, 638, 1013, 553, 553, 553, 200, 360, 576, 571, 670, 612, 300, 542, 556, 886, 320, 586, 600, 420, 655, 506, 450, 600, 412, 404, 538, 634, 715, 266, 414, 344, 352, 586, 1036, 1014, 1028, 553, 670, 670, 670, 670, 670, 670, 938, 738, 585, 585, 585, 585, 280, 280, 280, 280, 702, 718, 750, 750, 750, 750, 750, 506, 750, 720, 720, 720, 720, 612, 630, 634, 576, 576, 576, 576, 576, 576, 936, 576, 602, 602, 602, 602, 280, 280, 280, 280, 596, 626, 618, 618, 618, 618, 618, 540, 618, 626, 626, 626, 626, 560, 616, 560] };
   const VERSION = "ecoarg-informe-v2", VERSION_V1 = "ecoarg-informe-v1", MOTOR = "2.0.0", PLANTILLA = "ecoarg-plantilla-2";
   C.INFORME_VERSION = VERSION; C.INFORME_MOTOR = MOTOR; C.INFORME_PLANTILLA = PLANTILLA;
   const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
@@ -583,7 +584,7 @@
     }
     return out;
   }
-  const ancho = (s, tam, b) => cp1252(s).reduce((a, c) => a + ((b ? ANCHOS.b : ANCHOS.r)[c - 32] || 556), 0) * tam / 1000;
+  const ancho = (s, tam, b) => cp1252(s).reduce((a, c) => a + ((b ? ANCHOS.b : ANCHOS.r)[c - 32] || 560), 0) * tam / 1000;
   const pdfStr = s => "(" + cp1252(s).map(c => c === 40 || c === 41 || c === 92 ? "\\" + String.fromCharCode(c) : c < 128 ? String.fromCharCode(c) : "\\" + c.toString(8).padStart(3, "0")).join("") + ")";
   function envolver(texto, tam, w, b) {
     const pal = String(texto).split(/\s+/), lin = []; let a = "";
@@ -595,7 +596,7 @@
   // v49: paleta del catálogo de gráficos (petróleo, ocre, verde, violeta, gris y ladrillo), en el mismo orden de familias que antes
   const COLORES = [[0, 0.345, 0.447], [0.706, 0.380, 0.047], [0.082, 0.439, 0.306], [0.514, 0.267, 0.616], [0.380, 0.443, 0.514], [0.675, 0.329, 0.204]];
   const FONDO_GRAF = [0.937, 0.949, 0.961], GRILLA = [0.741, 0.8, 0.839], CERO = [0.541, 0.620, 0.682];
-  const AZUL = [0.059, 0.153, 0.259], ORO = [0.831, 0.659, 0.353], GRIS = [0.42, 0.42, 0.45], NARANJA = [0.62, 0.27, 0.06];  // v34.4: marino y oro de la marca
+  const AZUL = [0.059, 0.153, 0.259], ORO = [0.878, 0.643, 0.137], GRIS = [0.275, 0.337, 0.416], TINTA = [0.075, 0.137, 0.227], ACENTO = [0.122, 0.435, 0.659], FRANJA = [0.918, 0.945, 0.973], NARANJA = [0.62, 0.27, 0.06];  // v34.4: marino y oro de la marca
   /* v34.4 (Etapa 3): identidad de Economía Argentina en los PDF. El sol de la marca se dibuja con trazos (círculo y 16 rayos
      alternados) y el sello de agua va con transparencia (estados gráficos /GSm para la página y /GSg para los gráficos). */
   const f2 = n => (Math.round(n * 100) / 100).toString();
@@ -617,7 +618,7 @@
      JPEG sin recomprimir (DCTDecode). Se cargan una vez con C.cargarImagenesInforme(); si no están (por ejemplo, en las pruebas sin
      navegador), el informe sale igual, con la carátula y la cabecera dibujadas. El título de la carátula va en Times negrita, como en
      el modelo de la dirección; el resto del informe, en Helvetica. */
-  const TIMES_B = [250, 333, 555, 500, 500, 1000, 833, 278, 333, 333, 500, 570, 250, 333, 250, 278, 500, 500, 500, 500, 500, 500, 500, 500, 500, 500, 333, 333, 570, 570, 570, 500, 930, 722, 667, 722, 722, 667, 611, 778, 778, 389, 500, 778, 667, 944, 722, 778, 611, 778, 722, 556, 667, 722, 722, 1000, 722, 722, 667, 333, 278, 333, 581, 500, 333, 500, 556, 444, 556, 444, 333, 500, 556, 278, 333, 556, 278, 833, 556, 500, 556, 556, 444, 389, 333, 556, 500, 722, 500, 500, 444, 394, 220, 394, 520, 500, 500, 500, 333, 500, 500, 1000, 500, 500, 333, 1000, 556, 333, 1000, 500, 667, 500, 500, 333, 333, 500, 500, 350, 500, 1000, 333, 1000, 389, 333, 722, 500, 444, 722, 500, 333, 500, 500, 500, 500, 220, 500, 333, 747, 300, 500, 570, 500, 747, 333, 400, 570, 500, 500, 333, 556, 540, 250, 333, 500, 330, 500, 750, 750, 750, 500, 722, 722, 722, 722, 722, 722, 1000, 722, 667, 667, 667, 667, 389, 389, 389, 389, 722, 722, 778, 778, 778, 778, 778, 570, 778, 722, 722, 722, 722, 722, 611, 556, 500, 500, 500, 500, 500, 500, 722, 444, 444, 444, 444, 444, 278, 278, 278, 278, 500, 556, 500, 500, 500, 500, 500, 570, 500, 556, 556, 556, 556, 500, 556, 500];
+  const TIMES_B = [172, 220, 311, 530, 454, 737, 611, 207, 258, 258, 384, 530, 191, 313, 191, 350, 610, 430, 511, 481, 520, 470, 545, 455, 515, 545, 191, 191, 530, 530, 530, 361, 762, 653, 637, 606, 712, 581, 537, 648, 762, 372, 435, 634, 523, 878, 729, 707, 583, 708, 627, 535, 563, 684, 622, 1007, 620, 613, 520, 256, 468, 256, 530, 460, 212, 520, 538, 454, 562, 491, 349, 480, 595, 315, 294, 564, 311, 903, 603, 530, 557, 550, 405, 450, 391, 600, 490, 805, 509, 509, 458, 240, 361, 240, 430, 361, 525, 361, 191, 361, 348, 597, 361, 361, 310, 361, 361, 236, 920, 361, 361, 361, 361, 191, 191, 354, 352, 413, 480, 960, 389, 983, 361, 236, 843, 361, 361, 361, 172, 220, 446, 520, 530, 591, 361, 551, 374, 668, 376, 416, 530, 313, 691, 359, 238, 530, 371, 373, 212, 568, 650, 191, 208, 299, 386, 417, 808, 812, 882, 361, 653, 653, 653, 653, 653, 653, 882, 606, 581, 581, 581, 581, 372, 372, 372, 372, 712, 729, 707, 707, 707, 707, 707, 530, 707, 684, 684, 684, 684, 613, 582, 634, 520, 520, 520, 520, 520, 520, 767, 454, 491, 491, 491, 491, 315, 315, 315, 315, 530, 603, 530, 530, 530, 530, 530, 530, 530, 600, 600, 600, 600, 509, 556, 509];   // v52: anchos de Faustina negrita (títulos y cifras), la de la plataforma
   const anchoT = (s, tam) => cp1252(s).reduce((a, c) => a + (TIMES_B[c - 32] || 500), 0) * tam / 1000;
   const MESES_CAP = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
   function dimsJpeg(b) {
@@ -627,12 +628,28 @@
       i += 2 + L; }
     return null;
   }
+  // fuentes de la plataforma incrustadas en el PDF (TrueType, codificación WinAnsi): F1 Manrope, F2 Manrope negrita, F3 Manrope
+  // (antes cursiva), F4 Faustina negrita. Sin ellas, el PDF usa las fuentes estándar del lector.
+  const MET = {"r": {"bbox": [-181, -255, 1070, 998], "asc": 1066, "desc": -300, "cap": 720}, "b": {"bbox": [-152, -255, 1070, 1033], "asc": 1066, "desc": -300, "cap": 720}, "s": {"bbox": [-200, -219, 1025, 914], "asc": 1043, "desc": -217, "cap": 648}};
+  C.FUENTES_INFORME = C.FUENTES_INFORME || null;
+  C.fijarFuentesInforme = (r, b, s) => { const ok = x => x && x.length > 1000 && x[0] === 0 && x[1] === 1; C.FUENTES_INFORME = ok(r) && ok(b) && ok(s) ? { r, b, s } : null; return !!C.FUENTES_INFORME; };
+  function fuentesPDF(add) {
+    const F = C.FUENTES_INFORME;
+    if (!F) return ["Helvetica", "Helvetica-Bold", "Helvetica-Oblique", "Times-Bold"].map(n => add("<< /Type /Font /Subtype /Type1 /BaseFont /" + n + " /Encoding /WinAnsiEncoding >>"));
+    const una = (k, nombre, anchos) => { const m = MET[k], ff = add({ cab: "<< /Length " + F[k].length + " /Length1 " + F[k].length + " >>", bytes: F[k] });
+      const fd = add("<< /Type /FontDescriptor /FontName /" + nombre + " /Flags 32 /FontBBox [" + m.bbox.join(" ") + "] /ItalicAngle 0 /Ascent " + m.asc + " /Descent " + m.desc + " /CapHeight " + m.cap + " /StemV " + (k === "r" ? 80 : 140) + " /FontFile2 " + ff + " 0 R >>");
+      return add("<< /Type /Font /Subtype /TrueType /BaseFont /" + nombre + " /FirstChar 32 /LastChar 255 /Widths [" + anchos.join(" ") + "] /Encoding /WinAnsiEncoding /FontDescriptor " + fd + " 0 R >>"); };
+    const r = una("r", "Manrope-Regular", ANCHOS.r), b = una("b", "Manrope-Bold", ANCHOS.b), s = una("s", "Faustina-Bold", TIMES_B);
+    return [r, b, r, s];
+  }
   C.IMG_INFORME = C.IMG_INFORME || null;
   C.fijarImagenesInforme = (portada, cabecera) => { const a = dimsJpeg(portada), b = dimsJpeg(cabecera); C.IMG_INFORME = a && b && a.comp === 3 && b.comp === 3 ? { portada: Object.assign({ bytes: portada }, a), cabecera: Object.assign({ bytes: cabecera }, b) } : null; return !!C.IMG_INFORME; };
-  C.cargarImagenesInforme = async (base) => {
-    if (C.IMG_INFORME) return true;
-    try { const leer = async n => new Uint8Array(await (await fetch((base || "img/") + n, { cache: "force-cache" })).arrayBuffer());
-      return C.fijarImagenesInforme(await leer("informe_portada.jpg"), await leer("informe_cabecera.jpg")); } catch (e) { return false; }
+  // carátula, cabecera y fuentes: se piden una vez y quedan en memoria
+  C.cargarImagenesInforme = async () => {
+    const leer = async u => new Uint8Array(await (await fetch(u, { cache: "force-cache" })).arrayBuffer());
+    try { if (!C.IMG_INFORME) C.fijarImagenesInforme(await leer("img/informe_portada.jpg"), await leer("img/informe_cabecera.jpg")); } catch (e) { /* sigue con la carátula dibujada */ }
+    try { if (!C.FUENTES_INFORME) C.fijarFuentesInforme(await leer("vendor/informe_manrope_400.ttf"), await leer("vendor/informe_manrope_700.ttf"), await leer("vendor/informe_faustina_700.ttf")); } catch (e) { /* sigue con las fuentes estándar */ }
+    return !!C.IMG_INFORME;
   };
   // fecha de la carátula: «Diciembre de 2026» y «Datos al 29 de diciembre de 2026»
   const fechaCaratula = iso => { const m = String(iso || "").match(/^(\d{4})-(\d{2})-(\d{2})/); if (!m) return { periodo: "", datos: "" };
@@ -646,9 +663,10 @@
     const lineas = anchoT(titulo, tam) > W - 100 ? envolver(titulo, tam * 0.95, W - 100, true) : [titulo];
     let yy = H * 0.755 + (lineas.length - 1) * tam * 0.55;
     const centrado = (t, sz, fuente, col, ancho_) => o.push(col.map(f).join(" ") + " rg BT /" + fuente + " " + f(sz) + " Tf " + f((W - ancho_(t, sz)) / 2) + " " + f(yy) + " Td " + pdfStr(t) + " Tj ET");
-    for (const l of lineas) { centrado(l, tam, "F4", [0.357, 0.212, 0.043], anchoT); yy -= tam * 1.12; }
-    yy -= 14; if (fc.periodo) centrado(fc.periodo, 19, "F1", [0.596, 0.408, 0.133], (t, z) => ancho(t, z));
-    yy -= 34; if (fc.datos) centrado(fc.datos, 11.5, "F1", [0.37, 0.31, 0.25], (t, z) => ancho(t, z));
+    for (const l of lineas) { centrado(l, tam, "F4", AZUL, anchoT); yy -= tam * 1.12; }
+    o.push(ORO.map(f).join(" ") + " rg " + f(W / 2 - 22) + " " + f(yy + tam * 0.55) + " 44 2.6 re f");   // filete dorado, como el de los títulos de la plataforma
+    yy -= 14; if (fc.periodo) centrado(fc.periodo, 19, "F1", ACENTO, (t, z) => ancho(t, z));
+    yy -= 34; if (fc.datos) centrado(fc.datos, 11.5, "F1", GRIS, (t, z) => ancho(t, z));
     return o.join("\n");
   }
   const ALTO_CAB = 78;
@@ -679,8 +697,8 @@
     const W = 595.28, H = 841.89, MX = 46, AN = W - 2 * MX, TOPE = H - ALTO_CAB - 18, PISO = 50, paginas = [];
     let ops = null, y = 0, nPag = 0;
     const f = n => (Math.round(n * 100) / 100).toString();
-    const fuente = b => b === "i" ? "F3" : b ? "F2" : "F1";
-    const texto = (x, yy, s, tam, b, col) => { ops.push((col ? col.map(f).join(" ") + " rg " : "0.1 0.1 0.12 rg ") + "BT /" + fuente(b) + " " + f(tam) + " Tf " + f(x) + " " + f(yy) + " Td " + pdfStr(s) + " Tj ET"); };
+    const fuente = b => b === "s" ? "F4" : b === "i" ? "F3" : b ? "F2" : "F1";   // "s": Faustina, la de los títulos y cifras de la plataforma
+    const texto = (x, yy, s, tam, b, col) => { ops.push((col ? col.map(f).join(" ") + " rg " : TINTA.map(f).join(" ") + " rg ") + "BT /" + fuente(b) + " " + f(tam) + " Tf " + f(x) + " " + f(yy) + " Td " + pdfStr(s) + " Tj ET"); };
     const linea = (x1, y1, x2, y2, col, w) => ops.push((col || [0.75, 0.75, 0.75]).map(f).join(" ") + " RG " + f(w || 0.5) + " w " + f(x1) + " " + f(y1) + " m " + f(x2) + " " + f(y2) + " l S");
     const caja = (x, yy, w, h, col) => ops.push(col.map(f).join(" ") + " rg " + f(x) + " " + f(yy) + " " + f(w) + " " + f(h) + " re f");
     const corte = mod.corte ? mod.corte.replace("T", " ").slice(0, 16) : "sin dato";
@@ -698,13 +716,13 @@
     const lugar = h => { if (y - h < PISO) nueva(); };
     const parrafo = (s, tam, b, col, sangria, ancho_) => { for (const l of envolver(s, tam, (ancho_ || AN) - (sangria || 0), b === true)) { lugar(tam + 4); texto(MX + (sangria || 0), y, l, tam, b, col); y -= tam + 3.4; } };
     const vineta = (s, tam, col) => { const ls = envolver(s, tam, AN - 12); ls.forEach((l, i) => { lugar(tam + 4); if (!i) caja(MX + 2, y + tam * 0.3, 2.6, 2.6, col || AZUL); texto(MX + 10, y, l, tam, false); y -= tam + 3.2; }); };
-    const titulo = (s, num) => { lugar(70); caja(MX, y - 4, 4, 20, AZUL); texto(MX + 12, y, (num ? num + ". " : "") + s, 16, true, AZUL); y -= 26; };
+    const titulo = (s, num) => { lugar(70); caja(MX, y - 4, 4, 20, ORO); texto(MX + 12, y, (num ? num + ". " : "") + s, 17, "s", AZUL); y -= 26; };
     const filasPorId = new Map(mod.secciones.flatMap(s => s.filas).filter(r => r.columna).map(r => [r.columna, r]));
 
     /* ---------- carátula (v52) y primera página interior ---------- */
     paginas.push(opsCaratula(W, H, mod.titulo, mod.corte || mod.generado, f)); nPag = 1;
     nueva();
-    let yy = y; for (const l of envolver(mod.titulo, 20, AN, true).slice(0, 2)) { texto(MX, yy, l, 20, true, AZUL); yy -= 24; }
+    let yy = y; for (const l of envolver(mod.titulo, 21, AN, true).slice(0, 2)) { texto(MX, yy, l, 22, "s", AZUL); yy -= 25; }
     texto(MX, yy - 2, "Período " + labLargo(mi(mod.periodo.desde), "M") + " a " + labLargo(mi(mod.periodo.hasta), "M") + " · datos al " + corte, 9.5, false, GRIS);
     texto(MX, yy - 15, "Release " + (mod.release || "–") + " · identidad de los datos " + (mod.id_datos || "–") + " · generado " + mod.generado.replace("T", " ").slice(0, 16), 8, false, GRIS);
     y = yy - 36;
@@ -718,7 +736,7 @@
         caja(cx, cy, cw, ch, [0.95, 0.96, 0.98]); caja(cx, cy + ch - 3, cw, 3, COLORES[0]);
         envolver(r.nombre, 7.5, cw - 12).slice(0, 2).forEach((l, j) => texto(cx + 6, cy + ch - 15 - j * 9, l, 7.5, true, [0.2, 0.22, 0.28]));
         const u = r.unidad || "", val = C.fmtInforme(r.valor, u) + (u === "%" || /^% /.test(u) ? "%" : u === "pp" ? " pp" : "");
-        texto(cx + 6, cy + 26, recortar(val, 16, cw - 12, true), 16, true, AZUL);
+        texto(cx + 6, cy + 26, recortar(val, 17, cw - 12, true), 18, "s", AZUL);
         const uu = esPct(u) ? "" : u; if (uu) texto(cx + 6, cy + 16, recortar(uu, 6.5, cw - 12), 6.5, false, GRIS);
         const d = fin(r.anterior) ? r.valor - r.anterior : null;
         texto(cx + 6, cy + 6, recortar(r.etiqueta + (d != null ? " · " + signo(d, esPct(u) ? "pp" : u) + (esPct(u) ? " pp" : "") + " vs. " + lab(mi(r.periodo_anterior), r.f) : "") + (r.estado !== "observado" && r.estado !== "calculado" ? " · " + r.estado : ""), 6.5, cw - 12), 6.5, false, GRIS);
@@ -726,7 +744,7 @@
       y -= Math.ceil(dest.length / cols) * (ch + gap) + 12;
     }
     // resumen ejecutivo
-    texto(MX, y, "Resumen ejecutivo", 14, true, AZUL); y -= 18;
+    texto(MX, y, "Resumen ejecutivo", 15, "s", AZUL); y -= 18;
     for (const b of mod.resumen || []) {
       if (!b.hechos.length && !b.tension) continue;
       lugar(30); texto(MX, y, b.titulo, 10, true, [0.15, 0.17, 0.22]); y -= 13;
@@ -898,7 +916,7 @@
     for (let i = 0; i < paginas.length; i++) paginas[i] = paginas[i].split("@@N@@").join(total);
     // ensamblado
     const objs = [], add = s => { objs.push(s); return objs.length; };
-    const fonts = ["Helvetica", "Helvetica-Bold", "Helvetica-Oblique", "Times-Bold"].map(n => add("<< /Type /Font /Subtype /Type1 /BaseFont /" + n + " /Encoding /WinAnsiEncoding >>"));
+    const fonts = fuentesPDF(add);
     const IMG = C.IMG_INFORME, xo = IMG ? " /XObject << /ImP " + add(objImg(IMG.portada)) + " 0 R /ImC " + add(objImg(IMG.cabecera)) + " 0 R >>" : "";
     const pagesId = objs.length + 1; objs.push(null);
     const kids = [];
@@ -921,8 +939,8 @@
   C.pdfSimple = function (doc) {
     const W = 595.28, H = 841.89, MX = 46, AN = W - 2 * MX, PISO = 50, paginas = [];
     let ops = null, y = 0, nPag = 0;
-    const f = n => (Math.round(n * 100) / 100).toString(), fu = b => b ? "F2" : "F1";
-    const texto = (x, yy, t, tam, b, col) => ops.push((col ? col.map(f).join(" ") + " rg " : "0.1 0.1 0.12 rg ") + "BT /" + fu(b) + " " + f(tam) + " Tf " + f(x) + " " + f(yy) + " Td " + pdfStr(t) + " Tj ET");
+    const f = n => (Math.round(n * 100) / 100).toString(), fu = b => b === "s" ? "F4" : b ? "F2" : "F1";
+    const texto = (x, yy, t, tam, b, col) => ops.push((col ? col.map(f).join(" ") + " rg " : TINTA.map(f).join(" ") + " rg ") + "BT /" + fu(b) + " " + f(tam) + " Tf " + f(x) + " " + f(yy) + " Td " + pdfStr(t) + " Tj ET");
     const linea = (x1, y1, x2, y2) => ops.push("0.8 0.8 0.82 RG 0.5 w " + f(x1) + " " + f(y1) + " m " + f(x2) + " " + f(y2) + " l S");
     const pie = () => { linea(MX, 38, W - MX, 38); texto(MX, 26, recortar(doc.pie || MARCA, 7, AN - 70), 7, false, GRIS); texto(MX, 15, AUTORIA, 6.5, false, GRIS); ops.push(selloPagina(W, H)); const pp = "Pág. " + nPag + " de @@N@@"; texto(W - MX - ancho(pp.replace("@@N@@", "99"), 7), 26, pp, 7, false, GRIS); };
     const nueva = () => { if (ops) { pie(); paginas.push(ops.join("\n")); } ops = []; nPag++; ops.push(opsCabecera(W, H, MX, doc.titulo, doc.subtitulo || "", f)); y = H - ALTO_CAB - 18; };
@@ -931,10 +949,18 @@
     // v52: carátula con el título del informe y la fecha de los datos; desde la página 2, la cabecera de la marca
     paginas.push(opsCaratula(W, H, doc.titulo, doc.generado || new Date().toISOString(), f)); nPag = 1;
     nueva();
-    parrafo(doc.titulo, 18, true); y -= 4;
+    parrafo(doc.titulo, 22, "s"); y -= 4;
     if (doc.subtitulo) { parrafo(doc.subtitulo, 10, false); y -= 6; }
     for (const b of doc.bloques || []) {
-      if (b.h) { y -= 6; lugar(40); parrafo(b.h, 12, true); y -= 2; }
+      if (b.h) { y -= 6; lugar(110); parrafo(b.h, 14, "s"); y -= 2; }   // el título no queda solo al pie de una página
+      // v52: cifra destacada (el valor final de una valuación): recuadro con la cifra grande en Faustina y sus componentes al lado
+      else if (b.destacado) { const D = b.destacado, h = 92; lugar(h + 12); y -= 4;
+        ops.push(FRANJA.map(f).join(" ") + " rg " + f(MX) + " " + f(y - h + 12) + " " + f(AN) + " " + f(h) + " re f " + ORO.map(f).join(" ") + " rg " + f(MX) + " " + f(y - h + 12) + " 4 " + f(h) + " re f");
+        texto(MX + 18, y - 8, D.titulo, 10.5, true, GRIS);
+        texto(MX + 18, y - 44, D.valor, 34, "s", AZUL);
+        if (D.nota) texto(MX + 18, y - 62, recortar(D.nota, 8.5, AN * 0.55 - 24), 8.5, false, GRIS);
+        (D.items || []).forEach(([l, v], k) => { const yy = y - 12 - k * 17, x0 = MX + AN * 0.58; texto(x0, yy, l, 8.8, false, GRIS); texto(MX + AN - 14 - ancho(v, 10, true), yy, v, 10, true, TINTA); });
+        y -= h + 6; }
       else if (b.p) { parrafo(b.p, 9.5, false); y -= 4; }
       else if (b.vinetas) { for (const v of b.vinetas) { const ls = envolver(String(v), 9.5, AN - 12); ls.forEach((l, i) => { lugar(14); if (!i) texto(MX + 2, y, "•", 9.5, true, AZUL); texto(MX + 12, y, l, 9.5, false); y -= 12.9; }); } y -= 4; }
       else if (b.tabla) {
@@ -949,10 +975,10 @@
     pie(); paginas.push(ops.join("\n"));
     const total = String(paginas.length);
     const objs = [], add = t => { objs.push(t); return objs.length; };
-    const fonts = ["Helvetica", "Helvetica-Bold", "Times-Bold"].map(nm => add("<< /Type /Font /Subtype /Type1 /BaseFont /" + nm + " /Encoding /WinAnsiEncoding >>"));
+    const fonts = fuentesPDF(add);
     const IMG = C.IMG_INFORME, xo = IMG ? " /XObject << /ImP " + add(objImg(IMG.portada)) + " 0 R /ImC " + add(objImg(IMG.cabecera)) + " 0 R >>" : "";
     const pagesId = objs.length + 1; objs.push(null); const kids = [];
-    for (const c0 of paginas) { const c = c0.split("@@N@@").join(total), bytes = cp1252Bytes(c), cid = add("<< /Length " + bytes.length + " >>\nstream\n" + c + "\nendstream"); kids.push(add("<< /Type /Page /Parent " + pagesId + " 0 R /MediaBox [0 0 " + f(W) + " " + f(H) + "] /Resources << /Font << /F1 " + fonts[0] + " 0 R /F2 " + fonts[1] + " 0 R /F4 " + fonts[2] + " 0 R >> " + RECURSOS_SELLO + xo + " >> /Contents " + cid + " 0 R >>")); }
+    for (const c0 of paginas) { const c = c0.split("@@N@@").join(total), bytes = cp1252Bytes(c), cid = add("<< /Length " + bytes.length + " >>\nstream\n" + c + "\nendstream"); kids.push(add("<< /Type /Page /Parent " + pagesId + " 0 R /MediaBox [0 0 " + f(W) + " " + f(H) + "] /Resources << /Font << /F1 " + fonts[0] + " 0 R /F2 " + fonts[1] + " 0 R /F3 " + fonts[2] + " 0 R /F4 " + fonts[3] + " 0 R >> " + RECURSOS_SELLO + xo + " >> /Contents " + cid + " 0 R >>")); }
     objs[pagesId - 1] = "<< /Type /Pages /Kids [" + kids.map(k => k + " 0 R").join(" ") + "] /Count " + kids.length + " >>";
     const cat = add("<< /Type /Catalog /Pages " + pagesId + " 0 R >>"), info = add("<< /Title " + pdfStr(doc.titulo) + " /Producer " + pdfStr("Economía Argentina") + " >>");
     const partes = [cp1252Bytes("%PDF-1.4\n%âãÏÓ\n")], off = []; let pos = escribirObjetos(objs, partes, off, partes[0].length);

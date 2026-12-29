@@ -109,6 +109,7 @@ check("el PDF lleva la fecha de corte y el release en el encabezado de cada pág
 # v52: la página 1 es la carátula de la marca (imagen, título fijo y fecha de los datos); los destacados y el resumen pasan a la 2
 check("carátula: el título fijo «Informe de Coyuntura» y la fecha de los datos", "Informe de Coyuntura" in P[0] and "Datos al" in P[0] and m["titulo"] == "Informe de Coyuntura", P[0][:200])
 raw = open(pdf, "rb").read()
+check("las fuentes de la plataforma van incrustadas (Manrope y Faustina), no las estándar del lector", b"/BaseFont /Manrope-Regular" in raw and b"/BaseFont /Faustina-Bold" in raw and raw.count(b"/FontFile2") == 3 and b"/BaseFont /Helvetica" not in raw)
 check("la carátula y la cabecera van como imágenes JPEG (DCTDecode), una sola vez cada una", raw.count(b"/Filter /DCTDecode") == 2 and b"/ImP Do" in raw and raw.count(b"/ImC Do") == len(P) - 1)
 check("primera página interior: indicadores destacados y resumen ejecutivo", "Resumen ejecutivo" in P[1] and all(m["formatos"][k]["valor"] in P[1] for k in m["destacados"][:4]), m["destacados"][:4])
 lineas = [len([l for l in p.splitlines() if l.strip()]) for p in P]

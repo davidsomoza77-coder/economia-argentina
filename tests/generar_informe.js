@@ -11,7 +11,7 @@ ctx.window = ctx; ctx.globalThis = ctx; vm.createContext(ctx);
 for (const f of ["data.js", "catalogo.js", "datos_meta.js", "manifiesto_datos.js", "nucleo_series.js", "core.js", "core2.js", "core3.js", "core4.js", "core5.js", "core6.js", "esquemas.js", "contrato.js", "laboratorio_series.js", "cointegracion_resultados.js", "informes.js"])
   vm.runInContext(fs.readFileSync(path.join(ROOT, f), "utf8"), ctx, { filename: f });
 // v52: la carátula y la cabecera de la marca, leídas del disco como las pide la página
-{ const E0 = ctx.ECO; if (!a.includes("--sin-imagenes")) E0.fijarImagenesInforme(new Uint8Array(fs.readFileSync(path.join(ROOT, "img/informe_portada.jpg"))), new Uint8Array(fs.readFileSync(path.join(ROOT, "img/informe_cabecera.jpg")))); }
+{ const E0 = ctx.ECO; if (!a.includes("--sin-imagenes")) E0.fijarImagenesInforme(new Uint8Array(fs.readFileSync(path.join(ROOT, "img/informe_portada.jpg"))), new Uint8Array(fs.readFileSync(path.join(ROOT, "img/informe_cabecera.jpg")))); E0.fijarFuentesInforme(...["400", "700"].map(w => new Uint8Array(fs.readFileSync(path.join(ROOT, "vendor/informe_manrope_" + w + ".ttf")))), new Uint8Array(fs.readFileSync(path.join(ROOT, "vendor/informe_faustina_700.ttf")))); }
 const E = ctx.ECO, i = a.indexOf("--ahora"), ahora = i >= 0 ? a[i + 1] : new Date().toISOString().slice(0, 19);
 const espArg = a.slice(1).find((x, j) => !x.startsWith("--") && a[j] !== "--ahora");
 const sp = espArg ? JSON.parse(fs.readFileSync(espArg, "utf8")) : E.ESPEC_COYUNTURA;
