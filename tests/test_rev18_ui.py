@@ -24,7 +24,7 @@ with sync_playwright() as p:
  with page.expect_download() as d:page.locator('#tsResumenJson').click()
  check(d.value.suggested_filename=='regresion_resultado.json','Resultado MCO JSON')
  page.locator('#tsTabBtn_res').click();page.locator('#pjOpen').click();page.locator('#pjName').fill('Modelo A');page.locator('#pjSave').click();page.locator('#pjClose').click()
- page.locator('#tsSe').select_option('hc1');page.locator('#pjOpen').click();page.locator('#pjName').fill('Modelo B');page.locator('#pjSave').click();page.locator('#pjClose').click()
+ page.evaluate("(()=>{const c=document.getElementById('ecoTsAvz');if(c&&c.hidden)c.previousElementSibling.click()})()");page.locator('#tsSe').select_option('hc1');page.locator('#pjOpen').click();page.locator('#pjName').fill('Modelo B');page.locator('#pjSave').click();page.locator('#pjClose').click()
  nav('#proyectos');check(page.locator('#wsCmpA option').count()>=3,'Dos regresiones guardadas en espacio de trabajo');page.locator('#wsCmpA').select_option('0');page.locator('#wsCmpB').select_option('1');page.locator('#wsCmp').click();check('compatibles' in page.locator('#wsCmpOut').inner_text(),'Comparación de regresiones sobre misma muestra')
  page.screenshot(path='/tmp/rev18-projects.png',full_page=False)
  page.locator('#wsTabla [data-pj-ab]').first.click();page.wait_for_timeout(2000);check(page.evaluate('location.hash')=='#econometria','Apertura desde proyectos')

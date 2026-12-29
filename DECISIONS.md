@@ -2,6 +2,18 @@
 
 Registro breve de las decisiones que condicionan el trabajo. Las más nuevas, arriba.
 
+## 29/12/2026 · Análisis más simple y contraste de campos (versión 50, prueba)
+
+La dirección del proyecto señaló que Análisis abruma (demasiadas opciones a la vista) y que campos y desplegables se ven «muy blancos». Se acordó una prueba en tres herramientas antes de extenderlo.
+
+- **Diagnóstico medido.** En 9 de las 20 herramientas de Análisis el primer resultado aparecía después de los 1.400 px. Datos de panel llegaba a 33 controles visibles, y las herramientas secundarias de un método se mostraban antes que la principal.
+- **Prueba en Regresión (especificaciones armadas), Evaluación de impacto y Datos de panel** (`simplificar.js`): dos columnas en escritorio, con los controles a la izquierda, fijos al desplazarse, y el resultado a la derecha desde la primera pantalla. Las opciones de especialista (frecuencia, transformación y rezagos por defecto, dependiente rezagada, errores estándar, Breusch-Godfrey, historia empalmada) van a «Opciones avanzadas», que dice cuántas hay y cuántas cambiaste. Las herramientas secundarias del método (cortes transversales repetidos, efectos fijos y aleatorios, panel 2 × 2) bajan a «Variantes del método», plegadas, debajo del resultado. Ningún control se quita ni se reescribe: solo se reubica. En celular lo esencial queda fijo y reemplaza al pliegue «Más supuestos» de la v46.
+- **Cambio respecto de la guía de UX.** La guía pedía los controles arriba del resultado (v45-v46); en estas herramientas pasan a la izquierda, porque con muchos controles arriba el resultado quedaba fuera de la pantalla.
+- **Barra de accesos por tarea.** En Análisis queda más compacta; en las herramientas a dos columnas se ocultan «1 · Configuración» y «2 · Resultados», que ya no hacen falta porque las dos partes están a la vista. No cambia de lugar, por las pruebas de las revisiones 22 y 23.
+- **Nombre del método.** «Versión anterior (especificaciones armadas y catálogo)» pasa a «Especificaciones armadas y catálogo de series», y su descripción ya no empieza por «Versión anterior».
+- **Contraste en toda la plataforma.** El texto ya contrastaba bien (15,8 a 1); fallaban los bordes de los campos (1,3 a 1 contra la tarjeta; la pauta pide 3 a 1). Los bordes pasan a #6B7F96 (4,1 a 1) y el texto de ejemplo a #5B6B7D (5,5 a 1). Los buscadores (el general, el de Datos y los de buscar una serie o un regresor) tienen fondo propio gris azulado con la lupa. Los menús desplegables tienen borde y sombra más marcados, la opción bajo el cursor con fondo y los textos secundarios más oscuros.
+- **Prueba del riesgo país diario (punto 6 de la revisión).** Exigía como máximo 4 consultas en toda la sesión de navegación, que recarga la página varias veces: el total dependía del tiempo y fallaba de vez en cuando. Ahora verifica lo que promete el código, a lo sumo una consulta por carga de página.
+
 ## 29/12/2026 · lectura más liviana (versión 49)
 
 Cuatro ajustes de la revisión de la v48, decididos con la dirección del proyecto.

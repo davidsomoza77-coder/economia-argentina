@@ -37,12 +37,12 @@ const ECO_G = [
   ["Microdatos y panel", ["bin", "pan"]],
   ["Diseño y aprendizaje", ["exp", "ej"]],
   ["Datos propios", ["csv"]],
-  ["Versión anterior", ["ts"]]];
+  ["Especificaciones armadas", ["ts"]]];
 const ECO_D = {
   mod: "Regresiones, series de tiempo y microdatos. Elegí tus series a la izquierda (de la plataforma, del catálogo ampliado o propias en CSV), con su transformación, y el modelo en el desplegable: regresión (MCO, MCGF, MC2E, ARDL) con rezagos, dummies y constante a elección; integración, cointegración y causalidad; VAR e impulso-respuesta; o pronóstico con backtesting. Cada resultado trae su receta y la estadística descriptiva. Con «Microdatos EPH», modelos de corte transversal con los datos individuales de la encuesta. En «Aplicaciones empíricas» están las especificaciones conocidas de la literatura y las estimaciones armadas con la EPH, listas para abrir y modificar.",
   fc: "Proyecta una serie con un modelo autorregresivo simple y muestra el rango probable de valores (intervalos de 80% y 95%). Es la forma más rápida de ver hacia dónde va una variable si sigue su propia dinámica.",
   ari: "Pronósticos estadísticos más completos (ARIMA y SARIMA, con estacionalidad), comparados contra un pronóstico ingenuo y contra el REM. Los modelos publicados se recalculan en cada actualización; con Python en tu computadora podés estimar cualquier serie.",
-  ts: "Versión anterior de la regresión, mientras sus funciones pasan a Estimación de modelos. Regresión entre series mensuales con rezagos, por ejemplo cuánto del aumento del dólar pasa a la inflación y en cuántos meses. Muestra los coeficientes, su precisión y si los residuos cumplen los supuestos.",
+  ts: "Regresión con especificaciones armadas (traspaso, Phillips, salarios) o con cualquier serie del catálogo. Regresión entre series mensuales con rezagos, por ejemplo cuánto del aumento del dólar pasa a la inflación y en cuántos meses. Muestra los coeficientes, su precisión y si los residuos cumplen los supuestos.",
   var: "Analiza la dinámica conjunta de varias series: cómo responde cada una a lo largo del tiempo cuando otra recibe un shock (funciones de impulso-respuesta con identificación de Cholesky).",
   coi: "Un solo flujo para dos a cuatro series: orden de integración de cada una (ADF y KPSS), si comparten una tendencia de largo plazo (Engle y Granger, y Johansen), si una ayuda a anticipar a otra (causalidad de Granger y Toda y Yamamoto) y, si corresponde, el modelo de corrección de error (VECM). Incluye el caso guía de inflación y emisión.",
   now: "Estima la inflación o la actividad del período en curso con datos que ya se conocen y compara el error con el que tuvo el REM.",

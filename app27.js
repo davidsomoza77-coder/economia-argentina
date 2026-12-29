@@ -33,7 +33,7 @@
   const eco = $("econometria"), menu = $("ecoMenu");
   if (eco && menu) {
     const T = [
-      { k: "regresion", t: "Regresión lineal", m: [["mod:series", "Regresión con series (MCO, MCGF, MC2E y ARDL)"], ["pan", "Datos de panel"], ["csv", "Datos propios (CSV)"], ["ts", "Versión anterior (especificaciones armadas y catálogo)"]] },
+      { k: "regresion", t: "Regresión lineal", m: [["mod:series", "Regresión con series (MCO, MCGF, MC2E y ARDL)"], ["pan", "Datos de panel"], ["csv", "Datos propios (CSV)"], ["ts", "Especificaciones armadas y catálogo de series"]] },
       { k: "series", t: "Series de tiempo", m: [["coi", "Integración, cointegración y causalidad"], ["var", "VAR e impulso-respuesta"], ["fc", "Pronóstico autorregresivo AR(p)"], ["ari", "ARIMA y SARIMA"], ["now", "Nowcast contra el REM"], ["mc", "Monte Carlo de inflación"]] },
       { k: "eph", t: "Microdatos EPH", m: [["mod:eph", "Modelos con los microdatos de la EPH"], ["bin", "Probit y logit"]] },
       { k: "impacto", t: "Evaluación de impacto", m: [["did", "Diferencias en diferencias"], ["stg", "DiD escalonado"], ["rd", "Regresión discontinua"], ["iv", "Variables instrumentales"], ["exp", "Experimentos: potencia y balance"]] },

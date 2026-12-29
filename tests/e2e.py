@@ -53,7 +53,12 @@ def chromium():
         externas, errs, vivas, riesgos = [], [], [], []
         RESP_VIVO = _dolarapi_simulada()
         # v30: la única conexión externa permitida es la cotización en vivo de DolarApi; acá se simula su respuesta
-        ctx.route("**/*", lambda r: r.continue_() if r.request.url.startswith(f"http://127.0.0.1:{PORT}/") or r.request.url.startswith("data:") or r.request.url.startswith("blob:")
+        # v50: se cuentan las cargas de la página, porque el límite del riesgo país diario es por página (una consulta cada 5 minutos)
+        cargas = []
+        def _local(r):
+            if r.request.resource_type == "document" and r.request.frame.parent_frame is None: cargas.append(len(riesgos))
+            return r.continue_()
+        ctx.route("**/*", lambda r: _local(r) if r.request.url.startswith(f"http://127.0.0.1:{PORT}/") or r.request.url.startswith("data:") or r.request.url.startswith("blob:")
                   else (vivas.append(r.request.url), r.fulfill(status=200, content_type="application/json", headers={"Access-Control-Allow-Origin": "*"}, body=RESP_VIVO)) if r.request.url.startswith(VIVO)
                   else (riesgos.append(r.request.url), r.fulfill(status=200, content_type="application/json", headers={"Access-Control-Allow-Origin": "*"}, body=RESP_RIESGO)) if r.request.url.startswith(RIESGO)
                   else (externas.append(r.request.url), r.abort()))
@@ -233,7 +238,7 @@ def chromium():
         pg.wait_for_timeout(600)
         snap = pg.evaluate("window.APP.pjSnapshot('prueba varios X')")
         pg.evaluate("(()=>{[...document.querySelectorAll('#tsX input')].slice(0,6).forEach(i=>i.checked=false);document.getElementById('tsXspec').value='{}';document.getElementById('tsX').dispatchEvent(new Event('change',{bubbles:true}))})()")
-        pg.select_option("#tsSe", "clasico"); pg.wait_for_timeout(400)
+        pg.evaluate("(()=>{const c=document.getElementById('ecoTsAvz');if(c&&c.hidden)c.previousElementSibling.click()})()"); pg.select_option("#tsSe", "clasico"); pg.wait_for_timeout(400)
         r = pg.evaluate("p => window.APP.pjRestore(p)", snap)
         check("proyecto con varios regresores: se restaura y los resultados coinciden", r["same"] and r["miss"] == 0, r)
         # Proyectos de DiD y de variables instrumentales
@@ -603,7 +608,7 @@ def chromium():
         st = pg.evaluate("(()=>({h:location.hash,y:document.getElementById('tsY').value,x:[...document.querySelectorAll('#tsX input:checked')].map(i=>i.value),msg:document.getElementById('tsMsg').textContent,n:document.querySelector('#tsTiles .tile .v')?document.querySelector('#tsTiles .tile .v').textContent:''}))()")
         check("explorador → Econometría: conserva transformación, frecuencia, rango y muestra", st["h"] == "#econometria" and st["y"] == "esp1" and sorted(st["x"]) == ["esp2", "esp3"] and "Especificación traída del explorador" in st["msg"] and "la misma del comparador" in st["msg"] and st["n"].strip() == str(comun), st)
         snap = pg.evaluate("window.APP.pjSnapshot('desde el explorador')")
-        pg.select_option("#tsSe", "clasico"); pg.wait_for_timeout(300)
+        pg.evaluate("(()=>{const c=document.getElementById('ecoTsAvz');if(c&&c.hidden)c.previousElementSibling.click()})()"); pg.select_option("#tsSe", "clasico"); pg.wait_for_timeout(300)
         r = pg.evaluate("p => window.APP.pjRestore(p)", snap)
         check("proyecto con especificación del explorador: se guarda y se restaura igual", snap.get("espec") and snap["espec"]["transformacion"] == "vp" and r["same"] and r["miss"] == 0, [snap.get("espec"), r])
         # Rev. 06 · 69: escala del catálogo con 500, 1.000 y 10.000 registros
@@ -1114,7 +1119,10 @@ wb.save({xl2!r})"""], check=True)
         check("vista móvil (390 px): sin errores ni desborde horizontal", not m_errs and not wide, {"errores": m_errs, "desborde": wide})
         check("ninguna solicitud a servidores externos en toda la sesión, salvo la cotización en vivo del dólar y el riesgo país diario", not externas, externas[:5])
         check("v30 · la cotización en vivo se consulta pocas veces (al abrir y a pedido, sin bucles)", 1 <= len(vivas) <= 6, len(vivas))
-        check("v32 · el riesgo país diario se consulta pocas veces (como máximo una cada 5 minutos por página)", len(riesgos) <= 4, len(riesgos))
+        # v50: antes se exigía un total de 4 en toda la sesión, que dependía de cuántas de las ~18 recargas llegaban a pedir el dato
+        # antes de navegar (falla intermitente). Ahora se verifica la promesa del código: a lo sumo una consulta por carga de página.
+        por_carga = [b - a for a, b in zip(cargas, cargas[1:] + [len(riesgos)])]
+        check("v32 · el riesgo país diario se consulta pocas veces (como máximo una cada 5 minutos por página)", cargas and max(por_carga) <= 1 and len(riesgos) <= len(cargas), {"consultas": len(riesgos), "cargas": len(cargas), "máximo por carga": max(por_carga) if por_carga else None})
         # Rev. 13 · 138: si fallan los módulos avanzados (asistente, servicio local, registro, empresas), el observatorio y la
         # exportación básica siguen funcionando
         ctx2 = b.new_context(viewport={"width": 1280, "height": 900}, accept_downloads=True); errs2 = []

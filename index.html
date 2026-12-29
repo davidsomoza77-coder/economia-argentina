@@ -985,6 +985,59 @@ html.ecoanim .cargando-datos{background:linear-gradient(90deg,currentColor 0 38%
 .card:has(>.gacc)>h3{padding-right:108px}
 @media print{.det-plegado{display:block!important}.breve,.menos-det{display:none!important}}
 </style>
+<style id="estilo-ux50">
+/* v50 · contraste: los campos se distinguen de la tarjeta (borde de 4,1 a 1, la pauta pide 3 a 1) y el texto de ejemplo se lee mejor */
+html input:is([type=text],[type=search],[type=number],[type=month],[type=date],[type=email],:not([type])):not(#barra *):not(.rng-num):not([aria-invalid=true]),
+html select:not(#barra *),html textarea{border-color:light-dark(#6B7F96,#5E7591)!important}
+html :is(input,textarea):not(#barra *)::placeholder{color:light-dark(#5B6B7D,#A9B8C9);opacity:1}
+html :is(input,select,textarea):not(#barra *):focus-visible{border-color:light-dark(#005872,#8FCBDC)!important}
+/* buscadores: fondo propio y lupa, para reconocerlos de un vistazo (el general, el de Datos y los de buscar una serie) */
+html :is(input[type=search],input[placeholder^="Buscar" i],input[placeholder*="buscar serie" i],.pk>input[type=text]):not(#barra *){
+  background-color:light-dark(#E8EFF6,#1B2C44)!important;padding-left:38px!important;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23455D73' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5 21 21'/%3E%3C/svg%3E")!important;
+  background-repeat:no-repeat!important;background-position:12px 50%!important;background-size:17px!important}
+html :is(input[type=search],input[placeholder^="Buscar" i],input[placeholder*="buscar serie" i],.pk>input[type=text]):not(#barra *):focus{background-color:light-dark(#FFFFFF,#0F2742)!important}
+#gqPanel{background:light-dark(#E8EFF6,#13243A)!important;border-bottom:1px solid light-dark(#B9C7D6,#2A4466)}
+#gqPanel input{background-color:light-dark(#FFFFFF,#0F2742)!important}
+/* menús desplegables: borde y separadores visibles, opción bajo el cursor con fondo y textos secundarios más oscuros */
+.ux43 .mh-menu,.ws-mas-m{border-color:light-dark(#9AACBF,#3A5577)!important;box-shadow:0 14px 30px rgba(6,35,68,.18)!important}
+.ux43 .mh-op:hover,.ux43 .mh-op:focus-visible,.ws-mas-m .lnk:hover{background:light-dark(#E3ECF5,#1E3556)!important}
+.ux43 .mh-op small{color:light-dark(#46566A,#B7C5D5)!important}
+/* v50 · prueba en Análisis: dos columnas, opciones avanzadas y variantes del método */
+.ctl-avz-btn{display:flex;align-items:baseline;justify-content:space-between;gap:10px;width:100%;margin:4px 0 0;padding:9px 12px;border:1px dashed light-dark(#9AACBF,#3A5577);border-radius:8px;background:light-dark(#F5F8FB,#13243A);color:var(--a,#005872);font:600 14px/1.2 Manrope,system-ui,sans-serif;cursor:pointer;text-align:left}
+.ctl-avz-btn small{font-weight:500;color:light-dark(#455D73,#B7C5D5)}
+.ctl-avz-btn.con-cambios small{color:var(--b,#A26319);font-weight:700}
+.ctl-avz-btn[aria-expanded=true]{border-style:solid}
+.ctl-avz{display:flex;flex-direction:column;gap:10px;padding:10px 0 0;flex:1 0 100%}
+.ctl-avz[hidden]{display:none!important}
+.ctl-avz > label{margin:0}
+.variantes{grid-column:1/-1;margin-top:18px}
+.variantes-tit{font-size:17px;margin:0 0 8px}
+.variante{border:1px solid light-dark(#C9D6E3,#2A4466);border-radius:10px;background:var(--panel,#fff);margin:0 0 10px}
+.variante > summary{display:grid;gap:2px;padding:12px 16px;cursor:pointer;list-style:none}
+.variante > summary::-webkit-details-marker{display:none}
+.variante > summary b{font-size:15px;color:var(--ink)}
+.variante > summary b::before{content:"▸ ";color:var(--a,#005872)}
+.variante[open] > summary b::before{content:"▾ "}
+.variante > summary span{font-size:13.5px;color:light-dark(#455D73,#B7C5D5)}
+.variante > .card{margin:0 12px 12px!important;border:0;box-shadow:none}
+.variante > .card > h3{display:none}
+@media (min-width:1100px){
+  /* filas: 1 = modo (si lo hay), 2 = controles (flexible, así el alto del resultado no separa el modo de los controles), 3 = variantes */
+  .ux43 .grid-arriba.dos-col:not([hidden]){display:grid!important;grid-template-columns:minmax(300px,340px) minmax(0,1fr);grid-template-rows:auto 1fr auto;column-gap:24px;align-items:start}
+  .ux43 .grid-arriba.dos-col > *{grid-column:2;grid-row:1 / 3;min-width:0}
+  .ux43 .grid-arriba.dos-col > .ecoModo{grid-column:1;grid-row:1}
+  .ux43 .grid-arriba.dos-col > .ctl-arriba{grid-column:1;grid-row:1 / 3;position:sticky;top:84px;max-height:calc(100vh - 100px);overflow:auto;display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;margin:0}
+  .ux43 .grid-arriba.dos-col:has(> .ecoModo:not([hidden])) > .ctl-arriba{grid-row:2}
+  /* en columna, la base flexible de la disposición en fila (220 px o 100%) se volvería alto: cada control ocupa solo lo suyo */
+  .ux43 .grid-arriba.dos-col > .ctl-arriba > *{flex:0 0 auto!important;max-width:none;width:100%}
+  .ux43 .grid-arriba.dos-col > .variantes{grid-column:1/-1;grid-row:3}
+  #econometria.con-dos-col #ecoConfig22,#econometria.con-dos-col #ecoResultados22{display:none}
+}
+/* la barra de accesos por tarea, más compacta y pegada al método */
+.ux43 #econometria > .rev23-taskbar{margin:-6px 0 14px;gap:6px}
+.ux43 #econometria > .rev23-taskbar .btn{min-height:32px;padding:4px 12px;font-size:13px;font-weight:600;background:transparent}
+</style>
 </head>
 <body>
 
@@ -2600,5 +2653,6 @@ html.ecoanim .cargando-datos{background:linear-gradient(90deg,currentColor 0 38%
 <script src="app28.js"></script>
 <script src="animaciones.js"></script>
 <script src="breves.js"></script>
+<script src="simplificar.js"></script>
 </body>
 </html>
