@@ -1,0 +1,14 @@
+{
+ "serie": "super_prov_chaco",
+ "fuente": "indec",
+ "id": "serie_supermercados.xlsx#Cuadro 6.#41#chaco",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/serie_supermercados.xlsx",
+ "consulta": "2026-12-29T02:46:09",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 1927,
+ "bytes": 4104,
+ "sha256": "893c6fb2729e0397e4a470d96887411dd2c4f2c030faeb16675d9c6cab2902b3",
+ "archivo": "20261229T024609_indec_serie_supermercados.xlsx#Cuadro 6.#41#chaco_p0.json"
+}
