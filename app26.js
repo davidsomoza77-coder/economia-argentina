@@ -17,6 +17,9 @@
   function entradas(href) {
     if (href === "#observatorio/cat") return DATOS_TABS.map(([v, t]) => ({ t, h: "#observatorio/cat" + (v ? "/" + v : "") }));
     const id = SECC[href]; const sec = id && $(id); if (!sec) return [];
+    // v45: las barras de pestañas propias (Análisis, Simulación) declaran la dirección de cada pestaña
+    const propia = sec.querySelector(":scope > [data-ux-tabs]");
+    if (propia) return [...propia.querySelectorAll("button[data-href]")].map(b => ({ t: b.textContent.trim(), h: b.dataset.href }));
     const barraP = sec.querySelector(":scope > .pestanas, :scope > .sub, :scope > .partes");
     if (!barraP) return [];
     const out = [];

@@ -92,13 +92,11 @@
      "ruta": "#econometria",
      "nombre": "Econometría",
      "vistas": [
-      "Construir un modelo",
-      "Pronósticos",
+      "Regresión lineal",
+      "Series de tiempo",
+      "Microdatos EPH",
       "Evaluación de impacto",
-      "Microdatos y panel",
-      "Diseño y aprendizaje",
-      "Datos propios",
-      "Versión anterior"
+      "Aplicaciones empíricas"
      ],
      "descripcion": "Métodos agrupados por objetivo"
     }
@@ -112,14 +110,10 @@
      "ruta": "#modelos",
      "nombre": "Modelos y simulación",
      "vistas": [
-      "Simulación de políticas",
-      "Mercados y organización industrial",
-      "Macro de economía cerrada",
-      "Macro de economía abierta",
-      "Comercio internacional",
-      "Crecimiento",
-      "Finanzas públicas",
-      "Finanzas teóricas"
+      "Simulador de políticas",
+      "Sostenibilidad de la deuda",
+      "Transferencias y pobreza",
+      "Biblioteca de modelos"
      ],
      "descripcion": "Simulación de políticas y biblioteca de modelos"
     }

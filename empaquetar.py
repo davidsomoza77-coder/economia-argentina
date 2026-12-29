@@ -34,7 +34,7 @@ REQUERIDOS = ["index.html", "data.js", "catalogo.js", "manifiesto_datos.js", "ca
 
 REQUERIDOS += ["resultados_comunes.js", "app20.js", "app21.js", "calibracion.js", "app22.js", "valuacion.js", "app23.js", "app24.js", "consulta.js", "tests/test_consulta.js", "tests/test_rev23.js", "tests/test_rev23_seguridad.py", "tests/test_rev23_ui.py", "LEEME_Rev23_experimental.md"]
 
-REQUERIDOS += ["app25.js", "app26.js"] + [f"img/cabecera_{i}.jpg" for i in range(1, 9)] + ["img/portada.jpg", "img/portada_780.jpg"]
+REQUERIDOS += ["app25.js", "app26.js", "app27.js"] + [f"img/cabecera_{i}.jpg" for i in range(1, 9)] + ["img/portada.jpg", "img/portada_780.jpg"]
 
 REQUERIDOS += ["fuentes_indec.py", "tests/test_indec.py", "tests/datos_indec/sh_emae_mensual_base2004.xls", "tests/datos_indec/sh_emae_actividad_base2004.xls"]
 

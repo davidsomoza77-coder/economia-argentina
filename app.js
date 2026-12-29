@@ -1030,7 +1030,10 @@ function aplicarSubruta(h, sub) {
     subrutaPendiente = [h, sub]; return;
   }
   try {
-    const map={observatorio:"obsSub",econometria:"ecoSub",microdatos:"mdSub",modelos:"modSub",finanzas:"finSub",empresas:"emSub"};const aliases={arima:"ari",mco:"ts",constructor:"micro",catalogo:"ts"};if(h==="econometria"&&sub==="catalogo")setTimeout(()=>window.APP?.ecoModo?.("catalogo"),0);const v=aliases[sub]||sub; const root=document.getElementById(map[h]);const b=root&&[...root.querySelectorAll("button[data-v]")].find(x=>x.dataset.v===v);
+    const map={observatorio:"obsSub",econometria:"ecoSub",microdatos:"mdSub",modelos:"modSub",finanzas:"finSub",empresas:"emSub"};const aliases={arima:"ari",mco:"ts",constructor:"micro",catalogo:"ts",eph:"mod",apl:"mod"};if(h==="econometria"&&sub==="catalogo")setTimeout(()=>window.APP?.ecoModo?.("catalogo"),0);
+    // v45 (guía de UX, etapa 3): «Microdatos EPH» y «Aplicaciones empíricas» abren la estimación de modelos en su modo; la biblioteca de Simulación tiene su dirección
+    if(h==="econometria"&&["mod","eph","apl"].includes(sub))setTimeout(()=>window.APP?.constructor?.modo?.(sub==="mod"?"series":sub),0);
+    if(h==="modelos"&&sub==="biblioteca"){setTimeout(()=>window.APP?.simBiblioteca?.(),0);return;}const v=aliases[sub]||sub; const root=document.getElementById(map[h]);const b=root&&[...root.querySelectorAll("button[data-v]")].find(x=>x.dataset.v===v);
     const sec=$(h), nota=sec.querySelector(".ruta-invalida");
     if(b){ if(nota) nota.remove(); if(h==="modelos" && window.APP?.abrirModelo) window.APP.abrirModelo(v,true); else if(b.getAttribute("aria-pressed")!=="true") b.click(); if(h==="econometria"&&$("ecoMenu"))$("ecoMenu").value=v;if(h==="modelos"&&$("modSel"))$("modSel").value=v;}
     else {let note=nota;if(!note){note=document.createElement("p");note.className="msg warn ruta-invalida";sec.prepend(note);}note.textContent="La herramienta del enlace no está disponible; elegí una de esta sección.";sec.addEventListener("click",ev=>{if(ev.target.closest("button"))note.remove();},{once:true});}  // v33: el aviso se va al elegir otra herramienta

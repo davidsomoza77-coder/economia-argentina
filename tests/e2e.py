@@ -148,11 +148,43 @@ def chromium():
         pg.evaluate("location.hash='#microdatos/pob'"); pg.wait_for_function("APP.CH.pbC3 && document.getElementById('pbC3Cola')", timeout=60000)
         pc = pg.evaluate("({n:APP.CH.pbC3.data.labels.length, ult:APP.CH.pbC3.data.labels.at(-1), cola:document.getElementById('pbC3Cola').textContent, s:APP.CH.pbC3.data.datasets[0].data.reduce((a,b)=>a+b,0)})")
         check("v44 · pobreza: la distribución llega hasta 4 veces la línea y la cola abierta se informa aparte (ya no deforma la escala)", pc["n"] == 40 and pc["ult"] == "3,9" and "4 veces la línea o más" in pc["cola"] and 80 < pc["s"] < 100, pc)
+        # v45 · guía de UX, etapa 3: Análisis con cinco pestañas y Simulación con cuatro y la biblioteca de 38 modelos
+        pg.evaluate("location.hash='#econometria/var'"); pg.wait_for_timeout(1500)
+        an = pg.evaluate("""(()=>({t:[...document.querySelectorAll('#ecoTabs button[data-t]')].map(b=>b.textContent), act:document.querySelector('#ecoTabs [aria-pressed=true]').textContent, met:document.getElementById('ecoMet').value,
+          ops:document.querySelectorAll('#ecoMet option').length, reg:[...document.querySelectorAll('#econometria .rev23-taskbar button')].filter(b=>/Registrar/.test(b.textContent)).every(b=>!b.hidden)}))()""")
+        check("v45 · Análisis: cinco pestañas, VAR dentro de Series de tiempo con sus seis métodos y «Registrar resultado» a la vista con un resultado",
+              an["t"] == ["Regresión lineal", "Series de tiempo", "Microdatos EPH", "Evaluación de impacto", "Aplicaciones empíricas"] and an["act"] == "Series de tiempo" and an["met"] == "var" and an["ops"] == 6 and an["reg"], an)
+        pg.click("#ecoTabs [data-t=eph]"); pg.wait_for_timeout(1200)
+        ep = pg.evaluate("[location.hash, document.getElementById('ecoMenu').value, document.querySelector('#ecoMod .cmBar [aria-pressed=true]').dataset.cmf, document.getElementById('ecoMet').value]")
+        check("v45 · la pestaña Microdatos EPH abre la estimación con microdatos y tiene su dirección", ep == ["#econometria/eph", "mod", "eph", "mod:eph"], ep)
+        pg.select_option("#ecoMet", "bin"); pg.wait_for_timeout(1000)
+        check("v45 · el selector de método cambia de herramienta dentro de la pestaña", pg.evaluate("[location.hash, document.getElementById('ecoMenu').value, document.querySelector('#ecoTabs [aria-pressed=true]').dataset.t]") == ["#econometria/bin", "bin", "eph"])
+        pg.evaluate("APP.analisisElegir('mod:series')"); pg.wait_for_timeout(800)
+        check("v45 · sin resultado, la regresión no ofrece «Registrar resultado» ni «Descargar resultado»", pg.evaluate("[...document.querySelectorAll('#econometria .rev23-taskbar button')].filter(b=>/Registrar|Descargar resultado/.test(b.textContent)).every(b=>b.hidden)"))
+        pg.evaluate("location.hash='#modelos/biblioteca'"); pg.wait_for_timeout(1200)
+        bb = pg.evaluate("({t:[...document.querySelectorAll('#simTabs button[data-t]')].map(b=>b.textContent), n:document.querySelectorAll('#simBibLista button[data-v]').length, act:document.querySelector('#simTabs [aria-pressed=true]').dataset.t})")
+        pg.fill("#simBibQ", "dornbusch"); pg.wait_for_timeout(200)
+        dn = pg.evaluate("[...document.querySelectorAll('#simBibLista button[data-v]')].map(b=>b.dataset.v)")
+        pg.press("#simBibQ", "Enter"); pg.wait_for_timeout(1000)
+        ab = pg.evaluate("[location.hash, document.getElementById('simTitulo').textContent, document.getElementById('simBib').hidden, !document.querySelector('.sim-volver').hidden, document.querySelector('#simTabs [aria-pressed=true]').dataset.t]")
+        check("v45 · Simulación: cuatro pestañas, la biblioteca con los 38 modelos y «Dornbusch» lleva a Sobrerreacción cambiaria con «Volver a la biblioteca»",
+              bb["t"] == ["Simulador de políticas", "Sostenibilidad de la deuda", "Transferencias y pobreza", "Biblioteca de modelos"] and bb["n"] == 38 and bb["act"] == "biblioteca" and dn == ["dorn"]
+              and ab == ["#modelos/dorn", "Sobrerreacción cambiaria", True, True, "biblioteca"], [bb, dn, ab])
+        t0s = pg.inner_text("#mod-dorn .tile .v")
+        pg.fill("#mod-dorn .rng-num >> nth=0", "7,5"); pg.press("#mod-dorn .rng-num >> nth=0", "Enter"); pg.wait_for_timeout(300)
+        ed = pg.evaluate("[document.querySelector('#mod-dorn input[type=range]').value, document.querySelector('#mod-dorn .tile .v').textContent, document.querySelector('#mod-dorn .rng-reset').hidden]")
+        pg.click("#mod-dorn .rng-reset >> nth=0"); pg.wait_for_timeout(300)
+        rs = pg.evaluate("[document.querySelector('#mod-dorn input[type=range]').value, document.querySelector('#mod-dorn .rng-num').value, document.querySelector('#mod-dorn .tile .v').textContent, location.hash]")
+        check("v45 · el valor del parámetro se edita con coma decimal y «↺» vuelve al de referencia sin perder el modelo", ed[0] == "7.5" and ed[1] != t0s and not ed[2] and rs[0] == "5" and rs[1] == "5" and rs[2] == t0s and rs[3] == "#modelos/dorn", [t0s, ed, rs])
+        pg.click("#gqAbrir"); pg.fill("#gq", "Dornbusch"); pg.wait_for_timeout(500); pg.keyboard.press("Enter"); pg.wait_for_timeout(1200)
+        check("v45 · la lupa lleva al mismo modelo que la biblioteca", pg.evaluate("[location.hash, document.getElementById('simTitulo').textContent]") == ["#modelos/dorn", "Sobrerreacción cambiaria"])
+        pg.click("#simTabs [data-t=sim]"); pg.wait_for_timeout(1200)
+        check("v45 · los destacados abren su pestaña, sin «Volver a la biblioteca»", pg.evaluate("[location.hash, document.querySelector('#simTabs [aria-pressed=true]').dataset.t, document.querySelector('.sim-volver').hidden]") == ["#modelos/sim", "sim", True])
         lent, fechas2 = [], []
         for h, nav, v in VISTAS:
             n0 = len(errs); t = time.time()
             pg.evaluate(f"location.hash='#{h}'"); pg.wait_for_timeout(150)
-            if nav == "modSub": pg.select_option("#modSel", v)  # v27: biblioteca de modelos con buscador y selector
+            if nav == "modSub": pg.evaluate("v=>APP.abrirModelo(v,true)", v)  # v45: cada modelo tiene su pestaña o su lugar en la biblioteca
             elif nav == "ecoSub": pg.select_option("#ecoMenu", v)  # v26: econometría se elige en un menú desplegable
             elif nav == "obsSub" and v == "cat": pg.evaluate("location.hash='#observatorio/cat'")  # v33: el Explorador es una entrada propia del menú
             elif nav == "apl": pg.evaluate(f"APP.abrirAplVista('{v}')"); pg.wait_for_timeout(600)  # v36: estimaciones de la EPH en Aplicaciones empíricas
@@ -208,7 +240,7 @@ def chromium():
         for vista, nombre in [("did", "DiD"), ("iv", "variables instrumentales"), ("pan", "panel")]:
             pg.select_option("#ecoMenu", vista); pg.wait_for_timeout(900)
             snap = pg.evaluate("window.APP.pjSnapshot('p')")
-            sel = [x for x in pg.query_selector_all("main section.on select") if x.is_visible() and x.get_attribute("id") != "ecoMenu"]
+            sel = [x for x in pg.query_selector_all("main section.on select") if x.is_visible() and x.get_attribute("id") not in ("ecoMenu", "ecoMet")]
             for s in sel[:2]:
                 opts = s.eval_on_selector_all("option", "o=>o.map(x=>x.value)")
                 if len(opts) > 1: s.select_option(opts[-1])
@@ -230,7 +262,7 @@ def chromium():
         check("el proyecto del CSV guarda nombre y huella, no los datos", (snap.get("csv") or {}).get("nombre") == "datos.csv" and (snap.get("csv") or {}).get("hash") and "g5" not in json.dumps(snap), snap.get("csv"))
         # Identidad de los datos: una observación distinta con las mismas fechas se detecta al restaurar
         pg.evaluate("location.hash='#modelos'"); pg.wait_for_timeout(300)
-        pg.select_option("#modSel", "ibc"); pg.wait_for_timeout(400)
+        pg.evaluate("APP.abrirModelo('ibc',true)"); pg.wait_for_timeout(400)
         snap2 = pg.evaluate("window.APP.pjSnapshot('deuda')")
         pg.evaluate("window.ECO_DATA.ipc.v[3] += 0.5")
         pg.evaluate("p => window.APP.pjRestore(p)", snap2); pg.wait_for_timeout(2500)
@@ -238,7 +270,7 @@ def chromium():
         check("proyecto: un dato cambiado con las mismas fechas se detecta al restaurar", "Los datos cambiaron" in msg and snap2.get("idDatos", {}).get("id"), msg)
         pg.evaluate("window.ECO_DATA.ipc.v[3] -= 0.5")
         # Parámetros fuera de dominio: mensaje visible y valores efectivos sin ajustar
-        pg.select_option("#modSel", "mel"); pg.wait_for_timeout(300)
+        pg.evaluate("APP.abrirModelo('mel',true)"); pg.wait_for_timeout(300)
         pg.evaluate("()=>{const s=document.getElementById('meS'),k=document.getElementById('meK');s.value=8;k.value=2;k.dispatchEvent(new Event('input',{bubbles:true}))}"); pg.wait_for_timeout(300)
         txt = pg.inner_text("#meMsg"); kval = pg.eval_on_selector("#meK", "e=>e.value")
         check("Melitz fuera de dominio: se rechaza con mensaje y el control conserva el valor elegido", "mayor que σ − 1" in txt and kval == "2" and not pg.inner_text("#meTiles").strip(), [txt[:80], kval])
@@ -340,10 +372,10 @@ def chromium():
         pg.click("#tsTabBtn_corr"); pg.wait_for_timeout(500)
         check("etapa 5 · la regresión de series muestra el correlograma de los residuos con Ljung-Box", pg.is_visible("#tsPanel_corr") and pg.eval_on_selector_all("#tsCorrLB tbody tr", "r=>r.length") >= 3 and bool(pg.evaluate("!!APP.CH.tsCorrC1")), pg.inner_text("#tsCorrN"))
         # Etapa 6: constructor de modelos (espacio de variables, desplegable de modelo, aplicaciones empíricas y microdatos EPH)
-        pg.select_option("#ecoMenu", "mod"); pg.wait_for_timeout(600); pg.click("#ecoMod [data-cmf=series]"); pg.wait_for_timeout(200)
+        pg.select_option("#ecoMenu", "mod"); pg.wait_for_timeout(600); pg.evaluate("APP.analisisElegir('mod:series')"); pg.wait_for_timeout(300); pg.wait_for_timeout(200)
         check("etapa 6 · Estimación de modelos abre vacía, con las tres subsecciones y sin el «Estimar» general duplicado", pg.is_visible("#cmSeries") and pg.eval_on_selector_all("#ecoMod .cmBar button", "b=>b.map(x=>x.textContent).join('|')") == "Series de tiempo|Microdatos EPH|Aplicaciones empíricas"
               and pg.evaluate("document.getElementById('ecoEstimar').parentElement.hidden") and "Agregá series" in pg.inner_text("#cmVars"), pg.inner_text("#cmVars")[:200])
-        pg.click("#ecoMod [data-cmf=apl]"); pg.wait_for_timeout(300)
+        pg.evaluate("APP.analisisElegir('mod:apl')"); pg.wait_for_timeout(300); pg.wait_for_timeout(300)
         nApl = pg.eval_on_selector_all("#cmAplL [data-abrir]", "b=>b.length"); pg.fill("#cmAplQ", "mincer"); pg.wait_for_timeout(200)
         check("etapa 6 · aplicaciones empíricas: series y EPH agrupadas por tema, con buscador", nApl >= 20 and "eph:mincer" in pg.eval_on_selector_all("#cmAplL [data-abrir]", "b=>b.map(x=>x.dataset.abrir)") and not any(x.startswith("series:") for x in pg.eval_on_selector_all("#cmAplL [data-abrir]", "b=>b.map(x=>x.dataset.abrir)")), nApl)
         pg.fill("#cmAplQ", ""); pg.click("[data-abrir='series:phc']"); pg.wait_for_timeout(1500)
@@ -358,13 +390,13 @@ def chromium():
         pg.click("#ecoMod [data-panel=graf]"); pg.wait_for_timeout(300); pg.click("#cmPanel [data-g=disp]"); pg.wait_for_timeout(400)
         check("etapa 6 · gráfico de dispersión con recta de MCO", bool(pg.evaluate("!!APP.CH.cmG")) and "pendiente" in pg.inner_text("#cmGn"), pg.inner_text("#cmGn"))
         pg.click("#ecoMod [data-panel=graf]"); pg.wait_for_timeout(200)
-        pg.click("#ecoMod [data-cmf=apl]"); pg.click("[data-abrir='series:pt']"); pg.wait_for_timeout(1500)
+        pg.evaluate("APP.analisisElegir('mod:apl')"); pg.wait_for_timeout(300); pg.click("[data-abrir='series:pt']"); pg.wait_for_timeout(1500)
         pg.select_option("#cmModelo", "pro"); pg.wait_for_timeout(1800)
         check("etapa 6 · el mismo espacio corre cointegración, VAR y pronóstico (este último con backtesting)", "Backtesting" in pg.inner_text("#cmRes") and (pg.select_option("#cmModelo", "var") or True) and (pg.wait_for_timeout(1800) or True) and "Impulso-respuesta" in pg.inner_text("#cmRes") and (pg.select_option("#cmModelo", "coi") or True) and (pg.wait_for_timeout(1800) or True) and "Paso 1" in pg.inner_text("#cmRes"), pg.inner_text("#cmEstado"))
-        pg.click("#ecoMod [data-cmf=apl]"); pg.click("[data-abrir='eph:desoc']"); pg.wait_for_function("/personas/.test(document.getElementById('ceEstado').textContent)", timeout=30000)
+        pg.evaluate("APP.analisisElegir('mod:apl')"); pg.wait_for_timeout(300); pg.click("[data-abrir='eph:desoc']"); pg.wait_for_function("/personas/.test(document.getElementById('ceEstado').textContent)", timeout=30000)
         check("etapa 6 · EPH: logit de desocupación con dummies de nivel educativo y región, y efectos marginales", pg.is_visible("#cmEph") and "Efecto marginal" in pg.inner_text("#ceRes") and "Nivel educativo:" in pg.inner_text("#ceRes") and "Región:" in pg.inner_text("#ceRes"), pg.inner_text("#ceEstado"))
         # Etapa 6 (cierre): variable macro unida a los microdatos en el constructor EPH
-        pg.click("#ecoMod [data-cmf=apl]"); pg.click("[data-abrir='eph:genero']"); pg.wait_for_function("/personas/.test(document.getElementById('ceEstado').textContent)", timeout=60000)
+        pg.evaluate("APP.analisisElegir('mod:apl')"); pg.wait_for_timeout(300); pg.click("[data-abrir='eph:genero']"); pg.wait_for_function("/personas/.test(document.getElementById('ceEstado').textContent)", timeout=60000)
         pg.select_option("#ceQ0", "2T2024"); pg.fill("#ceMq", "inflacion mensual"); pg.wait_for_timeout(600); pg.click("#ceMl [data-mk='sr:infm']"); pg.wait_for_timeout(300)
         pg.select_option("#ceCfg [data-c=se]", "trimestre"); pg.click("#ceRun"); pg.wait_for_function("/personas · 2T2024 a /.test(document.getElementById('ceEstado').textContent)", timeout=90000)
         check("etapa 6 · EPH: variable macro por trimestre con errores agrupados por trimestre y aviso de pocos grupos", "Inflación mensual" in pg.inner_text("#ceRes table") and "Por trimestre" in pg.inner_text("#ceRes .tiles") and "poco confiable" in pg.inner_text("#ceRes"), pg.inner_text("#ceEstado"))
@@ -398,10 +430,10 @@ def chromium():
         with pg.expect_download() as dl: pg.click("[data-eexp=py]")
         py = open(dl.value.path(), encoding="utf-8").read()
         check("etapa 6 · el script de Python repite la estimación con statsmodels sobre la muestra exportada", dl.value.suggested_filename == "eph_mco_lny.py" and "sm.WLS" in py and "eph_mco_lny_muestra.csv" in py, py[:200])
-        pg.click("[data-cmf=apl]"); pg.wait_for_timeout(300); pg.click("[data-abrir='eph:mediana']"); pg.wait_for_function("(()=>{const r=APP.constructorEPH.estado().res;return !!r && r.metodo==='cuantil' && !!document.querySelector('#ceRes [data-esec=cuant]')})()", timeout=90000)
+        pg.evaluate("APP.analisisElegir('mod:apl')"); pg.wait_for_timeout(300); pg.wait_for_timeout(300); pg.click("[data-abrir='eph:mediana']"); pg.wait_for_function("(()=>{const r=APP.constructorEPH.estado().res;return !!r && r.metodo==='cuantil' && !!document.querySelector('#ceRes [data-esec=cuant]')})()", timeout=90000)
         pg.click("#ceRes [data-esec=cuant]"); pg.wait_for_function("/personas en cada cuantil/.test(document.getElementById('ceQEst').textContent)", timeout=120000)
         check("etapa 6 · regresión por cuantiles: «Otros cuantiles» estima p10 a p90 y grafica cada coeficiente", pg.evaluate("APP.CH.ceQp.data.labels.length") == 5 and "p90" in pg.inner_text("#ceQt"), pg.inner_text("#ceQEst"))
-        pg.click("[data-cmf=apl]"); pg.wait_for_timeout(300)
+        pg.evaluate("APP.analisisElegir('mod:apl')"); pg.wait_for_timeout(300); pg.wait_for_timeout(300)
         check("etapa 6 · Aplicaciones empíricas lista las estimaciones armadas con la EPH", all(f"vista:{k}" in pg.inner_html("#cmAplL") for k in ["ml", "dec", "hk", "dur"]))
         pg.click("[data-abrir='vista:dec']"); pg.wait_for_function("document.querySelector('#dcTiles .tile')", timeout=90000); pg.wait_for_timeout(500)
         check("etapa 6 · Brechas y descomposiciones abre dentro de Estimación de modelos con sus controles y su contexto", pg.is_visible("#mdDec2") and pg.is_hidden("#cmAplLista") and "Brechas" in pg.inner_text("#aplVT") and "ocupados" in pg.inner_text("#aplCtx") and pg.evaluate("document.getElementById('econometria').contains(document.getElementById('mdDec2'))"))
@@ -419,6 +451,14 @@ def chromium():
         check("etapa 6 · Pobreza e indigencia recupera su vista en Empleo e ingresos", pg.evaluate("document.getElementById('microdatos').contains(document.getElementById('mdPob'))") and pg.is_visible("#pbIrSim"))
         pg.click("#mdSub [data-v=ev]"); pg.wait_for_timeout(800); pg.click("#ephPuenteEco"); pg.wait_for_timeout(2500)
         check("etapa 6 · «Estimar un modelo con estos datos» desde Evolución carga el indicador EPH y la inflación en el espacio de variables", pg.evaluate("location.hash") == "#econometria" and pg.is_visible("#cmSeries") and "Tasa de desocupación (EPH" in pg.inner_text("#cmVars") and "Inflación" in pg.inner_text("#cmVars") and "observaciones" in pg.inner_text("#cmEstado"), pg.inner_text("#cmEstado"))
+        # v45 · prueba de aceptación de Análisis: el resultado anterior queda marcado al cambiar la especificación, hasta volver a estimar
+        pg.click("#cmRun"); pg.wait_for_function("document.getElementById('cmRes').textContent.trim().length > 0", timeout=30000)
+        f0 = pg.evaluate("document.getElementById('cmResViejo').hidden")
+        pg.evaluate("(()=>{const s=[...document.querySelectorAll('#cmSeries select')].find(x=>x.offsetParent&&x.options.length>1);s.selectedIndex=(s.selectedIndex+1)%s.options.length;s.dispatchEvent(new Event('change',{bubbles:true}))})()"); pg.wait_for_timeout(300)
+        f1 = pg.evaluate("[!document.getElementById('cmResViejo').hidden, document.getElementById('cmRes').classList.contains('res-viejo')]")
+        pg.click("#cmRun"); pg.wait_for_timeout(2500)
+        f2 = pg.evaluate("document.getElementById('cmResViejo').hidden")
+        check("v45 · tras estimar, cambiar la especificación marca el resultado anterior hasta volver a estimar", f0 and f1 == [True, True] and f2, [f0, f1, f2])
         # Etapa 7: modelos calibrados con datos de Argentina
         pg.evaluate("APP.abrirModelo('cag')"); pg.wait_for_timeout(1200)
         check("etapa 7 · Señoreaje e inflación arranca con parámetros de Argentina, cada uno con su fuente, y marca la inflación observada", pg.get_attribute("#calib-cag [data-m=arg]", "aria-pressed") == "true" and pg.locator("#mod-cag .calib-fuente:visible").count() == 4 and "Inflación observada" in pg.inner_text("#cgTiles") and "Datos y supuestos" in pg.inner_text("#modFicha") and abs(float(pg.input_value("#cgA")) - pg.evaluate("APP.E.calib.cagan(APP.SR).alpha")) < 1e-9, pg.inner_text("#calib-cag"))
@@ -838,7 +878,7 @@ wb.save({xl!r})"""], check=True)
         nav = json.load(open(os.path.join(ROOT, "navegacion.json"), encoding="utf-8"))
         vivo = pg.evaluate("""(()=>{const t=e=>e?e.textContent.trim():'';
           const V={'#observatorio':[...document.querySelectorAll('#obsSub button[data-v]:not([data-v=cat])')].map(t),'#observatorio/cat':[...document.querySelectorAll('#datosSub button[data-v]')].map(t),'#finanzas':[...document.querySelectorAll('#finSub button[data-v]')].map(t),'#empresas':[...document.querySelectorAll('#emSub button[data-v]')].map(t),
-            '#econometria':[...document.querySelectorAll('#ecoMenu optgroup')].map(o=>o.label),'#microdatos':[...document.querySelectorAll('#mdSub button[data-v]')].filter(b=>!b.hidden).map(t),'#modelos':[...document.querySelectorAll('#modGrp button')].map(t)};
+            '#econometria':[...document.querySelectorAll('#ecoTabs button[data-t]')].map(t),'#microdatos':[...document.querySelectorAll('#mdSub button[data-v]')].filter(b=>!b.hidden).map(t),'#modelos':[...document.querySelectorAll('#simTabs button[data-t]')].map(t)};
           const g=[...document.querySelectorAll('#nav > a')].map(a=>{const rutas=[a.getAttribute('href'),...(a.dataset.incluye||'').split(' ').filter(Boolean)];
             const partes=rutas.length>1?[...document.querySelectorAll(rutas[0].split('/')[0]+' > .partes a')].map(x=>({ruta:x.getAttribute('href'),nombre:t(x)})):null;
             return {nombre:t(a.querySelector('b')),subtitulo:t(a.querySelector('small')),rutas,partes,vistas:rutas.map(r=>V[r]||[])}});

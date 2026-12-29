@@ -434,6 +434,73 @@ ul.cortes b{color:#062344}
 .xp-rango{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 12px;margin:2px 0 10px;padding:10px 12px;background:#eef4fa;border-radius:8px}.xp-rango[hidden]{display:none}
 .xp-rango label{margin:0;font-size:13px}
 </style>
+<style id="estilo-ux45">
+/* ===== v45 · guía de UX, etapa 3: Análisis y Simulación ===== */
+.ux-compat{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;margin:0!important;padding:0!important;border:0!important}
+/* Análisis: selector de método y pestañas */
+.eco-metodo{display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px 16px;margin:0 0 10px}
+.eco-metodo label{flex:0 1 560px;margin:0;font-weight:700;color:#062344}
+.eco-metodo select{width:100%;font-size:16px}
+.eco-metodo p{margin:0 0 10px}
+.ux43 #ecoMod .cmBar{display:none!important}
+.res-aviso{margin:8px 0}
+#cmRes.res-viejo{opacity:.55;filter:grayscale(.4)}
+/* controles arriba del resultado */
+.ux43 .grid-arriba:not([hidden]){display:block!important}
+.ux43 .grid-arriba[hidden]{display:none!important}
+.ux43 .grid-arriba > .ctl-arriba{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 18px;position:static;width:auto;max-width:none;margin:0 0 14px;padding:14px 16px;background:#fff;border:1px solid #dbe6f1;border-radius:10px}
+.ux43 .grid-arriba > .ctl-arriba > label{flex:1 1 220px;max-width:440px;margin:0;min-width:0}
+.ux43 .grid-arriba > .ctl-arriba > :not(label):not(.ctl-mas){flex:1 0 100%}
+.ux43 .grid-arriba > .ctl-arriba > .two{display:flex;gap:10px 18px;flex:1 1 300px}
+.ctl-arriba label.lab-rng{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:8px}
+.ctl-arriba label.lab-rng > :not(input[type=range]):not(.rng-caja){grid-column:1/-1}
+.ctl-arriba label.lab-rng > input[type=range]{width:100%;min-width:0;margin:0}
+.rng-caja{display:inline-flex;align-items:center;gap:4px;margin:0}
+.ux43 .rng-caja .rng-num{width:88px!important;flex:0 0 88px;min-height:36px;padding:4px 8px;font-size:15px;font-variant-numeric:tabular-nums}
+.rng-reset{min-width:32px;min-height:32px;border:1px solid #c9d6e3;border-radius:6px;background:#fff;color:#095591;cursor:pointer;font-size:16px;line-height:1}
+.rng-reset:hover{border-color:#095591}
+.ctl-arriba .rng-out{display:none}
+.ctl-mas{display:none}
+@media(max-width:760px){
+  .ux43 .grid-arriba > .ctl-arriba{flex-direction:column;align-items:stretch}
+  .ux43 .grid-arriba > .ctl-arriba > label{flex:0 0 auto}
+  .ux43 .grid-arriba > .ctl-arriba > .ctl-mas{display:block;align-self:flex-start}
+  .ux43 .grid-arriba > .ctl-arriba:not(.mas-abiertos) > label:nth-of-type(n+3){display:none}
+}
+/* Simulación: biblioteca */
+.ux43 #modelos .sim-oculto,.ux43 #modelos .sim-oculto.grid-arriba{display:none!important}
+.sim-bib{margin:0 0 16px}
+.sim-bib-filtros{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-end;margin:0 0 8px}
+.sim-bib-filtros > label{flex:1 1 320px;margin:0}
+.sim-fam{display:flex;flex-wrap:wrap;gap:6px;flex:2 1 520px}
+.sim-fam button{min-height:38px;padding:4px 12px;border:1px solid #c9d6e3;border-radius:18px;background:#fff;color:#062344;cursor:pointer;font:inherit;font-size:14px}
+.sim-fam button[aria-pressed=true]{background:#062344;color:#fff;border-color:#062344}
+.sim-lista{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.sim-lista button{display:flex;flex-direction:column;gap:4px;width:100%;height:100%;text-align:left;padding:14px 16px;background:#fff;border:1px solid #dbe6f1;border-left:3px solid transparent;border-radius:10px;cursor:pointer;color:#062344;font:inherit}
+.sim-lista button:hover,.sim-lista button:focus-visible{border-left-color:var(--ux-sel);box-shadow:0 6px 16px rgba(6,35,68,.08);outline:none}
+.sim-lista b{font-family:var(--ux-serif);font-size:18px}
+.sim-lista small{font-size:13px;color:#21384E;line-height:1.4}
+.sim-lista .sim-lee{color:#095591}
+.sim-fam-et{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#095591}
+.sim-volver{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:0 0 8px}
+.sim-volver .lnk{font-weight:700}
+.sim-cab{margin:0 0 10px}.sim-cab h2{margin:0;font-family:var(--ux-serif);font-size:28px;color:#062344}.sim-cab p{margin:2px 0 0}
+/* celular: Análisis y Simulación llegan antes al primer control y al primer resultado */
+@media(max-width:760px){
+  .ux43 #modelos > .head,.ux43 #econometria > .head > div{display:none}
+  .ux43 #econometria > .head{display:flex;justify-content:flex-end;margin:0 0 8px;padding:0;border:0;min-height:0}
+  .ux43 #modFicha .modelo-pasos{display:none}
+  .ux43 #modelos > .rev23-taskbar,.ux43 #econometria > .rev23-taskbar{gap:6px;margin:6px 0 10px;padding:4px 0}
+  .ux43 #modelos > .rev23-taskbar .btn,.ux43 #econometria > .rev23-taskbar .btn{min-height:40px;padding:6px 12px;font-size:14px}
+  .ux43 #ecoDesc.desc-resumible:not(.abierta){display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+  .ux43 .mh-acciones{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+  .ux43 .mh-acciones > .top{display:contents}
+  .ux43 .mh-acciones > .top > div{display:contents!important}
+  .ux43 .mh-acciones > .top > div > p,.ux43 .mh-acciones > .top > p{flex:1 0 100%;margin:0}
+  .sim-cab h2{font-size:23px}
+  .ux43 .rng-caja .rng-num{width:74px!important;flex-basis:74px}
+}
+</style>
 </head>
 <body>
 
@@ -2150,6 +2217,7 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
 <script src="app24.js"></script>
 <script src="app25.js"></script>
 <script src="app26.js"></script>
+<script src="app27.js"></script>
 <style id="identidad">
 /* v34 · Identidad visual: marino, celeste y oro con un sol propio; títulos y cifras en Faustina (Omnibus-Type, SIL Open Font License), alojada junto con la plataforma */
 @font-face{font-family:Faustina;font-style:normal;font-display:swap;font-weight:300 800;src:url(vendor/faustina-latin-ext-wght-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
