@@ -572,7 +572,9 @@
     return lin;
   }
   const recortar = (s, tam, w, b) => { s = String(s); if (ancho(s, tam, b) <= w) return s; while (s.length > 1 && ancho(s + "…", tam, b) > w) s = s.slice(0, -1); return s + "…"; };
-  const COLORES = [[0.09, 0.31, 0.55], [0.85, 0.37, 0.01], [0.17, 0.55, 0.32], [0.55, 0.18, 0.55], [0.45, 0.45, 0.45], [0.8, 0.15, 0.15]];
+  // v49: paleta del catálogo de gráficos (petróleo, ocre, verde, violeta, gris y ladrillo), en el mismo orden de familias que antes
+  const COLORES = [[0, 0.345, 0.447], [0.706, 0.380, 0.047], [0.082, 0.439, 0.306], [0.514, 0.267, 0.616], [0.380, 0.443, 0.514], [0.675, 0.329, 0.204]];
+  const FONDO_GRAF = [0.937, 0.949, 0.961], GRILLA = [0.741, 0.8, 0.839], CERO = [0.541, 0.620, 0.682];
   const AZUL = [0.059, 0.153, 0.259], ORO = [0.831, 0.659, 0.353], GRIS = [0.42, 0.42, 0.45], NARANJA = [0.62, 0.27, 0.06];  // v34.4: marino y oro de la marca
   /* v34.4 (Etapa 3): identidad de Economía Argentina en los PDF. El sol de la marca se dibuja con trazos (círculo y 16 rayos
      alternados) y el sello de agua va con transparencia (estados gráficos /GSm para la página y /GSg para los gráficos). */
@@ -707,15 +709,16 @@
       ejes.forEach(([ss, E_, lado]) => {
         if (!E_) return;
         const Y = v => y0 + (v - E_.mn) / (E_.mx - E_.mn) * (y1 - y0);
+        if (!lado) caja(x0, y0, x1 - x0, y1 - y0, FONDO_GRAF);   // v49: área de dibujo gris claro, como en la plataforma
         for (let v = E_.mn; v <= E_.mx + E_.paso / 2; v += E_.paso) {
-          if (!lado) linea(x0, Y(v), x1, Y(v), [0.91, 0.91, 0.93], 0.4);
+          if (!lado) ops.push(GRILLA.map(f).join(" ") + " RG 0.45 w [0.8 1.6] 0 d " + f(x0) + " " + f(Y(v)) + " m " + f(x1) + " " + f(Y(v)) + " l S [] 0 d");   // grilla punteada
           const s2 = etiquetaEje(v, E_.paso); texto(lado ? x1 + 4 : x0 - 4 - ancho(s2, 6.5), Y(v) - 2.3, s2, 6.5, false, GRIS);
         }
-        if (!lado && E_.mn < 0 && E_.mx > 0) linea(x0, Y(0), x1, Y(0), [0.55, 0.55, 0.58], 0.6);
+        if (!lado && E_.mn < 0 && E_.mx > 0) linea(x0, Y(0), x1, Y(0), CERO, 0.75);
         ss.forEach((s, j) => {
           const col = COLORES[(j + (lado ? series.length : 0)) % COLORES.length]; let abierto = false, prev = null; const cmd = [];
           for (const [p, v] of s.puntos) { const t = mi(p), cont = prev != null && t - prev <= (s.f === "T" ? 3 : 1); cmd.push(f(X(t)) + " " + f(Y(v)) + (abierto && cont ? " l" : " m")); abierto = true; prev = t; }
-          ops.push(col.map(f).join(" ") + " RG 1.25 w 1 J 1 j " + (lado ? "[3 2] 0 d " : "") + cmd.join(" ") + " S" + (lado ? " [] 0 d" : ""));
+          ops.push(col.map(f).join(" ") + " RG " + (j === 0 && !lado ? "1.6" : "1.2") + " w 1 J 1 j " + (lado ? "[3 2] 0 d " : "") + cmd.join(" ") + " S" + (lado ? " [] 0 d" : ""));   // v49: la primera serie, más gruesa
           if (s.f === "T" || s.puntos.length < 3) for (const [p, v] of s.puntos) ops.push(col.map(f).join(" ") + " rg " + f(X(mi(p)) - 1.5) + " " + f(Y(v) - 1.5) + " 3 3 re f");
           for (const [p, v, est] of s.puntos) if (est) ops.push(NARANJA.map(f).join(" ") + " RG 0.8 w " + f(X(mi(p))) + " " + f(Y(v)) + " m " + f(X(mi(p))) + " " + f(Y(v) + 6) + " l S");
         });
@@ -1098,7 +1101,7 @@
       const anc = charts.map((g, i) => `<xdr:twoCellAnchor><xdr:from><xdr:col>0</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>${2 + i * 21}</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from><xdr:to><xdr:col>10</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>${20 + i * 21}</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:to><xdr:graphicFrame macro=""><xdr:nvGraphicFramePr><xdr:cNvPr id="${i + 2}" name="Gráfico ${i + 1}"/><xdr:cNvGraphicFramePr/></xdr:nvGraphicFramePr><xdr:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/></xdr:xfrm><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/chart"><c:chart xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" r:id="rId${i + 1}"/></a:graphicData></a:graphic></xdr:graphicFrame><xdr:clientData/></xdr:twoCellAnchor>`).join("");
       archivos.push(["xl/drawings/drawing1.xml", utf8('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' + anc + "</xdr:wsDr>")]);
       archivos.push(["xl/drawings/_rels/drawing1.xml.rels", utf8('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' + charts.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/chart" Target="../charts/chart${i + 1}.xml"/>`).join("") + "</Relationships>")]);
-      const colores = ["174F8C", "D95F02", "2B8C52", "8C2E8C", "737373", "CC2626"];
+      const colores = ["005872", "B4610C", "15704E", "83449D", "617183", "AC5434"];   // v49: paleta del catálogo de gráficos
       const ser = (x, j, punteada) => {
         const col = colDe.get(x.columna); if (!col) return "";
         return `<c:ser><c:idx val="${j}"/><c:order val="${j}"/><c:tx><c:strRef><c:f>Datos!$${col}$2</c:f></c:strRef></c:tx><c:spPr><a:ln w="22225"><a:solidFill><a:srgbClr val="${colores[j % colores.length]}"/></a:solidFill>${punteada ? '<a:prstDash val="dash"/>' : ""}</a:ln></c:spPr><c:marker><c:symbol val="${x.f === "T" ? "circle" : "none"}"/></c:marker><c:cat><c:numRef><c:f>Datos!$A$${r1}:$A$${r2}</c:f></c:numRef></c:cat><c:val><c:numRef><c:f>Datos!$${col}$${r1}:$${col}$${r2}</c:f></c:numRef></c:val><c:smooth val="0"/></c:ser>`;

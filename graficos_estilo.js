@@ -51,7 +51,9 @@
     // v49 · con 5 curvas o más se resaltan la primera y la del total (si la hay); las demás quedan en gris fino hasta que se las
     // elige en la leyenda (al pasar el cursor, o con un clic para dejarlas fijas). Solo cambia el trazo, nunca los datos.
     const curvas = D.filter(d => tipoDe(d, cfg) === "line" && !d.fill && d.borderWidth !== 0 && !d.hidden && d.label);
-    const conEnfasis = curvas.length >= 5 && !D.some(d => tipoDe(d, cfg) === "bar");
+    // excepción acordada: los gráficos que comparan variantes de un modelo (Simulación) muestran todas en color, porque comparar es su objetivo
+    const deVariantes = curvas.filter(d => /^variante\b/i.test(String(d.label).trim())).length >= 2;
+    const conEnfasis = curvas.length >= 5 && !deVariantes && !D.some(d => tipoDe(d, cfg) === "bar");
     if (conEnfasis) {
       const total = curvas.find((d, k) => k > 0 && RE_TOTAL.test(String(d.label).trim()));
       curvas.forEach((d, k) => { d.$orig = { c: d.borderColor, w: d.borderWidth, dash: d.borderDash || null }; d.$resaltada = k === 0 || d === total; });

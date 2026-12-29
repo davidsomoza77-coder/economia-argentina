@@ -10,7 +10,11 @@ const sub = (navId, boxes, runners, getCur, setCur) => $(navId).addEventListener
 
 /* ================= OBSERVATORIO: carry trade y deuda ================= */
 $("caFrom").innerHTML = $("caTo").innerHTML = MON.map(t => `<option value="${t}">${E.lab(t)}</option>`).join("");
-$("caFrom").value = MON.includes(E.mi("2017-01")) ? E.mi("2017-01") : MON[0];  // v33: la lista empieza en feb 2017 (el carry necesita el mes anterior); antes quedaba vacío $("caTo").value = Math.max(E.mi("2026-09"), E.finDatos(SR, [$("caFx").value || "tc", "infm"]));
+$("caFrom").value = MON.includes(E.mi("2017-01")) ? E.mi("2017-01") : MON[0];  // v33: la lista empieza en feb 2017 (el carry necesita el mes anterior); antes quedaba vacío
+// v49: esta asignación había quedado adentro del comentario de arriba y nunca corría, así que «hasta» quedaba en feb 2017 y el
+// carry mostraba «Pocos meses con datos» sin gráficos. Ahora arranca en el último mes con datos (o en el último de la lista).
+$("caTo").value = String(Math.max(E.mi("2026-09"), E.finDatos(SR, [$("caFx").value || "tc", "infm"])));
+if (!$("caTo").value) $("caTo").value = String(MON[MON.length - 1]);
 function carRun() {
   outs([["caRs", 2]]);
   const fx = $("caFx").value, lv = SR.S[fx].v, dep = lv.map((v, k) => k && v != null && lv[k - 1] != null ? (v / lv[k - 1] - 1) * 100 : null);

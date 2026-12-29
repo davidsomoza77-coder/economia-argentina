@@ -356,12 +356,17 @@ function imagenComparador() {
   const lab = i => z.fq === "T" ? E.labQ(idx[i]) : E.lab(idx[i]), rangoTxt = z.I.length ? lab(z.I[0]) + " a " + lab(z.I[z.I.length - 1]) : "";
   const pie = sel.map((k, j) => { const r = REG.find(x => x.key === k) || {}; return (j + 1) + ". " + S[k].n + " [" + unidadTr(k, z.trs[j]) + "; " + (TRN[z.trs[j]] || z.trs[j]) + "] · " + fuenteDe(r) + (S[k].estado ? " · " + S[k].estado : ""); });
   const id = E.dataId(), meta = "Economía Argentina · " + (z.fq === "T" ? "trimestral" : "mensual") + " · " + rangoTxt + " · datos " + (id.canon || id.id) + (window.ECO_META && window.ECO_META.release ? " · release " + window.ECO_META.release : "");
-  const alto = pad + lin * 1.5 + cvs.reduce((a, c) => a + c.height + lin * 1.6, 0) + lin * (pie.length + 2) + pad;
+  // v49: el marco sigue la identidad de la descarga de cada gráfico (franja dorada, títulos en Faustina, textos en Manrope y la firma con el sol)
+  const alto = pad + lin * 1.5 + cvs.reduce((a, c) => a + c.height + lin * 1.6, 0) + lin * (pie.length + 2) + pad + lin * 1.4;
   const out = document.createElement("canvas"); out.width = ancho + 2 * pad; out.height = Math.ceil(alto);
-  const g = out.getContext("2d"); g.fillStyle = "#ffffff"; g.fillRect(0, 0, out.width, out.height); g.fillStyle = "#111827";
-  let y = pad + lin; g.font = `bold ${15 * esc2}px sans-serif`; g.fillText("Comparador de series · " + rangoTxt, pad, y); y += lin * 0.6;
-  paneles.forEach((p, i) => { const c = cvs[i]; if (!c) return; y += lin; g.font = `bold ${12 * esc2}px sans-serif`; g.fillText(p.titulo, pad, y); y += lin * 0.6; g.drawImage(c, pad, y); y += c.height; });
-  y += lin; g.font = `${11 * esc2}px sans-serif`; g.fillStyle = "#374151"; pie.forEach(t => { g.fillText(t.slice(0, 180), pad, y); y += lin; }); g.fillText(meta, pad, y);
+  const g = out.getContext("2d"), tinta = "#0F2742", gris = "#5B6573", oro = "#D4A85A";
+  g.fillStyle = "#ffffff"; g.fillRect(0, 0, out.width, out.height); g.fillStyle = oro; g.fillRect(0, 0, out.width, 6 * esc2); g.fillStyle = tinta;
+  let y = pad + lin; g.font = `700 ${17 * esc2}px Faustina, Georgia, serif`; g.fillText("Comparador de series · " + rangoTxt, pad, y); y += lin * 0.6;
+  paneles.forEach((p, i) => { const c = cvs[i]; if (!c) return; y += lin; g.fillStyle = tinta; g.font = `600 ${13 * esc2}px Faustina, Georgia, serif`; g.fillText(p.titulo, pad, y); y += lin * 0.6; g.drawImage(c, pad, y); y += c.height; });
+  y += lin; g.font = `${11 * esc2}px Manrope, system-ui, sans-serif`; g.fillStyle = gris; pie.forEach(t => { g.fillText(t.slice(0, 180), pad, y); y += lin; }); g.fillText(meta, pad, y);
+  y += lin * 0.8; g.fillStyle = "#E3E8EF"; g.fillRect(pad, y, out.width - 2 * pad, esc2); y += lin;
+  const sol = window.ECO_GRAFICOS && window.ECO_GRAFICOS.SOL; if (sol) sol(g, pad + 8 * esc2, y - 5 * esc2, 7 * esc2, oro);
+  g.fillStyle = tinta; g.font = `600 ${13 * esc2}px Faustina, Georgia, serif`; g.fillText("Economía Argentina", pad + 22 * esc2, y);
   return out;
 }
 A.xpImagen = imagenComparador;

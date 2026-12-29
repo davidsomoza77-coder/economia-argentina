@@ -68,6 +68,22 @@ def main():
         e1 = pg.evaluate("[APP.CH.pvC2.data.datasets.filter(d=>d.$on).map(d=>d.label), APP.CH.pvC2.isDatasetVisible(4), JSON.stringify(APP.CH.pvC2.data.datasets.map(d=>d.data))]")
         ok("un clic en la leyenda suma la serie al resaltado, sin ocultarla ni cambiar los datos", e1[0] == ["CABA", "Neuquén", "Total"] and e1[1] and e1[2] == d0, e1[:2])
         ok("las series apagadas quedan en gris fino", pg.evaluate(f"APP.CH.pvC2.data.datasets.filter(d=>!d.$on).every(d=>d.borderColor===ECO_GRAF.GRIS&&d.borderWidth<1.5)"))
+        # 2 bis. excepción acordada: los gráficos de variantes de Simulación muestran todas las series en color
+        pg.evaluate("location.hash='#modelos/sim'"); pg.wait_for_timeout(2500)
+        sv = pg.evaluate("(()=>{const c=APP.CH.si1;return [c.data.datasets.length, c.data.datasets.filter(d=>d.$orig).length, c.data.datasets.some(d=>d.borderColor===ECO_GRAF.GRIS)]})()")
+        ok("en Simulación las variantes del modelo se ven todas en color (sin resaltado)", sv[0] >= 5 and sv[1] == 0 and not sv[2], sv)
+        # 2 ter. carry: entrando directo a la pestaña se dibujan sus tres gráficos con todo el período
+        pg.goto(BASE + "#finanzas/est"); pg.wait_for_timeout(3500)
+        ca = pg.evaluate("[['caC1','caC2','caC3'].every(k=>!!Chart.getChart(document.getElementById(k))), +document.getElementById('caTo').value > +document.getElementById('caFrom').value + 24, /Pocos meses/.test(document.getElementById('caTiles').textContent)]")
+        ok("el carry arranca con todo el período y dibuja sus tres gráficos (antes quedaban vacíos)", ca == [True, True, False], ca)
+        pg.evaluate("location.hash='#observatorio'"); pg.wait_for_timeout(1500)
+        sp = pg.evaluate("(()=>{const l=document.querySelector('main section.on .spark .linea');return l?getComputedStyle(l).stroke:null})()")
+        ok("las líneas chicas de las tarjetas usan el petróleo del catálogo", sp == "rgb(0, 88, 114)", sp)
+        # 2 quater. los gráficos del informe en PDF y en Excel usan la paleta y la grilla del catálogo
+        inf = pg.evaluate("""(async()=>{const m=await ECO.armarInforme(ECO.ESPEC_COYUNTURA, APP.informeCtx());const pdf=new TextDecoder('latin1').decode(ECO.pdfInforme(m));
+          const x=ECO.xlsxInforme(m);let s='';for(let i=0;i<x.length;i+=65536)s+=String.fromCharCode.apply(null,x.subarray(i,i+65536));
+          return [/0(\\.0+)? 0\\.3[45]\\d* 0\\.4[45]\\d* RG/.test(pdf), /0\\.09 0\\.31 0\\.55/.test(pdf), /\\[0\\.8 1\\.6\\] 0 d/.test(pdf), x.length>1000]})()""")
+        ok("el PDF del informe dibuja sus gráficos con la paleta y la grilla punteada del catálogo", inf[0] and not inf[1] and inf[2] and inf[3], inf)
         # 3. tarjetas: sin el PNG repetido; el Explorador conserva su PNG compuesto
         ok("Cotización histórica e Historia de una acción ya no repiten el PNG del ícono del gráfico", pg.evaluate("!document.getElementById('dvPng')&&!document.getElementById('acPng')"))
         ok("el Explorador conserva su PNG que une todos los paneles", pg.evaluate("!!document.getElementById('xpPng')"))

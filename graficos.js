@@ -82,7 +82,7 @@
     dlg.showModal();
     grande = new Chart(dlg.querySelector("#gmCanvas"), copiar(ch, { responsive: true, maintainAspectRatio: false, animation: false }));
   };
-  window.ECO_GRAFICOS = { abrir, descargar };
+  window.ECO_GRAFICOS = { abrir, descargar, SOL };
 
   const ICONO_AMPLIAR = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
   const ICONO_BAJAR = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
