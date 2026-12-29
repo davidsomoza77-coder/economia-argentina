@@ -62,7 +62,7 @@ function espec() {
 }
 function pintarLista() {
   const L = (propia && propia.indicadores) || [];
-  $("ipLista").innerHTML = L.length ? L.map((x, i) => `<li>${esc((A.SR.S[x.serie] || {}).n || x.serie || x.formula)} · <span class="mute">${esc(MEDIDAS[x.transformacion || "niv"] + (x.base ? " (base " + x.base + ")" : ""))}</span> <button class="btn alt" data-quitar="${i}" style="padding:0 6px">Quitar</button></li>`).join("") : '<li class="mute">Todavía no hay series. Agregalas acá o desde el explorador («Preparar informe»).</li>';
+  $("ipLista").innerHTML = L.length ? L.map((x, i) => `<li>${esc((A.SR.S[x.serie] || {}).n || x.serie || x.formula)} · <span class="mute">${esc(MEDIDAS[x.transformacion || "niv"] + (x.base ? " (base " + x.base + ")" : ""))}</span> <button class="btn alt" data-subir="${i}" style="padding:0 6px" aria-label="Subir"${i ? "" : " disabled"}>↑</button> <button class="btn alt" data-bajar="${i}" style="padding:0 6px" aria-label="Bajar"${i < L.length - 1 ? "" : " disabled"}>↓</button> <button class="btn alt" data-quitar="${i}" style="padding:0 6px">Quitar</button></li>`).join("") : '<li class="mute">Todavía no hay series. Agregalas acá o desde el explorador («Preparar informe»).</li>';
 }
 function guardar() { propia = Object.assign({}, propia || {}, { indicadores: (propia && propia.indicadores) || [] }); const sp = espec(); lsSet(Object.assign({ indicadores: propia.indicadores }, { espec: sp })); return sp; }
 function cargarEspec(sp0) {
@@ -95,6 +95,8 @@ $("infCoyPdf").addEventListener("click", () => generar(E.ESPEC_COYUNTURA, "pdf",
 $("infCoyXls").addEventListener("click", () => generar(E.ESPEC_COYUNTURA, "xlsx", "infCoyMsg"));
 $("ipAdd").addEventListener("click", () => { propia = propia || { indicadores: [] }; propia.indicadores = (propia.indicadores || []).concat([{ serie: $("ipSerie").value, transformacion: $("ipMed").value }]).slice(0, 40); pintarLista(); guardar(); });
 $("ipLista").addEventListener("click", e => { const b = e.target.closest("[data-quitar]"); if (!b) return; propia.indicadores.splice(+b.dataset.quitar, 1); pintarLista(); guardar(); });
+// v46: reordenar las series del informe (la guía pide poder reordenar o quitar)
+$("ipLista").addEventListener("click", e => { const b = e.target.closest("[data-subir],[data-bajar]"); if (!b || b.disabled) return; const L = propia.indicadores, i = +(b.dataset.subir ?? b.dataset.bajar), j = b.dataset.subir != null ? i - 1 : i + 1; if (j < 0 || j >= L.length) return; [L[i], L[j]] = [L[j], L[i]]; pintarLista(); guardar(); });
 ["ipTit", "ipNotas", "ipDesde", "ipHasta", "ipFq", "ipPropios", "ipEjes"].forEach(id => $(id).addEventListener("change", guardar));
 $("ipModelos").addEventListener("change", guardar);
 const conSeries = f => () => { const sp = guardar(); if (!sp.secciones[0].indicadores.length) { msg("ipMsg", "Agregá al menos una serie.", true); return; } f(sp); };

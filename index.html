@@ -434,6 +434,100 @@ ul.cortes b{color:#062344}
 .xp-rango{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 12px;margin:2px 0 10px;padding:10px 12px;background:#eef4fa;border-radius:8px}.xp-rango[hidden]{display:none}
 .xp-rango label{margin:0;font-size:13px}
 </style>
+<style id="estilo-ux46">
+/* v46 · etapa 4 de la guía: Empresas, Mis trabajos e Informes */
+/* Empresas: cabecera del presupuesto abierto */
+.em-cab{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px 20px;margin:0 0 14px;padding:14px 16px;background:#fff;border:1px solid #dbe6f1;border-radius:10px}
+.em-cab-id{min-width:0;flex:1 1 380px}
+.em-cab-id h3{margin:0;font-family:var(--ux-serif);font-size:24px;color:#062344}
+.em-cab-meta{margin:4px 0 0;color:var(--ux-lec-t);font-size:14px}
+.em-cab-sello{margin:0 0 4px}
+.em-cab #emGuard{margin:6px 0 0!important}
+.em-cab-acc{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.em-tr{display:none}
+.em-tr-t{width:100%;font-size:13px;table-layout:fixed}
+.em-tr-t th,.em-tr-t td{padding:6px 4px!important}
+.em-tr-t thead th{text-align:right}
+.em-tr-t thead th:first-child{text-align:left;width:34%}
+.em-tr-t th[scope=row]{text-align:left;font-weight:600;white-space:normal;overflow-wrap:anywhere}
+.em-tr-t td{text-align:right;white-space:normal;overflow-wrap:anywhere}
+.em-tr-u{margin:0 0 4px}
+@media(max-width:760px){
+  .ux43 #emR-res > .scroll:has(#emRes),.ux43 #emR-rsl > .scroll:has(#emCmp){display:none}
+  .ux43 .em-tr{display:block;margin:0 0 10px}
+  .em-cab-id h3{font-size:21px}
+  .em-cab-acc .btn{flex:1 1 auto}
+}
+/* Empresas: valuación abierta */
+.va-cab{flex-wrap:wrap;gap:10px}
+.va-cab #vaInfo{font-size:15px!important;color:#062344}
+.va-acc{display:flex;flex-wrap:wrap;gap:8px}
+.va-est{margin:4px 0 10px}
+.ux43 .va-grid > div > .card:first-child{margin-top:0!important}
+.va-t th:first-child,.va-t td:first-child{position:sticky;left:0;background:#fff;z-index:1}
+.ux43 .va-tiles{grid-template-columns:repeat(4,minmax(0,1fr));margin:0 0 14px}
+@media(max-width:900px){
+  .ux43 .va-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ux43 .va-grid:not(.form-abierto) > #vaForm{display:none}
+  .va-acc .btn{flex:1 1 auto}
+}
+/* Mis trabajos: tabla única */
+.ws-tabla-box{margin:0 0 16px}
+.ws-ult{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin:0 0 14px;padding:12px 16px;background:var(--ux-ctx-t);border-radius:10px}
+.ws-ult .ws-acc2-ult{display:flex;gap:10px}
+.ws-filtros{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 14px;margin:0 0 14px}
+.ws-filtros > label{margin:0;flex:0 1 220px}
+.ws-filtros > label.grow{flex:1 1 320px}
+.ws-filtros #wsBuscar{width:100%}
+.ws-imp{display:flex;align-items:flex-end}
+.ws-tit{margin:4px 0 8px;font-family:var(--ux-serif);font-size:22px;color:#062344}
+.ws-tabla{width:100%;border-collapse:collapse;background:#fff}
+.ws-tabla thead th{background:#062344;color:#fff;text-align:left;font-weight:600;padding:10px 12px;font-size:14px}
+.ws-tabla td{padding:10px 12px;border-bottom:1px solid #dbe6f1;vertical-align:middle;text-align:left}
+.ws-acc2{white-space:nowrap}
+.ws-acc2 > .lnk,.ws-ult .lnk{margin-right:14px}
+.ws-mas{display:inline-block;position:relative}
+.ws-mas > summary{list-style:none;cursor:pointer;color:var(--ux-acc-t);text-decoration:underline}
+.ws-mas > summary::-webkit-details-marker{display:none}
+.ws-mas-m{position:absolute;right:0;z-index:20;display:flex;flex-direction:column;gap:6px;min-width:140px;padding:10px 12px;background:#fff;border:1px solid #c9d6e3;border-radius:8px;box-shadow:0 8px 20px rgba(6,35,68,.14)}
+.ws-mas-m .lnk{text-align:left}
+.lnk.peligro{color:#a12b2b}
+.ws-vacio p{margin:4px 0}
+.ws-vacio-acc a.btn{text-decoration:none}
+.ws-vacio-acc{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px!important}
+.ws-nuevo,.ws-links{margin:10px 0 0}
+.ws-pie{margin-top:16px;background:var(--ux-ctx-t)!important}
+.ws-resp-det{margin:6px 0 0;font-size:13px}
+.ws-resp-det summary{cursor:pointer}
+@media(max-width:760px){
+  .ws-tabla thead{display:none}
+  .ws-tabla tr{display:block;padding:10px 12px;border-bottom:1px solid #dbe6f1}
+  .ws-tabla td{display:block;border:0;padding:2px 0}
+  .ws-tabla td[data-l="Tipo"],.ws-tabla td[data-l="Última modificación"]{display:inline;color:var(--ux-lec-t);font-size:13px}
+  .ws-tabla td[data-l="Tipo"]::after{content:" · "}
+  .ws-tabla td.ws-acc2{margin-top:6px}
+  .ws-filtros > label{flex:1 1 100%}
+}
+/* Informes: elegir Coyuntura o Personalizado */
+.inf-elegir{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 14px}
+.inf-elegir button{display:flex;flex-direction:column;gap:4px;text-align:left;padding:14px 16px;background:#fff;border:1px solid #dbe6f1;border-left:3px solid transparent;border-radius:10px;cursor:pointer;color:#062344;font:inherit}
+.inf-elegir button b{font-family:var(--ux-serif);font-size:19px}
+.inf-elegir button span{font-size:13.5px;color:var(--ux-lec-t)}
+.inf-elegir button[aria-pressed=true]{border-color:#062344;border-left-color:var(--ux-sel);box-shadow:0 6px 16px rgba(6,35,68,.08)}
+.ux43 #obsInf .inf-oculto{display:none!important}
+.inf-cifras{margin:4px 0 12px}
+.inf-cifras > p{margin:0 0 6px}
+.inf-cifras-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.inf-cifras-g > div{display:flex;flex-direction:column;gap:2px;padding:10px 12px;background:var(--ux-ctx-t);border-radius:8px}
+.inf-cifras-g b{font-size:22px;color:#062344}
+.inf-pub{margin:10px 0 0}
+.inf-sec{margin:0 0 8px}
+.inf-abrir{font-weight:700}
+@media(max-width:760px){
+  .inf-elegir{grid-template-columns:1fr}
+  .inf-cifras-g{grid-template-columns:1fr}
+}
+</style>
 <style id="estilo-ux45">
 /* ===== v45 · guía de UX, etapa 3: Análisis y Simulación ===== */
 .ux-compat{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;margin:0!important;padding:0!important;border:0!important}
@@ -2218,6 +2312,7 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
 <script src="app25.js"></script>
 <script src="app26.js"></script>
 <script src="app27.js"></script>
+<script src="app28.js"></script>
 <style id="identidad">
 /* v34 · Identidad visual: marino, celeste y oro con un sol propio; títulos y cifras en Faustina (Omnibus-Type, SIL Open Font License), alojada junto con la plataforma */
 @font-face{font-family:Faustina;font-style:normal;font-display:swap;font-weight:300 800;src:url(vendor/faustina-latin-ext-wght-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}

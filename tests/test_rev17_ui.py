@@ -29,7 +29,7 @@ with sync_playwright() as p:
  # invalid regression must clear the previous result
  page.evaluate("()=>{document.querySelectorAll('#tsX input:checked').forEach(i=>i.checked=false);window.APP.ECOR.ts()}")
  print('invalid regression',page.locator('#tsTab tbody tr').count(),page.locator('#tsTiles').inner_text(),page.locator('#tsMsg').inner_text(),flush=True)
- nav('#informes');q('ipBuscar','pbi').press('Enter');page.locator('#ipAdd').click();print('report selected',page.locator('#ipLista').inner_text(),flush=True)
+ nav('#informes');page.evaluate("APP.informeElegir('per')");q('ipBuscar','pbi').press('Enter');page.locator('#ipAdd').click();print('report selected',page.locator('#ipLista').inner_text(),flush=True)
  page.locator('#ipVer').click();page.wait_for_timeout(700);print('report preview',page.locator('#ipMsg').inner_text(),flush=True)
  nav('#proyectos');print('projects onboarding',page.locator('#wsBuscar').is_visible(),page.locator('#wsPj').inner_text(),flush=True)
  nav('#empresas');page.locator('#emNuevo').click();page.wait_for_timeout(400);nav('#proyectos');print('saved budgets',page.locator('#wsEmp').inner_text(),flush=True)
