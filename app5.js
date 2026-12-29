@@ -85,6 +85,9 @@ function coyRun() {
     tcr && E.textoTcr(tcr) ? tile(E.textoTcr(tcr).l, E.textoTcr(tcr).v, E.textoTcr(tcr).d) : "",
     tile("Resultado primario (% del PIB), 12 meses a " + E.labQ(rp.t), sg(rp.v, 2) + "%", (S.rprimp.v[rp.i - 12] != null ? sg(rp.v - S.rprimp.v[rp.i - 12], 2) + " p.p. en un año. " : "") + "Resultado financiero: " + sg(rf.v, 2) + "% del PIB. Sector Público Nacional, base caja")
   ].join("");
+  // v51: datos del titular del Panorama (la inflación del último mes frente al anterior); lo arma simplificar.js
+  A.coyTitular = { lab: E.lab(im.t), v: im.v, prev: S.infm.v[im.i - 1], prevLab: S.infm.v[im.i - 1] != null ? E.lab(SR.idx[im.i - 1]) : "", ia: ia && ia.v };
+  document.dispatchEvent(new CustomEvent("eco:coy"));
   let nAl = 0, nTot = 0;
   $("coyTab").tBodies[0].innerHTML = COY.map(([g, rows]) => `<tr><th colspan="7" style="text-align:left;padding-top:16px">${esc(g)}</th></tr>` + rows.filter(r => S[r[0]]).map(([k, n, f, kind, lag]) => {
     const L = last(k); if (!L) return ""; const P = prevObs(k, L), Y = S[k].v[L.i - 12], st = estado(k, L, lag);

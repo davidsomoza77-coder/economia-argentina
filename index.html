@@ -985,7 +985,7 @@ html.ecoanim .cargando-datos{background:linear-gradient(90deg,currentColor 0 38%
 .card:has(>.gacc)>h3{padding-right:108px}
 @media print{.det-plegado{display:block!important}.breve,.menos-det{display:none!important}}
 </style>
-<style id="estilo-ux50">
+<style id="estilo-ux51">
 /* v50 · contraste: los campos se distinguen de la tarjeta (borde de 4,1 a 1, la pauta pide 3 a 1) y el texto de ejemplo se lee mejor */
 html input:is([type=text],[type=search],[type=number],[type=month],[type=date],[type=email],:not([type])):not(#barra *):not(.rng-num):not([aria-invalid=true]),
 html select:not(#barra *),html textarea{border-color:light-dark(#6B7F96,#5E7591)!important}
@@ -1003,14 +1003,18 @@ html :is(input[type=search],input[placeholder^="Buscar" i],input[placeholder*="b
 .ux43 .mh-menu,.ws-mas-m{border-color:light-dark(#9AACBF,#3A5577)!important;box-shadow:0 14px 30px rgba(6,35,68,.18)!important}
 .ux43 .mh-op:hover,.ux43 .mh-op:focus-visible,.ws-mas-m .lnk:hover{background:light-dark(#E3ECF5,#1E3556)!important}
 .ux43 .mh-op small{color:light-dark(#46566A,#B7C5D5)!important}
-/* v50 · prueba en Análisis: dos columnas, opciones avanzadas y variantes del método */
-.ctl-avz-btn{display:flex;align-items:baseline;justify-content:space-between;gap:10px;width:100%;margin:4px 0 0;padding:9px 12px;border:1px dashed light-dark(#9AACBF,#3A5577);border-radius:8px;background:light-dark(#F5F8FB,#13243A);color:var(--a,#005872);font:600 14px/1.2 Manrope,system-ui,sans-serif;cursor:pointer;text-align:left}
-.ctl-avz-btn small{font-weight:500;color:light-dark(#455D73,#B7C5D5)}
-.ctl-avz-btn.con-cambios small{color:var(--b,#A26319);font-weight:700}
-.ctl-avz-btn[aria-expanded=true]{border-style:solid}
-.ctl-avz{display:flex;flex-direction:column;gap:10px;padding:10px 0 0;flex:1 0 100%}
+/* v51 · esquema común: barra de control, «Más opciones», resultado a la vista y franja al pie */
+.ctl-avz-btn,.ctl-mas51{display:inline-flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0;padding:9px 14px;min-height:44px;border:1px dashed light-dark(#8A9DB2,#3A5577);border-radius:8px;background:light-dark(#F5F8FB,#13243A);color:var(--a,#005872);font:600 14px/1.2 Manrope,system-ui,sans-serif;cursor:pointer;text-align:left;white-space:nowrap}
+.ctl-avz-btn small,.ctl-mas51 small{font-weight:500;color:light-dark(#455D73,#B7C5D5)}
+.ctl-avz-btn.con-cambios small,.ctl-mas51.con-cambios small{color:var(--b,#A26319);font-weight:700}
+.ctl-avz-btn[aria-expanded=true],.ctl-mas51[aria-expanded=true]{border-style:solid}
+.ctl-avz-btn:hover,.ctl-mas51:hover{border-color:var(--a,#005872);background:light-dark(#E8EFF6,#1B2C44)}
+.ux43 .grid-arriba > .ctl-arriba > :is(.ctl-avz-btn,.ctl-mas51){flex:0 0 auto!important;align-self:flex-end;display:inline-flex!important}
+.ux43 .grid-arriba > .ctl-arriba.plegar:not(.mas-abiertos) > :not(.ctl-fija):not(.ctl-mas):not(.ctl-avz-btn){display:none!important}
+.ctl-avz{display:flex;flex-wrap:wrap;gap:10px 14px;padding:4px 0 0;flex:1 0 100%!important}
 .ctl-avz[hidden]{display:none!important}
-.ctl-avz > label{margin:0}
+.ctl-avz > label{margin:0;flex:1 1 220px;max-width:440px}
+.ctl-avz > :not(label){flex:1 0 100%}
 .variantes{grid-column:1/-1;margin-top:18px}
 .variantes-tit{font-size:17px;margin:0 0 8px}
 .variante{border:1px solid light-dark(#C9D6E3,#2A4466);border-radius:10px;background:var(--panel,#fff);margin:0 0 10px}
@@ -1022,21 +1026,125 @@ html :is(input[type=search],input[placeholder^="Buscar" i],input[placeholder*="b
 .variante > summary span{font-size:13.5px;color:light-dark(#455D73,#B7C5D5)}
 .variante > .card{margin:0 12px 12px!important;border:0;box-shadow:none}
 .variante > .card > h3{display:none}
+/* barra de control: una sola franja, sin caja alrededor */
+.ux43 .grid-arriba > .ctl-arriba:not(.dos-col > *){background:transparent;border:0;border-bottom:1px solid var(--line,#D7DCE1);border-radius:0;box-shadow:none;padding:4px 0 16px;margin-bottom:18px}
 @media (min-width:1100px){
-  /* filas: 1 = modo (si lo hay), 2 = controles (flexible, así el alto del resultado no separa el modo de los controles), 3 = variantes */
-  .ux43 .grid-arriba.dos-col:not([hidden]){display:grid!important;grid-template-columns:minmax(300px,340px) minmax(0,1fr);grid-template-rows:auto 1fr auto;column-gap:24px;align-items:start}
+  /* Simulación: supuestos a la izquierda (fijos al desplazarse) y resultado a la derecha */
+  .ux43 .grid-arriba.dos-col:not([hidden]){display:grid!important;grid-template-columns:minmax(290px,330px) minmax(0,1fr);grid-template-rows:auto 1fr auto;column-gap:28px;align-items:start}
   .ux43 .grid-arriba.dos-col > *{grid-column:2;grid-row:1 / 3;min-width:0}
   .ux43 .grid-arriba.dos-col > .ecoModo{grid-column:1;grid-row:1}
-  .ux43 .grid-arriba.dos-col > .ctl-arriba{grid-column:1;grid-row:1 / 3;position:sticky;top:84px;max-height:calc(100vh - 100px);overflow:auto;display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;margin:0}
+  .ux43 .grid-arriba.dos-col > .ctl-arriba{grid-column:1;grid-row:1 / 3;position:sticky;top:84px;max-height:calc(100vh - 100px);overflow:auto;display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;margin:0;padding:0 18px 0 0;background:transparent;border:0;border-right:1px solid var(--line,#D7DCE1);border-radius:0;box-shadow:none}
+  .ux43 .grid-arriba.dos-col > .ctl-arriba::before{content:"Supuestos";font:700 22px/1.2 var(--ux-serif);color:var(--ink);margin:0 0 4px}
   .ux43 .grid-arriba.dos-col:has(> .ecoModo:not([hidden])) > .ctl-arriba{grid-row:2}
-  /* en columna, la base flexible de la disposición en fila (220 px o 100%) se volvería alto: cada control ocupa solo lo suyo */
   .ux43 .grid-arriba.dos-col > .ctl-arriba > *{flex:0 0 auto!important;max-width:none;width:100%}
+  .ux43 .grid-arriba.dos-col > .ctl-arriba > :is(.ctl-mas51,.ctl-avz-btn){align-self:stretch}
   .ux43 .grid-arriba.dos-col > .variantes{grid-column:1/-1;grid-row:3}
-  #econometria.con-dos-col #ecoConfig22,#econometria.con-dos-col #ecoResultados22{display:none}
+  /* «Guardar análisis» y «Ayuda» a la derecha de las pestañas */
+  .pest-acc{position:relative;height:0;z-index:6}
+  .pest-acc-in{position:absolute;right:0;top:0;height:48px;display:flex;align-items:center;gap:8px}
+  .pest-acc-in #pjOpen{min-height:38px;padding:6px 14px;font-size:14.5px}
+  .pest-acc-in .mh-ayuda{position:relative}
+  .pest-acc + .pestanas{padding-right:270px}
 }
-/* la barra de accesos por tarea, más compacta y pegada al método */
-.ux43 #econometria > .rev23-taskbar{margin:-6px 0 14px;gap:6px}
-.ux43 #econometria > .rev23-taskbar .btn{min-height:32px;padding:4px 12px;font-size:13px;font-weight:600;background:transparent}
+/* el método de Análisis en una línea, sin tarjeta */
+.ux43 #econometria > .card:has(> .eco-metodo){display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;background:transparent;border:0;box-shadow:none;padding:0;margin:0 0 14px}
+.ux43 #econometria > .card:has(> .eco-metodo) > .eco-metodo{flex:0 1 520px;margin:0}
+.ux43 #econometria > .card:has(> .eco-metodo) > p{flex:1 1 360px;margin:0}
+/* franja al pie: acciones secundarias de la vista */
+.ux43 section > .rev23-taskbar.franja-pie{margin:26px 0 6px;padding:12px 16px;border:0;border-radius:10px;background:light-dark(#EAF1F8,#13243A);gap:8px;align-items:center}
+.ux43 .franja-pie .btn{min-height:36px;padding:5px 14px;font-size:14px;background:light-dark(#fff,#0F2742)}
+.ux43 .franja-pie > [role=status]:empty{display:none}
+.ux43 .franja-pie > .ficha-pie{flex:1 1 300px;order:-1}
+.ux43 .franja-pie > .ficha-pie[open]{flex-basis:100%;margin-bottom:6px}
+.ficha-pie > summary{cursor:pointer;color:var(--a,#005872);font-weight:600;text-decoration:underline;text-underline-offset:3px;padding:6px 0;list-style:none}
+.ficha-pie > summary::-webkit-details-marker{display:none}
+.ficha-pie > summary::after{content:" →"}
+.ficha-pie[open] > summary::after{content:" ↑"}
+.ficha-pie > .ficha{margin:8px 0 0;background:var(--panel,#fff)}
+/* Simulación: el modelo con su pregunta como bajada; la presentación general del módulo queda en la biblioteca */
+.sim-preg{margin:2px 0 0;font-size:16px;color:light-dark(#2E4257,#C9D6E3)}
+.sim-sello{display:inline-block;margin:4px 8px 0 0;padding:1px 8px;border-radius:4px;font-size:12px;font-weight:700;background:light-dark(#E3ECF5,#1E3556);color:light-dark(#0B4F8A,#BFD7F0);vertical-align:baseline}
+.sim-sello.real{background:var(--ok);color:var(--good)}.sim-sello.supuesto{background:var(--aviso);color:#8a5a00}.sim-sello.teorico{background:var(--info);color:var(--acento)}
+.sim-sello + #simFam{display:inline}
+/* Panorama: titular, indicadores clave y herramientas */
+.coy-portada{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px 40px;margin:26px 0 22px;align-items:start}
+.coy-tit{padding-right:36px;border-right:1px solid var(--line,#D7DCE1)}
+.coy-ceja{margin:0 0 8px;font:700 13px/1.2 Manrope,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--a,#005872)}
+.coy-ceja::before{content:"";display:inline-block;width:34px;height:3px;background:#E0A423;vertical-align:middle;margin-right:12px}
+.coy-tit h2{font-family:var(--ux-serif);margin:0 0 10px;font-size:clamp(30px,3.2vw,44px);line-height:1.08}
+.coy-baj{margin:0 0 16px;font-size:16px;color:light-dark(#2E4257,#C9D6E3)}
+.coy-barras{display:grid;gap:10px;max-width:640px}
+.coy-barra{display:grid;grid-template-columns:110px minmax(0,1fr) 64px;align-items:center;gap:12px;font-size:15px}
+.coy-barra i{display:block;height:28px;border-radius:2px;background:#A8CBEA}
+.coy-barra.act i{background:#1F6FB5}
+.coy-barra b{font-variant-numeric:tabular-nums;font-size:17px}
+.coy-fte{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:14px 0 0;font-size:13.5px;font-style:italic;color:light-dark(#46566A,#B7C5D5)}
+.coy-lnk{font-style:normal;font-weight:600;color:var(--a,#005872)}
+.coy-lnk::after{content:" →"}
+.coy-ind h3{font-family:var(--ux-serif);margin:0 0 6px;font-size:28px}
+.coy-ind ul{list-style:none;margin:0 0 10px;padding:0}
+.coy-ind li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 14px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--line,#D7DCE1)}
+.coy-ind li .n{font-weight:600;font-size:15px}
+.coy-ind li .coy-ir{all:unset;cursor:pointer;font-weight:600;font-size:15px;color:var(--ink)}
+.coy-ind li .coy-ir:hover,.coy-ind li .coy-ir:focus-visible{color:var(--a,#005872);text-decoration:underline;text-underline-offset:3px}
+.coy-ind li .coy-ir:focus-visible{outline:2px solid var(--a,#005872);outline-offset:2px}
+.coy-ind li .p{font-size:13px;color:light-dark(#46566A,#B7C5D5);text-align:right}
+.coy-ind li .v{font:700 21px/1.1 var(--ux-serif);color:light-dark(#0B5AA1,#8FC1EE);text-align:right;font-variant-numeric:tabular-nums;min-width:96px}
+.coy-ind li .v .vv{color:inherit}
+.coy-herr{display:flex;flex-wrap:wrap;align-items:center;gap:10px 36px;margin:18px 0;padding:14px 0;border-top:1px solid var(--line,#D7DCE1);border-bottom:1px solid var(--line,#D7DCE1)}
+.coy-herr b{font:700 22px/1.2 var(--ux-serif);padding-right:26px;border-right:2px solid #E0A423}
+.coy-herr a{font-weight:600;color:var(--a,#005872)}
+.coy-herr a::after{content:" ↗"}
+#coyTiles.coy-todas[hidden]{display:none!important}
+@media (max-width:860px){.coy-portada{grid-template-columns:1fr}.coy-tit{padding-right:0;border-right:0}}
+/* Datos: cerrada, la lista de series queda detrás del buscador */
+.ux43 #obsCat aside.xp-selector.lista-cerrada{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 14px}
+.ux43 #obsCat aside.xp-selector.lista-cerrada > .xp-filtros{order:1;flex:1 1 480px;margin:0}
+.ux43 #obsCat aside.xp-selector.lista-cerrada > .xp-filtros > :not(.xp-buscar){display:none}
+.ux43 #obsCat aside.xp-selector.lista-cerrada > .xp-filtros > .xp-buscar{flex:1 1 100%;max-width:none}
+.ux43 #obsCat aside.xp-selector.lista-cerrada > .xp-selcab{order:2;margin:0}
+.ux43 #obsCat aside.xp-selector.lista-cerrada > .xp-selcab > h3{display:none}
+.ux43 #obsCat aside.xp-selector.lista-cerrada > :not(.xp-selcab):not(.xp-filtros){display:none}
+/* Panorama › Resumen: el titular reemplaza a la presentación general de la vista */
+.ux43 #observatorio > .head{display:none}
+/* Mercados: el título de cada vista queda; la presentación del módulo, igual en todas las pestañas, no se repite */
+.ux43 #finanzas > .head > p:not(:has(a, button, input)){display:none}
+/* la presentación del módulo pasa a la franja al pie */
+.ux43 .franja-pie > .modulo-pie{flex:1 1 220px;order:-2}
+.ux43 .franja-pie > .modulo-pie[open]{flex-basis:100%}
+.modulo-pie > summary{cursor:pointer;color:var(--a,#005872);font-weight:600;text-decoration:underline;text-underline-offset:3px;padding:6px 0;list-style:none}
+.modulo-pie > summary::-webkit-details-marker{display:none}
+.modulo-pie > summary::after{content:" →"}
+.modulo-pie[open] > summary::after{content:" ↑"}
+.modulo-pie > .head{margin:4px 0 2px;padding:4px 0}
+.modulo-pie .breve,.modulo-pie .head > p{max-width:none!important}
+/* resultado con su panel lateral: el gráfico principal a la izquierda y las cifras clave a la derecha */
+@media (min-width:1100px){
+  .lienzo{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px 28px;align-items:start}
+  .lienzo > .card{margin:0;min-width:0}
+  .lienzo > .tiles{display:flex!important;flex-direction:column;gap:0;margin:0;padding-left:24px;border-left:1px solid var(--line,#D7DCE1)}
+  .lienzo > .tiles > .tile{background:transparent;border:0;border-bottom:1px solid var(--line,#D7DCE1);border-radius:0;box-shadow:none;padding:12px 0;min-height:0}
+  .lienzo > .tiles > .tile:first-child .v{font-size:46px}
+}
+/* Datos: los ajustes del comparador en una sola barra */
+.ux43 .xp-comparador > .exbar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end}
+.ux43 .xp-comparador > .exbar > label{flex:1 1 200px;text-align:left!important;justify-items:start!important;align-items:start!important;margin:0}
+.ux43 .xp-comparador > .exbar > label > select{width:100%}
+/* cifras clave sin caja: separadas por filetes, como en una página de datos */
+.ux43 main .tiles:not(#coyTiles):not(.lienzo > .tiles){gap:0!important;border-top:1px solid var(--line,#D7DCE1);border-bottom:1px solid var(--line,#D7DCE1);padding:4px 0}
+.ux43 main .tiles:not(#coyTiles) > .tile{background:transparent!important;border:0!important;border-left:1px solid var(--line,#D7DCE1)!important;border-radius:0!important;box-shadow:none!important;padding:10px 20px!important}
+.ux43 main .tiles:not(#coyTiles) > .tile:first-child{border-left:0!important}
+.ux43 main .lienzo > .tiles > .tile{border-left:0!important;border-bottom:1px solid var(--line,#D7DCE1)!important;padding:12px 0!important}
+/* Empleo e ingresos: los filtros también en barra, sin caja */
+.ux43 #microdatos > .grid > .ctl{background:transparent;border:0;border-bottom:1px solid var(--line,#D7DCE1);border-radius:0;box-shadow:none;padding:4px 0 16px}
+/* Empresas: cifras clave del presupuesto */
+.em-cifras{margin:4px 0 16px}
+.em-cifras-t{margin:0 0 6px;font-size:13.5px;color:light-dark(#46566A,#B7C5D5)}
+.em-cifras dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin:0;border-top:1px solid var(--line,#D7DCE1);border-bottom:1px solid var(--line,#D7DCE1)}
+.em-cifras dl > div{padding:12px 18px;border-left:1px solid var(--line,#D7DCE1)}
+.em-cifras dl > div:first-child{border-left:0;padding-left:0}
+.em-cifras dt{font-weight:700;font-size:15px}
+.em-cifras dd{margin:2px 0 0;font:700 30px/1.1 var(--ux-serif);color:light-dark(#0B5AA1,#8FC1EE);font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>

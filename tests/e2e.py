@@ -74,7 +74,7 @@ def chromium():
         check("carga en frío sin conexión externa", time.time() - t0 < 20, f"{time.time()-t0:.1f}s")
         # v43 · guía de UX, etapa 1: portada independiente, barra superior, cabecera con grabado, ayuda y firma
         pg.evaluate("location.hash='#inicio'"); pg.wait_for_function("(()=>{const i=document.querySelector('#inicio .por-arte img');return i&&i.complete&&i.naturalWidth>0})()", timeout=20000)
-        por = pg.evaluate("""(()=>{const v=e=>!!(e&&e.offsetParent);return {portada:v(document.getElementById('inicio')), tablero:v(document.getElementById('coyTiles')), cab:v(document.getElementById('modHead')),
+        por = pg.evaluate("""(()=>{const v=e=>!!(e&&e.offsetParent);return {portada:v(document.getElementById('inicio')), tablero:v(document.getElementById('coyPortada')), cab:v(document.getElementById('modHead')),
           ver:document.querySelector('#inicio .por-prim').getAttribute('href'), explorar:document.querySelector('#inicio .por-sec').getAttribute('href'), logo:document.querySelector('#barra .marca').getAttribute('href'),
           nav:[...document.querySelectorAll('#barra #nav > a')].map(a=>(a.querySelector('b')||a).textContent.trim()), firma:document.querySelector('#inicio .firma').textContent, img:document.querySelector('#inicio .por-arte img').complete && document.querySelector('#inicio .por-arte img').naturalWidth}})()""")
         check("v43 · portada: se abre sola, sin el tablero ni la cabecera, con «Ver Panorama», «Explorar datos», el logo a la portada, los ocho módulos arriba, la firma y el grabado",
@@ -84,7 +84,7 @@ def chromium():
         ap = pg.inner_text("#autorPanel")
         check("v43 · «Sobre el autor y contacto» despliega la biografía con el mail y LinkedIn, sin teléfono", "Martín Somoza" in ap and "davidsomoza.77@gmail.com" in ap and "linkedin.com/in/davidsomoza" in ap and "1154207307" not in ap, ap[:200])
         pg.keyboard.press("Escape"); pg.click("#inicio .por-prim"); pg.wait_for_timeout(700)
-        cab = pg.evaluate("""(()=>({hash:location.hash, tablero:!!document.getElementById('coyTiles').offsetParent, titulo:document.querySelector('#modHead .mh-titulo').textContent, ilus:getComputedStyle(document.querySelector('#modHead .mh-ilus')).backgroundImage, actual:[...document.querySelectorAll('#nav > a[aria-current=page]')].map(a=>a.getAttribute('href'))}))()""")
+        cab = pg.evaluate("""(()=>({hash:location.hash, tablero:!!document.getElementById('coyPortada').offsetParent, titulo:document.querySelector('#modHead .mh-titulo').textContent, ilus:getComputedStyle(document.querySelector('#modHead .mh-ilus')).backgroundImage, actual:[...document.querySelectorAll('#nav > a[aria-current=page]')].map(a=>a.getAttribute('href'))}))()""")
         check("v43 · «Ver Panorama» abre el tablero intacto, con su cabecera, su grabado y el módulo marcado en la barra", cab["hash"] == "#observatorio" and cab["tablero"] and cab["titulo"] == "Panorama" and "cabecera_1.jpg" in cab["ilus"] and cab["actual"] == ["#observatorio"], cab)
         pg.click("#gqAbrir"); pg.wait_for_timeout(150); foco = pg.evaluate("document.activeElement.id"); pg.keyboard.press("Escape"); pg.wait_for_timeout(150)
         check("v43 · la lupa abre la búsqueda de ancho completo con el foco en el campo y Escape la cierra devolviendo el foco", foco == "gq" and pg.evaluate("document.getElementById('gqPanel').hidden") and pg.evaluate("document.activeElement.id") == "gqAbrir", foco)
@@ -104,7 +104,7 @@ def chromium():
         tabs = pg.eval_on_selector_all("#obsSub button[data-v]", "e=>e.filter(b=>getComputedStyle(b).display!=='none').map(b=>b.textContent.trim())")
         check("v44 · Panorama tiene las seis pestañas de la guía", tabs == ["Resumen", "Actividad", "Inflación y expectativas", "Fiscal", "Monetario y externo", "Regiones"], tabs)
         pg.evaluate("scrollTo(0,480)"); pg.wait_for_timeout(250)
-        pg.locator("#coyTiles .pie button.lnk:has-text('Ver serie')").first.click(); pg.wait_for_timeout(1500)
+        pg.locator("#coyLista button.coy-ir").first.click(); pg.wait_for_timeout(1500)
         vs = pg.evaluate("({hash:location.hash, sel:(APP.xpEstado()||{series:[]}).series.map(z=>z.k), q:document.getElementById('xpQ').value, tit:document.getElementById('xpTitulo').textContent})")
         check("v44 · «Ver serie» abre Datos con la serie cargada en el comparador y sin dejarla escrita como consulta", vs["hash"] == "#observatorio/cat" and len(vs["sel"]) == 1 and vs["q"] == "" and vs["tit"] not in ("", "Comparador de series"), vs)
         pg.go_back(); pg.wait_for_timeout(900)
@@ -451,7 +451,7 @@ def chromium():
         pg.click("#mdSub [data-v=pob]"); pg.wait_for_timeout(2500)
         sinCosto = "Costo directo" not in pg.inner_text("#pbTiles")
         pg.click("#pbIrSim"); pg.wait_for_function("document.getElementById('mod-tph').contains(document.getElementById('mdPob')) && /Costo directo/.test(document.getElementById('pbTiles').textContent)", timeout=60000)
-        check("etapa 6 · Transferencias y pobreza vive en Simulación; el costo solo aparece ahí", sinCosto and pg.evaluate("location.hash") == "#modelos/tph" and "transferencia" in pg.inner_text("#modFicha") and "Trimestre" in pg.inner_text("#tphCtx"), [pg.inner_text("#modFicha")[:120], pg.inner_text("#tphCtx")[:120]])
+        check("etapa 6 · Transferencias y pobreza vive en Simulación; el costo solo aparece ahí", sinCosto and pg.evaluate("location.hash") == "#modelos/tph" and "transferencia" in pg.text_content("#modFicha") and "Trimestre" in pg.inner_text("#tphCtx"), [pg.text_content("#modFicha")[:120], pg.inner_text("#tphCtx")[:120]])
         pg.evaluate("location.hash='#microdatos/pob'"); pg.wait_for_timeout(2000)
         check("etapa 6 · Pobreza e indigencia recupera su vista en Empleo e ingresos", pg.evaluate("document.getElementById('microdatos').contains(document.getElementById('mdPob'))") and pg.is_visible("#pbIrSim"))
         pg.click("#mdSub [data-v=ev]"); pg.wait_for_timeout(800); pg.click("#ephPuenteEco"); pg.wait_for_timeout(2500)
@@ -466,7 +466,7 @@ def chromium():
         check("v45 · tras estimar, cambiar la especificación marca el resultado anterior hasta volver a estimar", f0 and f1 == [True, True] and f2, [f0, f1, f2])
         # Etapa 7: modelos calibrados con datos de Argentina
         pg.evaluate("APP.abrirModelo('cag')"); pg.wait_for_timeout(1200)
-        check("etapa 7 · Señoreaje e inflación arranca con parámetros de Argentina, cada uno con su fuente, y marca la inflación observada", pg.get_attribute("#calib-cag [data-m=arg]", "aria-pressed") == "true" and pg.locator("#mod-cag .calib-fuente:visible").count() == 4 and "Inflación observada" in pg.inner_text("#cgTiles") and "Datos y supuestos" in pg.inner_text("#modFicha") and abs(float(pg.input_value("#cgA")) - pg.evaluate("APP.E.calib.cagan(APP.SR).alpha")) < 1e-9, pg.inner_text("#calib-cag"))
+        check("etapa 7 · Señoreaje e inflación arranca con parámetros de Argentina, cada uno con su fuente, y marca la inflación observada", pg.get_attribute("#calib-cag [data-m=arg]", "aria-pressed") == "true" and pg.locator("#mod-cag .calib-fuente:visible").count() == 4 and "Inflación observada" in pg.inner_text("#cgTiles") and "Datos y supuestos" in pg.text_content("#modFicha") and abs(float(pg.input_value("#cgA")) - pg.evaluate("APP.E.calib.cagan(APP.SR).alpha")) < 1e-9, pg.inner_text("#calib-cag"))
         pg.evaluate("(()=>{const e=document.getElementById('cgD');e.value='2';e.dispatchEvent(new Event('input',{bubbles:true}))})()"); pg.wait_for_timeout(300)
         check("etapa 7 · mover un parámetro estimado lo marca como supuesto propio con el valor estimado", "Supuesto tuyo" in pg.inner_text("#mod-cag .calib-fuente.propio"))
         pg.click("#calib-cag [data-m=manual]"); pg.wait_for_timeout(300)
@@ -480,7 +480,7 @@ def chromium():
         pg.evaluate("APP.abrirModelo('kru')"); pg.wait_for_timeout(1000)
         check("etapa 7 · Crisis de balanza de pagos arranca con la cobertura real de las reservas sobre la base", abs(float(pg.input_value("#krR")) - pg.evaluate("APP.E.calib.krugman(APP.SR).cobertura")) < 1e-9 and float(pg.get_attribute("#krR", "max")) >= float(pg.input_value("#krR")))
         pg.evaluate("APP.abrirModelo('islm')"); pg.wait_for_timeout(600)
-        check("etapa 7 · los modelos de manual siguen rotulados como teóricos y sin selector de datos", "Teórico" in pg.inner_text("#modFicha") and pg.locator("#calib-islm").count() == 0)
+        check("etapa 7 · los modelos de manual siguen rotulados como teóricos y sin selector de datos", "Teórico" in pg.text_content("#modFicha") and pg.locator("#calib-islm").count() == 0)
         # ===== v38 · Etapa 8: Empresas (valuación y trayectoria esperada) =====
         pg.evaluate("location.hash='#empresas/valuacion'"); pg.wait_for_timeout(900)
         check("etapa 8 · la ruta #empresas/valuacion abre la valuación y el menú muestra las dos herramientas", pg.is_visible("#emHerrVal") and not pg.is_visible("#emHerrPre") and pg.get_attribute("#emSub [data-v=valuacion]", "aria-pressed") == "true", pg.inner_text("#emSub"))

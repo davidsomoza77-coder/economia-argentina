@@ -127,8 +127,9 @@ def main():
         fila = pg.evaluate("[...document.querySelector('#mod-sim .ctl').children].filter(e=>e.getClientRects().length&&e.matches('label')).slice(0,4).map(e=>(e.querySelector('select,input')||{}).id)")
         ok("etapa 5 · Simulador: shock, magnitud, traspaso y regla de política en la primera fila", fila == ["siK", "siSz", "siTh", "siReg"], fila)
         pg.evaluate("APP.abrirModelo('pf',true)"); pg.wait_for_timeout(1200)
-        ys = pg.evaluate("['pfA1','pfA2','pfA3','pfVen'].map(id=>Math.round(document.getElementById(id).getBoundingClientRect().top))")
-        ok("etapa 5 · Portafolio: los selectores de activos y la ventana en una fila", len(set(ys)) == 1, ys)
+        # v51: en Simulación los supuestos van en una columna a la izquierda: los activos y la ventana, uno debajo del otro y alineados
+        ys = pg.evaluate("['pfA1','pfA2','pfA3','pfVen'].map(id=>{const r=document.getElementById(id).getBoundingClientRect();return [Math.round(r.left),Math.round(r.top)]})")
+        ok("etapa 5 · Portafolio: los selectores de activos y la ventana juntos, en la columna de supuestos", len({x for x, _ in ys}) == 1 and all(ys[i][1] < ys[i + 1][1] for i in range(3)) and ys[3][1] - ys[0][1] < 400, ys)
         ok("etapa 5 · las notas de fuente de los parámetros calibrados van dentro de su control", pg.evaluate("[...document.querySelectorAll('#mod-pf .ctl > p.calib-fuente')].length") == 0 and pg.evaluate("document.querySelectorAll('#mod-pf .ctl label.lab-rng > .calib-fuente').length") >= 5)
         pg.evaluate("APP.analisisElegir('mod:apl')"); pg.wait_for_timeout(1000); pg.click("[data-abrir='series:phc']"); pg.wait_for_timeout(3000)
         vis = lambda: pg.evaluate("[...document.querySelectorAll('#econometria > .rev23-taskbar button')].filter(b=>/^3 · Registrar/.test(b.textContent.trim())).some(b=>!b.hidden&&b.getClientRects().length)")

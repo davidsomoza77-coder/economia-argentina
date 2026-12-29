@@ -91,6 +91,7 @@ def main():
         ok("un gráfico fuera de la pantalla espera a verse y, al llegar a él, termina su animación con el sello y los rótulos", pend and rv == [True, 1, True], (pend, rv))
         pg.hover("#nav > a[href='#finanzas']"); pg.wait_for_timeout(400); pg.mouse.move(700, 800); pg.wait_for_timeout(700)
         ok("con animaciones, el menú desplegable se cierra con su fundido y queda oculto", pg.evaluate("[document.getElementById('navMenu').hidden, document.getElementById('navMenu').classList.contains('cerrando')]") == [True, False])
+        pg.evaluate("(()=>{const t=document.getElementById('coyTiles');if(t&&t.hidden)document.getElementById('coyVerTodos').click()})()"); pg.wait_for_timeout(300)   # v51: las tarjetas, a un clic
         cn = pg.evaluate("""(async()=>{const t=[...document.querySelectorAll('#observatorio .tile')].find(x=>x.offsetParent);const n=t.cloneNode(true);
           n.querySelector('.v').textContent='2,9%';t.replaceWith(n);await new Promise(r=>setTimeout(r,80));const v=n.querySelector('.v');const durante=[v.textContent,v.classList.contains('cuenta')];
           await new Promise(r=>setTimeout(r,600));return [durante,v.textContent,v.classList.contains('cuenta'),v.dataset.cuenta||null]})()""")

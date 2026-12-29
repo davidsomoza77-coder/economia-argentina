@@ -37,12 +37,14 @@ def main():
         pg = ctx.new_page(); pg.set_default_timeout(20000); pg.on("pageerror", lambda e: errs.append(str(e)))
         pg.goto(BASE + "#observatorio"); pg.wait_for_timeout(3000)
         # 1. descripciones breves
-        vistas = {}
+        vistas = {}; ocultas = set()   # v51: la presentación de Panorama la reemplaza el titular; su breve sigue armada
         for v in VISTAS:
             pg.evaluate(f"location.hash='#{v}'"); pg.wait_for_timeout(1500 if v != "econometria/did" else 3000)
+            pg.evaluate("document.querySelectorAll('.modulo-pie').forEach(d=>d.open=true)"); pg.wait_for_timeout(150)   # v51: la presentación del módulo va en la franja al pie
             for x in pg.evaluate(BREVES): vistas.setdefault(x["k"], x)
+            for k in pg.evaluate("[...document.querySelectorAll('#observatorio > .head .breve-txt')].map(b=>b.textContent)"): ocultas.add(k)
         n_reglas = pg.evaluate("ECO_BREVES.BREVES.length")
-        ok(f"se arman las {n_reglas} descripciones breves acordadas", len(vistas) == n_reglas, (len(vistas), n_reglas))
+        ok(f"se arman las {n_reglas} descripciones breves acordadas", len(set(vistas) | ocultas) == n_reglas, (len(vistas), len(ocultas), n_reglas))
         ok("cada descripción breve ocupa hasta dos líneas en escritorio", all(x["lin"] <= 2 for x in vistas.values()), [(x["k"][:40], x["lin"]) for x in vistas.values() if x["lin"] > 2])
         ok("el texto completo sigue en la página, plegado, y es más largo que la breve", all(x["oculto"] and x["largo"] > x["corto"] for x in vistas.values()),
            [x["k"][:40] for x in vistas.values() if not (x["oculto"] and x["largo"] > x["corto"])])

@@ -181,9 +181,10 @@
       const listaBtn = $("xpLista"), lista = aside.querySelector(".xplist"), pag = $("xpPag");
       let listaAbierta = null;   // null: automática (abierta sin series elegidas o con una búsqueda escrita)
       const pintarLista = () => {
-        const ver = listaAbierta != null ? listaAbierta : !elegidas().length || !!($("xpQ") && $("xpQ").value.trim());
+        // v51: la lista se abre desde el buscador (al escribir) o con «Ver el catálogo»; cerrada, la vista abre directo en el comparador
+        const ver = listaAbierta != null ? listaAbierta : !!($("xpQ") && $("xpQ").value.trim());
         if (lista) lista.hidden = !ver; if (pag) pag.hidden = !ver;
-        listaBtn.textContent = ver ? "Ocultar la lista" : "Mostrar la lista de series"; listaBtn.setAttribute("aria-expanded", String(ver));
+        listaBtn.textContent = ver ? "Ocultar la lista" : "Ver el catálogo de series"; listaBtn.setAttribute("aria-expanded", String(ver));
       };
       listaBtn.addEventListener("click", () => { listaAbierta = !(lista && !lista.hidden); pintarLista(); });
       if ($("xpQ")) $("xpQ").addEventListener("input", () => { listaAbierta = null; pintarLista(); });
