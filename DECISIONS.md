@@ -2,6 +2,16 @@
 
 Registro breve de las decisiones que condicionan el trabajo. Las más nuevas, arriba.
 
+## 29/12/2026 · lectura más liviana (versión 49)
+
+Cuatro ajustes de la revisión de la v48, decididos con la dirección del proyecto.
+
+- **Descripción breve y «Más detalles».** Los textos descriptivos que ocupaban 3 líneas o más y tenían más de una oración (28: descripciones de gráficos, notas de método, introducciones de Análisis, Empleo e ingresos, Simulación y Empresas, presentaciones de modelos y el pie de fuentes) muestran una descripción breve de hasta dos líneas; el texto completo se abre con «Más detalles». Las interpretaciones de resultados quedan siempre a la vista, porque son la respuesta al cálculo. El texto original no se mueve ni se reescribe (`breves.js` solo lo pliega), así que el código que lo actualiza sigue igual; al imprimir se muestra completo. Donde el texto cambia con cada caso (el ejercicio de cointegración), la breve es su primera oración.
+- **Gráficos con 5 curvas o más.** Se resaltan la primera serie y la del total (Total, Nacional, País o Nivel general, si existe); las demás quedan en gris fino. Al pasar el cursor por la leyenda se resalta esa serie, y con un clic queda fija; en estos gráficos el clic ya no oculta la serie. Los valores al final de las curvas acompañan a las resaltadas. Solo cambia el trazo: los datos no se tocan.
+- **Tarjetas de gráficos.** Se quitó el botón «PNG» de Cotización histórica y de Historia de una acción, que repetía el ícono de descarga del gráfico (el ícono incluye además título, nota y firma). El Explorador conserva su «PNG», porque une todos los paneles en una imagen. Los botones de texto, los selectores y las casillas de esas tarjetas pasan al estilo de los íconos del gráfico. Además, el título de cada tarjeta reserva lugar para los tres íconos del gráfico: reservaba 72 px para un grupo de 98, y en celular los títulos largos quedaban debajo de los íconos (venía de la v44, cuando se sumó «Señalar»).
+- **Sello en los gráficos chicos.** Con un área de dibujo de menos de 260 px de alto, el sello va chico en el rincón inferior derecho; en los grandes sigue centrado.
+- **Corrección de diagnóstico.** En la revisión se dijo que algunos gráficos tenían letra chica: era un efecto de reducir las capturas. A tamaño real ya eran de la familia; lo que desentonaba era el armado de sus tarjetas.
+
 ## 29/12/2026 · gráficos del catálogo, cabeceras azules y animaciones (versión 48)
 
 La dirección del proyecto entregó el catálogo de gráficos (18 tipos con su estética), la edición azul de la portada y las ocho cabeceras, y un listado de 17 animaciones.

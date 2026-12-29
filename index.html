@@ -961,6 +961,26 @@ html.ecoanim .tile .v.cuenta::after{content:attr(data-cuenta);position:absolute;
 html.ecoanim .cargando-datos{background:linear-gradient(90deg,currentColor 0 38%,rgba(216,158,50,.95) 50%,currentColor 62% 100%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:ecoCarga 1.2s linear infinite}
 @keyframes ecoCarga{from{background-position:100% 0}to{background-position:0 0}}
 </style>
+<style id="estilo-ux49">
+/* v49 · punto 3: los controles de las tarjetas con gráfico usan la misma familia que los íconos del gráfico */
+.card:has(canvas) .prevbar .btn.alt,.xpacc .btn.alt{height:30px;min-height:30px;padding:0 10px;border-radius:7px;border:1px solid var(--line);background:var(--panel,#fff);color:var(--ink);font:600 12.5px/1 Manrope,system-ui,sans-serif;box-shadow:none}
+.card:has(canvas) .prevbar .btn.alt:hover,.xpacc .btn.alt:hover{border-color:var(--oro,#D4A85A);color:var(--marino,#0F2742)}
+.card:has(canvas) input[type=checkbox]{accent-color:#005872}
+@media (min-width:900px){
+  .card:has(canvas) label>select{height:34px;min-height:34px;padding:4px 30px 4px 10px;border-radius:7px;font-size:14px;margin-left:8px;width:auto}
+  .card:has(canvas) label:has(>select){display:inline-flex;align-items:center;font-size:14px;font-weight:600;color:var(--sub,#455d73)}
+}
+/* v49 · punto 1: descripción breve con «Más detalles» */
+.det-plegado:not(.det-abierto){display:none!important}
+.breve-oculta{display:none!important}
+.mas-det{display:inline;margin-left:6px;padding:0;border:0;background:none;color:var(--a,#005872);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:2px;cursor:pointer;white-space:nowrap}
+.mas-det:hover{color:var(--b,#a26319)}
+.mas-det:focus-visible{outline:3px solid var(--skyd);outline-offset:2px;border-radius:3px}
+.menos-det{display:block;margin:4px 0 10px}
+/* v49 · el título de la tarjeta deja lugar a los tres íconos del gráfico (antes reservaba 72 px para un grupo de 98) */
+.card:has(>.gacc)>h3{padding-right:108px}
+@media print{.det-plegado{display:block!important}.breve,.menos-det{display:none!important}}
+</style>
 </head>
 <body>
 
@@ -2263,7 +2283,7 @@ html.ecoanim .cargando-datos{background:linear-gradient(90deg,currentColor 0 38%
       <label class="row small" style="gap:6px;margin-top:6px"><input type="checkbox" id="dvAuto" checked> Consultar la cotización en vivo al abrir la página (tu navegador se conecta a dolarapi.com; no se envía ningún dato tuyo)</label>
       <div class="tiles" id="dvTiles" style="margin-top:12px"></div>
       <div class="card" style="margin-top:16px">
-        <div class="prevbar"><h3>Cotización histórica</h3><div class="row" style="gap:6px"><button class="btn alt" id="dvCsv">CSV</button><button class="btn alt" id="dvXls">Excel</button><button class="btn alt" id="dvPng">PNG</button></div></div>
+        <div class="prevbar"><h3>Cotización histórica</h3><div class="row" style="gap:6px"><button class="btn alt" id="dvCsv">CSV</button><button class="btn alt" id="dvXls">Excel</button></div></div>
         <div class="row" style="flex-wrap:wrap;gap:10px 18px;margin:6px 0 10px"><div class="segm" id="dvRangos" style="margin:0" role="group" aria-label="Rango del gráfico"></div>
           <label style="flex:0 1 auto">Mostrar<select id="dvModo" style="width:auto"><option value="niv">Cotización en pesos</option><option value="brecha">Brecha con el mayorista</option><option value="b100">Variación desde el inicio del rango (índice = 100)</option></select></label></div>
         <div class="row" id="dvCasas" style="flex-wrap:wrap;gap:6px 16px;margin:0 0 10px" role="group" aria-label="Cotizaciones del gráfico"></div>
@@ -2302,7 +2322,7 @@ html.ecoanim .cargando-datos{background:linear-gradient(90deg,currentColor 0 38%
           <div class="scroll"><table class="stack" id="acTab"><thead><tr><th data-ord="0" style="text-align:left;cursor:pointer">Acción</th><th data-ord="1" style="cursor:pointer">Precio (ARS)</th><th data-ord="2" style="cursor:pointer">Día (%)</th><th data-ord="3" style="cursor:pointer">Un año (%)</th><th data-ord="4" style="cursor:pointer">En dólares CCL</th></tr></thead><tbody></tbody></table></div><p class="note" id="acEventos"></p></div>
         <div class="card"><h3>ADR argentinos en Nueva York</h3><div class="scroll"><table class="stack" id="acAdr"><thead><tr><th style="text-align:left">ADR</th><th style="text-align:left">Empresa</th><th>Precio (USD)</th><th>Día (%)</th></tr></thead><tbody></tbody></table></div><p class="note" id="acAdrNota"></p></div>
       </div>
-      <div class="card" style="margin-top:16px"><div class="prevbar"><h3>Historia de una acción</h3><button class="btn alt" id="acPng">PNG</button></div>
+      <div class="card" style="margin-top:16px"><div class="prevbar"><h3>Historia de una acción</h3></div>
         <div class="row" style="flex-wrap:wrap;gap:10px 18px;margin:6px 0 10px"><label style="flex:0 1 auto">Acción<select id="acSel" style="width:auto;min-width:120px"></select></label><div class="segm" id="acRangos" style="margin:0" role="group" aria-label="Rango"></div><label class="row" style="gap:6px"><input type="checkbox" id="acUsd"> En dólares CCL</label></div>
         <div class="cv"><canvas id="acC1" role="img" aria-label="Historia del precio de la acción"></canvas></div><p class="note" id="acHistNota"></p></div>
     </div>
@@ -2575,5 +2595,6 @@ html.ecoanim .cargando-datos{background:linear-gradient(90deg,currentColor 0 38%
 <script src="app27.js"></script>
 <script src="app28.js"></script>
 <script src="animaciones.js"></script>
+<script src="breves.js"></script>
 </body>
 </html>

@@ -227,7 +227,7 @@ $("dvCasas").innerHTML = CASAS.map((c, i) => `<label class="row" style="gap:6px"
 $("dvCasas").addEventListener("change", e => { const k = e.target.dataset.casa; if (!k) return; e.target.checked ? DC.casas.add(k) : DC.casas.delete(k); pintarGrafico(); });
 $("dvModo").addEventListener("change", e => { DC.modo = e.target.value; pintarGrafico(); });
 $("dvCsv").addEventListener("click", csvDolar); $("dvXls").addEventListener("click", xlsDolar);
-$("dvPng").addEventListener("click", () => { const z = datosGrafico(); A.pngGrafico("dvC1", "Dólar en Argentina · " + ($("dvModo").selectedOptions[0] || {}).textContent, z ? `Del ${fdt(z.al.fechas[0])} al ${fdt(z.al.fechas[z.al.fechas.length - 1])}. Fuente: ArgentinaDatos y DolarApi. ECONOMÍA Argentina.` : "", "dolar.png"); });
+$("dvPng") && $("dvPng").addEventListener("click", () => { const z = datosGrafico(); A.pngGrafico("dvC1", "Dólar en Argentina · " + ($("dvModo").selectedOptions[0] || {}).textContent, z ? `Del ${fdt(z.al.fechas[0])} al ${fdt(z.al.fechas[z.al.fechas.length - 1])}. Fuente: ArgentinaDatos y DolarApi. ECONOMÍA Argentina.` : "", "dolar.png"); });
 $("rfSobTab").addEventListener("change", e => { const t = e.target.dataset.sob; if (!t) return; e.target.checked ? SOB.sel.add(t) : SOB.sel.delete(t); pintarSobHist(); });
 $("acTab").addEventListener("click", e => { const b = e.target.closest("[data-acc]"); if (b) { AC.sel = b.dataset.acc; $("acSel").value = AC.sel; pintarAcciones(); return; } const th = e.target.closest("th[data-ord]"); if (!th) return; const k = +th.dataset.ord; AC.orden = AC.orden && AC.orden.k === k ? (AC.orden.d > 0 ? { k, d: -1 } : null) : { k, d: k ? -1 : 1 }; pintarAcciones(); });
 $("acSel").innerHTML = ((MK().acciones || {}).filas || []).map(r => `<option>${esc(r[0])}</option>`).join(""); $("acSel").value = AC.sel;
@@ -240,7 +240,7 @@ $("acCsv").addEventListener("click", () => {
   const lin = ["# ECONOMÍA Argentina · panel líder · " + Ac.fuente, "Acción;Precio (ARS);Variación del día (%);Variación en un año (%);Precio en dólares CCL"].concat(Ac.filas.map(r => [r[0], num(r[1], 2), num(r[2], 2), num(r[3], 1), num(r[4], 4)].join(";")));
   bajar("﻿" + lin.join("\n"), "text/csv", "panel_lider_" + Ac.rueda + ".csv");
 });
-$("acPng").addEventListener("click", () => A.pngGrafico("acC1", AC.sel + (AC.usd ? " en dólares CCL" : " en pesos"), $("acHistNota").textContent, AC.sel + ".png"));
+$("acPng") && $("acPng").addEventListener("click", () => A.pngGrafico("acC1", AC.sel + (AC.usd ? " en dólares CCL" : " en pesos"), $("acHistNota").textContent, AC.sel + ".png"));
 // la franja del Panorama y la consulta en vivo arrancan al abrir la página (una sola consulta; luego, a pedido). La consulta
 // automática se puede desactivar: queda la foto de la última actualización hasta que se toque «Actualizar»
 const AUTO = "ecoarg_dolar_vivo_auto", auto = () => { try { return localStorage.getItem(AUTO) !== "no"; } catch (e) { return true; } };

@@ -45,10 +45,12 @@ if (window.Chart && !window.Chart.__ecoMarca) {
       const a = c.chartArea; if (!a || a.width < 160 || a.height < 90) return;
       const x = c.ctx, oscuro = matchMedia && matchMedia("(prefers-color-scheme: dark)").matches && document.documentElement.dataset.theme !== "light" || document.documentElement.dataset.theme === "dark";
       // v48: el sello va centrado en el área del gráfico, más grande y muy tenue, como en el catálogo
-      const r = Math.max(8, Math.min(17, a.height / 13)), cy = a.top + a.height / 2;
+      // v49: en los gráficos chicos (área de dibujo de menos de 260 px de alto) va chico en el rincón inferior derecho, para no tapar las curvas
+      const chico = a.height < 260, r = chico ? 6.5 : Math.max(8, Math.min(17, a.height / 13));
       x.save(); x.font = "600 " + Math.round(r * 1.5) + "px Faustina, Georgia, serif";
-      const tw = x.measureText("Economía Argentina").width, cx = a.left + (a.width - tw - r * 2.9) / 2 + r * 1.25;
-      x.globalAlpha = (oscuro ? 0.15 : 0.11) * (c.$ecoSello == null ? 1 : c.$ecoSello); x.fillStyle = oscuro ? "#D4A85A" : "#084256";
+      const tw = x.measureText("Economía Argentina").width;
+      const cy = chico ? a.bottom - r * 1.6 : a.top + a.height / 2, cx = chico ? a.right - tw - r * 2.6 : a.left + (a.width - tw - r * 2.9) / 2 + r * 1.25;
+      x.globalAlpha = (chico ? (oscuro ? 0.3 : 0.24) : (oscuro ? 0.15 : 0.11)) * (c.$ecoSello == null ? 1 : c.$ecoSello); x.fillStyle = oscuro ? "#D4A85A" : "#084256";
       x.beginPath(); x.arc(cx, cy, r * 0.55, 0, 2 * Math.PI); x.fill();
       for (let k = 0; k < 16; k++) { const t = k * Math.PI / 8 - Math.PI / 2, L = k % 2 ? r * 1.0 : r * 1.25, w = 0.13;
         x.beginPath(); x.moveTo(cx + r * 0.72 * Math.cos(t - w), cy + r * 0.72 * Math.sin(t - w)); x.lineTo(cx + L * Math.cos(t), cy + L * Math.sin(t)); x.lineTo(cx + r * 0.72 * Math.cos(t + w), cy + r * 0.72 * Math.sin(t + w)); x.closePath(); x.fill(); }

@@ -172,7 +172,7 @@ with contextlib.redirect_stdout(io.StringIO()):
 _img = ["img/portada.jpg", "img/portada_780.jpg"] + [f"img/cabecera_{i}.jpg" for i in range(1, 9)]
 check("v43 · el sitio publicado lleva la portada y los ocho grabados de las cabeceras",
       all(os.path.isfile(os.path.join(_sit, x)) for x in _img), [x for x in _img if not os.path.isfile(os.path.join(_sit, x))])
-_v48 = [f"img/cabecera_{i}_2x.jpg" for i in range(1, 9)] + ["graficos_estilo.js", "animaciones.js"]
+_v48 = [f"img/cabecera_{i}_2x.jpg" for i in range(1, 9)] + ["graficos_estilo.js", "animaciones.js", "breves.js"]
 check("v48 · el sitio publicado lleva las cabeceras para pantallas de alta densidad, la estética de gráficos y las animaciones",
       all(os.path.isfile(os.path.join(_sit, x)) for x in _v48), [x for x in _v48 if not os.path.isfile(os.path.join(_sit, x))])
 shutil.rmtree(tmp, ignore_errors=True)

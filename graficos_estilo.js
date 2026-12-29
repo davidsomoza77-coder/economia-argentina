@@ -34,6 +34,8 @@
   const tipoDe = (d, cfg) => d.type || cfg.type;
   const lineaSimple = (d, cfg) => tipoDe(d, cfg) === "line" && !d.fill && d.borderWidth !== 0 && !d.borderDash && !d.segment && !d.hidden;
   const num = v => typeof v === "number" && isFinite(v);
+  const RE_TOTAL = /^(total|nacional|país|pais|argentina|nivel general|promedio nacional|promedio del país|todo el país)\b/i;
+  const GRIS = "rgba(97,113,131,.42)";
 
   function preparar(cfg) {
     const D = (cfg.data && cfg.data.datasets) || [], o = cfg.options = cfg.options || {};
@@ -46,6 +48,14 @@
       if (lin.length > 1 && k % 4 === 1) d.borderDash = [6, 4];
       if (lin.length > 1 && k % 4 === 3) d.borderDash = [1.5, 3.5];
     });
+    // v49 · con 5 curvas o más se resaltan la primera y la del total (si la hay); las demás quedan en gris fino hasta que se las
+    // elige en la leyenda (al pasar el cursor, o con un clic para dejarlas fijas). Solo cambia el trazo, nunca los datos.
+    const curvas = D.filter(d => tipoDe(d, cfg) === "line" && !d.fill && d.borderWidth !== 0 && !d.hidden && d.label);
+    const conEnfasis = curvas.length >= 5 && !D.some(d => tipoDe(d, cfg) === "bar");
+    if (conEnfasis) {
+      const total = curvas.find((d, k) => k > 0 && RE_TOTAL.test(String(d.label).trim()));
+      curvas.forEach((d, k) => { d.$orig = { c: d.borderColor, w: d.borderWidth, dash: d.borderDash || null }; d.$resaltada = k === 0 || d === total; });
+    }
     // puntos de dispersión: el color del catálogo con transparencia, sin borde
     D.forEach(d => { if (tipoDe(d, cfg) === "scatter" && !d.showLine && typeof d.backgroundColor === "string") { const a = conAlfa(d.backgroundColor, 0.62); if (a) { d.backgroundColor = a; if (d.borderWidth == null || d.borderWidth === 2) d.borderWidth = 0; } } });
     const sc = o.scales || {}, horiz = o.indexAxis === "y", apil = Object.values(sc).some(s => s && s.stacked);
@@ -59,7 +69,8 @@
     const ejeDer = Object.keys(sc).some(k => k !== "x" && k !== "y" && sc[k] && sc[k].display !== false && (sc[k].position === "right" || /^y/.test(k)));
     const e = {};
     // rótulos al final de las curvas (hasta 6) en gráficos de líneas con eje de fechas o categorías
-    if (cfg.type === "line" && xCat && !ejeDer && lin.length >= 1 && lin.length <= 6 && !barras.length) e.fin = true;
+    if (conEnfasis) e.enfasis = true;
+    if (cfg.type === "line" && xCat && !ejeDer && lin.length >= 1 && (lin.length <= 6 || conEnfasis) && !barras.length) e.fin = true;
     // valores sobre las barras: pocas barras, sin apilar y con datos numéricos
     const nBar = barras.reduce((s, d) => s + (Array.isArray(d.data) ? d.data.length : 0), 0);
     if (barras.length && barras.length === D.length && !apil && nBar <= 24 && barras.every(d => Array.isArray(d.data) && d.data.every(v => v == null || num(v)))) {
@@ -209,9 +220,35 @@
     afterDestroy(ch) { if (io && ch.canvas) io.unobserve(ch.canvas); ch.$rev = null; }
   });
 
+  // estado del resaltado: el elegido con un clic en la leyenda (fijos) y el que está bajo el cursor (hov)
+  function aplicarEnfasis(ch) {
+    if (ch.canvas && ch.canvas.dataset.sinAcciones) return;   // las copias para descargar conservan lo que se ve en pantalla
+    const fijos = ch.$fijos && ch.$fijos.size ? ch.$fijos : null, hov = ch.$hov;
+    ch.data.datasets.forEach(d => {
+      if (!d.$orig) return;
+      const on = (fijos ? fijos.has(d.label) : d.$resaltada) || (hov != null && d.label === hov);
+      d.$on = on;
+      if (on) { d.borderColor = d.$orig.c; d.borderWidth = Math.max(typeof d.$orig.w === "number" ? d.$orig.w : 2.2, 2.4); d.borderDash = d.$orig.dash || []; }
+      else { d.borderColor = GRIS; d.borderWidth = 1.3; d.borderDash = []; }
+    });
+  }
+  const L1 = Ch.defaults.plugins.legend, click0 = L1.onClick;
+  const conEnf = ch => !!(ch && ch.options.plugins && ch.options.plugins.ecoEstilo && ch.options.plugins.ecoEstilo.enfasis);
+  L1.onClick = function (e, item, legend) {
+    const ch = legend.chart; if (!conEnf(ch)) return click0.call(this, e, item, legend);
+    const d = ch.data.datasets[item.datasetIndex]; if (!d || !d.$orig) return click0.call(this, e, item, legend);
+    if (!ch.$fijos || !ch.$fijos.size) ch.$fijos = new Set(ch.data.datasets.filter(x => x.$orig && x.$resaltada).map(x => x.label));
+    ch.$fijos.has(d.label) ? ch.$fijos.delete(d.label) : ch.$fijos.add(d.label);
+    if (!ch.$fijos.size) ch.$fijos = null;
+    ch.update("none");
+  };
+  L1.onHover = function (e, item, legend) { const ch = legend.chart; if (!conEnf(ch)) return; if (e.native && e.native.target) e.native.target.style.cursor = "pointer"; const d = ch.data.datasets[item.datasetIndex]; const l = d && d.$orig ? d.label : null; if (ch.$hov !== l) { ch.$hov = l; ch.update("none"); } };
+  L1.onLeave = function (e, item, legend) { const ch = legend.chart; if (!conEnf(ch)) return; if (e.native && e.native.target) e.native.target.style.cursor = ""; if (ch.$hov != null) { ch.$hov = null; ch.update("none"); } };
+
   Ch.register({
     id: "ecoEstilo",
-    defaults: { fin: false, barras: false },
+    defaults: { fin: false, barras: false, enfasis: false },
+    beforeUpdate(ch, _a, op) { if (op && op.enfasis) aplicarEnfasis(ch); },
     beforeDatasetsDraw(ch, _a, op) {
       if (!op || !op.fin || !ch.chartArea || ch.chartArea.width < 240) return;
       const vs = visibles(ch);
@@ -221,7 +258,7 @@
       if (!op || !ch.chartArea || ch.chartArea.width < 240 || (ch.$rev && ch.$rev.p < 1)) return;
       const vs = visibles(ch), g = ch.ctx; g.save(); g.globalAlpha = ch.$ecoSello == null ? 1 : ch.$ecoSello;
       if (op.fin) {
-        const ls = vs.filter(z => z.m.type === "line" && !z.d.fill && z.d.borderWidth !== 0 && z.d.label);
+        const ls = vs.filter(z => z.m.type === "line" && !z.d.fill && z.d.borderWidth !== 0 && z.d.label && (!op.enfasis || !z.d.$orig || z.d.$on));
         if (ls.length && ls.length <= 6) rotulosFin(ch, ls);
         if (ls.length === 1 && vs.length === 1) maximo(ch, ls[0]);
       }
@@ -252,5 +289,5 @@
     }
   });
   Ch.defaults.plugins.legend.align = "start";
-  window.ECO_GRAF = { PALETA, preparar, color, animOn };
+  window.ECO_GRAF = { PALETA, preparar, color, animOn, GRIS };
 })();
