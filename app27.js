@@ -166,7 +166,15 @@
     const tb = eco.querySelector(":scope > .rev23-taskbar");
     const solo = tb ? [...tb.querySelectorAll("button")].filter(b => /^3 · Registrar|^Descargar resultado/.test(b.textContent.trim())) : [];
     // mismo criterio que usan los botones al guardar o descargar: hay un resultado capturado para la vista activa
+    // v46 (etapa 5): la estimación de modelos comparte una sola captura entre sus modos (series, EPH y aplicaciones); se anota
+    // el modo en que se estimó para no ofrecer registrar en un modo el resultado de otro
+    const modoAct = () => { const b = document.querySelector("#ecoMod .cmBar button[aria-pressed=true]"); return b ? b.dataset.cmf : ""; };
+    const modoCaptura = {};
+    if (A.E) ["capturarComun", "capturarNativo"].forEach(f => { const o = A.E[f]; if (typeof o !== "function" || o._ux46) return;
+      const w = function (id) { if (id === "ecoMod") modoCaptura[id] = modoAct(); return o.apply(this, arguments); }; w._ux46 = true; A.E[f] = w; });
+    A.ecoModoCaptura = () => modoCaptura.ecoMod || null;
     const hayRes = () => { const E = A.E, m = $("ecoMenu"), id = m && A.ECOB ? A.ECOB[m.value] : null;
+      if (id === "ecoMod" && modoCaptura.ecoMod && modoCaptura.ecoMod !== modoAct()) return false;
       return !!(id && E && E.nativoActual && (E.nativoActual(id) || E.comunActual(id))); };
     let tRes = 0;
     const revisar = () => { clearTimeout(tRes); tRes = setTimeout(() => { const h = hayRes(); solo.forEach(b => { b.hidden = !h; }); }, 120); };
@@ -182,7 +190,13 @@
      controles quedan a la vista y los demás en «Más supuestos». */
   const VISTAS_CTL = () => [...document.querySelectorAll("#modelos .grid > .ctl, #econometria > .grid > .ctl")];
   const dec = st => { const s = String(st || "1"); return s.includes(".") ? s.split(".")[1].length : 0; };
+  // la guía fija la primera fila de trabajo del Simulador de políticas: shock, magnitud, traspaso a precios y regla de política
+  const PRIMERA_FILA = { "mod-sim": { fila: ["siK", "siSz", "siTh", "siThv", "siReg"], notas: ["siThNote"] } };
+  // v46 (etapa 5): la nota de fuente de cada parámetro calibrado («Argentina») va dentro de su control, para que los controles
+  // sigan en fila en lugar de quedar uno por renglón
+  const anidarNotas = ctl => ctl.querySelectorAll(":scope > p.calib-fuente").forEach(n => { let l = n.previousElementSibling; while (l && l.matches(".ctl-mas")) l = l.previousElementSibling; if (l && l.matches("label.lab-rng")) l.append(n); });
   function montarCtl(ctl) {
+    anidarNotas(ctl);
     if (ctl.dataset.ux45) return; ctl.dataset.ux45 = "1";
     ctl.classList.add("ctl-arriba"); if (ctl.parentElement) ctl.parentElement.classList.add("grid-arriba");
     const calib = !!ctl.closest("[id^=mod-]") && !!ctl.closest("[id^=mod-]").querySelector(".calib");
@@ -209,16 +223,30 @@
       num.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); num.dispatchEvent(new Event("change")); } });
       r._uxSync = sync;
     });
+    // v46 (etapa 5): primera fila que pide la guía para algunos modelos; esos controles quedan fijos y el resto se pliega en celular
+    const sec = ctl.closest("[id^=mod-]"), ord = sec && PRIMERA_FILA[sec.id];
+    let fijas = [], ult = null;
+    if (ord) {
+      fijas = ord.fila.map(id => { const el = $(id); return el && [...ctl.children].find(c => c === el || c.contains(el)); }).filter(Boolean);
+      fijas.slice().reverse().forEach(el => ctl.prepend(el));
+      fijas.forEach(el => el.classList.add("ctl-fija")); ctl.classList.add("con-fijas");
+      ult = fijas[fijas.length - 1];
+      (ord.notas || []).forEach(id => { const n = $(id); if (n && ult) { ult.after(n); ult = n; } });
+    }
     // celular: «Más supuestos» con la cantidad de controles plegados
-    const labs = [...ctl.querySelectorAll(":scope > label")];
-    if (labs.length > 2) {
-      const mb = document.createElement("button"); mb.type = "button"; mb.className = "btn alt ctl-mas"; mb.setAttribute("aria-expanded", "false"); mb.textContent = "Más supuestos (" + (labs.length - 2) + ")";
-      mb.addEventListener("click", () => { const v = !ctl.classList.contains("mas-abiertos"); ctl.classList.toggle("mas-abiertos", v); mb.setAttribute("aria-expanded", String(v)); mb.textContent = v ? "Menos supuestos" : "Más supuestos (" + (labs.length - 2) + ")"; });
-      labs[1].after(mb);
+    const labs = [...ctl.querySelectorAll(":scope > label")], plegadas = fijas.length ? labs.filter(l => !l.classList.contains("ctl-fija")).length : labs.length - 2;
+    if (plegadas > 0) {
+      const mb = document.createElement("button"); mb.type = "button"; mb.className = "btn alt ctl-mas"; mb.setAttribute("aria-expanded", "false"); mb.textContent = "Más supuestos (" + plegadas + ")";
+      mb.addEventListener("click", () => { const v = !ctl.classList.contains("mas-abiertos"); ctl.classList.toggle("mas-abiertos", v); mb.setAttribute("aria-expanded", String(v)); mb.textContent = v ? "Menos supuestos" : "Más supuestos (" + plegadas + ")"; });
+      (ult || labs[1]).after(mb);
     }
   }
   const montarTodo = () => VISTAS_CTL().forEach(montarCtl);
-  const syncTodo = () => document.querySelectorAll("#modelos input[type=range], #econometria input[type=range]").forEach(r => r._uxSync && r._uxSync());
+  // v46 (etapa 5): en celular las notas largas de los controles se resumen en dos renglones y se despliegan al tocarlas
+  const NOTAS = ".ctl-arriba > p.note, .ctl-arriba .calib-nota, .ctl-arriba label.lab-rng > .calib-fuente, #modelos .ficha .note";
+  const plegarNotas = () => document.querySelectorAll(NOTAS).forEach(n => { if (n.dataset.ux46n) return; n.dataset.ux46n = "1"; n.classList.add("nota-plegable"); n.title = "Tocá para ver la nota completa";
+    n.addEventListener("click", e => { if (!window.matchMedia("(max-width:760px)").matches || e.target.closest("a, button, input, select")) return; e.preventDefault(); n.classList.toggle("abierta"); }); });
+  const syncTodo = () => { document.querySelectorAll("#modelos input[type=range], #econometria input[type=range]").forEach(r => r._uxSync && r._uxSync()); document.querySelectorAll(".ctl-arriba").forEach(anidarNotas); plegarNotas(); };
   montarTodo(); window.addEventListener("load", () => { montarTodo(); syncTodo(); });
   // «Argentina», «De manual» y otros botones cambian valores sin pasar por el deslizador: se repone el número editable
   ["modelos", "econometria"].forEach(id => { const s = $(id); if (s) s.addEventListener("click", () => setTimeout(syncTodo, 60)); });

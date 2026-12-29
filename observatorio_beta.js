@@ -206,7 +206,8 @@
   panel.addEventListener("toggle", () => { if (panel.open && !modelo) cargar(false); });
   tema.onchange = () => cargar(false);
   cambio.onchange = () => cargar(true);
-  mes.onchange = pintar;
+  // v46: un mes que no está en ambas series (por ejemplo, el de un análisis guardado que se restaura) se informa en pantalla
+  mes.onchange = () => { try { pintar(); } catch (e) { ficha = null; filas.replaceChildren(); acciones.hidden = metodos.hidden = true; resultado.className = "msg warn"; resultado.textContent = e.message; } };
   exportar.onclick = () => {
     if (!ficha) return;
     const url = URL.createObjectURL(new Blob([JSON.stringify(ficha,null,2)],{type:"application/json"}));
