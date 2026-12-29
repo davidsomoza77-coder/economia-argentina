@@ -1,0 +1,14 @@
+{
+ "serie": "vix",
+ "fuente": "fred",
+ "id": "VIXCLS",
+ "url": "https://api.stlouisfed.org/fred/series/observations?series_id=VIXCLS&api_key=***&file_type=json&observation_start=2016-01-01",
+ "consulta": "2026-12-29T16:51:28",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 627,
+ "bytes": 274823,
+ "sha256": "f5d49d1937822db5653718f6eddd7ed9fa9458fada838d8a9836b90b3e064a52",
+ "archivo": "20261229T165128_fred_VIXCLS_p0.json"
+}
