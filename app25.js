@@ -150,7 +150,7 @@
     if (p) { main.querySelectorAll(":scope > section").forEach(s => { if (s !== por) s.classList.remove("on"); }); nav.querySelectorAll("a").forEach(a => a.setAttribute("aria-current", "false")); document.title = "Economía Argentina"; return; }
     const k = moduloActual(), m = MOD[k];
     cab.querySelector(".mh-ceja").textContent = m.c; cab.querySelector(".mh-titulo").textContent = m.t;
-    cab.querySelector(".mh-ilus").style.backgroundImage = `url("img/cabecera_${m.i}.jpg")`;
+    cab.querySelector(".mh-ilus").style.backgroundImage = `image-set(url("img/cabecera_${m.i}.jpg") 1x, url("img/cabecera_${m.i}_2x.jpg") 2x)`;  // v48: edición azul, con versión para pantallas de alta densidad
     cab.dataset.modulo = k;
     // el título de la vista no repite el nombre del módulo
     main.querySelectorAll(":scope > section > .head h2").forEach(h => h.classList.toggle("repite-modulo", h.textContent.trim() === m.t));

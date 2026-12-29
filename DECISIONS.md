@@ -2,6 +2,19 @@
 
 Registro breve de las decisiones que condicionan el trabajo. Las más nuevas, arriba.
 
+## 29/12/2026 · gráficos del catálogo, cabeceras azules y animaciones (versión 48)
+
+La dirección del proyecto entregó el catálogo de gráficos (18 tipos con su estética), la edición azul de la portada y las ocho cabeceras, y un listado de 17 animaciones.
+
+- **Una sola capa de estilo.** Todos los gráficos pasan por `chart()` de `app.js`; la estética vive en `graficos_estilo.js`, que `chart()` llama antes de crear cada gráfico. Así se aplica a los 195 gráficos (líneas, barras y dispersión) sin tocar sus archivos, y a los tipos que el catálogo no muestra con las mismas reglas. Solo cambia el dibujo: `tests/test_v48_visual.py` comprueba que ningún dato ni rótulo cambia, y la comparación con la v47 en las 81 vistas da tarjetas, datos de los gráficos y tablas idénticos.
+- **Paleta.** Petróleo `#005872`, ocre `#B4610C`, verde `#15704E`, ladrillo `#AC5434`, violeta `#83449D`, gris `#617183` (más azul y oro para barras agrupadas). Se mantuvo el orden de familias de la paleta anterior (azul, oro, verde, rojo, violeta, gris) para que ninguna serie cambie de lectura; los colores fijos que quedaban escritos en algunos gráficos se llevan a su equivalente.
+- **Reglas del catálogo.** Trazos rectos; la primera curva más gruesa y las siguientes alternan lleno, rayado, lleno y punteado (también en la leyenda); grilla punteada solo sobre el eje de valores, con el cero entero y marcado; valor al final de cada curva (hasta seis, separados si se enciman; no en gráficos con eje derecho); en una serie sola, trama grabada bajo la curva y su máximo marcado; barras con el valor encima cuando son 24 o menos y, si hay una sola serie con ambos signos, los negativos en ladrillo; puntos de dispersión translúcidos; sello «Economía Argentina» centrado y tenue dentro del gráfico.
+- **Cabeceras.** Las ocho de la edición azul, con versión para pantallas de alta densidad (`cabecera_N_2x.jpg`, por `image-set`); siguen fundidas con el fondo por los bordes. La portada nueva es idéntica a la publicada.
+- **Animaciones.** Las 17 del listado, con sus duraciones. Las de interfaz están en `animaciones.js` y el bloque `estilo-ux48`; las de gráficos, en `graficos_estilo.js`. Solo actúan con la clase `ecoanim` en `<html>`, que no se pone con «reducir movimiento» ni en las pruebas automáticas (`navigator.webdriver`), donde todo aparece en el acto.
+- **Animar sin tocar valores.** Los contadores dibujan la transición encima de la cifra, que ya es la definitiva. En Simulación y Empresas, si un gráfico conserva su forma se actualiza en el lugar y las curvas se desplazan 400 ms; los datos quedan definitivos al instante. El revelado de cada gráfico (líneas de izquierda a derecha, barras desde el cero) ocurre una vez por visita al módulo y espera a que el gráfico esté a la vista.
+- **Lo que queda simple.** El cierre de los filtros plegables de los controles es inmediato (se anima la apertura); el despliegue de los `details` se anima donde el navegador lo admite (`::details-content`).
+- **Barra superior.** Las letras de los módulos pasan de 15 a 16–18 px según el ancho; a 1.181 px (el mínimo de la barra en una fila) siguen entrando sin desbordar.
+
 ## 29/12/2026 · guía de diseño y UX, etapa 5: validación con el kit de control (versión 47)
 
 Última etapa de la guía: cerrar las cuatro planillas de control del kit (`Control/01_Vistas.csv` a `04_Aceptacion.csv`) y resolver los pendientes de las etapas 3 y 4.

@@ -19,7 +19,7 @@ E.lecturaOaxaca = (o, gA, gB) => {
 const sg = (v, d = 1) => (v > 0 ? "+" : "") + nf(v, d);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const stars = p => p < 0.01 ? "***" : p < 0.05 ? "**" : p < 0.1 ? "*" : "";
-const PAL = ["#2f7fb8", "#c9973a", "#2a9d8f", "#c2382f", "#6b5ca5", "#7d8ea3"];  // v34: celeste y oro de la identidad visual
+const PAL = (window.ECO_GRAF && window.ECO_GRAF.PALETA) || ["#005872", "#B4610C", "#15704E", "#AC5434", "#83449D", "#617183", "#226FA7", "#C68113"];  // v48: paleta del catálogo de gráficos (antes celeste y oro, v34)
 const probe = document.createElement("span"); probe.style.display = "none"; document.body.appendChild(probe);
 const cv = n => { probe.style.color = "var(" + n + ")"; return getComputedStyle(probe).color; };
 const CH = {};
@@ -27,11 +27,11 @@ const CH = {};
    el sello de agua de la plataforma (sol y nombre) dentro del área de cada gráfico, también en las descargas PNG. */
 if (window.Chart && !window.Chart.__ecoMarca) {
   const Ch = window.Chart; Ch.__ecoMarca = true;
-  Object.assign(Ch.defaults.elements.line, { borderWidth: 2.25, tension: 0.25, borderCapStyle: "round", borderJoinStyle: "round" });
+  Object.assign(Ch.defaults.elements.line, { borderWidth: 2.25, tension: 0, borderCapStyle: "round", borderJoinStyle: "round" });  // v48: trazos rectos, como el catálogo
   Object.assign(Ch.defaults.elements.point, { radius: 0, hoverRadius: 4, hitRadius: 6 });
-  Object.assign(Ch.defaults.elements.bar, { borderRadius: 3, borderSkipped: "start" });
-  Object.assign(Ch.defaults.plugins.tooltip, { backgroundColor: "rgba(15,39,66,.94)", titleColor: "#fff", bodyColor: "#E6EDF5", borderColor: "#D4A85A", borderWidth: 1, padding: 10, cornerRadius: 6, titleFont: { weight: "700" }, boxPadding: 4, usePointStyle: true });
-  Ch.defaults.plugins.legend.labels.usePointStyle = true; Ch.defaults.plugins.legend.labels.pointStyle = "line";
+  Object.assign(Ch.defaults.elements.bar, { borderRadius: 0, borderSkipped: "start" });
+  Object.assign(Ch.defaults.plugins.tooltip, { backgroundColor: "rgba(8,46,75,.96)", titleColor: "#FFCF70", bodyColor: "#FFFFFF", borderColor: "rgba(216,158,50,.55)", borderWidth: 1, padding: 10, cornerRadius: 6, titleFont: { weight: "700" }, boxPadding: 4, usePointStyle: true });
+  Ch.defaults.plugins.legend.labels.usePointStyle = true;
   Object.assign(Ch.defaults.scale.ticks, { maxRotation: 0, autoSkipPadding: 14 });  // etiquetas del eje horizontales, sin amontonarse
   Ch.register({
     id: "ecoMarcaAgua",
@@ -39,37 +39,59 @@ if (window.Chart && !window.Chart.__ecoMarca) {
     beforeDraw(c) {
       const a = c.chartArea; if (!a) return;
       const oscuro = document.documentElement.dataset.theme === "dark" || (document.documentElement.dataset.theme !== "light" && matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
-      const x = c.ctx; x.save(); x.fillStyle = oscuro ? "#16283F" : "#F1F4F8"; x.fillRect(a.left, a.top, a.width, a.height); x.restore();
+      const x = c.ctx; x.save(); x.fillStyle = oscuro ? "#16283F" : "#EFF2F5"; x.fillRect(a.left, a.top, a.width, a.height); x.restore();
     },
     beforeDatasetsDraw(c) {
       const a = c.chartArea; if (!a || a.width < 160 || a.height < 90) return;
       const x = c.ctx, oscuro = matchMedia && matchMedia("(prefers-color-scheme: dark)").matches && document.documentElement.dataset.theme !== "light" || document.documentElement.dataset.theme === "dark";
-      const r = Math.max(7, Math.min(13, a.height / 22)), cy = a.bottom - r * 1.6;
-      x.save(); x.font = "600 " + Math.round(r * 1.15) + "px Faustina, Georgia, serif";  // v34.4: el ancho del texto se mide (antes se cortaba)
-      const cx = a.right - x.measureText("Economía Argentina").width - r * 1.7 - r * 1.25 - 8; x.globalAlpha = oscuro ? 0.16 : 0.13; x.fillStyle = oscuro ? "#D4A85A" : "#0F2742";
+      // v48: el sello va centrado en el área del gráfico, más grande y muy tenue, como en el catálogo
+      const r = Math.max(8, Math.min(17, a.height / 13)), cy = a.top + a.height / 2;
+      x.save(); x.font = "600 " + Math.round(r * 1.5) + "px Faustina, Georgia, serif";
+      const tw = x.measureText("Economía Argentina").width, cx = a.left + (a.width - tw - r * 2.9) / 2 + r * 1.25;
+      x.globalAlpha = (oscuro ? 0.15 : 0.11) * (c.$ecoSello == null ? 1 : c.$ecoSello); x.fillStyle = oscuro ? "#D4A85A" : "#084256";
       x.beginPath(); x.arc(cx, cy, r * 0.55, 0, 2 * Math.PI); x.fill();
       for (let k = 0; k < 16; k++) { const t = k * Math.PI / 8 - Math.PI / 2, L = k % 2 ? r * 1.0 : r * 1.25, w = 0.13;
         x.beginPath(); x.moveTo(cx + r * 0.72 * Math.cos(t - w), cy + r * 0.72 * Math.sin(t - w)); x.lineTo(cx + L * Math.cos(t), cy + L * Math.sin(t)); x.lineTo(cx + r * 0.72 * Math.cos(t + w), cy + r * 0.72 * Math.sin(t + w)); x.closePath(); x.fill(); }
-      x.font = "600 " + Math.round(r * 1.15) + "px Faustina, Georgia, serif"; x.textBaseline = "middle"; x.fillText("Economía Argentina", cx + r * 1.7, cy + 1);
+      x.textBaseline = "middle"; x.fillText("Economía Argentina", cx + r * 1.65, cy + 1);
       x.restore();
     }
   });
 }
 function chart(id, cfg) {
   if (!window.Chart) return;
-  if (CH[id]) CH[id].destroy();
   const ink = cv("--mute"), line = cv("--line");
   Chart.defaults.locale = "es-AR"; Chart.defaults.font.family = "Manrope, system-ui, sans-serif"; Chart.defaults.font.size = 12; Chart.defaults.color = ink;
   cfg.options = Object.assign({ responsive: true, maintainAspectRatio: false, animation: false, interaction: { mode: "index", intersect: false },
-    plugins: { legend: { labels: { boxWidth: 12, boxHeight: 3, usePointStyle: false } }, tooltip: { callbacks: { label: c => (c.dataset.label ? c.dataset.label + ": " : "") + nf(c.parsed.y, 2) } } } }, cfg.options || {});
-  const sc = cfg.options.scales || {};
-  const grilla = document.documentElement.dataset.theme === "dark" || (document.documentElement.dataset.theme !== "light" && matchMedia("(prefers-color-scheme: dark)").matches) ? "#22385A" : "#FFFFFF";
-  for (const k in sc) { sc[k].grid = Object.assign(k === "x" ? { display: false } : { color: grilla, lineWidth: 1.2 }, sc[k].grid || {}); sc[k].border = { color: line, display: k === "x" }; }
-  CH[id] = new Chart($(id), cfg);
+    plugins: { legend: { labels: {} }, tooltip: { callbacks: { label: c => (c.dataset.label ? c.dataset.label + ": " : "") + nf(c.parsed.y, 2) } } } }, cfg.options || {});
+  if (window.ECO_GRAF) window.ECO_GRAF.preparar(cfg);
+  // v48: grilla punteada del catálogo solo sobre el eje de valores, con la línea del cero entera y más marcada
+  if (["line", "bar", "scatter", "bubble"].includes(cfg.type)) { cfg.options.scales = cfg.options.scales || {}; cfg.options.scales.x = cfg.options.scales.x || {}; cfg.options.scales.y = cfg.options.scales.y || {}; }
+  const sc = cfg.options.scales || {}, osc = document.documentElement.dataset.theme === "dark" || (document.documentElement.dataset.theme !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+  const grilla = osc ? "#2A4466" : "#BDCCD6", cero = osc ? "#7D93AD" : "#8A9EAE", cat = cfg.options.indexAxis === "y" ? "y" : "x";
+  Chart.defaults.scale.title.color = osc ? "#E6EDF5" : "#082E4B"; Chart.defaults.scale.title.font = { weight: "700" };
+  for (const k in sc) {
+    const enCero = c => c.tick && c.tick.value === 0 && c.scale && c.scale.type !== "category";
+    sc[k].grid = Object.assign(k === cat ? { display: false } : { color: c => enCero(c) ? cero : grilla, lineWidth: c => enCero(c) ? 1.25 : 1 }, sc[k].grid || {});
+    sc[k].border = { color: line, display: k === cat, dash: k === cat ? [] : c => enCero(c) ? [] : [2, 3] };
+  }
+  // v48 (animaciones 15 y 16): en Simulación y en Empresas, si el gráfico sigue teniendo la misma forma (tipo, cantidad de series
+  // y de períodos), se actualiza en el lugar y las curvas se desplazan 400 ms hacia los nuevos valores. Los datos quedan
+  // definitivos al instante; solo se anima el dibujo. Con «reducir movimiento» o en las pruebas, el cambio es inmediato.
+  const pv = CH[id], el = $(id), D = cfg.data || {};
+  if (pv && pv.canvas === el && el && el.closest("#modelos, #empresas") && !cfg.plugins && pv.config.type === cfg.type && Array.isArray(D.datasets) && D.datasets.length === pv.data.datasets.length
+      && (D.labels || []).length === (pv.data.labels || []).length && D.datasets.every((d, i) => (d.data || []).length === (pv.data.datasets[i].data || []).length && (d.type || null) === (pv.data.datasets[i].type || null))) {
+    pv.data.labels = D.labels || [];  // igual que Chart.js al crear un gráfico sin rótulos
+    pv.data.datasets.forEach((d, i) => { const n = D.datasets[i]; Object.keys(d).forEach(k => { if (!(k in n)) delete d[k]; }); Object.assign(d, n); });
+    cfg.options.animation = window.ECO_GRAF && window.ECO_GRAF.animOn() ? { duration: 400, easing: "easeOutCubic" } : false;
+    pv.options = cfg.options; pv.update();
+    return;
+  }
+  if (pv) pv.destroy();
+  CH[id] = new Chart(el, cfg);
 }
 // v42 (auditoría M13 y M28): al rechazar un cálculo se borran los gráficos anteriores para que no queden resultados viejos
 const sinGraf = ids => ids.forEach(id => { if (CH[id]) { CH[id].destroy(); delete CH[id]; } });
-const ds = (label, data, i, extra) => Object.assign({ label, data, borderColor: PAL[i % PAL.length], backgroundColor: PAL[i % PAL.length], borderWidth: 2, pointRadius: 0, tension: 0.15, spanGaps: true }, extra || {});
+const ds = (label, data, i, extra) => Object.assign({ label, data, borderColor: PAL[i % PAL.length], backgroundColor: PAL[i % PAL.length], borderWidth: 2, pointRadius: 0, tension: 0, spanGaps: true }, extra || {});
 const tile = (l, v, d, key) => `<div class="tile${key ? " key" : ""}"><div class="l">${l}</div><div class="v">${v}</div><div class="d">${d || ""}</div></div>`;
 // v34: en la línea chica de cada tarjeta, las variaciones se pintan por su lectura económica (pedido de la dirección del proyecto):
 // verde si el movimiento es bueno y rojo si es malo. La lectura sale del nombre de la tarjeta: en desocupación, pobreza, inflación,

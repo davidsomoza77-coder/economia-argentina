@@ -31,6 +31,7 @@ button,select,input{font:inherit;font-size:16px;color:inherit}[hidden]{display:n
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
 </style>
+<script>(function(){try{var r=document.documentElement,m=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;if(!m&&(!navigator.webdriver||window.__ecoAnimForzar===true))r.classList.add("ecoanim")}catch(e){}})()</script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <style>
 .sugerencias{display:grid;gap:3px;max-height:250px;overflow:auto;padding:4px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);position:relative;z-index:4;box-shadow:0 4px 14px #0f28431a}.sugerencias[hidden]{display:none!important}.sugerencias button{display:block;width:100%;text-align:left;border:0;border-radius:6px;padding:8px 10px;background:transparent;color:inherit;font:inherit;cursor:pointer}.sugerencias button:hover,.sugerencias button.on{background:var(--panel);outline:1px solid var(--line)}.sugerencias small{display:block;font-weight:400;color:var(--mute);margin-top:3px}.sugerencias p{margin:6px}.pk{min-width:0}.pk input,.pk select{min-width:0;max-width:100%}#tsAddRes.sugerencias{position:relative;top:auto!important;left:auto;right:auto;max-height:230px}#modLib{align-items:start}.ws-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.ws-tools input{flex:1;min-width:130px}.ws-empty{padding:12px;background:var(--panel);border-radius:8px}.modelo-pasos{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.modelo-pasos span{flex:1;min-width:140px;border:1px solid var(--line);padding:8px;border-radius:7px}.modelo-pasos small{display:block;color:var(--mute)}#tsFqInfo{margin:6px 0}.eph-puente{margin:12px 0}.eph-puente select{max-width:100%}.eph-puente .row{align-items:end;flex-wrap:wrap}
@@ -137,7 +138,7 @@ button,select,input{font:inherit;font-size:16px;color:inherit}[hidden]{display:n
 .ux43 .app{display:block}
 .ux43 #nav.navsup{display:flex;flex:1 1 auto;align-items:stretch;justify-content:flex-start;gap:clamp(0px,1vw,14px);margin:0;padding:0;background:none;border:0;position:static;height:auto;width:auto;overflow:visible}
 .ux43 #nav.navsup>a{display:flex;align-items:center;padding:0 12px;min-height:64px;color:#fff;text-decoration:none;font-family:var(--ux-serif);font-size:17px;font-weight:600;white-space:nowrap;border-bottom:3px solid transparent;border-radius:0;background:none}
-.ux43 #nav.navsup>a b{font-weight:inherit}
+.ux43 #nav.navsup>a b{font-weight:inherit;font-size:inherit}
 .ux43 #nav.navsup>a small,.ux43 #nav.navsup .pie{display:none!important}
 .ux43 #nav.navsup>a:hover{background:rgba(255,255,255,.07)}
 .ux43 #nav.navsup>a[aria-current=page]{background:#0b3a66;border-bottom-color:var(--ux-sel);font-weight:700}
@@ -318,7 +319,7 @@ button,select,input{font:inherit;font-size:16px;color:inherit}[hidden]{display:n
 @media(max-width:560px){.ux43 #barra .marca{gap:8px;padding-right:6px}.ux43 #barra .marca .bandera{width:36px!important;height:24px}.ux43 #barra .marca .sol{width:38px!important;height:38px!important}}
 @media(max-width:360px){.ux43 #barra .marca .bandera{width:30px!important;height:20px}.ux43 #barra .marca .nm{font-size:16px!important}.ux43 #barra .marca .sol{width:30px!important;height:30px!important}.ux43 #menuBtn{padding:0 10px!important;font-size:15px!important;min-width:0!important}.ux43 #barra{gap:4px!important}}
 /* menú principal: un poco más grande */
-.ux43 #nav.navsup>a{font-size:clamp(17px,1.45vw,19px);padding:0 clamp(9px,.9vw,14px)}
+.ux43 #nav.navsup>a{font-size:clamp(16px,1.25vw,18px);padding:0 clamp(9px,.9vw,14px)}  /* v48: nombres de los módulos más grandes, pedido de David */
 /* desplegable de cada módulo: azul, un tono más claro que la barra, para que se lea como su continuación */
 .nav-menu{position:absolute;top:100%;z-index:60;min-width:240px;max-width:340px;padding:8px 0 10px;background:#0b3a66;border:0;border-top:3px solid var(--ux-sel);border-radius:0 0 8px 8px;box-shadow:0 16px 32px rgba(3,18,36,.35)}
 .nav-menu[hidden]{display:none}
@@ -2219,6 +2220,7 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
 
 <script src="vendor/chart.umd.js"></script>
 <script src="graficos.js"></script>
+<script src="graficos_estilo.js"></script>
 <script src="data.js"></script>
 <script src="datos_meta.js"></script>
 <script src="catalogo.js"></script>
@@ -2319,6 +2321,7 @@ ul.dots{margin:8px 0 0;padding-left:20px}ul.dots li{margin:4px 0}
 <script src="app26.js"></script>
 <script src="app27.js"></script>
 <script src="app28.js"></script>
+<script src="animaciones.js"></script>
 <style id="identidad">
 /* v34 · Identidad visual: marino, celeste y oro con un sol propio; títulos y cifras en Faustina (Omnibus-Type, SIL Open Font License), alojada junto con la plataforma */
 @font-face{font-family:Faustina;font-style:normal;font-display:swap;font-weight:300 800;src:url(vendor/faustina-latin-ext-wght-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
@@ -2515,6 +2518,61 @@ body.sinmenu #barra .marca{display:flex}
 #xpPrimeros .ejemplos{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 #xpPrimeros .ejemplos>b{font-size:13px;color:var(--mute)}
 #regTab td,#regTab th{text-align:right}#regTab td:first-child,#regTab th:first-child{text-align:left}
+</style>
+<style id="estilo-ux48">
+/* v48 · animaciones de la plataforma. Solo actúan con html.ecoanim (no se pone con «reducir movimiento» ni en las pruebas). */
+/* 01 · Portada (800 ms): el grabado aparece como una lámina que sale de la prensa, con el brillo del rodillo */
+html.ecoanim .por-arte img{animation:ecoImprime .8s cubic-bezier(.3,.6,.3,1) both}
+html.ecoanim .por-arte::after{content:"";position:absolute;left:0;right:0;top:0;height:14%;pointer-events:none;
+  background:linear-gradient(180deg,rgba(239,242,245,0),rgba(216,158,50,.26) 42%,rgba(255,255,255,.7) 55%,rgba(239,242,245,0));animation:ecoRodillo .8s cubic-bezier(.3,.6,.3,1) both}
+@keyframes ecoImprime{0%{clip-path:inset(0 0 100% 0);filter:grayscale(1) contrast(1.8) brightness(1.15)}70%{filter:grayscale(.25) contrast(1.12)}100%{clip-path:inset(0);filter:none}}
+@keyframes ecoRodillo{0%{transform:translateY(-100%);opacity:1}85%{opacity:1}100%{transform:translateY(720%);opacity:0}}
+/* 02 · Cabeceras (450 ms): la ilustración de cada módulo se revela desde el borde derecho */
+html.ecoanim .mh-ilus.revela{animation:ecoCabecera .45s cubic-bezier(.25,.7,.3,1) both}
+@keyframes ecoCabecera{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0)}}
+/* 03 · Bandera (600 ms de trazado y 1.200 ms de flameo, una vez) */
+html.ecoanim .bandera svg{transform-origin:left center;animation:ecoOndea 1.2s ease-in-out .6s 1 both}
+html.ecoanim .bandera svg rect{transform-box:fill-box;transform-origin:left center;animation:ecoFranja .6s cubic-bezier(.3,.6,.3,1) both}
+html.ecoanim .bandera svg rect+rect{animation-delay:.1s;animation-duration:.5s}
+html.ecoanim .bandera svg circle{transform-box:fill-box;transform-origin:center;animation:ecoSolB .25s ease-out .45s both}
+@keyframes ecoFranja{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes ecoSolB{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes ecoOndea{0%,100%{transform:none}22%{transform:skewY(-4deg) scaleY(.96)}50%{transform:skewY(3deg) scaleY(1.02)}76%{transform:skewY(-1.5deg)}}
+/* 04 · Cambio de módulo (250 ms) */
+html.ecoanim main section.on{animation:ecoModulo .25s ease-out backwards}
+@keyframes ecoModulo{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* 05 · Pestañas superiores (200 ms): una sola línea dorada que se desliza */
+.ind-pest{position:absolute;left:0;top:0;height:3px;border-radius:2px;background:var(--ux-sel,#d89e32);pointer-events:none;z-index:2;
+  transition:transform .2s cubic-bezier(.3,.6,.3,1),width .2s cubic-bezier(.3,.6,.3,1)}
+html.ecoanim #nav.con-ind>a[aria-current=page]{border-bottom-color:transparent;box-shadow:none}
+html.ecoanim .sub.con-ind>button[aria-pressed=true]{border-bottom-color:transparent}
+/* 06 · Menús desplegables (180 ms al abrir y al cerrar) */
+html.ecoanim .nav-menu:not([hidden]),html.ecoanim .pestanas.abiertas,html.ecoanim .ws-mas[open]>.ws-mas-m,html.ecoanim .gsen{animation:ecoAbre .18s ease-out both}
+html.ecoanim .nav-menu.cerrando{animation:ecoCierra .17s ease-in both;pointer-events:none}
+@keyframes ecoAbre{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@keyframes ecoCierra{from{opacity:1;transform:none}to{opacity:0;transform:translateY(-6px)}}
+/* 07 · Filtros (220 ms): las opciones se despliegan y se recogen */
+html.ecoanim .ctl.mas-abiertos>label,html.ecoanim .ctl.mas-abiertos>.calib-extra{animation:ecoDespliega .22s ease-out both}
+@keyframes ecoDespliega{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+html.ecoanim details:not(.ws-mas){interpolate-size:allow-keywords}
+html.ecoanim details:not(.ws-mas)::details-content{height:0;overflow:clip;transition:height .22s ease,content-visibility .22s allow-discrete}
+html.ecoanim details:not(.ws-mas)[open]::details-content{height:auto}
+/* 08 · Tarjetas de indicadores (150 ms) */
+@media (hover:hover){html.ecoanim .tile{transition:transform .15s ease,box-shadow .15s ease}html.ecoanim .tile:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(8,46,75,.10)}}
+/* 09 · Botones (120 ms) */
+html.ecoanim button,html.ecoanim .btn{transition:background-color .12s ease,color .12s ease,border-color .12s ease,box-shadow .12s ease,transform .12s ease}
+html.ecoanim button:active:not(:disabled),html.ecoanim .btn:active{transform:scale(.97)}
+/* 10 · Ventanas emergentes (200 ms) */
+html.ecoanim dialog[open]{animation:ecoVentana .2s cubic-bezier(.3,.6,.3,1) backwards}
+html.ecoanim dialog[open]::backdrop{animation:ecoFundido .2s ease backwards}
+@keyframes ecoVentana{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+@keyframes ecoFundido{from{opacity:0}to{opacity:1}}
+/* 11 · Contadores (350 ms): la transición se dibuja sobre la cifra definitiva */
+html.ecoanim .tile .v.cuenta{position:relative;-webkit-text-fill-color:transparent}
+html.ecoanim .tile .v.cuenta::after{content:attr(data-cuenta);position:absolute;left:0;top:0;-webkit-text-fill-color:currentColor;white-space:nowrap;pointer-events:none}
+/* 17 · Carga de datos (1.200 ms por ciclo) */
+html.ecoanim .cargando-datos{background:linear-gradient(90deg,currentColor 0 38%,rgba(216,158,50,.95) 50%,currentColor 62% 100%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:ecoCarga 1.2s linear infinite}
+@keyframes ecoCarga{from{background-position:100% 0}to{background-position:0 0}}
 </style>
 </body>
 </html>

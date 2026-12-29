@@ -18,7 +18,7 @@ function montar({A,api,button,auxiliares,descargarJSON,hayModelo,cargarModelo}){
  const historia=$("Historia"),conApi=$("Api");
  const fq=$("Destino"),tr=$("Escala"),desde=$("Desde"),hasta=$("Hasta"),seleccion=$("Series"),estado=$("Estado");
  const resultado=$("Salida"),tabla=$("Tabla"),abrirModelo=$("Modelo");
- const colores=["#2479c2","#d14a58","#158878","#9e7312","#8e5abc","#c15b17","#65718c"];
+ const colores=["#005872","#AC5434","#15704E","#C68113","#83449D","#B4610C","#617183"];  // v48: paleta del catálogo de gráficos
  const rol=i=>i?"X"+i:"Y";
  let entradas=[],vista=null,ticket=0,timer,carga=0;
  opciones(fq,C.frecuencias);opciones(filtro,C.frecuencias);opciones(tr,C.transformaciones);tr.add(new Option("Individual por serie","individual"));
