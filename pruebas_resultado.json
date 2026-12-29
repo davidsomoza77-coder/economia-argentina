@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-28 21:24",
+ "fecha": "2026-12-28 22:53",
  "python": "3.13.18",
  "suites": [
   {
@@ -7,7 +7,7 @@
    "pasaron": 357,
    "fallaron": 0,
    "codigo": 0,
-   "segundos": 12.5
+   "segundos": 11.8
   },
   {
    "suite": "un solo núcleo de cálculo (malla y frecuencia original)",
@@ -28,21 +28,21 @@
    "pasaron": 12,
    "fallaron": 0,
    "codigo": 0,
-   "segundos": 1.2
+   "segundos": 1.1
   },
   {
    "suite": "actualizador",
    "pasaron": 76,
    "fallaron": 0,
    "codigo": 0,
-   "segundos": 20.1
+   "segundos": 22.6
   },
   {
    "suite": "paquete y manifiesto",
    "pasaron": 24,
    "fallaron": 0,
    "codigo": 0,
-   "segundos": 57.7
+   "segundos": 81.9
   },
   {
    "suite": "contrastes con SciPy",
@@ -56,35 +56,35 @@
    "pasaron": 68,
    "fallaron": 0,
    "codigo": 0,
-   "segundos": 34.2
+   "segundos": 34.5
   },
   {
    "suite": "cointegración y VECM",
    "pasaron": 31,
    "fallaron": 0,
    "codigo": 0,
-   "segundos": 9.9
+   "segundos": 11.2
   },
   {
    "suite": "contratos de resultados",
    "pasaron": 65,
    "fallaron": 0,
    "codigo": 0,
-   "segundos": 20.9
+   "segundos": 20.0
   },
   {
    "suite": "informes PDF y Excel",
    "pasaron": 21,
    "fallaron": 0,
    "codigo": 0,
-   "segundos": 3.9
+   "segundos": 4.1
   },
   {
    "suite": "servicio local y VECM configurable",
    "pasaron": 45,
    "fallaron": 0,
    "codigo": 0,
-   "segundos": 43.7
+   "segundos": 42.9
   },
   {
    "suite": "asistente y evaluación de 60 casos",
@@ -151,10 +151,10 @@
   },
   {
    "suite": "métodos incorporados de la beta contra referencias independientes",
-   "pasaron": 47,
-   "fallaron": 1,
-   "codigo": 1,
-   "segundos": 306.1
+   "pasaron": 48,
+   "fallaron": 0,
+   "codigo": 0,
+   "segundos": 295.8
   },
   {
    "suite": "empalmes por concepto",
@@ -168,7 +168,7 @@
    "pasaron": 26,
    "fallaron": 0,
    "codigo": 0,
-   "segundos": 2.9
+   "segundos": 2.7
   },
   {
    "suite": "Rev17 experimental: búsqueda, EPH, controles",
@@ -189,21 +189,21 @@
    "pasaron": 1,
    "fallaron": 0,
    "codigo": 0,
-   "segundos": 0.7
+   "segundos": 0.6
   },
   {
    "suite": "Rev19 constructor no lineal EPH",
    "pasaron": 22,
    "fallaron": 0,
    "codigo": 0,
-   "segundos": 7.8
+   "segundos": 7.6
   },
   {
    "suite": "Rev19 contraste independiente EPH",
    "pasaron": 8,
    "fallaron": 0,
    "codigo": 0,
-   "segundos": 8.9
+   "segundos": 8.6
   },
   {
    "suite": "Rev21 aceptación científica y registro",
@@ -238,28 +238,28 @@
    "pasaron": 10,
    "fallaron": 0,
    "codigo": 0,
-   "segundos": 1.6
+   "segundos": 1.5
   },
   {
    "suite": "navegación (Chromium y WebKit) · WebKit",
    "pasaron": 82,
    "fallaron": 0,
    "codigo": 0,
-   "segundos": 535.5
+   "segundos": 544.4
   },
   {
    "suite": "navegación (Chromium y WebKit)",
    "pasaron": 327,
    "fallaron": 0,
    "codigo": 0,
-   "segundos": 535.5
+   "segundos": 544.4
   },
   {
    "suite": "Rev24 validación adversaria",
    "pasaron": 13,
    "fallaron": 0,
    "codigo": 0,
-   "segundos": 0.2
+   "segundos": 0.1
   },
   {
    "suite": "Rev24 conciliación EPH",
@@ -273,42 +273,42 @@
    "pasaron": 13,
    "fallaron": 0,
    "codigo": 0,
-   "segundos": 6.7
+   "segundos": 6.6
   },
   {
    "suite": "Rev22 navegador con origen local",
    "pasaron": 14,
    "fallaron": 0,
    "codigo": 0,
-   "segundos": 6.0
+   "segundos": 5.7
   },
   {
    "suite": "Rev23 interfaz inline",
    "pasaron": 20,
    "fallaron": 0,
    "codigo": 0,
-   "segundos": 8.1
+   "segundos": 8.2
   },
   {
    "suite": "Rev24 interfaz dirigida",
    "pasaron": 28,
    "fallaron": 0,
    "codigo": 0,
-   "segundos": 12.1
+   "segundos": 12.3
   },
   {
    "suite": "Rev18 regresión, proyectos y asistente en navegador",
    "pasaron": 13,
    "fallaron": 0,
    "codigo": 0,
-   "segundos": 12.5
+   "segundos": 12.0
   },
   {
    "suite": "Rev21 registro en navegador",
    "pasaron": 9,
    "fallaron": 0,
    "codigo": 0,
-   "segundos": 6.1
+   "segundos": 5.7
   },
   {
    "suite": "v33 recorridos de investigación",
@@ -319,11 +319,11 @@
   }
  ],
  "statsmodels": "0.15.0",
- "total_pasaron": 1838,
- "total_fallaron": 1,
+ "total_pasaron": 1839,
+ "total_fallaron": 0,
  "completo": true,
  "huellas": {
-  "codigo": "3d5757f3261cff73",
+  "codigo": "732526adbbf6d46e",
   "configuracion": "93a88f5b48b12ede",
   "catalogo": "28ec8fb2ebc9773b",
   "motor": "a6fd0136b346bd12",

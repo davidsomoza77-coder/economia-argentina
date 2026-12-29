@@ -188,7 +188,10 @@ def verificar():
         err.append("mapa_navegacion.md no es el bloque de la guía generado desde navegacion.json")
     S = nuevo["series"]
     aud = json.load(open(os.path.join(HERE, "releases", nuevo["release_datos"], "auditoria_historica.json"), encoding="utf-8"))
-    if S["certificadas_ultimo_release"] + S["degradadas_ultimo_release"] + len(S.get("pendientes_primera_corrida") or []) != S["actualizador"] - len((aud.get("universo") or {}).get("retiradas") or []):
+    # v45: las rechazadas, ausentes y bloqueadas de la corrida (las que conservan el último dato válido) también son parte del universo
+    U = (aud.get("universo") or {}).get("listas") or {}
+    otras = sum(len(U.get(k) or []) for k in ("rechazadas", "ausentes", "bloqueadas"))
+    if S["certificadas_ultimo_release"] + S["degradadas_ultimo_release"] + otras + len(S.get("pendientes_primera_corrida") or []) != S["actualizador"] - len((aud.get("universo") or {}).get("retiradas") or []):
         err.append("certificadas más degradadas no suman el universo del catálogo")
     pm = os.path.join(HERE, "manifiesto.json")
     man = json.load(open(pm, encoding="utf-8")) if os.path.exists(pm) else {}
