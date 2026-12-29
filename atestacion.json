@@ -1,11 +1,11 @@
 {
  "tipo": "atestacion-tecnica-v1",
- "generado": "2026-12-29T23:14:12",
- "paquete_id": "a1013e6ca0cef1785b85",
- "sha256_manifiesto": "cc3c1739fd8fecaa6a3637c3f51d2e776bc7b9675f8792637d1dbfbd808bfc3b",
+ "generado": "2026-12-29T23:40:46",
+ "paquete_id": "5800750eb95c286dae06",
+ "sha256_manifiesto": "4609a7e2e5f7c79030f0e875f5f2058c3d3f943e11fc797fc0a2397eab62e3ee",
  "release_datos": "20261229T165128",
- "id_datos": "153490ffd5157ab96fff",
- "sha256_inventario": "29a8ba2be2f4c94739759192883b80abbc7dae01fcc51313b005bd55db3adafe",
+ "id_datos": "75c29ebd3a4676e24421",
+ "sha256_inventario": "06ed3ee1383925d19e5746b8a5aa64a6a00607a8d9a96c93430ed2d0cc75c150",
  "alcance": "completo",
  "estado": "aprobado",
  "aprobado": true,
@@ -92,7 +92,7 @@
    "flujo": "arima",
    "control": "el estado corresponde a los datos del release evaluado",
    "ok": true,
-   "detalle": "estado de los datos 153490ffd5157ab96fff, release 153490ffd5157ab96fff",
+   "detalle": "estado de los datos 75c29ebd3a4676e24421, release 75c29ebd3a4676e24421",
    "degradado": false
   },
   {
@@ -134,7 +134,7 @@
    "flujo": "vecm",
    "control": "el estado corresponde a los datos del release evaluado",
    "ok": true,
-   "detalle": "estado de los datos 153490ffd5157ab96fff, release 153490ffd5157ab96fff",
+   "detalle": "estado de los datos 75c29ebd3a4676e24421, release 75c29ebd3a4676e24421",
    "degradado": false
   },
   {
