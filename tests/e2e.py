@@ -490,7 +490,7 @@ def chromium():
         check("etapa 8 · la valuación no menciona ninguna cátedra ni materia: está pensada para cualquier usuario", not re.search(r"c[aá]tedra|materia", pg.inner_text("#emHerrVal"), re.I))
         check("etapa 8 · la sensibilidad marca el caso cargado en el centro", pg.inner_text("#vaSens td.va-c") == "26,28", pg.inner_text("#vaSens")[:300])
         pg.fill("#vaS_fecha_valuacion", "2019-06-30"); pg.dispatch_event("#vaS_fecha_valuacion", "input"); pg.wait_for_timeout(200)
-        check("auditoría H01 · con la fecha de valuación 6 meses después del balance el valor se capitaliza con el WACC: 28,18 por acción", "28,18" in pg.inner_text("#vaTiles") and "6,0 meses después" in pg.inner_text("#vaNotas") and pg.inner_text("#vaSens td.va-c") == "28,18", pg.inner_text("#vaNotas")[-300:])
+        check("auditoría H01 y v52 (H04, H05) · a 181 días del balance (ACT/365), sin flujos devengados, el valor crece con el WACC: 28,16 por acción", "28,16" in pg.inner_text("#vaTiles") and "ACT/365" in pg.inner_text("#vaNotas") and pg.inner_text("#vaSens td.va-c") == "28,16", pg.inner_text("#vaNotas")[-300:])
         pg.fill("#vaS_fecha_valuacion", "2018-12-31"); pg.dispatch_event("#vaS_fecha_valuacion", "input"); pg.wait_for_timeout(200)
         pg.click("#vaWacc summary"); pg.wait_for_timeout(200)
         w0 = pg.inner_text("#vwRes"); pg.select_option("#vwMon", "ARS"); pg.wait_for_timeout(200); w1 = pg.inner_text("#vwRes")
