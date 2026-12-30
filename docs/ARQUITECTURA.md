@@ -41,6 +41,7 @@ La página carga 108 scripts en orden. Los módulos `app*.js` arman cada vista; 
 | Región | Dueño | Notas |
 |---|---|---|
 | Barra superior, panel de búsqueda, portada, firma y «Sobre el autor» | `index.html` (estructura) y `app25.js` (comportamiento) | Desde la v57 vienen escritos en el HTML; ningún script los crea ni los mueve (`tests/test_v57_base.py`). |
+| Simulación (38 modelos, simulador, biblioteca, calibración, pestañas) | `simulacion.js`, en ocho partes (`ECO_SIM.correr`) | Desde la v63 (`tests/test_v63_simulacion.py`). Quedan fuera dos piezas compartidas: deuda y calculadoras de Mercados (app14.js) y «Transferencias y pobreza» (app21.js). |
 | Modo día (guía visual) y modo noche | `index.html` (`<style id="guia-visual">`), `noche.css` (generado por `herramientas/generar_noche.py` + `herramientas/noche_ajustes.css`), `tema.js` (botón y elección) | Desde la v61. Después de tocar estilos: `python herramientas/generar_noche.py`; contraste: `herramientas/auditar_contraste.py --todas`. Ver `docs/IDENTIDAD_VISUAL.md`. |
 | Cabecera común (`#modHead`) y pestañas de Panorama, Empleo e ingresos, Mercados, Empresas, Informes y Guardados | `index.html` (estructura) y `app25.js` (ceja, título, grabado y montaje de pestañas) | Desde la v58 (`tests/test_v58_cabecera.py`). Las barras de Datos, Análisis y Simulación todavía las arman `app26.js` y `app27.js`. |
 | Controles de cada vista (deslizadores con número, notas, pliegue en celular) | `app27.js` (`montarCtl`) | Corre primero y marca `data-ux45`. |
@@ -67,3 +68,8 @@ Medición de la v56 (traza de la carga en Chrome, sin red): leer el HTML 0,55 s,
 ### Arranque más liviano (v59)
 
 Lo que no se ve al abrir no se calcula al abrir: los selectores de series (`app14.js`) arman su lista al abrirse, el riesgo país (`riesgo_diario.js`) se calcula al pedirlo, y los observadores de cambios de toda la página (`index.html`, `animaciones.js`, `app.js`) no recorren el documento entero en cada cambio. Para sumar un observador nuevo: mirar solo los nodos agregados, no `document`, y medir con el perfil de la CPU. Medición de la v59 con el procesador emulado 4 veces más lento: trabajo de la CPU al abrir de unos 4,0 a 3,0 s; celular emulado, página armada en 2,2–2,3 s (antes 2,7–3,1 s). `tests/test_v59_arranque.py` comprueba que el resultado es el mismo. En la v60 se sacaron cálculos repetidos (mes de inicio de cada serie en `core.js`, formateadores de números en `app.js` y `app27.js`): celular emulado, 2,0–2,3 s.
+
+### Arquitectura por módulo (desde la v63)
+
+Cada módulo pasa a tener todo su código en un archivo propio, sobre el núcleo compartido (`core*.js`, `nucleo_series.js`, `app.js` con datos, gráficos y rutas). Mientras quedan capas viejas, el código del módulo se divide en partes con nombre y cada parte corre en el mismo lugar de la carga que antes: el archivo de origen la llama con `ECO_SIM.correr(nombre, contexto)` y le pasa sus variables, o `index.html` la llama donde estaba el archivo que se retiró. Así se ordena sin cambiar ningún resultado. Para mover una parte: copiarla tal cual, comprobar con un analizador qué variables del origen usa y cuáles de las suyas se usan afuera, sacar la foto de las 82 vistas antes y después (tiene que dar igual) y correr la batería. Plan: Simulación (v63), Datos, Análisis, Empleo e ingresos, Panorama, Mercados, Empresas y Mis trabajos.
+

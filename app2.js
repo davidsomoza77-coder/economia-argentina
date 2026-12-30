@@ -441,29 +441,8 @@ function dcCalc(Q) { $("dcTiles").replaceChildren(); $("dcNL").replaceChildren()
 Object.assign(A.MDR, { ml: mlRun, hk: hkRun, dur: durRun, trn: trnRun, dec: dcRun });
 Object.assign(A.MDB, { ml: "mdMl", hk: "mdHk", dur: "mdDur", trn: "mdTrn", dec: "mdDec2" });
 
-/* ================= MODELOS: cuenta corriente ================= */
-function cuRun() {
-  outs([["cuR", 2], ["cuSh", 0], ["cuRho", 2], ["cuB", 0], ["cuL", 0]]);
-  const o = { r: val("cuR"), b0: val("cuB"), ybar: 100, shock: val("cuSh"), rho: val("cuRho"), t0: 2, H: 20, stop: $("cuSt").checked, limit: val("cuL"), tipo: $("cuTipo").value };
-  $("cuTipo").disabled = !o.stop;
-  const P = E.currentAccount(o), Q0 = E.currentAccount({ ...o, stop: false }), L = P.map(z => z.t - 2);
-  const cDrop = (P[2].c / P[1].c - 1) * 100, cDrop0 = (Q0[2].c / Q0[1].c - 1) * 100, caMin = Math.min(...P.map(z => z.ca)), bMin = Math.min(...P.map(z => z.b));
-  $("cuTiles").innerHTML = [tile("Cambio del consumo al impacto", sg(cDrop, 1) + "%", o.stop ? "Sin frenazo sería " + sg(cDrop0, 1) + "%" : o.shock ? "El ingreso " + (o.shock < 0 ? "cae " : "sube ") + nf(Math.abs(o.shock), 0) + "%" : "Sin shock al ingreso", true), tile("Cuenta corriente mínima", sg(caMin, 1) + "% del ingreso", ""), tile("Activos externos mínimos", sg(bMin, 1) + "% del ingreso", ""), tile("Restricción activa", P.some(z => z.bind) ? "Sí" : "No", o.stop ? "Límite de deuda " + nf(o.limit, 0) + "%" : "Sin límite")].join("");
-  chart("cuC1", { type: "line", data: { labels: L, datasets: [ds("Ingreso", P.map(z => z.y), 3, { tension: 0 }), ds("Consumo", P.map(z => z.c), 0, { tension: 0 })].concat(o.stop ? [ds("Consumo sin frenazo", Q0.map(z => z.c), 0, { borderDash: [5, 4], tension: 0 })] : []) }, options: { scales: { x: { title: { display: true, text: "Períodos desde el shock" } }, y: { title: { display: true, text: "Nivel (ingreso permanente = 100)" } } } } });
-  chart("cuC2", { type: "bar", data: { labels: L, datasets: [{ label: "Cuenta corriente", data: P.map(z => z.ca), backgroundColor: P.map(z => z.ca < 0 ? PAL[3] : PAL[0]) }, { type: "line", label: "Activos externos", data: P.map(z => z.b), borderColor: PAL[3], backgroundColor: PAL[3], pointRadius: 0, borderWidth: 2 }] }, options: { scales: { x: { title: { display: true, text: "Períodos desde el shock" } }, y: { title: { display: true, text: "% del ingreso" } } } } });
-  // v42 (auditoría M19): el texto depende del signo del shock y del tipo de límite
-  const neg = o.shock < 0, exceso = o.stop && o.tipo === "stock" && o.b0 < -o.limit ? -o.limit - o.b0 : 0;
-  const base = !o.shock ? "Sin shock al ingreso, el consumo se mantiene en el ingreso permanente." : o.rho < 0.99
-    ? (neg ? "Un shock transitorio se absorbe con la cuenta corriente: el país se endeuda afuera y el consumo cae mucho menos que el ingreso." : "Un aumento transitorio del ingreso se ahorra afuera: la cuenta corriente pasa a superávit y el consumo sube mucho menos que el ingreso.")
-    : "Un shock permanente no se puede suavizar: el consumo se ajusta de una vez y la cuenta corriente casi no se mueve.";
-  const fren = !o.stop ? "Activá el frenazo súbito para ver qué pasa cuando el mundo deja de prestar."
-    : !P.some(z => z.bind) ? "Con estos datos el límite no llega a operar."
-    : exceso > 0 ? "El límite es al stock: la deuda inicial supera el máximo en " + nf(exceso, 1) + "% del ingreso y ese exceso se cancela de inmediato, por eso el consumo cae mucho más que el ingreso. Con un límite a la deuda nueva, la existente se refinanciaría."
-    : "Con el frenazo súbito el financiamiento externo desaparece justo cuando más se necesita y el consumo tiene que acompañar al ingreso, como pasó en Argentina en 2001 y 2018.";
-  $("cuMsg").innerHTML = `<p class="msg">${base} ${fren}</p>`;
-}
-document.querySelectorAll("#mod-ca input").forEach(i => i.addEventListener(i.type === "checkbox" ? "change" : "input", cuRun)); $("cuTipo").addEventListener("change", cuRun);
-A.MODR.ca = cuRun;
+/* ================= MODELOS: cuenta corriente → simulacion.js (v63) ================= */
+window.ECO_SIM.correr("cuentaCorriente", { A, E, $, nf, sg, PAL, chart, ds, tile, val, outs });
 
 /* ================= FINANZAS ================= */
 function boRun() {

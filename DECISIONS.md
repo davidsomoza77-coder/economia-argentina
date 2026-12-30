@@ -2,6 +2,15 @@
 
 Registro breve de las decisiones que condicionan el trabajo. Las más nuevas, arriba.
 
+## 30/12/2026 · arquitectura por módulo, 1 de 8: Simulación en un solo archivo (versión 63)
+
+- **Objetivo del plan.** Cada módulo con todo su código en un solo archivo, sobre un núcleo compartido (datos, cálculos, gráficos y barra); la página trae su estructura escrita y ningún script la mueve; `docs/ARQUITECTURA.md` dice qué archivo es dueño de qué. Se hace módulo por módulo, con la foto de las 82 vistas antes y después, la batería completa y la validación de la dirección. Orden: Simulación, Datos, Análisis, Empleo e ingresos, Panorama, Mercados, Empresas y Mis trabajos.
+- **Qué cambió.** El código de Simulación estaba repartido en ocho archivos: app.js (modelos y simulador), app2.js (cuenta corriente), app5.js (oligopolio, IS-LM, OA-DA, Dornbusch, Krugman, Cagan y economía dependiente), app6.js (comercio), app7.js (finanzas públicas), app16.js (biblioteca y deuda en capas), app22.js (calibración con datos de Argentina) y app27.js (pestañas y biblioteca). Ahora vive entero en `simulacion.js`, copiado tal cual y dividido en ocho partes con nombre. app6.js, app7.js y app22.js, que eran solo de Simulación, se retiraron (quedan en la historia del repositorio).
+- **Cómo se mantiene el orden.** Cada parte corre exactamente donde corría antes: los archivos de origen la llaman con `ECO_SIM.correr(nombre, contexto)` y le pasan sus propias variables, e `index.html` llama a las tres que eran archivos enteros en el lugar que ocupaban. `ECO_SIM.corridas()` devuelve el orden en que corrieron.
+- **Velocidad.** Medido: las ocho partes suman unos 90 ms al abrir con el procesador emulado 4 veces más lento (2,5 % del arranque). Diferirlas no vale el riesgo: el buscador usa las fichas de la biblioteca y los informes calculan con los modelos calibrados. Este paso es de orden, no de velocidad; lo que más pesa al abrir está en Datos, Análisis, Empleo e ingresos y Panorama, que vienen después.
+- **Comprobación.** La foto de las 82 vistas es idéntica a la de la v62. `tests/test_v63_simulacion.py` comprueba que los archivos viejos no están, que ningún otro archivo vuelve a definir modelos de Simulación, el orden de las ocho partes, que los 38 modelos están registrados y dibujan su resultado sin errores, y que los calibrados arrancan con los parámetros de Argentina.
+- **Lo que queda de Simulación fuera de su archivo.** Dos piezas pequeñas que también tocan otros módulos: app14.js pasa a Simulación la sostenibilidad de la deuda y las calculadoras teóricas de Mercados, y app21.js agrega «Transferencias y pobreza», que comparte la base de la EPH con Empleo e ingresos. Se ordenan cuando se reorganicen Mercados y Empleo e ingresos.
+
 ## 30/12/2026 · comparador de Datos sin eje vacío (versión 62)
 
 - **Qué pasaba.** Al comparar series con la misma unidad, el comparador mostraba a la izquierda un eje de 0 a 1 que no correspondía a ninguna serie. El comparador usa ejes propios (`y0` y `y1`), y la función común de gráficos agregaba además el eje `y` por defecto.

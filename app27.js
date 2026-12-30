@@ -93,73 +93,8 @@
     }
   }
 
-  /* ---------- 2. Simulación: tres destacados y la biblioteca de 38 modelos ---------- */
-  const sim = $("modelos"), modSub = $("modSub"), modLib = $("modLib");
-  if (sim && modSub) {
-    const FAM = [["Destacados", ["sim", "deu", "tph"]], ["Finanzas", ["pf", "dd", "st"]], ["Mercados y competencia", ["mer", "cou", "olig"]], ["Macroeconomía", ["islm", "oada", "tri", "dsge", "cag"]],
-      ["Economía abierta", ["mf", "ml", "dorn", "kru", "ca", "dep"]], ["Comercio", ["ric", "ho", "fe", "est", "ntc", "mel"]], ["Crecimiento", ["sol", "ram"]],
-      ["Sector público", ["samu", "lind", "pig", "coa", "mon", "inc", "exc", "rms", "oat", "ibc"]]];
-    const FAM_DE = {}; FAM.forEach(([f, ks]) => ks.forEach(k => { FAM_DE[k] = f; }));
-    // control prioritario y primera lectura de cada modelo (guía de UX, inventario de modelos)
-    const GUIA = { sim: ["Shock y magnitud", "Inflación y producto"], deu: ["Deuda y resultado primario", "Trayectoria de deuda"], tph: ["Trimestre y transferencia", "Pobreza y brecha"], pf: ["Activos y origen de parámetros", "Frontera eficiente"], dd: ["Depositantes y retorno", "Pago según retiros"], st: ["Liquidez, mora y retiros", "Resumen de estrés en cifras"],
-      mer: ["Demanda e impuesto", "Equilibrio de mercado"], cou: ["Costo y número de empresas", "Precio y cantidades"], olig: ["Costos de líder y seguidor", "Comparación de estrategias"], islm: ["Shock y magnitud", "Equilibrio y desplazamiento"], oada: ["Shock y duración", "Producto y precios"], tri: ["Origen y shock", "Desvíos frente a la base"], dsge: ["Shock y persistencia", "Producto, inflación y tasas"], cag: ["Base monetaria y escenario", "Curva de recaudación"],
-      mf: ["Régimen y movilidad", "Efecto del shock"], ml: ["Devaluación y traspaso", "Balanza comercial"], dorn: ["Shock y sensibilidad", "Cambio y precios"], kru: ["Reservas iniciales", "Reservas y tipo sombra"], ca: ["Tasa externa e ingreso", "Consumo y cuenta corriente"], dep: ["Gasto interno y cambio real", "Producto y reservas"],
-      ric: ["Horas por unidad y país", "Producción y consumo"], ho: ["Dotación relativa", "Remuneraciones reales"], fe: ["Precio internacional", "Ingresos por factor"], est: ["Shock y proporción de gasto", "Bienestar e intercambio"], ntc: ["Tamaño de mercados", "Precio y empresas"], mel: ["Transporte y costo fijo", "Participación exportadora"],
-      sol: ["Ahorro y población", "Producto por trabajador"], ram: ["Capital y depreciación", "Fases y transición"], samu: ["Valoraciones y costo", "Beneficio y costo marginal"], lind: ["Valoraciones individuales", "Precios personales y cantidad"], pig: ["Tipo y daño externo", "Equilibrio y corrección"], coa: ["Beneficio, daño y derechos", "Negociación y emisiones"], mon: ["Costos y regulación", "Demanda y costos"], inc: ["Elasticidades y sujeto legal", "Reparto de la carga"], exc: ["Elasticidades y alícuota", "Costo marginal de recaudar"], rms: ["Elasticidad por bien", "Tasas y pérdidas por bien"], oat: ["Preferencias provinciales", "Ventaja de descentralizar"], ibc: ["Deuda y tasa real", "Deuda por superávit"] };
-    const NOMBRE = k => { const b = modSub.querySelector(`button[data-v="${k}"]`); return b ? b.textContent.trim() : k; };
-    // en la búsqueda y en los trabajos guardados, «Ramsey» de Crecimiento y la «Regla de Ramsey» de Sector público no se confunden
-    const rot = k => k === "ram" ? "Ramsey · Crecimiento" : k === "rms" ? "Regla de Ramsey · Sector público" : NOMBRE(k);
-    const DEST = ["sim", "deu", "tph"];
-    const bar = barra(sim, "simTabs", [{ k: "sim", t: "Simulador de políticas", h: "#modelos/sim" }, { k: "deu", t: "Sostenibilidad de la deuda", h: "#modelos/deu" }, { k: "tph", t: "Transferencias y pobreza", h: "#modelos/tph" }, { k: "biblioteca", t: "Biblioteca de modelos", h: "#modelos/biblioteca" }]);
-    const actualMod = () => { const b = modSub.querySelector("button[aria-pressed=true]"); return b ? b.dataset.v : "sim"; };
-    // biblioteca: búsqueda, familia y una tarjeta por modelo
-    const bib = document.createElement("div"); bib.id = "simBib"; bib.className = "sim-bib"; bib.hidden = true;
-    const F = A.FICHAS_MODELOS || {};
-    bib.innerHTML = `<div class="sim-bib-filtros"><label class="grow">Buscar por tema, nombre o autor<input type="search" id="simBibQ" data-efimero placeholder="Por ejemplo: Dornbusch, deuda, comercio" autocomplete="off"></label>
-      <div class="sim-fam" role="group" aria-label="Familia">${["Todas"].concat(FAM.map(x => x[0])).map((f, i) => `<button type="button" data-fam="${esc(f)}" aria-pressed="${i === 0}">${esc(f)}</button>`).join("")}</div></div>
-      <p class="small mute" id="simBibN" role="status"></p><ul class="sim-lista" id="simBibLista"></ul>`;
-    const volver = document.createElement("p"); volver.className = "sim-volver"; volver.hidden = true;
-    volver.innerHTML = '<button type="button" class="lnk" id="simVolver">← Volver a la biblioteca</button>';
-    // el nombre del modelo y su familia encabezan la vista (guía: «Mostrar el nombre del modelo y la familia al abrirlo»)
-    const cabM = document.createElement("div"); cabM.className = "sim-cab"; cabM.innerHTML = '<h2 id="simTitulo"></h2><p class="small mute" id="simFam"></p>';
-    const ficha = $("modFicha");
-    if (modLib) modLib.before(bib); else sim.append(bib);
-    (ficha || bib).before(volver); volver.after(cabM);
-    const ALIAS = { dorn: "dornbusch overshooting", islm: "is lm islm hicks hansen", mf: "mundell fleming", ml: "marshall lerner devaluacion", kru: "krugman", ca: "frenazo subito sudden stop", dep: "diamand stop and go", ram: "ramsey cass koopmans crecimiento", rms: "regla de ramsey impuestos optimos sector publico", sol: "solow swan", samu: "samuelson", lind: "lindahl", pig: "pigou", coa: "coase", oat: "oates", ho: "heckscher ohlin", ric: "ricardo ricardiano", mel: "melitz", ntc: "krugman nueva teoria", cag: "cagan senoreaje", dsge: "gali woodford nuevo keynesiano", tri: "carlin soskice", dd: "diamond dybvig", pf: "markowitz sharpe capm" };
-    let fam = "Todas";
-    const texto = k => norm([NOMBRE(k), rot(k), FAM_DE[k], (F[k] || [])[0], (F[k] || [])[1], ALIAS[k] || "", (GUIA[k] || []).join(" "), ((window.REFERENCIAS_MODELOS || {})[k] || []).map(r => r[0]).join(" ")].join(" "));
-    function listar() {
-      const q = norm($("simBibQ").value).split(/\s+/).filter(Boolean);
-      const ks = FAM.flatMap(x => x[1]).filter(k => (fam === "Todas" || FAM_DE[k] === fam) && q.every(w => texto(k).includes(w)));
-      $("simBibN").textContent = ks.length ? ks.length + (ks.length === 1 ? " modelo" : " modelos") + (fam !== "Todas" ? " en " + fam : "") + "." : "Ningún modelo coincide. Probá con otro tema o elegí «Todas».";
-      $("simBibLista").innerHTML = ks.map(k => `<li><button type="button" data-v="${k}"><span class="sim-fam-et">${esc(FAM_DE[k])}</span><b>${esc(rot(k))}</b><small>${esc((F[k] || [])[0] || "")}</small>${(window.REFERENCIAS_MODELOS || {})[k] ? `<small class="sim-ref">${esc(window.REFERENCIAS_MODELOS[k].map(r => r[0]).join("; "))}</small>` : ""}${GUIA[k] ? `<small class="sim-lee">Primero se ve: ${esc(GUIA[k][1].toLowerCase())}</small>` : ""}</button></li>`).join("");
-    }
-    const abrirDesdeBib = k => { if (A.abrirModelo) A.abrirModelo(k); };
-    $("simBibQ").addEventListener("input", listar);
-    $("simBibQ").addEventListener("keydown", e => { if (e.key === "Enter") { const b = $("simBibLista").querySelector("button[data-v]"); if (b) { e.preventDefault(); abrirDesdeBib(b.dataset.v); } } });
-    bib.querySelector(".sim-fam").addEventListener("click", e => { const b = e.target.closest("button[data-fam]"); if (!b) return; fam = b.dataset.fam; bib.querySelectorAll(".sim-fam button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); listar(); });
-    $("simBibLista").addEventListener("click", e => { const b = e.target.closest("button[data-v]"); if (!b) return; DEST.includes(b.dataset.v) ? (location.hash = "#modelos/" + b.dataset.v) : abrirDesdeBib(b.dataset.v); });
-    $("simVolver").addEventListener("click", () => { location.hash = "#modelos/biblioteca"; });
-    A.simBiblioteca = () => { pintarSim(); setTimeout(() => $("simBibQ").focus({ preventScroll: true }), 0); };
-    const contenido = () => [...sim.children].filter(c => c !== bar && c !== bib && c !== volver && c !== cabM && !c.matches(".head, .pest-toggle, #modLib, #modGrp, #modSub"));
-    function pintarSim() {
-      const v = actualMod(), lista = location.hash === "#modelos/biblioteca", enBib = lista || !DEST.includes(v);
-      marcar(bar, enBib ? "biblioteca" : v);
-      bib.hidden = !lista; volver.hidden = !(enBib && !lista);
-      $("simTitulo").textContent = rot(v); $("simFam").textContent = FAM_DE[v] ? FAM_DE[v] + (GUIA[v] ? " · primero se ve: " + GUIA[v][1].toLowerCase() : "") : "";
-      cabM.hidden = lista;
-      const et = ficha && ficha.querySelector(".et"); if (et && FAM_DE[v]) et.textContent = FAM_DE[v];   // la familia de la guía también en la ficha
-      contenido().forEach(c => c.classList.toggle("sim-oculto", lista));
-      ocultarCompat(modLib, true);
-      sim.dataset.pestana = enBib ? "biblioteca" : v;
-      if (lista) listar();
-    }
-    A.simPintar = pintarSim;
-    bar.addEventListener("click", e => { const b = e.target.closest("button[data-t]"); if (!b) return; location.hash = b.dataset.href; });
-    new MutationObserver(() => setTimeout(pintarSim, 0)).observe(modSub, { subtree: true, attributes: true, attributeFilter: ["aria-pressed"] });
-    window.addEventListener("hashchange", () => setTimeout(pintarSim, 30));
-    pintarSim(); window.addEventListener("load", () => setTimeout(pintarSim, 0));
-  }
+  /* ---------- 2. Simulación: pestañas y biblioteca de 38 modelos → simulacion.js (v63) ---------- */
+  window.ECO_SIM.correr("interfaz", { A, $, esc, norm, barra, marcar, ocultarCompat });
 
   /* ---------- 2.1 Análisis: «Registrar resultado» y «Descargar resultado» solo cuando hay un resultado a la vista ---------- */
   if (eco) {

@@ -112,67 +112,8 @@ pintarRegs();
   Object.assign(A.OBR, { act: actRun, fm: fis, mon }); Object.assign(A.OBB, { act: "obsAct", mon: "obsFm" });
 })();
 
-/* ---------- 5. Biblioteca de modelos con fichas (UX-43) y sostenibilidad de la deuda en capas (UX-44) ---------- */
-(() => {
-  const F = { // pregunta que responde, autores y naturaleza: real (parte de datos observados), supuesto (calibrado con supuestos) o teórico (parámetros elegidos)
-    sim: ["¿Qué pasa con la inflación, la actividad y las cuentas públicas ante un cambio de política, partiendo del escenario del REM?", "Mecanismos calibrados con estimaciones de la plataforma", "supuesto"],
-    deu: ["¿La deuda pública se estabiliza con este resultado primario, crecimiento, tasas y tipo de cambio real?", "Dinámica de la deuda con abanico estocástico (FMI)", "supuesto"],
-    pf: ["¿Cómo se arma una cartera eficiente y qué rendimiento exige el mercado según su riesgo?", "Markowitz; Sharpe; Lintner", "supuesto"], dd: ["¿Cuándo una corrida bancaria es un equilibrio posible?", "Diamond y Dybvig", "teorico"], st: ["¿Cuánto capital pierde un banco ante shocks de tasa, tipo de cambio y crédito?", "Prueba de estrés de balance", "teorico"],
-    mer: ["¿Cómo cambian precio y cantidad de un mercado ante shocks de oferta, demanda o impuestos?", "Oferta y demanda parcial", "teorico"], cou: ["¿Cuánto produce y cobra un monopolio frente a empresas que compiten en cantidades?", "Cournot", "teorico"], olig: ["¿Qué cambia si una empresa lidera, si compiten en precios o si coluden?", "Stackelberg; Bertrand", "teorico"],
-    islm: ["¿Cómo se determinan producto y tasa de interés con política fiscal y monetaria?", "Hicks; Hansen", "teorico"], oada: ["¿Cómo responden producto y precios a shocks de oferta y de demanda?", "Oferta y demanda agregadas", "teorico"], tri: ["¿Cómo reacciona el banco central a la inflación y qué costo tiene desinflar?", "Carlin y Soskice", "supuesto"], dsge: ["¿Cómo se propagan los shocks con expectativas racionales y precios rígidos?", "Galí; Woodford", "teorico"], cag: ["¿Cuánta inflación genera financiar el déficit con emisión?", "Cagan; Sargent y Wallace", "supuesto"],
-    mf: ["¿Qué política es eficaz con tipo de cambio fijo o flexible y movilidad de capitales?", "Mundell; Fleming", "teorico"], ml: ["¿Una devaluación mejora la balanza comercial?", "Marshall; Lerner", "supuesto"], dorn: ["¿Por qué el tipo de cambio sobrerreacciona a un shock monetario?", "Dornbusch", "teorico"], kru: ["¿Cuándo se agotan las reservas y colapsa un tipo de cambio fijo?", "Krugman; Flood y Garber", "supuesto"], ca: ["¿Qué ocurre cuando se corta el financiamiento externo?", "Calvo", "teorico"], dep: ["¿Por qué la restricción externa genera ciclos de crecimiento y crisis?", "Diamand; Braun y Joy", "supuesto"],
-    ric: ["¿Por qué conviene comerciar aun siendo menos productivo en todo?", "Ricardo", "teorico"], ho: ["¿Qué exporta un país según sus factores y a quién beneficia el comercio?", "Heckscher; Ohlin", "teorico"], fe: ["¿Quién gana y quién pierde con el comercio en el corto plazo?", "Viner; Jones", "teorico"], est: ["¿Cómo se determinan los términos de intercambio?", "Modelo estándar de comercio", "teorico"], ntc: ["¿Por qué comercian países parecidos?", "Krugman", "teorico"], mel: ["¿Por qué solo las empresas más productivas exportan?", "Melitz", "teorico"],
-    sol: ["¿Qué determina el ingreso por habitante de largo plazo?", "Solow; Swan", "teorico"], ram: ["¿Cuánto ahorrar si los hogares optimizan en el tiempo?", "Ramsey; Cass; Koopmans", "teorico"],
-    samu: ["¿Cuánto bien público es eficiente proveer?", "Samuelson", "teorico"], lind: ["¿Cómo repartir el costo de un bien público según la disposición a pagar?", "Lindahl", "teorico"], pig: ["¿Qué impuesto corrige una externalidad?", "Pigou", "teorico"], coa: ["¿Cuándo la negociación privada resuelve una externalidad?", "Coase", "teorico"], mon: ["¿Cómo regular un monopolio natural?", "Regulación de tarifas", "teorico"],
-    inc: ["¿Quién paga realmente un impuesto?", "Incidencia impositiva", "teorico"], exc: ["¿Cuánta eficiencia se pierde por un impuesto?", "Harberger", "teorico"], rms: ["¿Cómo gravar bienes para recaudar con la menor distorsión?", "Ramsey", "teorico"], oat: ["¿Qué nivel de gobierno debe proveer cada bien?", "Oates", "teorico"], ibc: ["¿Qué superávits futuros exige la deuda actual?", "Restricción intertemporal", "supuesto"], tph: ["¿Cuánto bajaría la pobreza con una transferencia a los hogares?", "Microsimulación con la EPH", "supuesto"]
-  };
-  A.FICHAS_MODELOS = F;   // v42 (auditoría H12): el buscador global usa autores y preguntas como alias
-  const NAT = { real: ["Datos observados", "real"], supuesto: ["Datos y supuestos", "supuesto"], teorico: ["Teórico: parámetros elegidos", "teorico"] };
-  const grp = $("modGrp"), sub = $("modSub"), G = Object.fromEntries([...grp.querySelectorAll("button")].map(b => [b.dataset.g, b.textContent]));
-  const M = [...sub.querySelectorAll("button[data-v]")].map(b => ({ v: b.dataset.v, g: b.dataset.g, t: b.textContent, f: F[b.dataset.v] || ["", "", "teorico"] }));
-  const lib = document.createElement("div"); lib.className = "exbar"; lib.id = "modLib";
-  lib.innerHTML = `<label class="grow">Buscar en la biblioteca (tema, autor o modelo)<input type="search" id="modQ" placeholder="Por ejemplo: deuda, Dornbusch, comercio" autocomplete="off"></label><label class="grow">Modelo<select id="modSel"></select></label>`;
-  grp.before(lib); grp.hidden = true; sub.hidden = true;
-  const ficha = document.createElement("div"); ficha.className = "ficha"; ficha.id = "modFicha"; lib.after(ficha);
-  const pintarSel = () => {
-    const t = norm($("modQ").value).split(/\s+/).filter(Boolean), cur = $("modSel").value || (sub.querySelector('[aria-pressed="true"]') || {}).dataset?.v || "sim";
-    const ok = m => t.every(w => norm(m.t + " " + G[m.g] + " " + m.f[0] + " " + m.f[1]).includes(w)), por = new Map();
-    M.forEach(m => { if (!por.has(m.g)) por.set(m.g, []); por.get(m.g).push(m); });
-    $("modSel").innerHTML = [...por].map(([g, l]) => `<optgroup label="${esc(G[g])}">` + l.map(m => `<option value="${m.v}">${esc(m.t)}</option>`).join("") + "</optgroup>").join("");
-    $("modSel").value = cur;
-  };
-  const pintarFicha = v => { const m = M.find(x => x.v === v); if (!m) return; const n = NAT[m.f[2]];
-    ficha.innerHTML = `<p><span class="et">${esc(G[m.g])}</span><span class="sello ${n[1]}">${esc(n[0])}</span></p><p><b>Pregunta:</b> ${esc(m.f[0])}</p><div class="modelo-pasos">${m.v==="sim"?'<span><b>1. Datos de referencia</b><small>REM del BCRA y traspaso estimado</small></span><span><b>2. Supuestos</b><small>Shock y parámetros editables</small></span><span><b>3. Resultado</b><small>Simulación condicional, no pronóstico</small></span>':m.v==="tph"?'<span><b>1. Datos de referencia</b><small>Hogares de la EPH y canastas regionales del INDEC</small></span><span><b>2. Supuestos</b><small>Monto y población que recibe la transferencia</small></span><span><b>3. Resultado</b><small>Pobreza e indigencia simuladas, no observadas</small></span>':m.v==="deu"?'<span><b>Datos iniciales</b><small>Deuda publicada y resultado fiscal calculado (ver período y calidad)</small></span><span><b>Supuestos</b><small>Trayectoria de tasas y crecimiento</small></span><span><b>Resultado</b><small>Proyección condicional</small></span>':(A.PASOS_MODELO&&A.PASOS_MODELO[m.v])?A.PASOS_MODELO[m.v].map(([t,d])=>`<span><b>${esc(t)}</b><small>${esc(d)}</small></span>`).join(""):'<span><b>Parámetros teóricos</b><small>Valores elegidos por el usuario</small></span><span><b>Resultado del modelo</b><small>No es una observación de Argentina</small></span>'}</div>${m.f[1] ? `<details><summary class="small">Referencia metodológica</summary><p class="small mute">${esc(m.f[1])}</p></details>` : ""}`; };
-  // v54: trabajos que desarrollan el modelo, al pie de su ficha
-  const REFS = window.REFERENCIAS_MODELOS || {};
-  const conRefs = pintarFicha, refsHTML = v => (REFS[v] && REFS[v].length) ? `<div class="modelo-refs"><p><b>Referencias</b></p><ul>${REFS[v].map(r => `<li>${esc(r[1])}</li>`).join("")}</ul></div>` : "";
-  const pintarFicha2 = v => { conRefs(v); ficha.insertAdjacentHTML("beforeend", refsHTML(v)); };
-  const abrir = v => { const m = M.find(x => x.v === v); if (!m) return; const gb = grp.querySelector(`[data-g="${m.g}"]`); if (gb.getAttribute("aria-pressed") !== "true") gb.click(); const b = sub.querySelector(`[data-v="${v}"]`); if (b.getAttribute("aria-pressed") !== "true") b.click(); $("modSel").value = v; pintarFicha2(v); };
-  A.abrirModelo = (v, desdeRuta=false) => { if(desdeRuta){ abrir(v); A.MODS.modelos(); } else { location.hash = "#modelos/"+v; if (location.hash === "#modelos/"+v) setTimeout(() => abrir(v), 0); } };
-  E.sugerencias($("modQ"),()=>M.map(m=>({key:m.v,nombre:m.t,categoria:G[m.g],alias:m.f[1]+" "+m.f[0]+(m.v==="islm"?" ISLM IS LM":""),detalle:G[m.g]+" · "+NAT[m.f[2]][0]})),m=>abrir(m.key));
-  $("modSel").addEventListener("change", () => abrir($("modSel").value));
-  sub.addEventListener("click", () => setTimeout(() => { const b = sub.querySelector('[aria-pressed="true"]'); if (b) { if ($("modSel").value !== b.dataset.v) pintarSel(); $("modSel").value = b.dataset.v; pintarFicha2(b.dataset.v); } }, 0));
-  pintarSel(); pintarFicha2($("modSel").value);
-
-  // Sostenibilidad de la deuda: punto de partida observado separado de los supuestos; el resultado primario sale de los datos
-  const S = SR.S, lastv = k => { const v = S[k] && S[k].v; if (!v) return null; for (let i = v.length - 1; i >= 0; i--) if (v[i] != null) return { v: v[i], t: SR.idx[i] }; return null; };
-  const ctl = $("obsDeu").querySelector(".ctl"), lab = id => $(id).closest("label"), rp = lastv("rprimp");
-  if (rp) { $("dbPb").step = "0.01"; $("dbPb").value = String(Math.round(rp.v * 100) / 100); $("dbPb").defaultValue = $("dbPb").value; }
-  // v42 (auditoría M02): una sola fecha de partida. La deuda inicial sale del mismo dato que usa el resto de la plataforma
-  // (deuda bruta de la Administración Central en dólares sobre el PIB en dólares de los cuatro trimestres a esa fecha).
-  const DD = E.DEUDA, nm = v => new Intl.NumberFormat("es-AR", { maximumFractionDigits: 0 }).format(v);
-  if (DD && Number.isFinite(DD.pct)) { $("dbD").step = "0.01"; $("dbD").value = String(Math.round(DD.pct * 100) / 100); $("dbD").defaultValue = $("dbD").value; }
-  const corte = DD && Number.isFinite(DD.pct) ? `Deuda bruta de la Administración Central a ${esc(E.lab(DD.t))}: US$ ${nm(DD.usd)} millones sobre un PIB de US$ ${nm(DD.pibusd)} millones en los cuatro trimestres a esa fecha (Secretaría de Finanzas e INDEC)` : "Deuda bruta de la Administración Central a marzo de 2026 (Secretaría de Finanzas)";
-  const obs = document.createElement("div"); obs.className = "ficha";
-  obs.innerHTML = `<p class="small" style="margin:0 0 4px"><b>Punto de partida observado</b></p><p class="small mute" style="margin:0 0 6px">${corte}${rp ? " y resultado primario de los 12 meses a " + esc(E.labQ(rp.t)) + " (Secretaría de Hacienda, base caja)" : ""}. Se pueden mover para explorar, pero el valor inicial es el dato.</p>`;
-  obs.appendChild(lab("dbD")); obs.appendChild(lab("dbPb"));
-  ctl.querySelector("p.note").after(obs);
-  const sup = document.createElement("p"); sup.className = "small"; sup.style.margin = "8px 0 0"; sup.innerHTML = "<b>Supuestos</b> <span class=\"mute\">(ilustrativos, ajustables)</span>"; obs.after(sup);
-  const aviso = $("mod-deu").querySelector("p.msg"); if (aviso) aviso.textContent = "Proyección condicional: parte de la deuda y el resultado primario observados y aplica los supuestos de la izquierda. El escenario base es la trayectoria con esos supuestos, no una serie observada ni un pronóstico. Las bandas salen de shocks normales independientes y no incluyen el riesgo de una reestructuración.";
-  const nota = ctl.querySelector("p.note"); if (nota) nota.textContent = "Dinámica de la deuda pública sobre el PIB, con una parte en moneda extranjera.";
-  // Simulador de políticas: escenario de referencia con su fecha (UX-44)
-  const op = $("siBaseRem"); if (op && A.REMB) op.textContent = "Escenario de referencia: REM de " + A.REMB.enc;
-})();
+/* ---------- 5. Biblioteca de modelos con fichas y deuda en capas → simulacion.js (v63) ---------- */
+window.ECO_SIM.correr("biblioteca", { A, $, E, SR, esc, norm });
 
 /* ---------- 6. Release de datos y ficha de cada indicador (revisión 14, punto 163) ----------
    El encabezado muestra la fecha del release (cuándo se armó el paquete), no el último período del índice. Cada indicador del

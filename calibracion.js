@@ -1,7 +1,7 @@
 /* v37 (Etapa 7) · Calibración de modelos de Simulación con datos de la plataforma.
    Funciones puras: reciben las series (SR) y, para el portafolio, el histórico de cotizaciones (ECO_COT).
    Cada una devuelve los parámetros estimados, su fuente en palabras y el período usado, o { err } si faltan datos.
-   Las usan app22.js (interfaz) y tests/run_tests.js (contraste con cálculos independientes). */
+   Las usan simulacion.js (interfaz, parte «calibracion») y tests/run_tests.js (contraste con cálculos independientes). */
 (function (root) {
   "use strict";
   const E = root.ECO;
