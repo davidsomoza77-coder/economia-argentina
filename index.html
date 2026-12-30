@@ -194,14 +194,14 @@ button,select,input,textarea,optgroup{font:inherit;font-size:16px;color:inherit}
 .ux43 .mh-op b{color:var(--ux-acc-t)}.ux43 .mh-op small{color:var(--mute);font-size:13px}
 /* el grabado se funde con el fondo: el blanco de la imagen toma el color de la página (multiplicar) y los cuatro bordes se
    desvanecen, así no se ve el recorte rectangular */
-.ux43 .mh-ilus{align-self:stretch;min-height:172px;margin:-10px 0 -12px;background:right center/auto 100% no-repeat;mix-blend-mode:multiply;
+.ux43 .mh-ilus{align-self:end;min-height:0;aspect-ratio:864/175;margin:-10px 0 -12px;background:right bottom/100% auto no-repeat;mix-blend-mode:multiply;
   -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 12%,#000 93%,transparent 100%),linear-gradient(180deg,transparent 0,#000 7%,#000 90%,transparent 100%);-webkit-mask-composite:source-in;
   mask-image:linear-gradient(90deg,transparent 0,#000 12%,#000 93%,transparent 100%),linear-gradient(180deg,transparent 0,#000 7%,#000 90%,transparent 100%);mask-composite:intersect}
 @media(prefers-color-scheme:dark){.ux43:not([data-theme=light]) .mh-ilus{filter:invert(1) hue-rotate(180deg) brightness(.92);mix-blend-mode:screen;opacity:.8}}
 .ux43[data-theme=dark] .mh-ilus{filter:invert(1) hue-rotate(180deg) brightness(.92);mix-blend-mode:screen;opacity:.8}
 .ux43 body.en-portada #modHead{display:none}
 @media(max-width:900px){.ux43 .modhead{grid-template-columns:minmax(0,1fr);min-height:0;padding:14px 0 10px}.ux43 .mh-titulo{font-size:clamp(26px,7vw,32px)}.ux43 .mh-ilus{display:none}}
-@media(max-height:700px) and (min-width:901px){.ux43 .modhead{min-height:88px;padding:10px 0}.ux43 .mh-ilus{min-height:72px}}
+@media(max-height:700px) and (min-width:901px){.ux43 .modhead{min-height:88px;padding:10px 0}}
 
 .ux43 main section{padding-top:10px}
 .ux43 main section>.pestanas{margin-bottom:6px}
@@ -1205,10 +1205,6 @@ table,th,td,label,.note,.small,.msg,.btn,.lnk,input,select,textarea,button{font-
     <a href="#proyectos" data-incluye="#informes" title="Trabajos guardados e informes"><b>Mis trabajos</b><small>Guardados e informes</small></a>
     <p class="pie"><a href="#ayuda">Metodología y ayuda</a><span>Datos oficiales de la economía argentina</span><span class="autor">Powered by David M. Somoza</span></p>
   </nav>
-  <!-- v57: la fecha de los datos, el enlace de ayuda y el botón del asistente todavía nacen acá y app25.js los lleva a la cabecera del módulo; pasan a su lugar en la etapa 2b -->
-  <div class="top"></div>
-  <a class="ayudaBtn" href="#ayuda" title="Metodología y ayuda" aria-label="Metodología y ayuda">?</a>
-  <button class="bb" id="asBtn" aria-controls="asDrawer">Asistente</button>
   <button type="button" id="gqAbrir" class="lupa" aria-label="Buscar en toda la plataforma" aria-expanded="false" aria-controls="gqPanel"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"></circle><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg><span>Buscar</span></button>
 </header>
 <div id="gqPanel" class="gqpanel" hidden role="search"><div class="gqfila"><label for="gq" class="gqlab">Buscar en toda la plataforma</label><div class="gqcampo"><div class="gq" role="search"><input type="search" id="gq" placeholder="Buscar series, vistas o modelos" aria-label="Buscar en la plataforma" autocomplete="off"><div id="gqRes" class="gqres" role="listbox" hidden></div></div></div><button type="button" class="btn alt" id="gqCancelar">Cancelar</button></div><p class="small mute gqayuda">Series, herramientas, modelos y guías. Flechas para recorrer, Enter para abrir y Escape para cerrar.</p></div>
@@ -1217,6 +1213,8 @@ table,th,td,label,.note,.small,.msg,.btn,.lnk,input,select,textarea,button{font-
 
 
 <main class="wrap" id="contenido">
+<!-- v58: cabecera común de los módulos; app25.js pone la ceja, el título y el grabado del módulo visible -->
+<header id="modHead" class="modhead"><div class="mh-texto"><p class="mh-ceja"></p><h1 class="mh-titulo"></h1><div class="mh-acciones"><div class="top"></div><div class="mh-ayuda"><button type="button" class="mh-ayudabtn" id="ayudaBtn" aria-expanded="false" aria-controls="ayudaMenu">Ayuda <span aria-hidden="true">▾</span></button><div class="mh-menu" id="ayudaMenu" hidden><button class="mh-op" id="asBtn" aria-controls="asDrawer"><b>Asistente</b><small>Preguntas rápidas sobre datos y procedimientos</small></button><a href="#ayuda" class="mh-op"><b>Metodología y guías</b><small>Fuentes, métodos y vigencia de cada resultado</small></a></div></div></div></div><div class="mh-ilus" aria-hidden="true"></div></header>
 <section id="inicio" class="portada" aria-label="Portada"><div class="por-hero"><div class="por-texto"><p class="por-ceja">Datos e investigación económica</p><h1 class="por-titulo">Economía<br>Argentina</h1>
       <p class="por-lead"><b id="porSeries">Más de 12.400 series económicas de fuentes oficiales</b>, actualizadas diariamente.</p>
       <p class="por-lead por-lead2">Explorá datos, realizá análisis econométricos, investigá con microdatos de la EPH, simulá políticas económicas y valuá empresas. Generá informes profesionales con fuentes, métodos y resultados verificables.</p>
@@ -1229,10 +1227,11 @@ table,th,td,label,.note,.small,.msg,.btn,.lnk,input,select,textarea,button{font-
 
 <!-- 01 OBSERVATORIO -->
 <section id="observatorio">
+  <button type="button" class="pest-toggle" aria-expanded="false"><b>Resumen</b><span>Ver pestañas <span aria-hidden="true">▾</span></span></button>
+  <div class="sub pestanas" id="obsSub"><button aria-pressed="true" data-v="coy">Tablero de coyuntura</button><button aria-pressed="false" data-v="cat">Explorador de series</button><button aria-pressed="false" data-v="exp">Expectativas de inflación</button><button aria-pressed="false" data-v="fm">Fiscal y monetario</button><button aria-pressed="false" data-v="prov">Empleo registrado por provincia</button></div>
   <div class="head">
     <div><h2 id="obsTitle">Coyuntura</h2><p id="obsLead" class="mute"></p></div>
   </div>
-  <div class="sub" id="obsSub"><button aria-pressed="true" data-v="coy">Tablero de coyuntura</button><button aria-pressed="false" data-v="cat">Explorador de series</button><button aria-pressed="false" data-v="exp">Expectativas de inflación</button><button aria-pressed="false" data-v="fm">Fiscal y monetario</button><button aria-pressed="false" data-v="prov">Empleo registrado por provincia</button></div>
   <div id="obsCoy">
     <div id="coyDolar"></div>
     <div class="tiles" id="coyTiles"></div>
@@ -1832,8 +1831,9 @@ table,th,td,label,.note,.small,.msg,.btn,.lnk,input,select,textarea,button{font-
 
 <!-- 03 MICRODATOS -->
 <section id="microdatos">
+  <button type="button" class="pest-toggle" aria-expanded="false"><b>Evolución</b><span>Ver pestañas <span aria-hidden="true">▾</span></span></button>
+  <div class="sub pestanas" id="mdSub"><button aria-pressed="true" data-v="ev">Evolución 2016-2026</button><button aria-pressed="false" data-v="lab">Mercado laboral</button><button aria-pressed="false" data-v="trn">Transiciones laborales</button><button aria-pressed="false" data-v="ing">Ingresos y desigualdad</button><button aria-pressed="false" data-v="pob">Pobreza e indigencia</button><button aria-pressed="false" data-v="tr" hidden>Un trimestre en detalle</button><button aria-pressed="false" data-v="ml" hidden>Estados laborales</button><button aria-pressed="false" data-v="dur" hidden>Duración del desempleo</button><button aria-pressed="false" data-v="dec" hidden>Brechas y descomposiciones</button><button aria-pressed="false" data-v="hk" hidden>Selección y censura</button></div>
   <div class="head"><div><h2>Empleo e ingresos</h2><p class="mute">Mercado laboral, ingresos y pobreza calculados con los microdatos de la Encuesta Permanente de Hogares (EPH) del INDEC. Cada vista se recalcula con el trimestre, la región y el grupo de población que elijas; para modelar estos datos, usá «Estimar un modelo con estos datos». <span id="coberturaEphBeta"></span></p></div></div>
-  <div class="sub" id="mdSub"><button aria-pressed="true" data-v="ev">Evolución 2016-2026</button><button aria-pressed="false" data-v="lab">Mercado laboral</button><button aria-pressed="false" data-v="trn">Transiciones laborales</button><button aria-pressed="false" data-v="ing">Ingresos y desigualdad</button><button aria-pressed="false" data-v="pob">Pobreza e indigencia</button><button aria-pressed="false" data-v="tr" hidden>Un trimestre en detalle</button><button aria-pressed="false" data-v="ml" hidden>Estados laborales</button><button aria-pressed="false" data-v="dur" hidden>Duración del desempleo</button><button aria-pressed="false" data-v="dec" hidden>Brechas y descomposiciones</button><button aria-pressed="false" data-v="hk" hidden>Selección y censura</button></div>
   <p class="note" id="mdDesc" style="margin:-8px 0 14px"></p>
 
   <div id="mdEv" class="grid">
@@ -2371,9 +2371,10 @@ table,th,td,label,.note,.small,.msg,.btn,.lnk,input,select,textarea,button{font-
 
 <!-- 07 EMPRESAS -->
 <section id="empresas">
+  <button type="button" class="pest-toggle" aria-expanded="false"><b>Presupuesto y escenarios</b><span>Ver pestañas <span aria-hidden="true">▾</span></span></button>
+  <div class="sub pestanas" id="emSub" role="group" aria-label="Herramientas de Empresas"><button type="button" data-v="presupuesto" aria-pressed="true">Presupuesto y escenarios</button><button type="button" data-v="valuacion" aria-pressed="false">Valuación de empresas</button></div>
   <div class="head"><div><h2>Empresas</h2>
     <p>Dos herramientas para tu empresa: el presupuesto mensual bajo escenarios de dólar e inflación, que parte de las expectativas del REM, los futuros o la proyección de la plataforma, y la valuación por flujo de fondos descontados a partir del último balance. Son escenarios con supuestos explícitos, no pronósticos. Todo se calcula en tu navegador: los datos de la empresa no salen de esta página.</p></div></div>
-  <div class="tabsr" id="emSub" role="group" aria-label="Herramientas de Empresas"><button type="button" data-v="presupuesto" aria-pressed="true">Presupuesto y escenarios</button><button type="button" data-v="valuacion" aria-pressed="false">Valuación de empresas</button></div>
   <div id="emHerrPre">
   <p class="msg" id="emMsg" hidden></p>
   <div id="emInicio">
@@ -2493,8 +2494,9 @@ table,th,td,label,.note,.small,.msg,.btn,.lnk,input,select,textarea,button{font-
 
 <!-- 06 FINANZAS -->
 <section id="finanzas">
+  <button type="button" class="pest-toggle" aria-expanded="false"><b>Dólar hoy</b><span>Ver pestañas <span aria-hidden="true">▾</span></span></button>
+  <div class="sub pestanas" id="finSub"><button aria-pressed="true" data-v="cot">Dólar hoy</button><button aria-pressed="false" data-v="cur">Monitor</button><button aria-pressed="false" data-v="rf">Renta fija</button><button aria-pressed="false" data-v="acc">Acciones</button><button aria-pressed="false" data-v="dol">Dólar futuro y expectativas</button><button aria-pressed="false" data-v="est">Estrategias y calculadoras</button></div>
   <div class="head"><div><h2>Mercados y finanzas</h2><p class="mute">Dólar en vivo e histórico, renta fija en pesos y en dólares, acciones, dólar futuro y expectativas, con la fecha de cada dato, y calculadoras de tasas, bonos y carry.</p></div></div>
-  <div class="sub" id="finSub"><button aria-pressed="true" data-v="cot">Dólar hoy</button><button aria-pressed="false" data-v="cur">Monitor</button><button aria-pressed="false" data-v="rf">Renta fija</button><button aria-pressed="false" data-v="acc">Acciones</button><button aria-pressed="false" data-v="dol">Dólar futuro y expectativas</button><button aria-pressed="false" data-v="est">Estrategias y calculadoras</button></div>
   <div id="finCot">
       <div class="prevbar"><p class="msg info" id="dvEstado" style="margin:0;flex:1"></p><button class="btn alt" id="dvAct">Actualizar</button></div>
       <label class="row small" style="gap:6px;margin-top:6px"><input type="checkbox" id="dvAuto" checked> Consultar la cotización en vivo al abrir la página (tu navegador se conecta a dolarapi.com; no se envía ningún dato tuyo)</label>
@@ -2600,6 +2602,8 @@ table,th,td,label,.note,.small,.msg,.btn,.lnk,input,select,textarea,button{font-
 
 <!-- INFORMES -->
 <section id="informes">
+  <button type="button" class="pest-toggle" aria-expanded="false"><b>Informes</b><span>Ver pestañas <span aria-hidden="true">▾</span></span></button>
+  <nav class="partes pestanas" aria-label="Partes de Mis trabajos"><a href="#proyectos">Guardados</a><a href="#informes" aria-current="page">Informes</a></nav>
   <div class="head"><div><h2>Informes</h2><p class="mute">Elegí el contenido, previsualizalo y exportalo a PDF o Excel. Cada cifra lleva período, estado y fuente.</p></div></div>
   <div id="obsInf">
     
@@ -2629,6 +2633,8 @@ table,th,td,label,.note,.small,.msg,.btn,.lnk,input,select,textarea,button{font-
 
 <!-- PROYECTOS -->
 <section id="proyectos">
+  <button type="button" class="pest-toggle" aria-expanded="false"><b>Guardados</b><span>Ver pestañas <span aria-hidden="true">▾</span></span></button>
+  <nav class="partes pestanas" aria-label="Partes de Mis trabajos"><a href="#proyectos" aria-current="page">Guardados</a><a href="#informes">Informes</a></nav>
   <div class="head"><div><h2>Mis trabajos guardados</h2><p class="mute">Los análisis, presupuestos, valuaciones, informes y estimaciones que guardaste, para abrirlos, descargarlos o borrarlos.</p></div></div>
   <div class="card ws-donde">
     <div class="prevbar"><h3>Todo se guarda en este navegador</h3><span><button class="btn" id="wsRespBajar">Descargar respaldo completo</button> <label class="btn alt" style="cursor:pointer;display:inline-block">Importar respaldo<input type="file" id="wsRespCargar" accept=".json,application/json" hidden></label></span></div>

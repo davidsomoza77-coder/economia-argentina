@@ -15,13 +15,7 @@
   if (!document.documentElement.classList.contains("ux43")) return;
 
   /* ---------- 1. Empresas: pestañas como las demás secciones (desplegable del menú principal y conmutador en celular) ---------- */
-  const emSec = $("empresas"), emSub = $("emSub");
-  if (emSec && emSub) {
-    const head = emSec.querySelector(":scope > .head");
-    emSub.classList.remove("tabsr"); emSub.classList.add("sub");
-    if (head) emSec.insertBefore(emSub, head);
-    if (A.uxMontarPestanas) A.uxMontarPestanas(emSub, emSec);
-  }
+  // v58: las pestañas de Empresas vienen escritas en index.html antes del título y app25.js las monta como las demás
 
   /* ---------- 2. Empresas › inicio: Crear, Importar, Probar con un ejemplo y Recientes ---------- */
   const tarjeta = (raiz, re) => raiz ? [...raiz.querySelectorAll(":scope > .card")].find(c => re.test((c.querySelector("h3") || {}).textContent || "")) : null;

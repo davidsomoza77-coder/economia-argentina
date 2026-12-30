@@ -55,15 +55,8 @@
   nav.addEventListener("click", e => { if (e.target.closest("a")) abrirModulos(false); });
 
   /* ---------- cabecera del módulo: ceja, título, acciones (fecha de datos, guardar, ayuda) e ilustración ---------- */
-  const cab = document.createElement("header");
-  cab.id = "modHead"; cab.className = "modhead";
-  cab.innerHTML = `<div class="mh-texto"><p class="mh-ceja"></p><h1 class="mh-titulo"></h1><div class="mh-acciones"><div class="mh-ayuda"><button type="button" class="mh-ayudabtn" id="ayudaBtn" aria-expanded="false" aria-controls="ayudaMenu">Ayuda <span aria-hidden="true">▾</span></button><div class="mh-menu" id="ayudaMenu" hidden></div></div></div></div><div class="mh-ilus" aria-hidden="true"></div>`;
-  main.prepend(cab);
-  const top = barra.querySelector(".top"); if (top) cab.querySelector(".mh-acciones").prepend(top);
-  const asBtn = $("asBtn"), ayudaLnk = barra.querySelector("a.ayudaBtn"), menu = $("ayudaMenu");
-  if (asBtn) { asBtn.className = "mh-op"; asBtn.innerHTML = "<b>Asistente</b><small>Preguntas rápidas sobre datos y procedimientos</small>"; menu.append(asBtn); }
-  const guias = document.createElement("a"); guias.href = "#ayuda"; guias.className = "mh-op"; guias.innerHTML = "<b>Metodología y guías</b><small>Fuentes, métodos y vigencia de cada resultado</small>"; menu.append(guias);
-  if (ayudaLnk) ayudaLnk.remove();
+  // v58 (etapa 2b): la cabecera, con la fecha de los datos, el menú «Ayuda» y el asistente adentro, viene escrita en index.html
+  const cab = $("modHead"), menu = $("ayudaMenu");
   const ayudaBtn = $("ayudaBtn");
   const abrirAyuda = v => { menu.hidden = !v; ayudaBtn.setAttribute("aria-expanded", String(v)); if (v) (menu.querySelector(".mh-op") || ayudaBtn).focus(); };
   ayudaBtn.addEventListener("click", () => abrirAyuda(menu.hidden));
@@ -73,6 +66,8 @@
   /* ---------- pestañas inmediatamente debajo de la cabecera: la fila de pestañas de cada sección pasa arriba del título de la vista
      (se mueve el mismo elemento, con sus botones y sus eventos) ---------- */
   main.querySelectorAll(":scope > section").forEach(sec => {
+    // v58: Panorama, Empleo e ingresos, Mercados, Empresas e Informes y Guardados traen sus pestañas escritas antes del título
+    const ya = sec.querySelector(":scope > .pestanas"); if (ya) { montarPestanas(ya, sec); return; }
     const head = sec.querySelector(":scope > .head"); if (!head) return;
     let n = head.nextElementSibling;
     while (n && !n.matches(".sub, .partes") && n.matches("p.msg, .ruta-invalida")) n = n.nextElementSibling;
@@ -81,15 +76,18 @@
   // v44: también la usan las pestañas propias de Datos (app26)
   function montarPestanas(n, sec) {
     {
+      if (n.dataset.montada) return; n.dataset.montada = "1";
       n.classList.add("pestanas");
-      // en celular: la pestaña actual y «Ver pestañas», que despliega las demás debajo (sin deslizar una tira a ciegas)
-      const t = document.createElement("button"); t.type = "button"; t.className = "pest-toggle"; t.setAttribute("aria-expanded", "false");
+      // en celular: la pestaña actual y «Ver pestañas», que despliega las demás debajo (sin deslizar una tira a ciegas).
+      // v58: si el conmutador ya viene escrito en el HTML, justo antes de la barra, se usa ese
+      const previo = n.previousElementSibling, escrito = previo && previo.matches(".pest-toggle") && !previo.matches(".datos-toggle");
+      const t = escrito ? previo : document.createElement("button"); if (!escrito) { t.type = "button"; t.className = "pest-toggle"; t.setAttribute("aria-expanded", "false"); }
       const nombre = () => { const a = n.querySelector("button[aria-pressed=true], a[aria-current=page]"); return a ? a.textContent.trim() : "Pestañas"; };
       const rot = () => { t.innerHTML = `<b>${esc(nombre())}</b><span>${n.classList.contains("abiertas") ? "Cerrar" : "Ver pestañas"} <span aria-hidden="true">▾</span></span>`; };
       t.addEventListener("click", () => { const v = !n.classList.contains("abiertas"); n.classList.toggle("abiertas", v); t.setAttribute("aria-expanded", String(v)); rot(); if (v) { const f = n.querySelector("button:not([hidden]), a"); f && f.focus(); } });
       n.addEventListener("click", e => { if (e.target.closest("button[data-v], a")) setTimeout(() => { n.classList.remove("abiertas"); t.setAttribute("aria-expanded", "false"); rot(); }, 0); });
       new MutationObserver(rot).observe(n, { subtree: true, attributes: true, attributeFilter: ["aria-pressed", "aria-current"] });
-      sec.insertBefore(t, n); rot();
+      if (!escrito) sec.insertBefore(t, n); rot();
     }
   }
   A.uxMontarPestanas = montarPestanas;

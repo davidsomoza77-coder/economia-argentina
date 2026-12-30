@@ -2,6 +2,14 @@
 
 Registro breve de las decisiones que condicionan el trabajo. Las más nuevas, arriba.
 
+## 30/12/2026 · arquitectura, etapa 2b: cabecera de los módulos y pestañas en el HTML de base; grabado de la cabecera (versión 58)
+
+- **Cabecera común.** `#modHead` viene escrita en `index.html` como primer elemento del contenido, con la fecha de los datos, el menú «Ayuda» y, adentro, el asistente y las guías. La barra superior ya no los trae para que `app25.js` los mude; el script solo pone la ceja, el título y el grabado del módulo visible.
+- **Pestañas.** Panorama, Empleo e ingresos, Mercados, Empresas, Informes y Guardados traen su barra de pestañas y su conmutador para celular escritos antes del título. `app25.js` las monta (eventos y rótulo del conmutador) sin crearlas ni moverlas, y una barra no se monta dos veces. `app28.js` ya no convierte ni mueve la de Empresas, e `identidad.js` deja de crear la de Informes y Guardados porque ya está.
+- **Lo que sigue armándose en el navegador.** Las barras de Datos (`app26.js`), Análisis y Simulación (`app27.js`) se construyen desde listas de herramientas y la de Simulación todavía se muda; «Guardar análisis» y «Ayuda» se mudan, a propósito, junto a las pestañas de la sección visible (`simplificar.js`). Quedan para la etapa 2c.
+- **Grabado de la cabecera.** Con el grabado ajustado a la altura de la cabecera (v55), en ventanas bajas la cabecera se achicaba y el grabado quedaba chico, con espacio vacío a la izquierda. Ahora el grabado llena el ancho de su columna con su proporción (864 × 175) y la cabecera toma esa altura: se ve entero, sin recorte arriba, y sin hueco entre el título y la imagen.
+- **Comprobación.** La foto de la v57 y la de la v58, con los mismos datos, se comparan vista por vista; `tests/test_v58_cabecera.py` comprueba que el HTML trae la cabecera y las seis barras antes del título con un solo conmutador, que ningún script las mueve y que «Ayuda», el asistente y las pestañas en celular funcionan.
+
 ## 30/12/2026 · arquitectura, etapa 2a: barra, búsqueda, portada y firma en el HTML de base (versión 57)
 
 - **Qué cambió.** La barra superior (botón «Módulos», logo, menú de los ocho módulos y lupa), el panel de búsqueda, la portada y la firma con «Sobre el autor» vienen escritos en `index.html` tal como se ven. `app25.js` ya no los crea ni los mueve: solo les da comportamiento (abrir y cerrar la búsqueda, el menú de módulos en celular, el panel del autor, marcar el módulo actual). Se borró el menú lateral, oculto desde la v43, con el código de `app15.js` que lo abría; la cifra de series de la portada se sigue calculando sola (`identidad.js`).
