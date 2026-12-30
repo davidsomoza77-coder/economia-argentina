@@ -40,7 +40,7 @@ if (window.Chart && !window.Chart.__ecoMarca) {
     beforeDraw(c) {
       const a = c.chartArea; if (!a) return;
       const oscuro = document.documentElement.dataset.theme === "dark" || (document.documentElement.dataset.theme !== "light" && matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
-      const x = c.ctx; x.save(); x.fillStyle = oscuro ? "#16283F" : "#EFF2F5"; x.fillRect(a.left, a.top, a.width, a.height); x.restore();
+      const x = c.ctx; x.save(); x.fillStyle = oscuro ? "#10263A" : "#EFF2F5"; x.fillRect(a.left, a.top, a.width, a.height); x.restore();  // v61: de noche, el azul de panel de la guía
     },
     beforeDatasetsDraw(c) {
       const a = c.chartArea; if (!a || a.width < 160 || a.height < 90) return;
@@ -51,7 +51,9 @@ if (window.Chart && !window.Chart.__ecoMarca) {
       x.save(); x.font = "600 " + Math.round(r * 1.5) + "px Faustina, Georgia, serif";
       const tw = x.measureText("Economía Argentina").width;
       const cy = chico ? a.bottom - r * 1.6 : a.top + a.height / 2, cx = chico ? a.right - tw - r * 2.6 : a.left + (a.width - tw - r * 2.9) / 2 + r * 1.25;
-      x.globalAlpha = (chico ? (oscuro ? 0.3 : 0.24) : (oscuro ? 0.15 : 0.11)) * (c.$ecoSello == null ? 1 : c.$ecoSello); x.fillStyle = oscuro ? "#D4A85A" : "#084256";
+      // v61 · de noche, como en la guía: 24 % con una sola serie a la vista y 16 % al comparar, en gris azulado
+      const unaSola = oscuro && c.data.datasets.filter((d, i) => c.isDatasetVisible(i) && d.label).length <= 1;
+      x.globalAlpha = (oscuro ? (unaSola ? 0.24 : 0.16) : (chico ? 0.24 : 0.11)) * (c.$ecoSello == null ? 1 : c.$ecoSello); x.fillStyle = oscuro ? "#B3C6D8" : "#084256";
       x.beginPath(); x.arc(cx, cy, r * 0.55, 0, 2 * Math.PI); x.fill();
       for (let k = 0; k < 16; k++) { const t = k * Math.PI / 8 - Math.PI / 2, L = k % 2 ? r * 1.0 : r * 1.25, w = 0.13;
         x.beginPath(); x.moveTo(cx + r * 0.72 * Math.cos(t - w), cy + r * 0.72 * Math.sin(t - w)); x.lineTo(cx + L * Math.cos(t), cy + L * Math.sin(t)); x.lineTo(cx + r * 0.72 * Math.cos(t + w), cy + r * 0.72 * Math.sin(t + w)); x.closePath(); x.fill(); }
@@ -70,8 +72,8 @@ function chart(id, cfg) {
   // v48: grilla punteada del catálogo solo sobre el eje de valores, con la línea del cero entera y más marcada
   if (["line", "bar", "scatter", "bubble"].includes(cfg.type)) { cfg.options.scales = cfg.options.scales || {}; cfg.options.scales.x = cfg.options.scales.x || {}; cfg.options.scales.y = cfg.options.scales.y || {}; }
   const sc = cfg.options.scales || {}, osc = document.documentElement.dataset.theme === "dark" || (document.documentElement.dataset.theme !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
-  const grilla = osc ? "#2A4466" : "#BDCCD6", cero = osc ? "#7D93AD" : "#8A9EAE", cat = cfg.options.indexAxis === "y" ? "y" : "x";
-  Chart.defaults.scale.title.color = osc ? "#E6EDF5" : "#082E4B"; Chart.defaults.scale.title.font = { weight: "700" };
+  const grilla = osc ? "#34516A" : "#BDCCD6", cero = osc ? "#7795AE" : "#8A9EAE", cat = cfg.options.indexAxis === "y" ? "y" : "x";  // v61: pizarra y acero de la guía
+  Chart.defaults.scale.title.color = osc ? "#E9EEF3" : "#082E4B"; Chart.defaults.scale.title.font = { weight: "700" };
   for (const k in sc) {
     const enCero = c => c.tick && c.tick.value === 0 && c.scale && c.scale.type !== "category";
     sc[k].grid = Object.assign(k === cat ? { display: false } : { color: c => enCero(c) ? cero : grilla, lineWidth: c => enCero(c) ? 1.25 : 1 }, sc[k].grid || {});

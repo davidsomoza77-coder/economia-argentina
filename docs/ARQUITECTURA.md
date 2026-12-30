@@ -34,13 +34,14 @@ Antes de cada publicación manual: batería completa (`tests/correr_todo.py --e2
 
 Un servicio separado con base de datos, o almacenamiento por columnas, queda diferido hasta que lo justifiquen métricas de volumen, latencia y concurrencia, y hasta que se decida.
 
-## Capas de la interfaz (v45 a v58)
+## Capas de la interfaz (v45 a v61)
 
 La página carga 108 scripts en orden. Los módulos `app*.js` arman cada vista; varias versiones posteriores reacomodan lo que arman otros. Para no pisarse, cada región tiene un solo dueño:
 
 | Región | Dueño | Notas |
 |---|---|---|
 | Barra superior, panel de búsqueda, portada, firma y «Sobre el autor» | `index.html` (estructura) y `app25.js` (comportamiento) | Desde la v57 vienen escritos en el HTML; ningún script los crea ni los mueve (`tests/test_v57_base.py`). |
+| Modo día (guía visual) y modo noche | `index.html` (`<style id="guia-visual">`), `noche.css` (generado por `herramientas/generar_noche.py` + `herramientas/noche_ajustes.css`), `tema.js` (botón y elección) | Desde la v61. Después de tocar estilos: `python herramientas/generar_noche.py`; contraste: `herramientas/auditar_contraste.py --todas`. Ver `docs/IDENTIDAD_VISUAL.md`. |
 | Cabecera común (`#modHead`) y pestañas de Panorama, Empleo e ingresos, Mercados, Empresas, Informes y Guardados | `index.html` (estructura) y `app25.js` (ceja, título, grabado y montaje de pestañas) | Desde la v58 (`tests/test_v58_cabecera.py`). Las barras de Datos, Análisis y Simulación todavía las arman `app26.js` y `app27.js`. |
 | Controles de cada vista (deslizadores con número, notas, pliegue en celular) | `app27.js` (`montarCtl`) | Corre primero y marca `data-ux45`. |
 | Barra de control, «Más opciones», opciones avanzadas y variantes de Análisis, columnas de Simulación | `simplificar.js` | Espera a `data-ux45` y marca `data-ux51`. No reescribe controles: los pliega o los mueve. |

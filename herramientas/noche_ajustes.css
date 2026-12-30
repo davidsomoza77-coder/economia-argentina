@@ -1,0 +1,50 @@
+/* Ajustes del modo noche hechos a mano. generar_noche.py los copia al final de noche.css, así mandan sobre lo generado. */
+/* ==========================================================================================================================
+   Modo noche (guía «Modo noche», páginas 1 a 4)
+   ========================================================================================================================== */
+:root[data-theme=dark]{--bg:#081522;--ink:#E9EEF3;--mute:#B3C6D8;--line:#34516A;--panel:#10263A;--sky:#83BDE8;--skyd:#83BDE8;--bad:#FFA697;--good:#76D7AC;--acento:#83BDE8;
+  --noche:#081522;--noche-tinta:#09233D;--noche-panel:#10263A;--noche-sel:#1B3953;--noche-pizarra:#34516A;--noche-acero:#7795AE;--noche-marfil:#FAF8F2;--noche-texto:#E9EEF3;--noche-nota:#B3C6D8;--noche-celeste:#83BDE8;--noche-oro:#D4AB55;--noche-menta:#76D7AC;--noche-coral:#FFA697}
+.ux43[data-theme=dark]{--ux-acc-t:#83BDE8;--ux-lec-t:#E9EEF3;--ux-ctx-t:#1B3953;--ux-ctx:#1B3953;--ux-acc:#83BDE8}
+.ux43[data-theme=dark] body{background:var(--noche);color:var(--noche-texto)}
+/* títulos y marca en marfil */
+.ux43[data-theme=dark] :is(h1,h2,h3,h4,.mh-titulo,.por-titulo,legend){color:var(--noche-marfil)}
+/* paneles: tarjetas, tablas y gráficos sobre azul de panel; separadores en pizarra */
+.ux43[data-theme=dark] :is(.card,.tile,.ctl,details.card,.sim-ficha,.xp-comparador,.inf-elegir>button){background:var(--noche-panel);border-color:var(--noche-pizarra);color:var(--noche-texto)}
+.ux43[data-theme=dark] :is(th,td){border-color:var(--noche-pizarra)}
+.ux43[data-theme=dark] tr:is(.on,.sel,[aria-selected=true]) td,.ux43[data-theme=dark] tbody tr:hover td{background:var(--noche-sel)}
+.ux43[data-theme=dark] .modhead{border-bottom-color:var(--noche-pizarra)}
+/* controles: fondo noche, borde acero, texto gris azulado, foco celeste */
+.ux43[data-theme=dark] :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){background:var(--noche);color:var(--noche-texto);border-color:var(--noche-acero)}
+.ux43[data-theme=dark] :is(input,select,textarea)::placeholder{color:var(--noche-nota);opacity:1}
+.ux43[data-theme=dark] :where(button,a,input,select,textarea,summary,[tabindex]):focus-visible{outline-color:var(--noche-celeste)}
+/* enlaces y botones: celeste; el botón principal lleva texto azul tinta sobre celeste (9,13:1) */
+.ux43[data-theme=dark] main a:not(.btn),.ux43[data-theme=dark] footer a:not(.btn){color:var(--noche-celeste)}
+.ux43[data-theme=dark] .btn:not(.alt),.ux43[data-theme=dark] button.btn:not(.alt){background:var(--noche-celeste);color:var(--noche-tinta);border-color:var(--noche-celeste)}
+.ux43[data-theme=dark] .btn.alt{background:transparent;color:var(--noche-texto);border-color:var(--noche-acero)}
+.ux43[data-theme=dark] :is(.mute,.small.mute,.note,small){color:var(--noche-nota)}
+/* subas y bajas */
+.ux43[data-theme=dark] :is(.bueno,.var.bueno,.vv.bueno){color:var(--noche-menta)}
+.ux43[data-theme=dark] :is(.malo,.var.malo,.vv.malo){color:var(--noche-coral)}
+/* cabecera: el grabado de 2.400 × 400 al 84 % sobre azul noche, sin invertir (el logo del menú queda al 100 %) */
+.ux43[data-theme=dark] .mh-ilus{filter:none;mix-blend-mode:normal;opacity:.84}
+/* reglas con colores fijos de días: su equivalente nocturno */
+:root[data-theme=dark]{--a:#83BDE8;--b:#D4AB55;--sub:#B3C6D8;--oro:#D4AB55;--aviso:#2e2414}
+.ux43[data-theme=dark] :is(.coy-ceja,.mh-ceja,.por-ceja){color:var(--noche-celeste)}
+.ux43[data-theme=dark] .coy-ceja::before{background:var(--noche-oro)}
+.ux43[data-theme=dark] .xp-salida{background:var(--noche-sel);border-top-color:var(--noche-pizarra)}
+.ux43[data-theme=dark] .xp-salida .xp-vacio{color:var(--noche-texto)}
+.ux43[data-theme=dark] ul.cortes{color:var(--noche-texto)}.ux43[data-theme=dark] ul.cortes b{color:var(--noche-marfil)}
+.ux43[data-theme=dark] .eco-metodo label{color:var(--noche-marfil)}
+.ux43[data-theme=dark] :is(.sello.supuesto,.sim-sello.supuesto){color:#F0C36A}
+.ux43[data-theme=dark] .inf-cifras-g b{color:var(--noche-marfil)}
+.ux43[data-theme=dark] section>.rev23-taskbar.franja-pie{background:var(--noche-panel)}
+.ux43[data-theme=dark] .franja-pie .btn{background:var(--noche-tinta)}
+/* portada: el fondo blanco de la ilustración pasa a azul noche */
+.ux43[data-theme=dark] :is(.por-hero,.por-accesos){background:var(--noche);border-color:var(--noche-pizarra)}
+.ux43[data-theme=dark] .por-titulo{color:var(--noche-marfil)}
+.ux43[data-theme=dark] .por-prim{background:var(--noche-celeste);color:var(--noche-tinta)!important}
+.ux43[data-theme=dark] .por-prim:hover{background:#A9D2F0}
+/* fondo de la página mientras carga y en la portada: azul noche */
+html.eco-cargando[data-theme=dark],.ux43[data-theme=dark] body.en-portada{background-color:var(--noche)}
+/* etiquetas sobre dorado (datos simulados, Monte Carlo): letra azul tinta */
+.ux43[data-theme=dark] .flag{color:var(--noche-tinta)}

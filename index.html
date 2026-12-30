@@ -1191,6 +1191,55 @@ table,th,td,label,.note,.small,.msg,.btn,.lnk,input,select,textarea,button{font-
 .em-cifras dt{font-weight:700;font-size:15px}
 .em-cifras dd{margin:2px 0 0;font:700 30px/1.1 var(--ux-serif);color:light-dark(#0B5AA1,#8FC1EE);font-variant-numeric:tabular-nums}
 </style>
+<style id="guia-visual">
+/* ==========================================================================================================================
+   v61 · Guía de identidad visual (diciembre de 2026), día y noche. Esta capa va al final de los estilos y manda sobre lo anterior.
+   Día: azul tinta #09233D en la barra, dorado #D4AB55 para lo elegido, Source Serif 4 en el menú, Faustina en los títulos,
+   Manrope en textos y controles e IBM Plex Sans en tablas y cifras. Noche: html[data-theme=dark], con la paleta nocturna.
+   ========================================================================================================================== */
+@font-face{font-family:'Source Serif 4';font-style:normal;font-display:swap;font-weight:200 900;src:url(vendor/source-serif-4-latin-wght-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0300-0304,U+0308-0309,U+0323,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Source Serif 4';font-style:normal;font-display:swap;font-weight:200 900;src:url(vendor/source-serif-4-latin-ext-wght-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'IBM Plex Sans';font-style:normal;font-display:swap;font-weight:500;src:url(vendor/ibm-plex-sans-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0300-0304,U+0308-0309,U+0323,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'IBM Plex Sans';font-style:normal;font-display:swap;font-weight:500;src:url(vendor/ibm-plex-sans-latin-ext-500-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'IBM Plex Sans';font-style:normal;font-display:swap;font-weight:600;src:url(vendor/ibm-plex-sans-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0300-0304,U+0308-0309,U+0323,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'IBM Plex Sans';font-style:normal;font-display:swap;font-weight:600;src:url(vendor/ibm-plex-sans-latin-ext-600-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+.ux43{--ux-cab:#09233D;--ux-sel:#D4AB55;--ux-menu:"Source Serif 4",Georgia,"Times New Roman",serif;--ux-cifra:"IBM Plex Sans",Manrope,system-ui,sans-serif;--ux-sep:#34516A}
+
+/* ---------- barra y menú (página 3 de la guía) ---------- */
+.ux43 #barra{min-height:60px}
+.ux43 #barra .marca{border-right-color:var(--ux-sep)}
+.ux43 #barra .lupa,.ux43 #barra .tema-btn{color:#E9EEF3;transition:background-color .15s ease,color .15s ease}
+.ux43 #barra .lupa:hover,.ux43 #barra .tema-btn:hover{color:#fff;background:rgba(255,255,255,.08)}
+@media(min-width:1181px){
+  .ux43 #nav.navsup>a{min-height:60px;margin-block:0;font-family:var(--ux-menu);font-size:16px;line-height:20px;font-weight:500;color:#E9EEF3;border-bottom:2px solid transparent;transition:color .15s ease,background-color .15s ease,border-color .15s ease}
+  .ux43 #nav.navsup>a:hover{color:#fff;background:rgba(255,255,255,.06)}
+  .ux43 #nav.navsup>a[aria-current=page]{background:none;color:#fff;font-weight:600;border-bottom-color:var(--ux-sel)}
+  /* lo que se pega debajo de la barra sigue su nueva altura */
+  .ux43 .gqpanel,.ux43 #asDrawer.drawer{top:60px}
+}
+@media(max-width:1180px){.ux43 #nav.navsup>a{font-family:var(--ux-menu);font-weight:500;color:#E9EEF3}.ux43 #nav.navsup>a[aria-current=page]{color:#fff;font-weight:600}}
+@media(prefers-reduced-motion:reduce){.ux43 #nav.navsup>a,.ux43 #barra .lupa,.ux43 #barra .tema-btn{transition:none}}
+
+/* botón de modo día y noche, junto a la lupa */
+.ux43 #barra .tema-btn{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;margin-left:auto;padding:0 8px;background:transparent;border:0;border-radius:8px;cursor:pointer}
+.ux43 #barra .tema-btn+.lupa{margin-left:0}
+.ux43 #barra .tema-btn:focus-visible{outline:3px solid var(--ux-sel);outline-offset:-3px}
+.ux43 .tema-btn .ic-sol,.ux43[data-theme=dark] .tema-btn .ic-luna{display:none}
+.ux43[data-theme=dark] .tema-btn .ic-sol{display:block}
+@media(max-width:1180px){.ux43 #barra .tema-btn{order:3;margin-left:0}.ux43 #barra #menuBtn{order:2}.ux43 #barra .lupa{order:3}}
+
+/* ---------- títulos (página 2): el nombre de la plataforma escrito como texto va en Source Serif 4 700; los títulos interiores, en Faustina 600 ---------- */
+.ux43 .por-titulo{font-family:var(--ux-menu);font-weight:700;letter-spacing:-.015em}
+.ux43 .mh-titulo{font-weight:600}
+/* ---------- tablas y cifras: IBM Plex Sans con cifras tabulares (página 2) ---------- */
+.ux43 td{font-family:var(--ux-cifra);font-weight:500}
+.ux43 td b,.ux43 td strong{font-weight:600}
+.ux43 .tile .v,.ux43 #coyTiles .tile .v,.ux43 .coy-ind li .v,.ux43 .em-cifras dd,.ux43 .dch b,.ux43 .coy-barra b{font-family:var(--ux-cifra);font-weight:600;letter-spacing:-.005em;font-variant-numeric:tabular-nums lining-nums}
+
+/* el modo noche está en noche.css (se activa con html[data-theme=dark]) */
+</style>
+<link rel="stylesheet" href="noche.css" id="estiloNoche" media="not all">
+<script>/* v61 · modo día o noche antes de pintar: la elección guardada o, si no hay, la del sistema */(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem("ecoarg_tema")}catch(e){}var n=t==="noche"||(t!=="dia"&&!!window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);d.setAttribute("data-theme",n?"dark":"light");var l=document.getElementById("estiloNoche");if(l)l.media=n?"all":"not all"})()</script>
 </head>
 <body>
 
@@ -1208,6 +1257,7 @@ table,th,td,label,.note,.small,.msg,.btn,.lnk,input,select,textarea,button{font-
     <a href="#proyectos" data-incluye="#informes" title="Trabajos guardados e informes"><b>Mis trabajos</b><small>Guardados e informes</small></a>
     <p class="pie"><a href="#ayuda">Metodología y ayuda</a><span>Datos oficiales de la economía argentina</span><span class="autor">Powered by David M. Somoza</span></p>
   </nav>
+  <button type="button" id="temaBtn" class="tema-btn" aria-pressed="false" aria-label="Activar el modo noche" title="Modo noche"><svg class="ic-luna" viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M20.2 14.6A8.4 8.4 0 0 1 9.4 3.8a8.4 8.4 0 1 0 10.8 10.8Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg><svg class="ic-sol" viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></button>
   <button type="button" id="gqAbrir" class="lupa" aria-label="Buscar en toda la plataforma" aria-expanded="false" aria-controls="gqPanel"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"></circle><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg><span>Buscar</span></button>
 </header>
 <div id="gqPanel" class="gqpanel" hidden role="search"><div class="gqfila"><label for="gq" class="gqlab">Buscar en toda la plataforma</label><div class="gqcampo"><div class="gq" role="search"><input type="search" id="gq" placeholder="Buscar series, vistas o modelos" aria-label="Buscar en la plataforma" autocomplete="off"><div id="gqRes" class="gqres" role="listbox" hidden></div></div></div><button type="button" class="btn alt" id="gqCancelar">Cancelar</button></div><p class="small mute gqayuda">Series, herramientas, modelos y guías. Flechas para recorrer, Enter para abrir y Escape para cerrar.</p></div>
@@ -2757,6 +2807,7 @@ table,th,td,label,.note,.small,.msg,.btn,.lnk,input,select,textarea,button{font-
 <script src="eph_pobreza.js"></script>
 <script src="deuda.js"></script>
 <script src="carga_diferida.js"></script>
+<script src="tema.js"></script>
 <script src="app.js"></script>
 <script src="app2.js"></script>
 <script src="app3.js"></script>

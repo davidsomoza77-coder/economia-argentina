@@ -16,9 +16,33 @@
     "#2a9d8f": PALETA[2], "#158878": PALETA[2], "#c2382f": NEG, "#c0392b": NEG, "#d14a58": NEG,
     "#6b5ca5": PALETA[4], "#8e5abc": PALETA[4], "#7d8ea3": PALETA[5], "#65718c": PALETA[5], "#5b6573": PALETA[5], "#8a94a3": "#8A9EAE"
   };
+  // v61 · modo noche (guía «Modo noche»): cada color del catálogo tiene su par nocturno. Las cuatro primeras series siguen la guía
+  // (celeste, dorado, verde menta y coral); el resto se aclaró en la misma familia. generar_noche.py lee esta tabla para que los
+  // cuadraditos de color de las leyendas escritas en la página coincidan con las curvas.
+  const NOCHE_PAL = {"#005872": "#83BDE8", "#B4610C": "#D4AB55", "#15704E": "#76D7AC", "#AC5434": "#FFA697", "#83449D": "#C9A7EB", "#617183": "#B3C6D8", "#226FA7": "#5AA9E6", "#C68113": "#F0C36A", "#A26319": "#E0B060", "#8A9EAE": "#9FB3C8"};
+  const hex6 = (r, g, b) => "#" + [r, g, b].map(v => Math.round(v).toString(16).padStart(2, "0")).join("").toUpperCase();
+  const deHex = h => { const n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
+  const lumi = ([r, g, b]) => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * f(r) + .7152 * f(g) + .0722 * f(b); };
+  // un color de día que no está en la tabla: si es oscuro, se usa el de su familia en la paleta nocturna (o el gris azulado)
+  const nocturno = h => {
+    const k = h.toUpperCase(); if (NOCHE_PAL[k]) return NOCHE_PAL[k];
+    const c = deHex(k), L = lumi(c); if (L >= 0.16) return h;
+    const r = c[0] / 255, g = c[1] / 255, b = c[2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
+    const sat = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1)); if (sat < 0.45) return L < 0.05 ? "#E9EEF3" : "#B3C6D8";
+    let hu = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; hu = (hu * 60 + 360) % 360;
+    return hu < 18 || hu >= 335 ? "#FFA697" : hu < 65 ? "#D4AB55" : hu < 170 ? "#76D7AC" : hu < 255 ? "#83BDE8" : "#C9A7EB";
+  };
   const RE_RGBA = /^rgba\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*([\d.]+)\s*\)$/;
   const fx = v => String(+v.toFixed(2));
-  const color = c => {
+  const color = c => { const d = colorDia(c); return oscuro() ? aNoche(d) : d; };
+  const aNoche = c => {
+    if (typeof c !== "string") return c;
+    if (/^#[0-9a-f]{6}$/i.test(c)) return nocturno(c);
+    const m = RE_RGBA.exec(c); if (!m) return c;
+    const n = deHex(nocturno(hex6(+m[1], +m[2], +m[3])));
+    return `rgba(${n[0]},${n[1]},${n[2]},${m[4]})`;
+  };
+  const colorDia = c => {
     if (typeof c !== "string") return c;
     const h = HEX[c.toLowerCase()]; if (h) return h;
     const m = RE_RGBA.exec(c); if (!m) return c;
@@ -35,7 +59,7 @@
   const lineaSimple = (d, cfg) => tipoDe(d, cfg) === "line" && !d.fill && d.borderWidth !== 0 && !d.borderDash && !d.segment && !d.hidden;
   const num = v => typeof v === "number" && isFinite(v);
   const RE_TOTAL = /^(total|nacional|país|pais|argentina|nivel general|promedio nacional|promedio del país|todo el país)\b/i;
-  const GRIS = "rgba(97,113,131,.42)";
+  const GRIS0 = "rgba(97,113,131,.42)", GRIS_N = "rgba(179,198,216,.34)";
 
   function preparar(cfg) {
     const D = (cfg.data && cfg.data.datasets) || [], o = cfg.options = cfg.options || {};
@@ -65,7 +89,7 @@
     // una sola serie de barras con valores de ambos signos: positivos en su color y negativos en ladrillo
     if (barras.length === 1 && !apil && typeof barras[0].backgroundColor === "string" && Array.isArray(barras[0].data) && barras[0].data.every(v => v == null || num(v))) {
       const b = barras[0], c = b.backgroundColor;
-      if (b.data.some(v => v < 0) && b.data.some(v => v > 0) && c.toUpperCase() !== NEG) b.backgroundColor = b.data.map(v => v < 0 ? NEG : c);
+      const neg = oscuro() ? aNoche(NEG) : NEG; if (b.data.some(v => v < 0) && b.data.some(v => v > 0) && c.toUpperCase() !== neg.toUpperCase()) b.backgroundColor = b.data.map(v => v < 0 ? neg : c);
     }
     const L = cfg.data && cfg.data.labels, xCat = Array.isArray(L) && (!sc.x || !sc.x.type || sc.x.type === "category");
     const ejeDer = Object.keys(sc).some(k => k !== "x" && k !== "y" && sc[k] && sc[k].display !== false && (sc[k].position === "right" || /^y/.test(k)));
@@ -96,7 +120,7 @@
   const fmt = (v, d) => Number(v).toLocaleString("es-AR", { minimumFractionDigits: d, maximumFractionDigits: d });
   const dec = v => { const a = Math.abs(v); return a >= 100 ? 0 : a >= 10 ? 1 : 2; };
   const unidad = ch => { const t = ch.options.scales && ch.options.scales.y && ch.options.scales.y.title; return t && t.display && /%|porcentaje/i.test(t.text || "") ? " %" : ""; };
-  const tinta = () => oscuro() ? "#E6EDF5" : "#082E4B";
+  const tinta = () => oscuro() ? "#E9EEF3" : "#082E4B";
   const visibles = ch => ch.data.datasets.map((d, i) => ({ d, i, m: ch.getDatasetMeta(i) })).filter(z => ch.isDatasetVisible(z.i));
   const ultimo = m => { for (let j = m.data.length - 1; j >= 0; j--) { const p = m.data[j], v = m._parsed[j]; if (p && !p.skip && v && num(v.y) && num(p.x) && num(p.y)) return { p, v: v.y, j }; } return null; };
 
@@ -106,16 +130,21 @@
     const y0 = Math.min(a.bottom, Math.max(a.top, y.getPixelForValue(0)));
     const pts = z.m.data.filter((p, j) => p && !p.skip && z.m._parsed[j] && num(z.m._parsed[j].y));
     if (pts.length < 3) return;
-    const col = conAlfa(typeof z.d.borderColor === "string" ? z.d.borderColor : "#005872", oscuro() ? 0.42 : 0.34) || "rgba(0,88,114,.34)";
+    const osc = oscuro(), base = typeof z.d.borderColor === "string" ? z.d.borderColor : (osc ? "#83BDE8" : "#005872");
+    const col = conAlfa(base, osc ? 0.30 : 0.34) || "rgba(0,88,114,.34)", fuerte = osc ? (conAlfa(base, 0.52) || col) : col;
     g.save(); g.beginPath(); g.rect(a.left, a.top, a.width, a.height); g.clip();
     g.beginPath(); g.moveTo(pts[0].x, y0); pts.forEach(p => g.lineTo(p.x, p.y)); g.lineTo(pts[pts.length - 1].x, y0); g.closePath(); g.clip();
-    g.strokeStyle = col; g.lineWidth = 0.75;
-    for (let yy = a.top - 6; yy <= a.bottom + 6; yy += 4.5) {
-      g.beginPath();
+    // v61 · de noche, como en la guía: ondas de 0,84 px separadas 3,4 px, una de cada cuatro más intensa
+    const paso = osc ? 3.4 : 4.5; g.lineWidth = osc ? 0.84 : 0.75;
+    for (let yy = a.top - 6, k = 0; yy <= a.bottom + 6; yy += paso, k++) {
+      g.strokeStyle = k % 4 === 0 ? fuerte : col; g.beginPath();
       for (let x = a.left; x <= a.right + 6; x += 6) { const w = yy + 1.7 * Math.sin(x / 24 + yy / 37); x === a.left ? g.moveTo(x, w) : g.lineTo(x, w); }
       g.stroke();
     }
     g.restore();
+    // de noche, un fino espacio del color del panel separa la curva del grabado, para que los picos y los valles se lean bien
+    if (osc) { g.save(); g.beginPath(); g.rect(a.left, a.top, a.width, a.height); g.clip(); g.beginPath(); pts.forEach((p, k) => k ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y));
+      g.strokeStyle = "#10263A"; g.lineWidth = (typeof z.d.borderWidth === "number" ? z.d.borderWidth : 2.6) + 3.6; g.lineJoin = "round"; g.lineCap = "round"; g.stroke(); g.restore(); }
   }
 
   function rotulosFin(ch, lineas) {
@@ -131,7 +160,7 @@
     g.save(); g.font = "700 11.5px Manrope, system-ui, sans-serif"; g.textBaseline = "middle";
     for (const x of r) {
       const c = typeof x.z.d.borderColor === "string" ? x.z.d.borderColor : tinta();
-      g.fillStyle = c; g.strokeStyle = osc ? "#0F2742" : "#FFFFFF"; g.lineWidth = 1.5;
+      g.fillStyle = c; g.strokeStyle = osc ? "#10263A" : "#FFFFFF"; g.lineWidth = 1.5;
       g.beginPath(); g.arc(x.q.p.x, x.q.p.y, 3.2, 0, 2 * Math.PI); g.fill(); g.stroke();
       if (Math.abs(x.y - x.q.p.y) > 3) { g.strokeStyle = c; g.lineWidth = 0.8; g.beginPath(); g.moveTo(x.q.p.x + 4, x.q.p.y); g.lineTo(x.q.p.x + 7, x.y); g.stroke(); }
       g.fillStyle = c; g.fillText(x.txt, x.q.p.x + 8, x.y);
@@ -145,13 +174,14 @@
     m.data.forEach((p, j) => { const v = m._parsed[j]; if (p && !p.skip && v && num(v.y) && v.y > vm) { vm = v.y; jm = j; } });
     const q = ultimo(m); if (jm < 0 || !q || m.data.length < 12 || q.j - jm < 3 || jm === 0) return;
     const p = m.data[jm], g = ch.ctx, c = typeof z.d.borderColor === "string" ? z.d.borderColor : tinta(), et = ch.data.labels && ch.data.labels[jm];
-    g.save(); g.fillStyle = "#C68113"; g.beginPath(); g.arc(p.x, p.y, 3.2, 0, 2 * Math.PI); g.fill();
-    g.strokeStyle = "#C68113"; g.lineWidth = 0.9; g.beginPath(); g.moveTo(p.x, p.y - 4); g.lineTo(p.x, Math.max(a.top + 2, p.y - 14)); g.stroke();
+    const oro = oscuro() ? "#D4AB55" : "#C68113";
+    g.save(); g.fillStyle = oro; g.beginPath(); g.arc(p.x, p.y, 3.2, 0, 2 * Math.PI); g.fill();
+    g.strokeStyle = oro; g.lineWidth = 0.9; g.beginPath(); g.moveTo(p.x, p.y - 4); g.lineTo(p.x, Math.max(a.top + 2, p.y - 14)); g.stroke();
     g.font = "700 11.5px Manrope, system-ui, sans-serif"; g.textBaseline = "alphabetic"; g.fillStyle = tinta();
     const t1 = fmt(vm, dec(vm)) + unidad(ch), t2 = et != null ? String(et).toUpperCase() : "", w = Math.max(g.measureText(t1).width, 60);
     let tx = p.x + 5; if (tx + w > a.right) tx = p.x - 5 - w;
     const ty = Math.max(a.top + 11, p.y - 16);
-    g.fillText(t1, tx, ty); if (t2) { g.font = "600 9.5px Manrope, system-ui, sans-serif"; g.fillStyle = oscuro() ? "#AFC0D3" : "#455D73"; g.fillText(t2.slice(0, 16), tx, ty + 11); }
+    g.fillText(t1, tx, ty); if (t2) { g.font = "600 9.5px Manrope, system-ui, sans-serif"; g.fillStyle = oscuro() ? "#B3C6D8" : "#455D73"; g.fillText(t2.slice(0, 16), tx, ty + 11); }
     void c; g.restore();
   }
 
@@ -231,7 +261,7 @@
       const on = (fijos ? fijos.has(d.label) : d.$resaltada) || (hov != null && d.label === hov);
       d.$on = on;
       if (on) { d.borderColor = d.$orig.c; d.borderWidth = Math.max(typeof d.$orig.w === "number" ? d.$orig.w : 2.2, 2.4); d.borderDash = d.$orig.dash || []; }
-      else { d.borderColor = GRIS; d.borderWidth = 1.3; d.borderDash = []; }
+      else { d.borderColor = oscuro() ? GRIS_N : GRIS0; d.borderWidth = 1.3; d.borderDash = []; }
     });
   }
   const L1 = Ch.defaults.plugins.legend, click0 = L1.onClick;
@@ -300,7 +330,7 @@
   function correlograma(id, vals, banda, nombre) {
     const v = (vals || []).slice(1), L = v.length, labs = Array.from({ length: L }, (_, i) => String(i + 1));
     const sup = Array.isArray(banda) ? banda.slice(1, L + 1) : labs.map(() => banda);
-    const osc = oscuro(), tallo = osc ? "#4FB3D1" : PALETA[0], bordeBanda = osc ? "rgba(79,179,209,.6)" : "rgba(0,88,114,.42)", relleno = osc ? "rgba(79,179,209,.16)" : "rgba(30,140,178,.17)";
+    const osc = oscuro(), tallo = osc ? "#83BDE8" : PALETA[0], bordeBanda = osc ? "rgba(131,189,232,.6)" : "rgba(0,88,114,.42)", relleno = osc ? "rgba(131,189,232,.16)" : "rgba(30,140,178,.17)";
     const fija = !Array.isArray(banda) && num(banda);
     const nota = fija ? "Ruido blanco · ±" + fmt(banda, 3) : "Banda de Bartlett del 95 %";
     const bs = sup.filter(num), a0 = Math.max(0.1, ...v.filter(num), ...bs) * 1.08, b0 = Math.max(0.1, ...v.filter(num).map(x => -x), ...bs) * 1.08;
@@ -313,9 +343,9 @@
       { type: "line", label: nombre, data: v, showLine: false, pointRadius: 3.6, pointHoverRadius: 5, pointBackgroundColor: tallo, pointBorderWidth: 0, borderColor: tallo, order: 1 }] },
       options: { interaction: { mode: "index", intersect: false },
         plugins: { ecoEstilo: false, legend: { display: false },
-          title: { display: true, position: "bottom", text: nota, align: "end", color: osc ? "#B9C7D6" : "#46566A", font: { size: 11.5, weight: "500" }, padding: { top: 6, bottom: 0 } },
+          title: { display: true, position: "bottom", text: nota, align: "end", color: osc ? "#B3C6D8" : "#46566A", font: { size: 11.5, weight: "500" }, padding: { top: 6, bottom: 0 } },
           tooltip: { filter: c => c.datasetIndex === 3, callbacks: { title: it => "Rezago " + (it[0] ? it[0].label : ""), label: c => nombre + ": " + fmt(c.parsed.y, 3) } } },
         scales: { x: { title: { display: true, text: "Rezago" }, ticks: { autoSkip: true, maxRotation: 0 } }, y: { min: -abajo, max: arriba, ticks: { stepSize: paso, autoSkip: false, callback: x => fmt(Math.round(x * 10) / 10, 1) } } } } });
   }
-  window.ECO_GRAF = { PALETA, preparar, color, animOn, GRIS, correlograma };
+  window.ECO_GRAF = { PALETA, NOCHE_PAL, preparar, color, animOn, GRIS: GRIS0, correlograma };
 })();

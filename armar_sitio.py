@@ -160,6 +160,14 @@ def armar(destino):
     for js in sorted(RAIZ.glob("*.js")):
         shutil.copy2(js, destino / js.name)
         archivos += 1
+    # v61: hojas de estilo propias (noche.css, el modo noche); cada una que enlaza la página tiene que existir
+    hojas = re.findall(r'<link[^>]+rel="stylesheet"[^>]+href="([^"]+)"', html) + re.findall(r'<link[^>]+href="([^"]+\.css)"[^>]+rel="stylesheet"', html)
+    sin_hoja = [h for h in hojas if not h.startswith("http") and not (RAIZ / h).is_file()]
+    if sin_hoja:
+        raise SystemExit("Faltan hojas de estilo que enlaza la página: " + ", ".join(sin_hoja))
+    for css in sorted(RAIZ.glob("*.css")):
+        shutil.copy2(css, destino / css.name)
+        archivos += 1
     for c in CARPETAS:
         if (RAIZ / c).is_dir():
             shutil.copytree(RAIZ / c, destino / c)

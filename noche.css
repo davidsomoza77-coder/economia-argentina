@@ -1,0 +1,310 @@
+/* noche.css · generado por herramientas/generar_noche.py a partir de los estilos de index.html; no editar a mano.
+   Para corregir algo, agregarlo en herramientas/noche_ajustes.css y volver a generar. */
+html.eco-cargando[data-theme=dark]{background-color:#1B3953}
+.ux43[data-theme=dark] #barra #menuBtn{border-color:#34516A}
+.ux43[data-theme=dark] .modhead{border-bottom-color:#34516A}
+.ux43[data-theme=dark] .sub,.ux43[data-theme=dark] .partes{border-bottom-color:#34516A}
+.ux43[data-theme=dark] main>footer{border-top-color:#34516A}
+.ux43[data-theme=dark] .firma-nom span{border-left-color:#34516A}
+.ux43[data-theme=dark] body.en-portada{background-color:#10263A;color:#E9EEF3}
+.ux43[data-theme=dark] .por-hero{background-color:#10263A}
+.ux43[data-theme=dark] .por-ceja{color:#83BDE8}
+.ux43[data-theme=dark] .por-titulo{color:#E9EEF3}
+.ux43[data-theme=dark] .por-lead{color:#E9EEF3}
+.ux43[data-theme=dark] .por-lead b{color:#E9EEF3}
+.ux43[data-theme=dark] .por-libre{color:#E9EEF3}
+.ux43[data-theme=dark] .por-sec{color:#83BDE8!important}
+.ux43[data-theme=dark] .por-accesos{border-top-color:#34516A;border-bottom-color:#34516A;background-color:#10263A}
+.ux43[data-theme=dark] .por-acc{color:#E9EEF3}
+.ux43[data-theme=dark] .por-acc+.por-acc{border-left-color:#34516A}
+.ux43[data-theme=dark] .por-ic{color:#83BDE8}
+.ux43[data-theme=dark] .por-acc b span{color:#83BDE8}
+.ux43[data-theme=dark] .por-acc small{color:#E9EEF3}
+.ux43[data-theme=dark] .por-pie{background-color:#1B3953}
+.ux43[data-theme=dark] .por-pie .firma-nom b,.ux43[data-theme=dark] .por-pie .firma-btn{color:#E9EEF3}
+.ux43[data-theme=dark] .por-pie .firma-btn{color:#83BDE8}
+.ux43[data-theme=dark] .por-pie .firma-nom span{color:#E9EEF3}
+.ux43[data-theme=dark] #inicio .autor-panel{background-color:#1B3953}
+.ux43[data-theme=dark] #inicio .autor-panel h2{color:#E9EEF3}
+.ux43[data-theme=dark] #inicio .autor-panel p{color:#E9EEF3}
+@media(max-width:900px){.ux43[data-theme=dark] .por-acc+.por-acc{border-top-color:#34516A}}
+:root[data-theme=dark] .nav-menu a:hover,:root[data-theme=dark] .nav-menu a:focus-visible{border-left-color:#34516A}
+:root[data-theme=dark] .datos-lead{color:#E9EEF3}
+:root[data-theme=dark] .datos-tabs #obsCorte>summary,:root[data-theme=dark] .datos-tabs #freqPanel>summary,:root[data-theme=dark] .datos-tabs #varPanel>summary{color:#E9EEF3}
+:root[data-theme=dark] .datos-tabs #varPanel{background-color:#10263A;border-color:#34516A}
+:root[data-theme=dark] .xp-selcab h3{color:#E9EEF3}
+:root[data-theme=dark] .xp-comparador .prevbar h3{color:#E9EEF3}
+:root[data-theme=dark] .xp-salida{background-color:#1B3953;border-top-color:#34516A}
+:root[data-theme=dark] .xp-salida .xp-vacio{color:#E9EEF3}
+:root[data-theme=dark] .xp-link{color:#83BDE8!important}
+:root[data-theme=dark] .fin-salida{border-color:#34516A}
+:root[data-theme=dark] #empLista{border-color:#34516A}
+:root[data-theme=dark] #empLista li+li{border-top-color:#34516A}
+:root[data-theme=dark] #empLista button{background-color:#10263A;color:#E9EEF3}
+:root[data-theme=dark] #empLista button:hover{background-color:#10263A}
+:root[data-theme=dark] #empLista button[aria-pressed=true]{background-color:#1B3953}
+:root[data-theme=dark] #empLista small{color:#E9EEF3}
+:root[data-theme=dark] .emp-detalle h3{color:#E9EEF3}
+:root[data-theme=dark] .emp-datos dt{color:#83BDE8}
+.ux43[data-theme=dark] #microdatos.filtros-arriba > .grid > .ctl{background-color:#10263A;border-color:#34516A}
+:root[data-theme=dark] .ctl-aplicar.alt{background-color:#10263A;color:#E9EEF3}
+:root[data-theme=dark] .ctl-pend{color:#F0C36A;background-color:#2E2414}
+:root[data-theme=dark] ul.cortes{color:#E9EEF3}
+:root[data-theme=dark] ul.cortes b{color:#E9EEF3}
+:root[data-theme=dark] .gsen{background-color:#10263A;border-color:#34516A;color:#E9EEF3}
+:root[data-theme=dark] .gsen-tit{color:#83BDE8}
+:root[data-theme=dark] .gsen-lista li{border-top-color:#34516A}
+:root[data-theme=dark] .xp-rango{background-color:#1B3953}
+:root[data-theme=dark] .em-cab{background-color:#10263A;border-color:#34516A}
+:root[data-theme=dark] .em-cab-id h3{color:#E9EEF3}
+:root[data-theme=dark] .va-cab #vaInfo{color:#E9EEF3}
+:root[data-theme=dark] .va-t th:first-child,:root[data-theme=dark] .va-t td:first-child{background-color:#10263A}
+:root[data-theme=dark] .ws-tit{color:#E9EEF3}
+:root[data-theme=dark] .ws-tabla{background-color:#10263A}
+:root[data-theme=dark] .ws-tabla td{border-bottom-color:#34516A}
+:root[data-theme=dark] .ws-mas-m{background-color:#10263A;border-color:#34516A}
+:root[data-theme=dark] .lnk.peligro{color:#B3C6D8}
+@media(max-width:760px){:root[data-theme=dark] .ws-tabla tr{border-bottom-color:#34516A}}
+:root[data-theme=dark] .inf-elegir button{background-color:#10263A;border-color:#34516A;color:#E9EEF3}
+:root[data-theme=dark] .inf-cifras-g b{color:#E9EEF3}
+:root[data-theme=dark] .eco-metodo label{color:#E9EEF3}
+.ux43[data-theme=dark] .grid-arriba > .ctl-arriba{background-color:#10263A;border-color:#34516A}
+:root[data-theme=dark] .rng-reset{border-color:#34516A;background-color:#10263A;color:#83BDE8}
+:root[data-theme=dark] .sim-fam button{border-color:#34516A;background-color:#10263A;color:#E9EEF3}
+:root[data-theme=dark] .sim-lista button{background-color:#10263A;border-color:#34516A;color:#E9EEF3}
+:root[data-theme=dark] .sim-lista small{color:#E9EEF3}
+:root[data-theme=dark] .sim-lista .sim-lee{color:#83BDE8}
+:root[data-theme=dark] .sim-fam-et{color:#83BDE8}
+:root[data-theme=dark] .sim-cab h2{color:#E9EEF3}
+:root[data-theme=dark] #barra .btn.alt,:root[data-theme=dark] #barra .bb{border-color:#34516A}
+:root[data-theme=dark] #barra .bb{color:#E9EEF3}
+:root[data-theme=dark] .tile.key .d{color:#E9EEF3}
+:root[data-theme=dark] .sello.supuesto{color:#F0C36A}
+:root[data-theme=dark] .tile.key{color:#E9EEF3}
+:root[data-theme=dark] .tile.key .l{color:#E9EEF3}
+:root[data-theme=dark] .tile.key .up{color:#76D7AC}
+:root[data-theme=dark] .tile.key .dn{color:#FFA697}
+:root[data-theme=dark] .flag{color:#E9EEF3}
+:root[data-theme=dark] #barra .bb{color:#E9EEF3}
+:root[data-theme=dark] #barra .ayudaBtn{border-color:#34516A}
+:root[data-theme=dark] .sim-sello.supuesto{color:#F0C36A}
+/* colores escritos en atributos style */
+:root[data-theme=dark] [style*="background: #005872"]{background-color:#83BDE8!important}
+:root[data-theme=dark] [style*="background: #15704E"]{background-color:#76D7AC!important}
+:root[data-theme=dark] [style*="background: #15704e"]{background-color:#76D7AC!important}
+:root[data-theme=dark] [style*="background: #226FA7"]{background-color:#5AA9E6!important}
+:root[data-theme=dark] [style*="background: #226fa7"]{background-color:#5AA9E6!important}
+:root[data-theme=dark] [style*="background: #617183"]{background-color:#B3C6D8!important}
+:root[data-theme=dark] [style*="background: #83449D"]{background-color:#C9A7EB!important}
+:root[data-theme=dark] [style*="background: #83449d"]{background-color:#C9A7EB!important}
+:root[data-theme=dark] [style*="background: #8A9EAE"]{background-color:#9FB3C8!important}
+:root[data-theme=dark] [style*="background: #8a9eae"]{background-color:#9FB3C8!important}
+:root[data-theme=dark] [style*="background: #A26319"]{background-color:#E0B060!important}
+:root[data-theme=dark] [style*="background: #AC5434"]{background-color:#FFA697!important}
+:root[data-theme=dark] [style*="background: #B4610C"]{background-color:#D4AB55!important}
+:root[data-theme=dark] [style*="background: #C68113"]{background-color:#F0C36A!important}
+:root[data-theme=dark] [style*="background: #a26319"]{background-color:#E0B060!important}
+:root[data-theme=dark] [style*="background: #ac5434"]{background-color:#FFA697!important}
+:root[data-theme=dark] [style*="background: #b4610c"]{background-color:#D4AB55!important}
+:root[data-theme=dark] [style*="background: #c68113"]{background-color:#F0C36A!important}
+:root[data-theme=dark] [style*="background: rgb(0, 88, 114)"]{background-color:#83BDE8!important}
+:root[data-theme=dark] [style*="background: rgb(131, 68, 157)"]{background-color:#C9A7EB!important}
+:root[data-theme=dark] [style*="background: rgb(138, 158, 174)"]{background-color:#9FB3C8!important}
+:root[data-theme=dark] [style*="background: rgb(162, 99, 25)"]{background-color:#E0B060!important}
+:root[data-theme=dark] [style*="background: rgb(172, 84, 52)"]{background-color:#FFA697!important}
+:root[data-theme=dark] [style*="background: rgb(180, 97, 12)"]{background-color:#D4AB55!important}
+:root[data-theme=dark] [style*="background: rgb(198, 129, 19)"]{background-color:#F0C36A!important}
+:root[data-theme=dark] [style*="background: rgb(21, 112, 78)"]{background-color:#76D7AC!important}
+:root[data-theme=dark] [style*="background: rgb(34, 111, 167)"]{background-color:#5AA9E6!important}
+:root[data-theme=dark] [style*="background: rgb(97, 113, 131)"]{background-color:#B3C6D8!important}
+:root[data-theme=dark] [style*="background:#005872"]{background-color:#83BDE8!important}
+:root[data-theme=dark] [style*="background:#15704E"]{background-color:#76D7AC!important}
+:root[data-theme=dark] [style*="background:#15704e"]{background-color:#76D7AC!important}
+:root[data-theme=dark] [style*="background:#226FA7"]{background-color:#5AA9E6!important}
+:root[data-theme=dark] [style*="background:#226fa7"]{background-color:#5AA9E6!important}
+:root[data-theme=dark] [style*="background:#617183"]{background-color:#B3C6D8!important}
+:root[data-theme=dark] [style*="background:#83449D"]{background-color:#C9A7EB!important}
+:root[data-theme=dark] [style*="background:#83449d"]{background-color:#C9A7EB!important}
+:root[data-theme=dark] [style*="background:#8A9EAE"]{background-color:#9FB3C8!important}
+:root[data-theme=dark] [style*="background:#8a9eae"]{background-color:#9FB3C8!important}
+:root[data-theme=dark] [style*="background:#A26319"]{background-color:#E0B060!important}
+:root[data-theme=dark] [style*="background:#AC5434"]{background-color:#FFA697!important}
+:root[data-theme=dark] [style*="background:#B4610C"]{background-color:#D4AB55!important}
+:root[data-theme=dark] [style*="background:#C68113"]{background-color:#F0C36A!important}
+:root[data-theme=dark] [style*="background:#a26319"]{background-color:#E0B060!important}
+:root[data-theme=dark] [style*="background:#ac5434"]{background-color:#FFA697!important}
+:root[data-theme=dark] [style*="background:#b4610c"]{background-color:#D4AB55!important}
+:root[data-theme=dark] [style*="background:#c68113"]{background-color:#F0C36A!important}
+:root[data-theme=dark] [style*="background:rgb(0, 88, 114)"]{background-color:#83BDE8!important}
+:root[data-theme=dark] [style*="background:rgb(131, 68, 157)"]{background-color:#C9A7EB!important}
+:root[data-theme=dark] [style*="background:rgb(138, 158, 174)"]{background-color:#9FB3C8!important}
+:root[data-theme=dark] [style*="background:rgb(162, 99, 25)"]{background-color:#E0B060!important}
+:root[data-theme=dark] [style*="background:rgb(172, 84, 52)"]{background-color:#FFA697!important}
+:root[data-theme=dark] [style*="background:rgb(180, 97, 12)"]{background-color:#D4AB55!important}
+:root[data-theme=dark] [style*="background:rgb(198, 129, 19)"]{background-color:#F0C36A!important}
+:root[data-theme=dark] [style*="background:rgb(21, 112, 78)"]{background-color:#76D7AC!important}
+:root[data-theme=dark] [style*="background:rgb(34, 111, 167)"]{background-color:#5AA9E6!important}
+:root[data-theme=dark] [style*="background:rgb(97, 113, 131)"]{background-color:#B3C6D8!important}
+:root[data-theme=dark] [style*="background-color: #005872"]{background-color:#83BDE8!important}
+:root[data-theme=dark] [style*="background-color: #15704E"]{background-color:#76D7AC!important}
+:root[data-theme=dark] [style*="background-color: #15704e"]{background-color:#76D7AC!important}
+:root[data-theme=dark] [style*="background-color: #226FA7"]{background-color:#5AA9E6!important}
+:root[data-theme=dark] [style*="background-color: #226fa7"]{background-color:#5AA9E6!important}
+:root[data-theme=dark] [style*="background-color: #617183"]{background-color:#B3C6D8!important}
+:root[data-theme=dark] [style*="background-color: #83449D"]{background-color:#C9A7EB!important}
+:root[data-theme=dark] [style*="background-color: #83449d"]{background-color:#C9A7EB!important}
+:root[data-theme=dark] [style*="background-color: #8A9EAE"]{background-color:#9FB3C8!important}
+:root[data-theme=dark] [style*="background-color: #8a9eae"]{background-color:#9FB3C8!important}
+:root[data-theme=dark] [style*="background-color: #A26319"]{background-color:#E0B060!important}
+:root[data-theme=dark] [style*="background-color: #AC5434"]{background-color:#FFA697!important}
+:root[data-theme=dark] [style*="background-color: #B4610C"]{background-color:#D4AB55!important}
+:root[data-theme=dark] [style*="background-color: #C68113"]{background-color:#F0C36A!important}
+:root[data-theme=dark] [style*="background-color: #a26319"]{background-color:#E0B060!important}
+:root[data-theme=dark] [style*="background-color: #ac5434"]{background-color:#FFA697!important}
+:root[data-theme=dark] [style*="background-color: #b4610c"]{background-color:#D4AB55!important}
+:root[data-theme=dark] [style*="background-color: #c68113"]{background-color:#F0C36A!important}
+:root[data-theme=dark] [style*="background-color: rgb(0, 88, 114)"]{background-color:#83BDE8!important}
+:root[data-theme=dark] [style*="background-color: rgb(131, 68, 157)"]{background-color:#C9A7EB!important}
+:root[data-theme=dark] [style*="background-color: rgb(138, 158, 174)"]{background-color:#9FB3C8!important}
+:root[data-theme=dark] [style*="background-color: rgb(162, 99, 25)"]{background-color:#E0B060!important}
+:root[data-theme=dark] [style*="background-color: rgb(172, 84, 52)"]{background-color:#FFA697!important}
+:root[data-theme=dark] [style*="background-color: rgb(180, 97, 12)"]{background-color:#D4AB55!important}
+:root[data-theme=dark] [style*="background-color: rgb(198, 129, 19)"]{background-color:#F0C36A!important}
+:root[data-theme=dark] [style*="background-color: rgb(21, 112, 78)"]{background-color:#76D7AC!important}
+:root[data-theme=dark] [style*="background-color: rgb(34, 111, 167)"]{background-color:#5AA9E6!important}
+:root[data-theme=dark] [style*="background-color: rgb(97, 113, 131)"]{background-color:#B3C6D8!important}
+:root[data-theme=dark] [style*="background-color:#005872"]{background-color:#83BDE8!important}
+:root[data-theme=dark] [style*="background-color:#15704E"]{background-color:#76D7AC!important}
+:root[data-theme=dark] [style*="background-color:#15704e"]{background-color:#76D7AC!important}
+:root[data-theme=dark] [style*="background-color:#226FA7"]{background-color:#5AA9E6!important}
+:root[data-theme=dark] [style*="background-color:#226fa7"]{background-color:#5AA9E6!important}
+:root[data-theme=dark] [style*="background-color:#617183"]{background-color:#B3C6D8!important}
+:root[data-theme=dark] [style*="background-color:#83449D"]{background-color:#C9A7EB!important}
+:root[data-theme=dark] [style*="background-color:#83449d"]{background-color:#C9A7EB!important}
+:root[data-theme=dark] [style*="background-color:#8A9EAE"]{background-color:#9FB3C8!important}
+:root[data-theme=dark] [style*="background-color:#8a9eae"]{background-color:#9FB3C8!important}
+:root[data-theme=dark] [style*="background-color:#A26319"]{background-color:#E0B060!important}
+:root[data-theme=dark] [style*="background-color:#AC5434"]{background-color:#FFA697!important}
+:root[data-theme=dark] [style*="background-color:#B4610C"]{background-color:#D4AB55!important}
+:root[data-theme=dark] [style*="background-color:#C68113"]{background-color:#F0C36A!important}
+:root[data-theme=dark] [style*="background-color:#a26319"]{background-color:#E0B060!important}
+:root[data-theme=dark] [style*="background-color:#ac5434"]{background-color:#FFA697!important}
+:root[data-theme=dark] [style*="background-color:#b4610c"]{background-color:#D4AB55!important}
+:root[data-theme=dark] [style*="background-color:#c68113"]{background-color:#F0C36A!important}
+:root[data-theme=dark] [style*="background-color:rgb(0, 88, 114)"]{background-color:#83BDE8!important}
+:root[data-theme=dark] [style*="background-color:rgb(131, 68, 157)"]{background-color:#C9A7EB!important}
+:root[data-theme=dark] [style*="background-color:rgb(138, 158, 174)"]{background-color:#9FB3C8!important}
+:root[data-theme=dark] [style*="background-color:rgb(162, 99, 25)"]{background-color:#E0B060!important}
+:root[data-theme=dark] [style*="background-color:rgb(172, 84, 52)"]{background-color:#FFA697!important}
+:root[data-theme=dark] [style*="background-color:rgb(180, 97, 12)"]{background-color:#D4AB55!important}
+:root[data-theme=dark] [style*="background-color:rgb(198, 129, 19)"]{background-color:#F0C36A!important}
+:root[data-theme=dark] [style*="background-color:rgb(21, 112, 78)"]{background-color:#76D7AC!important}
+:root[data-theme=dark] [style*="background-color:rgb(34, 111, 167)"]{background-color:#5AA9E6!important}
+:root[data-theme=dark] [style*="background-color:rgb(97, 113, 131)"]{background-color:#B3C6D8!important}
+:root[data-theme=dark] [style*="color: #005872"]{color:#83BDE8!important}
+:root[data-theme=dark] [style*="color: #15704E"]{color:#76D7AC!important}
+:root[data-theme=dark] [style*="color: #15704e"]{color:#76D7AC!important}
+:root[data-theme=dark] [style*="color: #226FA7"]{color:#5AA9E6!important}
+:root[data-theme=dark] [style*="color: #226fa7"]{color:#5AA9E6!important}
+:root[data-theme=dark] [style*="color: #617183"]{color:#B3C6D8!important}
+:root[data-theme=dark] [style*="color: #83449D"]{color:#C9A7EB!important}
+:root[data-theme=dark] [style*="color: #83449d"]{color:#C9A7EB!important}
+:root[data-theme=dark] [style*="color: #8A9EAE"]{color:#9FB3C8!important}
+:root[data-theme=dark] [style*="color: #8a9eae"]{color:#9FB3C8!important}
+:root[data-theme=dark] [style*="color: #A26319"]{color:#E0B060!important}
+:root[data-theme=dark] [style*="color: #AC5434"]{color:#FFA697!important}
+:root[data-theme=dark] [style*="color: #B4610C"]{color:#D4AB55!important}
+:root[data-theme=dark] [style*="color: #C68113"]{color:#F0C36A!important}
+:root[data-theme=dark] [style*="color: #a26319"]{color:#E0B060!important}
+:root[data-theme=dark] [style*="color: #ac5434"]{color:#FFA697!important}
+:root[data-theme=dark] [style*="color: #b4610c"]{color:#D4AB55!important}
+:root[data-theme=dark] [style*="color: #c68113"]{color:#F0C36A!important}
+:root[data-theme=dark] [style*="color: rgb(0, 88, 114)"]{color:#83BDE8!important}
+:root[data-theme=dark] [style*="color: rgb(131, 68, 157)"]{color:#C9A7EB!important}
+:root[data-theme=dark] [style*="color: rgb(138, 158, 174)"]{color:#9FB3C8!important}
+:root[data-theme=dark] [style*="color: rgb(162, 99, 25)"]{color:#E0B060!important}
+:root[data-theme=dark] [style*="color: rgb(172, 84, 52)"]{color:#FFA697!important}
+:root[data-theme=dark] [style*="color: rgb(180, 97, 12)"]{color:#D4AB55!important}
+:root[data-theme=dark] [style*="color: rgb(198, 129, 19)"]{color:#F0C36A!important}
+:root[data-theme=dark] [style*="color: rgb(21, 112, 78)"]{color:#76D7AC!important}
+:root[data-theme=dark] [style*="color: rgb(34, 111, 167)"]{color:#5AA9E6!important}
+:root[data-theme=dark] [style*="color: rgb(97, 113, 131)"]{color:#B3C6D8!important}
+:root[data-theme=dark] [style*="color:#005872"]{color:#83BDE8!important}
+:root[data-theme=dark] [style*="color:#15704E"]{color:#76D7AC!important}
+:root[data-theme=dark] [style*="color:#15704e"]{color:#76D7AC!important}
+:root[data-theme=dark] [style*="color:#226FA7"]{color:#5AA9E6!important}
+:root[data-theme=dark] [style*="color:#226fa7"]{color:#5AA9E6!important}
+:root[data-theme=dark] [style*="color:#617183"]{color:#B3C6D8!important}
+:root[data-theme=dark] [style*="color:#83449D"]{color:#C9A7EB!important}
+:root[data-theme=dark] [style*="color:#83449d"]{color:#C9A7EB!important}
+:root[data-theme=dark] [style*="color:#8A9EAE"]{color:#9FB3C8!important}
+:root[data-theme=dark] [style*="color:#8a9eae"]{color:#9FB3C8!important}
+:root[data-theme=dark] [style*="color:#A26319"]{color:#E0B060!important}
+:root[data-theme=dark] [style*="color:#AC5434"]{color:#FFA697!important}
+:root[data-theme=dark] [style*="color:#B4610C"]{color:#D4AB55!important}
+:root[data-theme=dark] [style*="color:#C68113"]{color:#F0C36A!important}
+:root[data-theme=dark] [style*="color:#a26319"]{color:#E0B060!important}
+:root[data-theme=dark] [style*="color:#ac5434"]{color:#FFA697!important}
+:root[data-theme=dark] [style*="color:#b4610c"]{color:#D4AB55!important}
+:root[data-theme=dark] [style*="color:#c68113"]{color:#F0C36A!important}
+:root[data-theme=dark] [style*="color:rgb(0, 88, 114)"]{color:#83BDE8!important}
+:root[data-theme=dark] [style*="color:rgb(131, 68, 157)"]{color:#C9A7EB!important}
+:root[data-theme=dark] [style*="color:rgb(138, 158, 174)"]{color:#9FB3C8!important}
+:root[data-theme=dark] [style*="color:rgb(162, 99, 25)"]{color:#E0B060!important}
+:root[data-theme=dark] [style*="color:rgb(172, 84, 52)"]{color:#FFA697!important}
+:root[data-theme=dark] [style*="color:rgb(180, 97, 12)"]{color:#D4AB55!important}
+:root[data-theme=dark] [style*="color:rgb(198, 129, 19)"]{color:#F0C36A!important}
+:root[data-theme=dark] [style*="color:rgb(21, 112, 78)"]{color:#76D7AC!important}
+:root[data-theme=dark] [style*="color:rgb(34, 111, 167)"]{color:#5AA9E6!important}
+:root[data-theme=dark] [style*="color:rgb(97, 113, 131)"]{color:#B3C6D8!important}
+/* ---------- ajustes hechos a mano (herramientas/noche_ajustes.css) ---------- */
+/* Ajustes del modo noche hechos a mano. generar_noche.py los copia al final de noche.css, así mandan sobre lo generado. */
+/* ==========================================================================================================================
+   Modo noche (guía «Modo noche», páginas 1 a 4)
+   ========================================================================================================================== */
+:root[data-theme=dark]{--bg:#081522;--ink:#E9EEF3;--mute:#B3C6D8;--line:#34516A;--panel:#10263A;--sky:#83BDE8;--skyd:#83BDE8;--bad:#FFA697;--good:#76D7AC;--acento:#83BDE8;
+  --noche:#081522;--noche-tinta:#09233D;--noche-panel:#10263A;--noche-sel:#1B3953;--noche-pizarra:#34516A;--noche-acero:#7795AE;--noche-marfil:#FAF8F2;--noche-texto:#E9EEF3;--noche-nota:#B3C6D8;--noche-celeste:#83BDE8;--noche-oro:#D4AB55;--noche-menta:#76D7AC;--noche-coral:#FFA697}
+.ux43[data-theme=dark]{--ux-acc-t:#83BDE8;--ux-lec-t:#E9EEF3;--ux-ctx-t:#1B3953;--ux-ctx:#1B3953;--ux-acc:#83BDE8}
+.ux43[data-theme=dark] body{background:var(--noche);color:var(--noche-texto)}
+/* títulos y marca en marfil */
+.ux43[data-theme=dark] :is(h1,h2,h3,h4,.mh-titulo,.por-titulo,legend){color:var(--noche-marfil)}
+/* paneles: tarjetas, tablas y gráficos sobre azul de panel; separadores en pizarra */
+.ux43[data-theme=dark] :is(.card,.tile,.ctl,details.card,.sim-ficha,.xp-comparador,.inf-elegir>button){background:var(--noche-panel);border-color:var(--noche-pizarra);color:var(--noche-texto)}
+.ux43[data-theme=dark] :is(th,td){border-color:var(--noche-pizarra)}
+.ux43[data-theme=dark] tr:is(.on,.sel,[aria-selected=true]) td,.ux43[data-theme=dark] tbody tr:hover td{background:var(--noche-sel)}
+.ux43[data-theme=dark] .modhead{border-bottom-color:var(--noche-pizarra)}
+/* controles: fondo noche, borde acero, texto gris azulado, foco celeste */
+.ux43[data-theme=dark] :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){background:var(--noche);color:var(--noche-texto);border-color:var(--noche-acero)}
+.ux43[data-theme=dark] :is(input,select,textarea)::placeholder{color:var(--noche-nota);opacity:1}
+.ux43[data-theme=dark] :where(button,a,input,select,textarea,summary,[tabindex]):focus-visible{outline-color:var(--noche-celeste)}
+/* enlaces y botones: celeste; el botón principal lleva texto azul tinta sobre celeste (9,13:1) */
+.ux43[data-theme=dark] main a:not(.btn),.ux43[data-theme=dark] footer a:not(.btn){color:var(--noche-celeste)}
+.ux43[data-theme=dark] .btn:not(.alt),.ux43[data-theme=dark] button.btn:not(.alt){background:var(--noche-celeste);color:var(--noche-tinta);border-color:var(--noche-celeste)}
+.ux43[data-theme=dark] .btn.alt{background:transparent;color:var(--noche-texto);border-color:var(--noche-acero)}
+.ux43[data-theme=dark] :is(.mute,.small.mute,.note,small){color:var(--noche-nota)}
+/* subas y bajas */
+.ux43[data-theme=dark] :is(.bueno,.var.bueno,.vv.bueno){color:var(--noche-menta)}
+.ux43[data-theme=dark] :is(.malo,.var.malo,.vv.malo){color:var(--noche-coral)}
+/* cabecera: el grabado de 2.400 × 400 al 84 % sobre azul noche, sin invertir (el logo del menú queda al 100 %) */
+.ux43[data-theme=dark] .mh-ilus{filter:none;mix-blend-mode:normal;opacity:.84}
+/* reglas con colores fijos de días: su equivalente nocturno */
+:root[data-theme=dark]{--a:#83BDE8;--b:#D4AB55;--sub:#B3C6D8;--oro:#D4AB55;--aviso:#2e2414}
+.ux43[data-theme=dark] :is(.coy-ceja,.mh-ceja,.por-ceja){color:var(--noche-celeste)}
+.ux43[data-theme=dark] .coy-ceja::before{background:var(--noche-oro)}
+.ux43[data-theme=dark] .xp-salida{background:var(--noche-sel);border-top-color:var(--noche-pizarra)}
+.ux43[data-theme=dark] .xp-salida .xp-vacio{color:var(--noche-texto)}
+.ux43[data-theme=dark] ul.cortes{color:var(--noche-texto)}.ux43[data-theme=dark] ul.cortes b{color:var(--noche-marfil)}
+.ux43[data-theme=dark] .eco-metodo label{color:var(--noche-marfil)}
+.ux43[data-theme=dark] :is(.sello.supuesto,.sim-sello.supuesto){color:#F0C36A}
+.ux43[data-theme=dark] .inf-cifras-g b{color:var(--noche-marfil)}
+.ux43[data-theme=dark] section>.rev23-taskbar.franja-pie{background:var(--noche-panel)}
+.ux43[data-theme=dark] .franja-pie .btn{background:var(--noche-tinta)}
+/* portada: el fondo blanco de la ilustración pasa a azul noche */
+.ux43[data-theme=dark] :is(.por-hero,.por-accesos){background:var(--noche);border-color:var(--noche-pizarra)}
+.ux43[data-theme=dark] .por-titulo{color:var(--noche-marfil)}
+.ux43[data-theme=dark] .por-prim{background:var(--noche-celeste);color:var(--noche-tinta)!important}
+.ux43[data-theme=dark] .por-prim:hover{background:#A9D2F0}
+/* fondo de la página mientras carga y en la portada: azul noche */
+html.eco-cargando[data-theme=dark],.ux43[data-theme=dark] body.en-portada{background-color:var(--noche)}
+/* etiquetas sobre dorado (datos simulados, Monte Carlo): letra azul tinta */
+.ux43[data-theme=dark] .flag{color:var(--noche-tinta)}

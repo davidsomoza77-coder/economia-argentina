@@ -42,7 +42,7 @@
     try {
       copia = new Chart(cv, copiar(ch, { responsive: false, maintainAspectRatio: false, animation: false, devicePixelRatio: E }));
       copia.update("none");
-      const dark = oscuro(), fondo = dark ? "#0F2742" : "#FFFFFF", tinta = dark ? "#F3F6FA" : "#0F2742", gris = dark ? "#AFC0D3" : "#5B6573", oro = "#D4A85A";
+      const dark = oscuro(), fondo = dark ? "#10263A" : "#FFFFFF", tinta = dark ? "#E9EEF3" : "#0F2742", gris = dark ? "#B3C6D8" : "#5B6573", oro = "#D4A85A";  // v61: paleta nocturna de la guía
       const g0 = document.createElement("canvas").getContext("2d"); g0.font = `${15 * E}px Manrope, system-ui, sans-serif`;
       const lineasNota = nota ? partir(g0, nota, (W - 2 * M) * E).slice(0, 3) : [];
       const alto = (M + 34 + (sub ? 24 : 0) + 18 + H + 18 + lineasNota.length * 21 + 46 + M) * E;
@@ -53,7 +53,7 @@
       if (sub) { y += 24 * E; g.fillStyle = gris; g.font = `${15 * E}px Manrope, system-ui, sans-serif`; g.fillText(sub.slice(0, 140), M * E, y); }
       y += 18 * E; g.drawImage(copia.canvas, M * E, y, W * E, H * E); y += (H + 18) * E;
       g.fillStyle = gris; g.font = `${15 * E}px Manrope, system-ui, sans-serif`; for (const l of lineasNota) { y += 21 * E; g.fillText(l, M * E, y); }
-      y += 22 * E; g.fillStyle = dark ? "#22385A" : "#E3E8EF"; g.fillRect(M * E, y, W * E, 1 * E); y += 26 * E;
+      y += 22 * E; g.fillStyle = dark ? "#34516A" : "#E3E8EF"; g.fillRect(M * E, y, W * E, 1 * E); y += 26 * E;
       SOL(g, (M + 9) * E, y - 5 * E, 8 * E, oro);
       g.fillStyle = tinta; g.font = `600 ${16 * E}px Faustina, Georgia, serif`; g.fillText("Economía Argentina", (M + 24) * E, y);
       const hoy = new Date().toLocaleDateString("es-AR", { day: "2-digit", month: "2-digit", year: "numeric" });
