@@ -1,22 +1,22 @@
 {
  "tipo": "estado_integral",
  "artefacto": {
-  "paquete_id": "7725390d81b3d440915c",
-  "sha256_manifiesto": "ebd83eba983c1eb69a09c2e37ec9d24c79dd0f5c148fbb03f052af494d4e7590"
+  "paquete_id": "a8f49f7d814f91b4ae7c",
+  "sha256_manifiesto": "85e73f5b294ce631e1db6a834b51befa897b7c4a384c0fc650d9964618aa24b0"
  },
  "verificacion_posterior": "sin divergencias",
- "inicio_utc": "2026-12-30T22:23:51",
- "release": "20261230T191054",
+ "inicio_utc": "2026-12-30T23:54:31",
+ "release": "20261230T233557",
  "componentes": {
   "datos": {
    "codigo": 0,
-   "estado": "no corresponde a esta corrida",
+   "estado": "éxito",
    "causa": null
   },
   "mercado": {
-   "codigo": 1,
-   "estado": "degradado",
-   "causa": "indices: se conserva el último válido (BYMA no informó el MSCI MERVAL; último válido 2026-12-29)"
+   "codigo": 0,
+   "estado": "no corresponde a esta corrida",
+   "causa": null
   },
   "arima": {
    "codigo": 0,
@@ -39,6 +39,6 @@
    "causa": null
   }
  },
- "codigo": 1,
- "estado": "degradado"
+ "codigo": 0,
+ "estado": "éxito"
 }
