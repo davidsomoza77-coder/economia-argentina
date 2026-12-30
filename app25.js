@@ -109,11 +109,13 @@
   A.uxMontarPestanas = montarPestanas;
 
   /* ---------- pie con la firma y «Sobre el autor y contacto» ---------- */
-  const BIO = "David Martín Somoza es licenciado en Economía por la Universidad de Buenos Aires, con mención Cum Laude, y maestrando en Economía Aplicada en la Facultad de Ciencias Económicas de la UBA. Se desempeña como líder de finanzas en una empresa de servicios tecnológicos y tiene experiencia en docencia universitaria. Desarrolló Economía Argentina para reunir en un solo lugar los datos oficiales, los métodos para analizarlos y los modelos para evaluar políticas, con fuentes y cálculos que se pueden verificar.";
+  const BIO = ["David Martín Somoza es licenciado en Economía por la Universidad de Buenos Aires, con mención Cum Laude, y maestrando en Economía Aplicada en la Facultad de Ciencias Económicas de la misma universidad.",
+    "Se desempeña como líder de Finanzas en una empresa de tecnología y cuenta con experiencia en docencia universitaria en las asignaturas Macroeconomía II y Organización Industrial de la UBA.",
+    "Es el creador de Economía Argentina, una plataforma independiente de acceso gratuito orientada al estudio y la investigación de la economía argentina. El proyecto surge con el propósito de facilitar el acceso a la información económica, las herramientas econométricas y los modelos de simulación, promoviendo el rigor metodológico, la transparencia de las fuentes y la reproducibilidad de los resultados."];
   const firma = () => `<div class="firma"><p class="firma-nom"><b>David M. Somoza</b><span>Economista · Universidad de Buenos Aires</span></p><button type="button" class="lnk firma-btn" aria-expanded="false" aria-controls="autorPanel">Sobre el autor y contacto <span aria-hidden="true">↗</span></button></div>`;
   const autor = document.createElement("div");
   autor.id = "autorPanel"; autor.className = "autor-panel"; autor.hidden = true; autor.setAttribute("role", "region"); autor.setAttribute("aria-label", "Sobre el autor y contacto");
-  autor.innerHTML = `<div class="ap-in"><h2>Sobre el autor</h2><p>${esc(BIO)}</p><p class="ap-contacto"><a href="mailto:davidsomoza.77@gmail.com">davidsomoza.77@gmail.com</a><a href="https://www.linkedin.com/in/davidsomoza/" target="_blank" rel="noopener">linkedin.com/in/davidsomoza</a></p><button type="button" class="btn alt" id="autorCerrar">Cerrar</button></div>`;
+  autor.innerHTML = `<div class="ap-in"><h2>Sobre el autor</h2>${BIO.map(t => `<p>${esc(t)}</p>`).join("")}<p class="ap-contacto"><a href="mailto:davidsomoza.77@gmail.com">davidsomoza.77@gmail.com</a><a href="https://www.linkedin.com/in/davidsomoza/" target="_blank" rel="noopener">linkedin.com/in/davidsomoza</a></p><button type="button" class="btn alt" id="autorCerrar">Cerrar</button></div>`;
   const pie = main.querySelector(":scope > footer");
   if (pie) { pie.insertAdjacentHTML("afterbegin", firma()); pie.querySelector(".firma").after(autor); }
   let autorVolver = null;
