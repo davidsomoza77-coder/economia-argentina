@@ -1,23 +1,18 @@
 {
  "_doc": "Copia congelada al sellar: la entrada de bitacora_corridas.jsonl de la última corrida del release vigente.",
- "release": "20261230T173219",
+ "release": "20261230T191054",
  "corrida": {
   "tipo": "corrida",
-  "corrida": "20261230T173219",
-  "inicio_utc": "2026-12-30T17:50:12",
-  "duracion_s": 1072.4,
-  "codigo_salida": 0,
-  "release_vigente": "20261230T173219",
+  "corrida": "20261230T191054",
+  "inicio_utc": "2026-12-30T19:24:48",
+  "duracion_s": 834.3,
+  "codigo_salida": 2,
+  "release_vigente": "20261230T191054",
   "release_publicado": true,
   "series": 554,
   "resultados": {
    "sin cambios": [
     "apor",
-    "ars_por_brl",
-    "ars_por_clp",
-    "ars_por_cny",
-    "ars_por_eur",
-    "ars_por_uyu",
     "asal_caba",
     "asal_cat",
     "asal_cba",
@@ -542,21 +537,6 @@
     "uci_utilizacion_de_la_capacidad_instalada_en_8",
     "uci_utilizacion_de_la_capacidad_instalada_en_9",
     "uscpi",
-    "usd_por_aud",
-    "usd_por_bob",
-    "usd_por_brl",
-    "usd_por_cad",
-    "usd_por_chf",
-    "usd_por_clp",
-    "usd_por_cny",
-    "usd_por_cop",
-    "usd_por_eur",
-    "usd_por_gbp",
-    "usd_por_jpy",
-    "usd_por_mxp",
-    "usd_por_pen",
-    "usd_por_pyg",
-    "usd_por_uyu",
     "ust10",
     "ust2",
     "ust30",
@@ -566,26 +546,50 @@
     "uva",
     "uvi",
     "vix"
+   ],
+   "publicada": [
+    "ars_por_clp",
+    "ars_por_cny",
+    "ars_por_eur",
+    "ars_por_uyu",
+    "usd_por_bob",
+    "usd_por_brl",
+    "usd_por_clp",
+    "usd_por_cop",
+    "usd_por_pen",
+    "usd_por_pyg",
+    "usd_por_uyu"
+   ],
+   "rechazada; queda la última versión válida": [
+    "ars_por_brl",
+    "usd_por_aud",
+    "usd_por_cad",
+    "usd_por_chf",
+    "usd_por_cny",
+    "usd_por_eur",
+    "usd_por_gbp",
+    "usd_por_jpy",
+    "usd_por_mxp"
    ]
   },
-  "consultas": 798,
+  "consultas": 780,
   "estados_http": {
-   "200": 798
+   "200": 780
   },
   "reintentos": 0,
-  "bytes": 32323383,
+  "bytes": 29011066,
   "latencia_ms": {
-   "mediana": 734.5,
-   "p95": 2737,
-   "max": 11496
+   "mediana": 737.0,
+   "p95": 2722,
+   "max": 8600
   },
-  "alertas": 1,
+  "alertas": 10,
   "revisiones": 1,
   "auditoria_historica": {
-   "periodos_coinciden": 64983,
+   "periodos_coinciden": 63804,
    "bloqueantes": []
   },
-  "verificacion": "release 20261230T173219 · archivos distintos: ninguno",
+  "verificacion": "release 20261230T191054 · archivos distintos: ninguno",
   "fuentes_fallidas": [],
   "estado_por_fuente": {
    "bcraplanilla": {
@@ -619,8 +623,8 @@
     "series_fallidas": []
    },
    "bcracamb": {
-    "consultas": 60,
-    "ok": 60,
+    "consultas": 42,
+    "ok": 42,
     "fallas": 0,
     "series_fallidas": []
    },
@@ -644,10 +648,10 @@
    }
   },
   "degradadas": [],
-  "certificadas": 554,
+  "certificadas": 545,
   "denominadores": {
-   "esperados": 66389,
-   "comparados": 64983,
+   "esperados": 65210,
+   "comparados": 63804,
    "omitidos": 0,
    "retenidos": 0,
    "excluidos": 7521,
@@ -655,9 +659,9 @@
   },
   "universo": {
    "esperadas": 554,
-   "certificadas": 554,
+   "certificadas": 545,
    "degradadas": 0,
-   "rechazadas": 0,
+   "rechazadas": 9,
    "ausentes": 0,
    "fuera_del_catalogo": 0,
    "bloqueadas": 0,
@@ -665,7 +669,17 @@
    "reconcilia": true,
    "listas": {
     "degradadas": [],
-    "rechazadas": [],
+    "rechazadas": [
+     "ars_por_brl",
+     "usd_por_aud",
+     "usd_por_cad",
+     "usd_por_chf",
+     "usd_por_cny",
+     "usd_por_eur",
+     "usd_por_gbp",
+     "usd_por_jpy",
+     "usd_por_mxp"
+    ],
     "ausentes": [],
     "fuera_del_catalogo": [],
     "bloqueadas": []
@@ -673,12 +687,12 @@
    "origen": "plan de la corrida"
   },
   "huellas": {
-   "codigo": "91ab68c7a23258db",
+   "codigo": "5d9715f8e7500677",
    "configuracion": "3977373e813e152c",
    "catalogo": "28ec8fb2ebc9773b"
   },
   "verificacion_ok": true,
-  "clasificacion": "exitosa",
+  "clasificacion": "degradada",
   "evaluacion": null
  }
 }
