@@ -1,0 +1,14 @@
+{
+ "serie": "super_ventas_supermercados_almacen",
+ "fuente": "indec",
+ "id": "serie_supermercados.xlsx#Cuadro 5.#3#almacen",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/serie_supermercados.xlsx",
+ "consulta": "2026-12-30T06:31:50",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 1760,
+ "bytes": 4334,
+ "sha256": "e6b835528ce6cabfb879f5a2f137cad1fd4d870175b6dc9769cef4a47b8f39b7",
+ "archivo": "20261230T063150_indec_serie_supermercados.xlsx#Cuadro 5.#3#almacen_p0.json"
+}
