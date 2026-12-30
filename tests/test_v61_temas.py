@@ -96,6 +96,9 @@ def main():
         pg.click("text=Inflación y dólar"); pg.wait_for_timeout(1500)
         r = pg.evaluate("(()=>{const c=Object.values(Chart.instances).find(c=>c.canvas.id==='xpChart');return c?c.data.datasets.map(d=>d.borderColor):null})()")
         ok("de noche el comparador de Datos dibuja sus curvas con la paleta nocturna", r and r[0] == "#83BDE8", r)
+        # v62 · el comparador no muestra un eje vacío de 0 a 1: solo los ejes que usan sus series
+        r = pg.evaluate("(()=>{const c=Object.values(Chart.instances).find(c=>c.canvas.id==='xpChart');return c?{ejes:Object.keys(c.scales).sort(),usados:[...new Set(c.data.datasets.map(d=>d.yAxisID||'y'))].sort()}:null})()")
+        ok("v62 · el comparador de Datos no agrega un eje vacío: cada eje vertical lo usa alguna serie", r and sorted(e for e in r["ejes"] if e != "x") == r["usados"], r)
         ctx.close()
         # ---- celular
         ctx, pg = pagina("light", ancho=390, alto=844); pg.goto(BASE + "#observatorio"); pg.wait_for_timeout(2500)

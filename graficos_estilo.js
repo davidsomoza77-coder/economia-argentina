@@ -243,7 +243,7 @@
         if (ts.includes("line")) { g.beginPath(); g.rect(a.left - 4, a.top - 8, (a.width + 8) * p, a.height + 16); g.clip(); }
         if (!ts.includes("line")) g.globalAlpha = p;   // dispersión: los puntos aparecen
       } else {
-        const horiz = ch.options.indexAxis === "y", e = horiz ? ch.scales.x : ch.scales.y;
+        const horiz = ch.options.indexAxis === "y", e = horiz ? ch.scales.x : (ch.scales.y || Object.values(ch.scales).find(q => q.axis === "y"));
         if (horiz) { const x0 = Math.min(a.right, Math.max(a.left, e.getPixelForValue(0))); g.beginPath(); g.rect(x0 - (x0 - a.left) * p, a.top - 2, (a.right - a.left) * p, a.height + 4); g.clip(); }
         else { const y0 = Math.min(a.bottom, Math.max(a.top, e.getPixelForValue(0))); g.beginPath(); g.rect(a.left - 2, y0 - (y0 - a.top) * p, a.width + 4, (a.bottom - a.top) * p); g.clip(); }
       }

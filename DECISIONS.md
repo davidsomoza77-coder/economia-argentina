@@ -2,6 +2,11 @@
 
 Registro breve de las decisiones que condicionan el trabajo. Las más nuevas, arriba.
 
+## 30/12/2026 · comparador de Datos sin eje vacío (versión 62)
+
+- **Qué pasaba.** Al comparar series con la misma unidad, el comparador mostraba a la izquierda un eje de 0 a 1 que no correspondía a ninguna serie. El comparador usa ejes propios (`y0` y `y1`), y la función común de gráficos agregaba además el eje `y` por defecto.
+- **Qué cambió.** `app.js` agrega el eje `y` solo si alguna serie lo usa o si el gráfico no tiene ejes propios. La animación de las barras toma el eje vertical que exista. `tests/test_v61_temas.py` comprueba que cada eje vertical del comparador lo usa alguna serie.
+
 ## 30/12/2026 · guía de identidad visual: modo día y modo noche (versión 61)
 
 - **La guía manda.** La dirección entregó la guía visual general y la del modo noche (`docs/identidad/`, con su versión en texto en `docs/IDENTIDAD_VISUAL.md`). Son la referencia de siempre para colores, tipografía, barra y gráficos.

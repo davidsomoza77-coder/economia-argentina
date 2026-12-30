@@ -70,7 +70,12 @@ function chart(id, cfg) {
     plugins: { legend: { labels: {} }, tooltip: { callbacks: { label: c => (c.dataset.label ? c.dataset.label + ": " : "") + nf(c.parsed.y, 2) } } } }, cfg.options || {});
   if (window.ECO_GRAF) window.ECO_GRAF.preparar(cfg);
   // v48: grilla punteada del catálogo solo sobre el eje de valores, con la línea del cero entera y más marcada
-  if (["line", "bar", "scatter", "bubble"].includes(cfg.type)) { cfg.options.scales = cfg.options.scales || {}; cfg.options.scales.x = cfg.options.scales.x || {}; cfg.options.scales.y = cfg.options.scales.y || {}; }
+  if (["line", "bar", "scatter", "bubble"].includes(cfg.type)) {
+    cfg.options.scales = cfg.options.scales || {}; cfg.options.scales.x = cfg.options.scales.x || {};
+    // v62: el eje «y» por defecto solo se agrega si alguna serie lo usa; un gráfico con ejes propios (y0, y1…) no muestra un eje vacío de 0 a 1
+    const propios = Object.keys(cfg.options.scales).filter(k => k !== "x" && k !== "y"), usaY = ((cfg.data && cfg.data.datasets) || []).some(d => !d.yAxisID || d.yAxisID === "y");
+    if (cfg.options.scales.y || usaY || !propios.length) cfg.options.scales.y = cfg.options.scales.y || {};
+  }
   const sc = cfg.options.scales || {}, osc = document.documentElement.dataset.theme === "dark" || (document.documentElement.dataset.theme !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
   const grilla = osc ? "#34516A" : "#BDCCD6", cero = osc ? "#7795AE" : "#8A9EAE", cat = cfg.options.indexAxis === "y" ? "y" : "x";  // v61: pizarra y acero de la guía
   Chart.defaults.scale.title.color = osc ? "#E9EEF3" : "#082E4B"; Chart.defaults.scale.title.font = { weight: "700" };
