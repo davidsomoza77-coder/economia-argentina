@@ -1,13 +1,13 @@
 {
  "_doc": "Copia congelada al sellar: la entrada de bitacora_corridas.jsonl de la última corrida del release vigente.",
- "release": "20261230T045928",
+ "release": "20261230T063150",
  "corrida": {
   "tipo": "corrida",
-  "corrida": "20261230T045928",
-  "inicio_utc": "2026-12-30T05:15:16",
-  "duracion_s": 947.5,
+  "corrida": "20261230T063150",
+  "inicio_utc": "2026-12-30T06:50:03",
+  "duracion_s": 1092.4,
   "codigo_salida": 0,
-  "release_vigente": "20261230T045928",
+  "release_vigente": "20261230T063150",
   "release_publicado": true,
   "series": 554,
   "resultados": {
@@ -104,6 +104,7 @@
     "bcra_efecto_monetario_del_resto_de",
     "bcra_financiaciones_mediante_tarjet",
     "bcra_financiaciones_mediante_tarjet_usd",
+    "bcra_indice_para_contratos_de_locacion_base_3",
     "bcra_lebac_nobac_y_otras_letras_emitidas_por_",
     "bcra_lebac_nobac_y_otras_letras_emitidas_por__2",
     "bcra_leliq_y_notaliq",
@@ -143,9 +144,12 @@
     "bcra_prestamos_prendarios_para_comp",
     "bcra_prestamos_prendarios_para_comp_2",
     "bcra_redescuentos_y_adelantos_por_iliquidez_o",
+    "bcra_regimen_de_bandas_cambiarias_limite_infe",
+    "bcra_regimen_de_bandas_cambiarias_limite_supe",
     "bcra_reservas_internacionales_expresadas_en_p",
     "bcra_tasa_de_interes_badlar_de_banc",
     "bcra_tasa_de_interes_badlar_de_bancos_privado",
+    "bcra_tasa_de_interes_comunicado_p_14_290_uso_",
     "bcra_tasa_de_interes_de_adelantos_en_cuenta_c_2",
     "bcra_tasa_de_interes_de_depositos_a_3",
     "bcra_tasa_de_interes_de_depositos_a_plazo_fij_14",
@@ -171,6 +175,8 @@
     "bcra_tasa_de_interes_tamar_de_bancos_privados",
     "bcra_tasa_de_interes_tm20_de_bancos",
     "bcra_tasa_de_interes_tm20_de_bancos_privados",
+    "bcra_tasa_de_intereses_moratorios_tim_ccc_art",
+    "bcra_tasa_pasiva_ley_27_802_art_55_a",
     "bcra_tasas_de_interes_de_depositos_en_cajas_d",
     "bcra_total_de_factores_de_explicaci",
     "bcra_total_de_prestamos_a_personas_me",
@@ -185,6 +191,7 @@
     "bcra_variacion_de_reservas_internac_usd_4",
     "bcra_variacion_de_reservas_internac_usd_5",
     "bcra_variacion_interanual_del_promedio_movil_",
+    "blue",
     "bp_bienes",
     "bp_cartera",
     "bp_cuenta_corriente",
@@ -199,6 +206,8 @@
     "cba_indice_de_coeficiente_de_engel_desde_201",
     "cba_linea_de_indigencia_desde_2016_pesos_cor",
     "cba_linea_de_pobreza_desde_2016_pesos_corrie",
+    "ccl",
+    "cer",
     "circ",
     "consumo_privado_real_indec",
     "consumo_publico_real_indec",
@@ -240,6 +249,7 @@
     "emae_servicios_sociales_salud",
     "emae_subsidios_netos",
     "emae_transporte_almacenamiento_y_comunicacion",
+    "embi",
     "empleo_priv_agro",
     "empleo_priv_comercio",
     "empleo_priv_construccion",
@@ -413,6 +423,7 @@
     "iva",
     "m2",
     "m2p",
+    "mep",
     "mlc_bienes",
     "mlc_fae",
     "mlc_ied",
@@ -552,22 +563,9 @@
     "ust3m",
     "ust5",
     "utdt",
-    "vix"
-   ],
-   "publicada": [
-    "bcra_indice_para_contratos_de_locacion_base_3",
-    "bcra_regimen_de_bandas_cambiarias_limite_infe",
-    "bcra_regimen_de_bandas_cambiarias_limite_supe",
-    "bcra_tasa_de_interes_comunicado_p_14_290_uso_",
-    "bcra_tasa_de_intereses_moratorios_tim_ccc_art",
-    "bcra_tasa_pasiva_ley_27_802_art_55_a",
-    "blue",
-    "ccl",
-    "cer",
-    "embi",
-    "mep",
     "uva",
-    "uvi"
+    "uvi",
+    "vix"
    ]
   },
   "consultas": 798,
@@ -577,9 +575,9 @@
   "reintentos": 0,
   "bytes": 32323100,
   "latencia_ms": {
-   "mediana": 696.0,
-   "p95": 2339,
-   "max": 2720
+   "mediana": 719.5,
+   "p95": 2859,
+   "max": 6032
   },
   "alertas": 1,
   "revisiones": 1,
@@ -587,7 +585,7 @@
    "periodos_coinciden": 64983,
    "bloqueantes": []
   },
-  "verificacion": "release 20261230T045928 · archivos distintos: ninguno",
+  "verificacion": "release 20261230T063150 · archivos distintos: ninguno",
   "fuentes_fallidas": [],
   "estado_por_fuente": {
    "bcraplanilla": {
@@ -675,7 +673,7 @@
    "origen": "plan de la corrida"
   },
   "huellas": {
-   "codigo": "a5db31cdb4214b4a",
+   "codigo": "7978a24fe5f85abd",
    "configuracion": "3977373e813e152c",
    "catalogo": "28ec8fb2ebc9773b"
   },
