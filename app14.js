@@ -107,7 +107,15 @@ function picker(id, sinTr) {
   const [q, base, tr, aviso] = box.children; q.id=id+"Buscar"; box.dataset.efimero = "1";
   if (sinTr) tr.hidden = true;  // v27 (155): la variable ya tiene su propio selector de transformación; no se transforma dos veces
   const actual = () => { const v = orig.value, s = SR.S[v]; return s && s.virtual ? [s.virtual.base, s.virtual.tr] : [v, ""]; };
+  // v59: la lista completa (más de mil opciones) se arma recién cuando la persona abre el selector; al cargar solo va la serie elegida
+  let lleno = false;
+  const ligero = () => {
+    const [b0] = actual(), s = SR.S[b0];
+    base.innerHTML = extra.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join("") + (s && !extra.some(([v]) => v === b0) ? `<option value="${esc(b0)}">${esc(s.n)}</option>` : "");
+    base.value = b0; aviso.textContent = "";
+  };
   const pintar = () => {
+    lleno = true;
     const [b0] = actual(), toks = norm(q.value).split(/\s+/).filter(Boolean);
     const ks = todas();
     const g = new Map(); ks.forEach(k => { const c = catDe(k); if (!g.has(c)) g.set(c, []); g.get(c).push(k); });
@@ -121,8 +129,9 @@ function picker(id, sinTr) {
     aviso.textContent = SR.S[b] && !t && enNivel(b) ? "Está en nivel: para estimar o pronosticar suele convenir una variación." : "";
   };
   E.sugerencias(q,()=>todas().map(k=>({key:k,nombre:SR.S[k].n,unidad:SR.S[k].u,fuente:fteDe(k)||SR.S[k].src?.fuente,categoria:catDe(k),detalle:[SR.S[k].f==="T"?"Trimestral":"Mensual",SR.S[k].u,fteDe(k)||SR.S[k].src?.fuente].filter(Boolean).join(" · ")})),x=>{pintar();base.value=x.key;aplicar();}); base.addEventListener("change", aplicar); tr.addEventListener("change", aplicar); base.addEventListener("focus", () => { if (!q.value) pintar(); });
-  const [, t0] = actual(); tr.value = t0; pintar();
-  orig.addEventListener("change", () => { const [, t] = actual(); if (tr.value !== t) tr.value = t; if (base.value !== actual()[0]) pintar(); });
+  for (const ev of ["pointerdown", "keydown"]) base.addEventListener(ev, () => { if (!lleno) pintar(); });
+  const [, t0] = actual(); tr.value = t0; ligero();
+  orig.addEventListener("change", () => { const [, t] = actual(); if (tr.value !== t) tr.value = t; if (base.value !== actual()[0]) (lleno ? pintar : ligero)(); });
 }
 ["fS", "vV1", "vV2", "vV3", "vV4"].forEach(id => picker(id)); picker("tsY", true);
 

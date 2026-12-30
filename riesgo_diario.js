@@ -8,15 +8,18 @@ C.riesgoDiarioUltimo=function(rows,fecha=hoy()){
   const m=new Map(),conflictos=new Set();
   for(const x of rows){const d=Array.isArray(x)?x[0]:x?.fecha,v=Array.isArray(x)?x[1]:x?.valor;
     if(typeof d!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(d)||d>fecha||!Number.isFinite(v)||v<0||v>20000)continue;
-    const t=new Date(d+"T00:00:00Z");if(!Number.isFinite(+t)||t.toISOString().slice(0,10)!==d)continue;
+    // v59: fecha de calendario válida sin crear un objeto Date por fila (la serie diaria tiene miles de observaciones)
+    const y=+d.slice(0,4),mo=+d.slice(5,7),di=+d.slice(8,10);if(mo<1||mo>12||di<1||di>(mo===2?(y%4===0&&(y%100!==0||y%400===0)?29:28):[31,0,31,30,31,30,31,31,30,31,30,31][mo-1]))continue;
     if(m.has(d)&&m.get(d)!==v)conflictos.add(d);else m.set(d,v);
   }
   const ds=[...m.keys()].sort();const d=ds.at(-1);if(!d||conflictos.has(d))return null;
   return {fecha:d,valor:m.get(d),fuente:"ArgentinaDatos (EMBI de JP Morgan)"};
 };
 const base=()=>C.riesgoDiarioUltimo(window.ECO_NAT?.embi?.obs);
-let actual=base(),intento=0,pendiente=null,estado="corte publicado";
-C.riesgoDiarioEstado=()=>actual?{...actual,estado}:null;
+// v59: el último dato publicado se calcula la primera vez que se pide, no al cargar la página
+let actual,calculado=false,intento=0,pendiente=null,estado="corte publicado";
+const vigente=()=>{if(!calculado){actual=base();calculado=true;}return actual;};
+C.riesgoDiarioEstado=()=>vigente()?{...actual,estado}:null;
 // v32: la consulta en vivo sigue la misma preferencia que el dólar en vivo («Consultar la cotización en vivo al abrir la página»).
 const vivoPermitido=()=>{try{return localStorage.getItem("ecoarg_dolar_vivo_auto")!=="no";}catch(e){return true;}};
 C.riesgoDiarioConsultar=async function(forzar=false){
@@ -28,8 +31,8 @@ C.riesgoDiarioConsultar=async function(forzar=false){
     const res=await fetch(URL,{cache:"no-store",signal:AbortSignal.timeout(10000)});
     if(!res.ok)throw Error("HTTP "+res.status);
     const x=C.riesgoDiarioUltimo(await res.json());
-    if(!x||actual&&x.fecha<actual.fecha)throw Error("fuente incompleta o atrasada");
-    actual=x;estado="último dato informado por la fuente";
+    if(!x||vigente()&&x.fecha<actual.fecha)throw Error("fuente incompleta o atrasada");
+    actual=x;calculado=true;estado="último dato informado por la fuente";
   }catch(e){estado="consulta no disponible; último dato conservado";}
   return C.riesgoDiarioEstado();})();
   try{return await pendiente;}finally{pendiente=null;}

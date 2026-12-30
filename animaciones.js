@@ -95,11 +95,13 @@
   // 17 · Carga de datos (1.200 ms por ciclo): los avisos «Cargando…» llevan un brillo suave hasta que termina la carga
   const RE_CARGA = /^\s*Cargando/;
   const marcarCarga = el => { if (!el || el.nodeType !== 1 || el.children.length > 2) return; const si = RE_CARGA.test(el.textContent) && el.textContent.length < 160; el.classList.toggle("cargando-datos", si && activo()); };
+  // v59: «texto de menos de 400 caracteres» sin armar el texto entero de un bloque grande (al cargar se agregan secciones completas)
+  const corto = n => { const tw = document.createTreeWalker(n, NodeFilter.SHOW_TEXT); let l = 0; while (tw.nextNode()) if ((l += tw.currentNode.data.length) >= 400) return false; return true; };
   const revisar = n => {
     if (n.nodeType === 3) n = n.parentElement; if (!n || n.nodeType !== 1) return;
     if (n.matches(".tile .v")) contar(n); else n.querySelectorAll && n.querySelectorAll(".tile .v").forEach(contar);
     if (n.closest && n.closest(".tile .v")) contar(n.closest(".tile .v"));
-    marcarCarga(n); if (n.querySelectorAll && n.textContent.length < 400) n.querySelectorAll("p, span, div, small, td").forEach(marcarCarga);
+    marcarCarga(n); if (n.querySelectorAll && corto(n)) n.querySelectorAll("p, span, div, small, td").forEach(marcarCarga);
   };
   new MutationObserver(ms => { const vistos = new Set(); ms.forEach(m => { if (m.type === "characterData") vistos.add(m.target); else { m.addedNodes.forEach(x => vistos.add(x)); if (m.target.classList && m.target.classList.contains("cargando-datos")) vistos.add(m.target); } }); vistos.forEach(revisar); })
     .observe(document.body, { childList: true, subtree: true, characterData: true });

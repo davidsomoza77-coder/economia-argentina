@@ -295,15 +295,16 @@
         parcial: x.parcial || null, imp: x.imp || null, auto: !!x.auto, ultima_consulta: c.ultima_consulta || null, origen: c.origen || null, nota: x.nota || c.descripcion || "" });
     }
     // v33: series publicadas cuya historia termina antes de la malla (p. ej. el PIB 1980–2005): se abren en su frecuencia original
+    const conRaw = new Set(out.map(r => r.raw).filter(Boolean));  // v59: búsqueda directa en lugar de recorrer la lista por cada serie
     for (const [k, c] of Object.entries(CAT)) {
-      const d = D[k]; if (!d || !Array.isArray(d.v) || out.some(r => r.raw === k) || !/^\d{4}-\d{2}/.test(d.start || "")) continue;
+      const d = D[k]; if (!d || !Array.isArray(d.v) || conRaw.has(k) || !/^\d{4}-\d{2}/.test(d.start || "")) continue;
       const paso = d.f === "T" ? 3 : d.f === "A" ? 12 : 1, ii = d.v.map((v, i) => v != null && Number.isFinite(v) ? i : -1).filter(i => i >= 0); if (!ii.length) continue;
       const t0 = mi(d.start.slice(0, 7));
       out.push({ key: null, catKey: k, historica: true, raw: null, nombre: c.nombre, unidad: c.unidad, id: c.id, fuente: c.fuente, f: c.f, fn: c.fn, tipo: c.tipo, categoria: c.categoria || "Otras",
         etiquetas: c.etiquetas || [], licencia: c.licencia || "", derivada: false, desde: t0 + paso * ii[0] + (paso === 3 ? 2 : 0), hasta: t0 + paso * ii[ii.length - 1] + (paso === 3 ? 2 : 0), n: ii.length, nota: c.descripcion || "" });
     }
     // series catalogadas que todavía no tienen datos (se completan en la primera corrida del actualizador)
-    for (const [k, c] of Object.entries(CAT)) if (!c.manual && !D[k] && !out.some(r => r.raw === k)) out.push({ key: null, catKey: k, nombre: c.nombre, unidad: c.unidad, id: c.id, fuente: c.fuente, f: c.f, fn: c.fn, tipo: c.tipo, categoria: c.categoria || "Otras", etiquetas: c.etiquetas || [], licencia: c.licencia, sinDatos: true, error: c.error || null });
+    for (const [k, c] of Object.entries(CAT)) if (!c.manual && !D[k] && !conRaw.has(k)) out.push({ key: null, catKey: k, nombre: c.nombre, unidad: c.unidad, id: c.id, fuente: c.fuente, f: c.f, fn: c.fn, tipo: c.tipo, categoria: c.categoria || "Otras", etiquetas: c.etiquetas || [], licencia: c.licencia, sinDatos: true, error: c.error || null });
     return out;
   };
 

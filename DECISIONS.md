@@ -2,6 +2,13 @@
 
 Registro breve de las decisiones que condicionan el trabajo. Las más nuevas, arriba.
 
+## 30/12/2026 · arquitectura, etapa 2c: menos trabajo al abrir la página (versión 59)
+
+- **Qué se midió.** Con el perfil de la CPU de la carga (procesador emulado 4 veces más lento), el costo no estaba en bajar los scripts de cada módulo sino en lo que hacen al arrancar. Los más caros eran los seis selectores de series de Análisis, que armaban cada uno una lista de más de mil opciones; tres observadores de cambios que recorrían la página entera o armaban el texto completo de cada bloque agregado; el cálculo del último riesgo país, que creaba un objeto de fecha por cada observación diaria; y el catálogo de series, que buscaba duplicados recorriendo toda la lista. Pasar los archivos de datos a `JSON.parse` se probó y no cambia nada medible: no se hizo.
+- **Qué cambió.** Los selectores arrancan con la serie elegida y arman la lista completa cuando se los abre (con el mouse, el teclado o el dedo); la selección y los cambios que llegan desde otro lado se mantienen. El riesgo país se calcula la primera vez que se pide y valida la fecha con la regla del calendario, sin cambiar el resultado. Las celdas de las tablas apiladas del celular reciben su título al terminar de armarse la página y después solo se revisa lo que se agrega. El aviso «Cargando…» cuenta los caracteres de un bloque hasta llegar a 400, sin armar su texto entero. El catálogo usa una búsqueda directa; su salida es idéntica a la anterior.
+- **Resultado.** El trabajo de la CPU al abrir bajó de unos 4,0 a unos 3,0 segundos con el procesador emulado, y en un celular emulado la página queda armada en 2,2–2,3 s en lugar de 2,7–3,1 s. La foto de la v58 y la de la v59 con los mismos datos coinciden en las 82 vistas, salvo el texto de las listas de series cerradas, que ahora se arman al abrirlas.
+- **Lo que queda.** El costo que sigue es leer el HTML de base (350 KB, 114 KB de estilos) y armar todos los módulos al abrir aunque no se vean. El paso siguiente es montar cada módulo la primera vez que se lo abre, empezando por Simulación y Análisis.
+
 ## 30/12/2026 · arquitectura, etapa 2b: cabecera de los módulos y pestañas en el HTML de base; grabado de la cabecera (versión 58)
 
 - **Cabecera común.** `#modHead` viene escrita en `index.html` como primer elemento del contenido, con la fecha de los datos, el menú «Ayuda» y, adentro, el asistente y las guías. La barra superior ya no los trae para que `app25.js` los mude; el script solo pone la ceja, el título y el grabado del módulo visible.
