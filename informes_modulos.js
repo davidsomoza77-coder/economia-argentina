@@ -40,9 +40,7 @@
     // Mis trabajos › Informes: los temáticos, junto al de Coyuntura y al de seguimiento
     const sel = $("infElegir");
     if (sel && !sel.querySelector("[data-inf=tem]")) {
-      const coy = sel.querySelector("[data-inf=coy]"), per = sel.querySelector("[data-inf=per]");
-      if (coy) coy.innerHTML = "<b>Informe de Coyuntura</b><span>Listo para descargar: precios, actividad, empleo, dinero, sector externo y fiscal.</span>";
-      if (per) per.innerHTML = "<b>Informe de seguimiento</b><span>Elegís hasta 12 series, el período, los gráficos y los resultados a sumar.</span>";
+      const coy = sel.querySelector("[data-inf=coy]"), per = sel.querySelector("[data-inf=per]");   // v53: sus textos ya vienen de app28
       const b = document.createElement("button"); b.type = "button"; b.dataset.inf = "tem"; b.setAttribute("aria-pressed", "false");
       b.innerHTML = "<b>Informes por tema</b><span>Actividad, precios, fiscal, sector externo, mercados y empleo: listos para descargar o personalizar.</span>";
       (per || coy).after(b);
@@ -56,9 +54,6 @@
         card.classList.toggle("inf-oculto", !tem);
         if (tem) { sel.querySelectorAll("button[data-inf]").forEach(z => z.setAttribute("aria-pressed", String(z === x))); const cc = $("infCoyPdf") && $("infCoyPdf").closest(".card"); if (cc) cc.classList.add("inf-oculto"); if (cPer) cPer.classList.add("inf-oculto"); } });
     }
-    const h = $("ipTit") && $("ipTit").closest(".card") && $("ipTit").closest(".card").querySelector("h3");
-    if (h && /personalizado/i.test(h.textContent)) h.textContent = "Informe de seguimiento";
-    if ($("ipTit")) $("ipTit").placeholder = E.TITULO_SEGUIMIENTO;
   }
   window.addEventListener("load", () => setTimeout(montar, 50));
   window.addEventListener("hashchange", () => setTimeout(montar, 120));

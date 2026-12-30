@@ -1151,6 +1151,9 @@ table,th,td,label,.note,.small,.msg,.btn,.lnk,input,select,textarea,button{font-
 .inf-mod > .msg{flex-basis:100%;margin:0}
 .inf-temas{display:grid;gap:10px}.inf-temas .inf-mod{margin:0}
 #microdatos > .inf-mod{margin-bottom:0}
+/* v53 · Mis trabajos: el guardado local como franja al pie, como en las demás vistas */
+.ux43 #proyectos .ws-donde{background:light-dark(#EAF1F8,#13243A);border:0;box-shadow:none;border-radius:10px}
+.ux43 #proyectos #rgCard:not([open]){padding-top:10px;padding-bottom:10px}
 /* Empresas: cifras clave del presupuesto */
 .em-cifras{margin:4px 0 16px}
 .em-cifras-t{margin:0 0 6px;font-size:13.5px;color:light-dark(#46566A,#B7C5D5)}
@@ -1197,7 +1200,7 @@ table,th,td,label,.note,.small,.msg,.btn,.lnk,input,select,textarea,button{font-
   </div>
   <div class="sub" id="obsSub"><button aria-pressed="true" data-v="coy">Tablero de coyuntura</button><button aria-pressed="false" data-v="cat">Explorador de series</button><button aria-pressed="false" data-v="exp">Expectativas de inflación</button><button aria-pressed="false" data-v="fm">Fiscal y monetario</button><button aria-pressed="false" data-v="prov">Empleo registrado por provincia</button></div>
   <div id="obsCoy">
-    <p class="estado" id="coyNota"></p> <div id="coyDolar"></div>
+    <div id="coyDolar"></div>
     <div class="tiles" id="coyTiles"></div>
     <div class="two">
       <div class="card"><h3>Dólar mayorista y banda cambiaria</h3><p class="note" style="margin:2px 0 6px">Promedio mensual del mayorista y valores de fin de mes del piso y el techo.</p><div class="cv sm"><canvas id="coyBanda"></canvas></div></div>
@@ -1205,6 +1208,7 @@ table,th,td,label,.note,.small,.msg,.btn,.lnk,input,select,textarea,button{font-
       <div class="card"><h3>Tasas en pesos e inflación esperada</h3><p class="note" style="margin:2px 0 6px">Tasas nominales anuales y expectativa de inflación a 12 meses del REM.</p><div class="cv sm"><canvas id="coyTasas"></canvas></div></div>
       <div class="card"><h3>Riesgo país y reservas</h3><p class="note" style="margin:2px 0 6px">Riesgo país: EMBI de JP Morgan, en puntos básicos. Reservas brutas del BCRA, en miles de millones de dólares (incluyen swap, encajes y repos).</p><div class="cv sm"><canvas id="coyRies"></canvas></div></div>
     </div>
+    <p class="estado" id="coyNota"></p>
     <details class="meto" id="coyTodas"><summary>Todas las variables clave, con su último dato y estado de actualización</summary><p class="note" style="margin:8px 0">«Al día» significa que el último dato es el más reciente que el organismo suele tener publicado a esta fecha; la columna de estado cuenta los meses de demora. <span id="coyNotaL"></span></p><div style="overflow-x:auto"><table class="stack" id="coyTab"><thead><tr><th style="text-align:left">Variable</th><th>Último dato</th><th>Período</th><th>Variación</th><th>Hace un año</th><th>Evolución</th><th>Estado</th></tr></thead><tbody></tbody></table></div></details>
 
   </div>
@@ -2566,15 +2570,15 @@ table,th,td,label,.note,.small,.msg,.btn,.lnk,input,select,textarea,button{font-
   <div id="obsInf">
     
     <div class="card">
-        <h3>Informe de coyuntura</h3>
+        <h3>Informe de Coyuntura</h3>
         <p class="note" style="margin:2px 0 8px">Precios, actividad, empleo e ingresos, dinero y tasas, sector externo y sector público, con los pronósticos publicados. Cada cifra lleva su período, su estado (observado, parcial, estimado o imputado) y su fuente; el PDF y el Excel muestran las mismas cifras que esta página.</p>
         <p style="margin:8px 0;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="infCoyPdf">Descargar PDF</button><button class="btn alt" id="infCoyXls">Descargar Excel</button><button class="btn alt" id="infCoyVer">Ver en pantalla</button></p>
         <p class="msg" id="infCoyMsg" hidden></p>
       </div>
     
     <div class="card">
-        <h3>Informe personalizado</h3><p class="note" style="margin:2px 0 8px">Completá los pasos en orden. Las series también se pueden mandar desde el Explorador de series con «Preparar informe».</p>
-        <p class="small" style="margin:10px 0 2px"><b>Paso 1 · Título</b></p><div class="exbar"><label class="grow">Título<input id="ipTit" placeholder="Informe personalizado"></label></div>
+        <h3>Informe de seguimiento</h3><p class="note" style="margin:2px 0 8px">Completá los pasos en orden. Las series también se pueden mandar desde el Explorador de series con «Preparar informe».</p>
+        <p class="small" style="margin:10px 0 2px"><b>Paso 1 · Título</b></p><div class="exbar"><label class="grow">Título<input id="ipTit" placeholder="Informe de seguimiento"></label></div>
         <p class="small" style="margin:10px 0 2px"><b>Paso 2 · Series</b> (elegí una, su transformación y tocá Agregar; hasta 12)</p><div class="exbar"><label class="grow">Serie<select id="ipSerie"></select></label><label>Transformación<select id="ipMed"><option value="niv">Nivel</option><option value="vp">Variación % contra el período anterior</option><option value="vi">Variación % interanual</option><option value="dif">Diferencia contra el período anterior (pp en tasas)</option><option value="difa">Diferencia interanual (pp en tasas)</option><option value="log">Logaritmo</option><option value="b100">Índice, primer período = 100</option></select></label><button class="btn alt" id="ipAdd" style="align-self:end">Agregar</button></div>
         <ul id="ipLista" class="small" style="margin:6px 0;padding-left:18px"></ul>
         <p class="small" style="margin:10px 0 2px"><b>Paso 3 · Período y gráfico</b> (vacío: últimos 3 años)</p><div class="exbar"><label>Desde<input type="month" id="ipDesde"></label><label>Hasta<input type="month" id="ipHasta"></label><label>Frecuencia<select id="ipFq"><option value="">La de cada serie</option><option value="T">Trimestral</option></select></label><label>Gráfico<select id="ipEjes"><option value="paneles">Un panel por unidad</option><option value="dos_ejes">Dos ejes (solo con dos unidades)</option><option value="base100">Base 100 común</option></select></label></div>

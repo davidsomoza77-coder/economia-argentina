@@ -868,18 +868,31 @@ t("N38", "v52 (auditoría H05) · quebrantos: con EBIT negativo no hay crédito 
     && F.impuesto[1] === 0 && cerca(F.impuesto[2], imp2, 1e-9) && cerca(F.impuesto[3], imp3, 1e-9) && r2.notas.some(n => /quebranto/.test(n)) || JSON.stringify([ry.filas.impuesto, F.ebt, F.impuesto]);
 });
 
+t("N38", "v53 · los quebrantos vencen a los cinco años, primero el más antiguo (contraste con una cuenta independiente)", () => {
+  const x = plano(10, 10, 1); x.base.ventas = 190; x.supuestos.g_costos = 0; x.supuestos.g_lp = 1; x.supuestos.t1 = 30; x.supuestos.t = 30;
+  const r = V.calcular(x), E_ = r.filas.ebt;
+  // cuenta independiente: lista de pérdidas por año, cada una usable del año siguiente al quinto
+  const perd = []; const imp = [];
+  for (let t = 1; t <= 10; t++) { let base = E_[t];
+    if (base > 0) { for (const p of perd) { if (t - p.t > 5 || p.v <= 0) continue; const u = Math.min(p.v, base); p.v -= u; base -= u; } imp[t] = 0.3 * base; }
+    else { imp[t] = 0; perd.push({ t, v: -E_[t] }); } }
+  const ok = imp.slice(1).every((v, i) => Math.abs(v - r.filas.impuesto[i + 1]) < 1e-9);
+  return ok && E_[1] < 0 && E_[10] > 0 && r.notas.some(n => /venció/.test(n)) || JSON.stringify([E_.map(v => +v.toFixed(2)), r.filas.impuesto.map(v => +v.toFixed(3)), imp]);
+});
 // v52 (auditoría H02): títulos y descripciones de origen que nombran componentes distintos de la oferta y demanda global
 { const M = require(path.join(ROOT, "acceso_masivo.js")), R = x => M.revisarConcepto(M.tituloLegible(x));
-  t("H02", "v52 · los tres ID con concepto contradictorio quedan en revisión, con su título de origen; los consistentes no cambian", () => {
+  t("H02", "v53 · los tres ID cotejados con los datos publican el rótulo corregido y conservan los textos de origen; los consistentes no cambian", () => {
     const a = R({ id: "1.2_DGCP_D_1993_T_30", titulo: "demanda_global_consumo_publico", descripcion: "Inversion bruta interna fija, en millones de pesos de 1993 y Anual." });
     const b = R({ id: "1.2_DGE_D_1993_T_26", titulo: "demanda_global_exportacion", descripcion: "Oferta global total a precios de comprador, en millones de pesos de 1993 y Anual." });
     const c = R({ id: "1.2_DGI_D_1993_T_19", titulo: "demanda_global_ibif", descripcion: "Consumo privado, en millones de pesos de 1993 y Anual." });
+    const nuevo = R({ id: "9.9_DGCP_X", titulo: "demanda_global_consumo_publico", descripcion: "Exportaciones, en millones de pesos." });
     const ok1 = R({ id: "3.2_DGI_D_2004_T_19", titulo: "demanda_global_ibif", descripcion: "Inversion bruta interna fija, en millones de pesos de 2004 y Anual." });
     const ok2 = R({ id: "x", titulo: "demanda_global_ibif_equipo_durable_produccion_importado", descripcion: "Inversion bruta interna fija de equipo durable de produccion importado" });
-    const ok3 = R({ id: "y", titulo: "oferta_global_importacion", descripcion: "Importación a precios de comprador, en millones de pesos de 1993 y Anual." });
-    return [a, b, c].every(z => z.revision && /^En revisión: /.test(z.titulo) && z.revision.titulo_fuente && z.revision.descripcion_fuente) && /consumo público/.test(a.revision.motivo)
-      && [ok1, ok2, ok3].every(z => !z.revision && !/En revisión/.test(z.titulo)) || JSON.stringify([a.titulo, ok1.titulo, ok2.titulo]);
+    return a.titulo === "Consumo público, en millones de pesos de 1993" && b.titulo === "Exportaciones, en millones de pesos de 1993" && /^Inversión bruta interna fija/.test(c.titulo)
+      && [a, b, c].every(z => z.correccion && !z.revision && z.correccion.descripcion_fuente && z.correccion.titulo_fuente) && nuevo.revision && /^En revisión/.test(nuevo.titulo)
+      && [ok1, ok2].every(z => !z.revision && !z.correccion) || JSON.stringify([a.titulo, b.titulo, c.titulo, nuevo.titulo]);
   });
+
 }
 t("N38", "fechas: sin fecha de valuación se usa hoy, sin fecha de balance el 31/12 del año base; la valuación anterior al balance se rechaza y a más de un año se advierte", () => {
   const x = JSON.parse(JSON.stringify(AM)); x.supuestos.fecha_valuacion = null; delete x.supuestos.fecha_balance;

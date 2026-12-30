@@ -101,6 +101,8 @@ def main():
         pg.evaluate("location.hash='#econometria/ts'"); pg.wait_for_timeout(3000)
         a0 = pg.evaluate("(()=>{const c=document.getElementById('ecoTsAvz'),b=c.previousElementSibling;return [c.hidden, b.textContent, !!document.getElementById('tsSe')&&c.contains(document.getElementById('tsSe'))]})()")
         ok("las opciones de especialista (errores, Breusch-Godfrey, frecuencia…) quedan en «Opciones avanzadas», plegadas", a0[0] and "Opciones avanzadas" in a0[1] and a0[2], a0)
+        import re as _r; mm = _r.search(r"(\d+) opciones", a0[1])
+        ok("el botón dice cuántas opciones avanzadas hay (v53: no cuenta cero)", mm and int(mm.group(1)) >= 6, a0[1])
         pg.evaluate("location.hash='#econometria/ts'"); pg.wait_for_timeout(2500); pg.click("#ecoTs .ctl-avz-btn"); pg.select_option("#tsSe", "clasico"); pg.wait_for_timeout(800)
         a1 = pg.evaluate("[document.querySelector('#ecoTs .ctl-avz-btn').textContent, document.getElementById('tsTiles').textContent.length > 0]")
         ok("al cambiar una opción avanzada, el contador lo avisa y la estimación se actualiza", "1 cambiada" in a1[0] and a1[1], a1)

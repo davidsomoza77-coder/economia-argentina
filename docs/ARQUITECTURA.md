@@ -33,3 +33,24 @@ Antes de cada publicación manual: batería completa (`tests/correr_todo.py --e2
 ## Lo que queda afuera
 
 Un servicio separado con base de datos, o almacenamiento por columnas, queda diferido hasta que lo justifiquen métricas de volumen, latencia y concurrencia, y hasta que se decida.
+
+## Capas de la interfaz (v45 a v53)
+
+La página carga 108 scripts en orden. Los módulos `app*.js` arman cada vista; varias versiones posteriores reacomodan lo que arman otros. Para no pisarse, cada región tiene un solo dueño:
+
+| Región | Dueño | Notas |
+|---|---|---|
+| Controles de cada vista (deslizadores con número, notas, pliegue en celular) | `app27.js` (`montarCtl`) | Corre primero y marca `data-ux45`. |
+| Barra de control, «Más opciones», opciones avanzadas y variantes de Análisis, columnas de Simulación | `simplificar.js` | Espera a `data-ux45` y marca `data-ux51`. No reescribe controles: los pliega o los mueve. |
+| Barra de tareas (registrar, descargar, guardar) | `app20.js` | Desde la v53 la crea directo al pie, como franja. `simplificar.js` le suma la presentación del módulo y la ficha del modelo. |
+| Panorama › Resumen: titular e indicadores clave | `app5.js` (datos, `A.coyTitular`) y `simplificar.js` (presentación) | |
+| Informes: motor, PDF y Excel | `informes.js` | Carátula, cabecera, fuentes incrustadas y títulos fijos. |
+| Informes por módulo y «Informes por tema» | `informes_modulos.js` | Desde la v53 no reescribe textos de `app28.js` ni de `index.html`: vienen de su fuente. |
+| Estilos | `<style>` del `<head>` | El último bloque (`estilo-ux51`) tiene prioridad; ahí van los cambios nuevos. |
+
+Reglas para cambios nuevos: un texto se corrige en su fuente, no reescribiéndolo al cargar; una región nueva tiene un dueño y una marca `data-ux*` para no armarse dos veces; y antes de agregar una capa se revisa si el dueño puede hacerlo directo.
+
+### Peso de la página (medido en la v53)
+
+108 scripts, 6,3 MB sin comprimir y 1,8 MB comprimidos; `index.html`, 325 KB (75 KB comprimido, 109 KB de estilos en 17 bloques). Casi dos tercios del peso son datos que se cargan al abrir aunque la vista no los use: `data.js` (739 KB), `eph_desoc.js` (504 KB), `datos_meta.js` (431 KB), `laboratorio_series.js` (395 KB), `eph_indicadores.js` (366 KB) y `eph_aglo.js` (310 KB). La reducción grande es cargarlos a pedido, cuando se abre Empleo e ingresos o Análisis; exige que `app.js`, `app2.js`, `core4.js` y los paneles esperen esos datos en vez de leerlos al cargar. Queda planteada como una versión propia, con la medición antes y después.
+

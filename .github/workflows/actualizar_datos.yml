@@ -162,7 +162,9 @@ jobs:
           if [ "$v" = "0" ]; then
             git add -A data.js datos_meta.js catalogo.js manifiesto_datos.js mercado.js cotizaciones.js deuda.js eph_indicadores.js herramientas/eph_fuentes.json eph_series.js eph_aglo.js eph_trans.js eph_desoc.js eph_pobreza.js microdatos inventario_guia.md mapa_navegacion.md laboratorio_series.js cointegracion_resultados.js motor/validos motor/estado_laboratorio.json motor/estado_cointegracion.json manifiesto.json inventario.json inventario.md evidencia_corrida.json nativas cuarentena registro_actualizaciones.jsonl revisiones.jsonl alertas.json
             git diff --cached --quiet || git commit -m "Datos: release $(cat releases/ACTUAL)"
-            git push; p=$?
+            # v53: si mientras corría se publicó otra versión en main, se trae, se reaplica el commit de datos encima y se reintenta
+            # (hasta 3 veces). Si la reaplicación choca con un cambio ajeno, se aborta y la corrida queda en falla como antes.
+            p=1; for i in 1 2 3; do git push && { p=0; break; }; git pull --rebase --no-edit origin "${GITHUB_REF_NAME:-main}" || { git rebase --abort; break; }; sleep 5; done
           else
             p=1
           fi
@@ -179,6 +181,6 @@ jobs:
           python estado_actualizacion.py datos=${{ steps.act.outputs.datos || 'omitido' }} mercado=${{ steps.mercado.outputs.mercado || 'omitido' }} arima=${{ steps.arima.outputs.arima }} vecm=${{ steps.vecm.outputs.vecm }} paquete=${{ steps.paquete.outputs.paquete }} despliegue=${{ steps.despliegue.outputs.despliegue || 2 }}
           c=$?
           git config user.name "actualizador"; git config user.email "actualizador@users.noreply.github.com"  # también cuando el candidato no llegó a guardarse
-          git add estado_actualizacion.json bitacora_corridas.jsonl atestacion.json atestacion.md registro_despliegues.jsonl vintages/vintages.json && (git diff --cached --quiet || (git commit -m "Registros operativos de la actualización" && git push)) || true
+          git add estado_actualizacion.json bitacora_corridas.jsonl atestacion.json atestacion.md registro_despliegues.jsonl vintages/vintages.json && (git diff --cached --quiet || (git commit -m "Registros operativos de la actualización" && for i in 1 2 3; do git push && break; git pull --rebase --no-edit origin "${GITHUB_REF_NAME:-main}" || { git rebase --abort; break; }; sleep 5; done)) || true
           (cd ramas/auditoria && git add -A crudos releases && (git diff --cached --quiet || (git -c user.name=actualizador -c user.email=actualizador@users.noreply.github.com commit -qm "Crudos y releases de la corrida ${GITHUB_RUN_ID}" && git push -q origin HEAD:datos-crudos))) || echo "no se pudieron guardar los crudos en la rama datos-crudos"
           exit $c

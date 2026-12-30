@@ -83,25 +83,34 @@
     // sin deuda: el escudo fiscal es la diferencia entre los dos impuestos, y vale intereses × tasa cuando no hay quebrantos.
     // El año de base del valor terminal (N + 1) es un año normal y perpetuo: no usa quebrantos (si los usara, el ahorro se repetiría
     // en todos los años de la perpetuidad) y con resultado negativo paga cero.
-    const A = r.aux = { quebranto: [], quebranto_sin_deuda: [], impuesto_sin_deuda: [] };
-    let Q = 0, QU = 0; const edades = [];
+    // v53: los quebrantos vencen a los cinco años (ley de Ganancias): la pérdida del año s compensa ganancias de los años s + 1 a s + 5,
+    // primero la más antigua. Matriz R[s][t]: lo que queda del quebranto del año s al cierre del año t (la misma que arma el Excel).
+    const VENCE = 5;
+    const pozo = X => {   // X[1..N]: resultado de cada año; devuelve el uso de quebrantos por año y la matriz de saldos
+      const R = Array.from({ length: N + 1 }, () => Array(N + 1).fill(0)), uso = Array(N + 2).fill(0);
+      for (let t = 1; t <= N; t++) {
+        let disp = 0; for (let k = Math.max(1, t - VENCE); k < t; k++) disp += R[k][t - 1];
+        uso[t] = Math.min(Math.max(0, X[t]), disp);
+        let resto = uso[t];
+        for (let k = Math.max(1, t - VENCE); k < t; k++) { const u = Math.min(R[k][t - 1], resto); resto -= u; R[k][t] = t - k >= VENCE ? 0 : R[k][t - 1] - u; }
+        R[t][t] = Math.max(0, -X[t]);
+      }
+      return { uso, R, sobrante: R.reduce((a, fila) => a + fila[N], 0) };
+    };
+    for (let t = 0; t <= N + 1; t++) { F.ebitda[t] = F.ventas[t] - F.costos[t]; F.ebit[t] = F.ebitda[t] - F.amort[t]; F.ebt[t] = F.ebit[t] - F.intereses[t]; }
+    const PL = pozo(F.ebt), PU = pozo(F.ebit);
+    const A = r.aux = { uso_quebranto: PL.uso, uso_quebranto_sin_deuda: PU.uso, saldos: PL.R, saldos_sin_deuda: PU.R, impuesto_sin_deuda: [] };
     for (let t = 0; t <= N + 1; t++) {
-      F.ebitda[t] = F.ventas[t] - F.costos[t]; F.ebit[t] = F.ebitda[t] - F.amort[t]; F.ebt[t] = F.ebit[t] - F.intereses[t];
       const tx = tasa(Math.min(t, 2));
       if (t === 0) { F.impuesto[0] = b.impuesto; A.impuesto_sin_deuda[0] = b.impuesto + F.intereses[0] * tx; F.escudo[0] = F.intereses[0] * tx; }
-      else if (t <= N) {
-        F.impuesto[t] = tx * Math.max(0, F.ebt[t] - Q); A.impuesto_sin_deuda[t] = tx * Math.max(0, F.ebit[t] - QU);
-        if (F.ebt[t] < 0) edades.push([t, -F.ebt[t]]); else { let u = Math.min(Q, F.ebt[t]); while (u > 1e-12 && edades.length) { const x = edades[0], k = Math.min(x[1], u); x[1] -= k; u -= k; if (x[1] <= 1e-12) edades.shift(); } }
-        Q = Math.max(0, Q - F.ebt[t]); QU = Math.max(0, QU - F.ebit[t]);
-        F.escudo[t] = A.impuesto_sin_deuda[t] - F.impuesto[t];
-      } else {
-        F.impuesto[t] = tx * Math.max(0, F.ebt[t]); A.impuesto_sin_deuda[t] = tx * Math.max(0, F.ebit[t]); F.escudo[t] = A.impuesto_sin_deuda[t] - F.impuesto[t];
-      }
-      A.quebranto[t] = t === 0 || t > N ? 0 : Q; A.quebranto_sin_deuda[t] = t === 0 || t > N ? 0 : QU;
+      else { const ul = t <= N ? PL.uso[t] : 0, uu = t <= N ? PU.uso[t] : 0;
+        F.impuesto[t] = tx * Math.max(0, F.ebt[t] - ul); A.impuesto_sin_deuda[t] = tx * Math.max(0, F.ebit[t] - uu); F.escudo[t] = A.impuesto_sin_deuda[t] - F.impuesto[t]; }
       F.neto[t] = F.ebt[t] - F.impuesto[t]; F.mas_amort[t] = F.amort[t]; F.mas_int[t] = F.intereses[t];
     }
+    const vencidos = [PL, PU].some(P => { for (let k = 1; k <= N; k++) for (let t = k + 1; t <= N; t++) if (t - k === VENCE && P.R[k][t - 1] > (P.uso[t] || 0) + 1e-9) return true; return false; });
+    const Q = PL.sobrante, QU = PU.sobrante;
     if (F.ebt.slice(1, N + 1).some(x => x < 0) || F.ebit.slice(1, N + 1).some(x => x < 0)) r.notas.push("Hay años con resultado negativo: no pagan impuesto y la pérdida se compensa como quebranto con las ganancias de los años siguientes (sin crédito fiscal inmediato).");
-    if (edades.some(([t0]) => N - t0 >= 5)) r.notas.push("Algún quebranto sigue sin compensar más de cinco años después de generado: la ley de Ganancias permite compensarlo durante cinco años, y en la proyección se arrastra sin vencimiento. Conviene revisar ese supuesto.");
+    if (vencidos) r.notas.push("Algún quebranto venció sin compensarse: la ley de Ganancias permite usarlo durante los cinco años siguientes, y en la proyección vence igual.");
     if (Q > 0 || QU > 0) r.notas.push("Al final del horizonte quedan quebrantos sin compensar: no se cuentan en el valor terminal.");
     F.dct[0] = fin(b.ct_anterior) ? ct0 - b.ct_anterior : 0;
     for (let t = 1; t <= N + 1; t++) F.dct[t] = (t === 1 ? pct * F.ventas[1] - ct0 : pct * (F.ventas[t] - F.ventas[t - 1]));
@@ -223,7 +232,8 @@
     const filas = [[{ t: v.nombre + " · valuación por flujo de fondos descontados (" + v.unidad + ")", s: 2 }], [{ t: "Supuestos", s: 2 }, { t: "Valor", s: 2 }]].concat(SUP.map(z => [z[0], z[1] == null ? "" : z[1]]));
     const F0 = SUP.length + 5; while (filas.length < F0 - 1) filas.push([]);
     const fila = {}; LINEAS.forEach(([k], i) => { fila[k] = F0 + 1 + i; });
-    const AUX = ["periodo", "quebranto", "imp_sd", "quebranto_sd"]; AUX.forEach((k, i) => { fila[k] = F0 + LINEAS.length + 2 + i; });
+    const QS = k => Array.from({ length: N }, (_, i) => k + (i + 1));
+    const AUX = ["periodo", "uso"].concat(QS("q"), ["imp_sd", "uso_sd"], QS("qs")); AUX.forEach((k, i) => { fila[k] = F0 + LINEAS.length + 2 + i; });
     filas.push([{ t: "Concepto", s: 2 }].concat(r.columnas.map(t => ({ t, s: 2 }))));
     const c = t => col(1 + t), ref = (k, t) => c(t) + fila[k], T = N + 1;
     const tasaRef = t => t === 0 ? R["Ganancias del año base (escudo)"] : t === 1 ? R["Ganancias del primer año"] : R["Ganancias de los años siguientes"];
@@ -233,7 +243,7 @@
       intereses: crece("intereses", R["Tasa de corto plazo de intereses"], b.intereses), capex: crece("capex", R["Tasa de corto plazo de inversiones"], b.capex || 0),
       ebitda: t => ({ f: ref("ventas", t) + "-" + ref("costos", t) }), ebit: t => ({ f: ref("ebitda", t) + "-" + ref("amort", t) }), ebt: t => ({ f: ref("ebit", t) + "-" + ref("intereses", t) }),
       // con quebrantos: se paga sobre el resultado menos el quebranto acumulado hasta el año anterior; el año N + 1 no usa quebrantos
-      impuesto: t => t === 0 ? b.impuesto : { f: tasaRef(t) + "*MAX(0," + ref("ebt", t) + (t <= N ? "-" + ref("quebranto", t - 1) : "") + ")" },
+      impuesto: t => t === 0 ? b.impuesto : { f: tasaRef(t) + "*MAX(0," + ref("ebt", t) + (t <= N ? "-" + ref("uso", t) : "") + ")" },
       neto: t => ({ f: ref("ebt", t) + "-" + ref("impuesto", t) }), mas_amort: t => ({ f: ref("amort", t) }), mas_int: t => ({ f: ref("intereses", t) }),
       escudo: t => t === 0 ? { f: ref("intereses", 0) + "*" + tasaRef(0) } : { f: ref("imp_sd", t) + "-" + ref("impuesto", t) },
       dct: t => { const ct0 = "IF(ISNUMBER(" + R["Capital de trabajo del año base"] + ")," + R["Capital de trabajo del año base"] + "," + PCT + "*" + ref("ventas", 0) + ")";
@@ -245,10 +255,18 @@
     filas.push([{ t: "Cálculos auxiliares", s: 2 }]);
     const A = r.aux;
     filas.push(["Período (años desde el cierre del balance)"].concat(r.columnas.map((_, t) => t)));
-    filas.push(["Quebranto acumulado de la empresa"].concat(r.columnas.map((_, t) => t === 0 || t > N ? 0 : { f: "MAX(0," + ref("quebranto", t - 1) + "-" + ref("ebt", t) + ")", v: A.quebranto[t] })));
-    filas.push(["Impuesto de la empresa sin deuda (sobre el EBIT)"].concat(r.columnas.map((_, t) => ({ f: t === 0 ? ref("impuesto", 0) + "+" + ref("intereses", 0) + "*" + tasaRef(0) : tasaRef(t) + "*MAX(0," + ref("ebit", t) + (t <= N ? "-" + ref("quebranto_sd", t - 1) : "") + ")", v: A.impuesto_sin_deuda[t] }))));
-    filas.push(["Quebranto acumulado de la empresa sin deuda"].concat(r.columnas.map((_, t) => t === 0 || t > N ? 0 : { f: "MAX(0," + ref("quebranto_sd", t - 1) + "-" + ref("ebit", t) + ")", v: A.quebranto_sin_deuda[t] })));
-    const fv0 = fila.quebranto_sd + 2;
+    // quebrantos con vencimiento a cinco años, el más antiguo primero: uso de cada año y saldo de cada quebranto por año de origen
+    const pozoXl = (X, uso, q, usoV, R) => {
+      const suma = (t, k0, k1) => k1 < k0 ? "0" : "SUM(" + c(t) + fila[q + k0] + ":" + c(t) + fila[q + k1] + ")";
+      filas.push([uso === "uso" ? "Uso de quebrantos de la empresa" : "Uso de quebrantos de la empresa sin deuda"].concat(r.columnas.map((_, t) => t === 0 || t > N ? 0 : t === 1 ? { f: "0", v: usoV[1] } : { f: "MIN(MAX(0," + ref(X, t) + ")," + suma(t - 1, Math.max(1, t - 5), t - 1) + ")", v: usoV[t] })));
+      for (let k = 1; k <= N; k++) filas.push(["Quebranto de " + r.columnas[k] + " pendiente" + (uso === "uso" ? "" : " (sin deuda)")].concat(r.columnas.map((_, t) => t === 0 || t > N || t < k ? 0
+        : t === k ? { f: "MAX(0,-" + ref(X, k) + ")", v: R[k][t] }
+        : { f: t - k >= 5 ? "0" : "MAX(0," + c(t - 1) + fila[q + k] + "-MAX(0," + ref(uso, t) + "-" + suma(t - 1, Math.max(1, t - 5), k - 1) + "))", v: R[k][t] })));
+    };
+    pozoXl("ebt", "uso", "q", A.uso_quebranto, A.saldos);
+    filas.push(["Impuesto de la empresa sin deuda (sobre el EBIT)"].concat(r.columnas.map((_, t) => ({ f: t === 0 ? ref("impuesto", 0) + "+" + ref("intereses", 0) + "*" + tasaRef(0) : tasaRef(t) + "*MAX(0," + ref("ebit", t) + (t <= N ? "-" + ref("uso_sd", t) : "") + ")", v: A.impuesto_sin_deuda[t] }))));
+    pozoXl("ebit", "uso_sd", "qs", A.uso_quebranto_sin_deuda, A.saldos_sin_deuda);
+    const fv0 = fila["qs" + N] + 2;
     filas.push([]);
     const rng = k => c(1) + fila[k] + ":" + c(N) + fila[k], K0 = "MAX(" + (N + 1) + ",INT(" + TAU + ")+1)";
     filas.push(["Valor terminal al cierre de " + r.columnas[N], { f: "IF(" + W + ">" + G + "," + ref("flujo", T) + "/(" + W + "-" + G + "),NA())", v: r.valor_terminal }]);
@@ -263,7 +281,7 @@
     filas.push(["Cantidad de acciones positiva", { f: "IF(" + R["Cantidad de acciones"] + ">0,\"correcto\",\"revisar: la cantidad de acciones tiene que ser positiva\")" }]);
     filas.push(["Fecha de valuación igual o posterior al cierre", { f: "IF(AND(ISNUMBER(" + FB + "),ISNUMBER(" + FV + ")),IF(" + FV + ">=" + FB + ",\"correcto\",\"revisar: la fecha de valuación es anterior al cierre\"),\"sin fechas\")" }]);
     filas.push(["Valor por acción igual al de la plataforma (" + (Math.round(r.por_accion * 100) / 100).toLocaleString("es-AR") + ")", { f: "IF(ABS(B" + (fv0 + 5) + "-" + r.por_accion + ")<=1E-6*MAX(1,ABS(" + r.por_accion + ")),\"coincide\",\"cambió respecto de la plataforma: editaste supuestos en la hoja\")" }]);
-    filas.push([]); filas.push(["Flujo de fondos descontados estándar: la columna «" + r.columnas[T] + "» es el último año proyectado con todas las líneas creciendo a la tasa de largo plazo; el valor terminal es su flujo / (WACC − tasa de largo plazo) y se descuenta " + N + " períodos. El flujo del año base ya ocurrió y no se suma. Cada flujo ocurre al cierre de su año; con «ex flujo», a la fecha de valuación se descuentan solo los pendientes. Los años con resultado negativo no pagan impuesto y su pérdida se compensa después como quebranto."]);
+    filas.push([]); filas.push(["Flujo de fondos descontados estándar: la columna «" + r.columnas[T] + "» es el último año proyectado con todas las líneas creciendo a la tasa de largo plazo; el valor terminal es su flujo / (WACC − tasa de largo plazo) y se descuenta " + N + " períodos. El flujo del año base ya ocurrió y no se suma. Cada flujo ocurre al cierre de su año; con «ex flujo», a la fecha de valuación se descuentan solo los pendientes. Los años con resultado negativo no pagan impuesto y su pérdida se compensa después como quebranto, durante los cinco años siguientes y primero la más antigua."]);
     return E.libroXlsx([["Valuación", E.hojaXlsx(filas, 44)]]);
   }
 

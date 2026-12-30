@@ -88,7 +88,19 @@ function tituloLegible(x){
 // textos de origen para cotejarlos con el cuadro del INDEC. Los tres casos detectados: 1.2_DGCP_D_1993_T_30, 1.2_DGE_D_1993_T_26 y 1.2_DGI_D_1993_T_19.
 const COMPONENTES=[[/ibif|inversion_bruta/,/inversion bruta interna fija|ibif/,"la inversión bruta interna fija"],[/consumo_pub/,/consumo publico|gasto publico|consumo del gobierno/,"el consumo público"],
   [/consumo_priv/,/consumo privado/,"el consumo privado"],[/export/,/exportac/,"las exportaciones"],[/import/,/importac/,"las importaciones"],[/pib/,/pib|producto interno bruto/,"el PIB"],[/existencia/,/existencias/,"la variación de existencias"]];
+// v53 (cierre de H02): cotejo de los tres casos con los datos. Los valores corresponden al título de origen y la descripción de origen
+// está cruzada entre series. Evidencia (1993T1 a 2013T3, 83 trimestres): la serie «exportación» no cumple ser la oferta global total
+// (difiere hasta 94% de PIB + importaciones), pesa 11,7% del PIB y su variación interanual correlaciona 0,93 con las exportaciones de
+// la base 2004; la serie «ibif» pesa 19,7% del PIB (el consumo privado ronda 65%), con mínimo en 2002 y máximo en 2008, y correlaciona
+// 0,92 con la IBIF de la base 2004; la serie «consumo público» pesa 12,8% del PIB, con poca variación, y correlaciona solo 0,29 con la IBIF.
+// Se publica el rótulo corregido y se conservan los dos textos de origen.
+const CORRECCIONES_ROTULO={
+  "1.2_DGCP_D_1993_T_30":{titulo:"Consumo público, en millones de pesos de 1993",evidencia:"Pesa 12,8% del PIB con poca variación; su variación interanual correlaciona 0,29 con la IBIF de la base 2004."},
+  "1.2_DGE_D_1993_T_26":{titulo:"Exportaciones, en millones de pesos de 1993",evidencia:"No es la oferta global total (difiere hasta 94% de PIB + importaciones); pesa 11,7% del PIB y correlaciona 0,93 con las exportaciones de la base 2004."},
+  "1.2_DGI_D_1993_T_19":{titulo:"Inversión bruta interna fija, en millones de pesos de 1993",evidencia:"Pesa 19,7% del PIB (el consumo privado ronda 65%) y correlaciona 0,92 con la IBIF de la base 2004."}};
 function revisarConcepto(x){
+  const cor=CORRECCIONES_ROTULO[x.id];
+  if(cor)return {...x,titulo:cor.titulo,correccion:{estado:"corregido (v53)",motivo:"La descripción de origen («"+String(x.descripcion||"").trim()+"») no corresponde a los valores. "+cor.evidencia,titulo_fuente:x.titulo_fuente,descripcion_fuente:x.descripcion}};
   const t=x.titulo_fuente||"",d=String(x.descripcion||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
   if(!/^(demanda|oferta)_global_/.test(t))return x;
   const c=COMPONENTES.find(([a])=>a.test(t));if(!c||c[1].test(d))return x;
@@ -472,5 +484,5 @@ function crear(base="series-masivas",fetcher=globalThis.fetch){
   }
   return {buscar,serie,legacy,manifest,calidad,copiasDe,utilidadDe,empalmes,coincidencias,revisiones,armonizacion,canonica,cobertura,buscarUniversal,serieUniversal,registrarDerivada,derivadas,estadoDerivadas,eliminarDerivada,repararDerivadas,restaurarDerivadas};
 }
-if(typeof module==="object"&&module.exports)module.exports={crear,revisarEmpalmes,frecuenciaObservada,verificarFrecuencia,revisarConcepto,tituloLegible};else root.ECO_MASIVO={crear,revisarEmpalmes};
+if(typeof module==="object"&&module.exports)module.exports={crear,revisarEmpalmes,frecuenciaObservada,verificarFrecuencia,revisarConcepto,tituloLegible,CORRECCIONES_ROTULO};else root.ECO_MASIVO={crear,revisarEmpalmes};
 })(typeof window!=="undefined"?window:globalThis);

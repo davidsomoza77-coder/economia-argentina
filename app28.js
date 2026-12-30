@@ -203,8 +203,8 @@
   if (inf && $("infCoyPdf") && $("ipTit")) {
     const cCoy = $("infCoyPdf").closest(".card"), cPer = $("ipTit").closest(".card");
     const sel = document.createElement("div"); sel.className = "inf-elegir"; sel.id = "infElegir"; sel.setAttribute("role", "group"); sel.setAttribute("aria-label", "Tipo de informe");
-    sel.innerHTML = `<button type="button" data-inf="coy" aria-pressed="true"><b>Informe de coyuntura</b><span>Listo para descargar: precios, actividad, empleo, dinero, sector externo y fiscal.</span></button>
-      <button type="button" data-inf="per" aria-pressed="false"><b>Informe personalizado</b><span>Elegís hasta 12 series, el período, los gráficos y los resultados a sumar.</span></button>`;
+    sel.innerHTML = `<button type="button" data-inf="coy" aria-pressed="true"><b>Informe de Coyuntura</b><span>Listo para descargar: precios, actividad, empleo, dinero, sector externo y fiscal.</span></button>
+      <button type="button" data-inf="per" aria-pressed="false"><b>Informe de seguimiento</b><span>Elegís hasta 12 series, el período, los gráficos y los resultados a sumar.</span></button>`;
     cCoy.before(sel);
     const tb = inf.querySelector(":scope > .rev23-taskbar");
     if (tb) tb.querySelectorAll("button").forEach(x => { if (/^Informe de coyuntura|^Personalizar informe/.test(x.textContent.trim())) x.hidden = true; });   // el selector hace lo mismo

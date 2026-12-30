@@ -17,11 +17,16 @@
   /* ---------- herramientas de Análisis con su propio criterio de esencial y avanzado ---------- */
   const HERR = {
     ecoTs: {
-      avanzadas: ["tsFq", "tsFqInfo", "tsXt", "tsL", "tsYlag", "tsSe", "tsBgLabel", "tsBgRange", "tsHist"],
+      avanzadas: ["tsYt", "tsFq", "tsFqInfo", "tsXt", "tsL", "tsYlag", "tsSe", "tsBgLabel", "tsBgRange", "tsHist", "tsFrom"],
       rebase: ["tsPreset"]
     },
     ecoDid: {
       variantes: [{ ancla: "dcPre", titulo: "Cortes transversales repetidos de la EPH", breve: "Contraste entre dos cortes independientes de la encuesta, por grupos regionales, sexo y edad." }]
+    },
+    // v53: cointegración (lo esencial: el caso y las variables) y DiD escalonado (la variante con datos propios, plegada)
+    ciFlujo: { avanzadas: ["cfDet", "cfCrit", "cfRez", "cfDesde"], sinUx45: true },
+    ecoStg: {
+      variantes: [{ ancla: "deAcc", titulo: "DiD escalonado con datos propios", breve: "Un panel propio balanceado: estudio de eventos y efecto promedio por cohorte y período." }]
     },
     ecoPan: {
       variantes: [
@@ -32,7 +37,8 @@
   };
   const valor = el => el.type === "checkbox" || el.type === "radio" ? String(el.checked) : String(el.value);
   const hijoDe = (ctl, el) => el && [...ctl.children].find(c => c === el || c.contains(el));
-  const campos = root => [...root.querySelectorAll("input, select, textarea")].filter(e => e.type !== "hidden" && !e.classList.contains("rng-num") && !e.dataset.efimero);
+  // controles de una caja: sin los números editables de los deslizadores (duplican el deslizador) ni los buscadores de series
+  const campos = root => [...root.querySelectorAll("input, select, textarea")].filter(e => e.type !== "hidden" && !e.classList.contains("rng-num") && e.type !== "search" && !/buscar/i.test(e.placeholder || ""));
 
   // contador de opciones cambiadas respecto de cómo se abrió la vista (o de la última especificación armada elegida)
   function contador(ctrls, pintar) {
@@ -204,7 +210,6 @@
       // v52: debajo del titular siguen las ocho tarjetas con sus gráficos; el enlace abre la tabla de todas las variables clave
       $("coyVerTodos").addEventListener("click", () => { const d = $("coyTodas"); if (!d) return; d.open = true; d.scrollIntoView({ block: "start", behavior: "smooth" }); });
       new MutationObserver(lista).observe(tiles, { childList: true, subtree: true, characterData: true });
-      const nota = $("coyNota"), two = coy.querySelector(":scope > .two"); if (nota && two) two.after(nota);
     }
     lista();
     if (!d || !isFinite(d.v)) return;
@@ -260,18 +265,26 @@
     if (box.innerHTML !== html) box.innerHTML = html;
   }
 
+  /* ---------- Mis trabajos: la tabla primero; las estimaciones registradas, plegadas mientras no haya ninguna ---------- */
+  function misTrabajos() {
+    const rg = $("rgCard"); if (!rg) return;
+    if (!rg.dataset.ux53mo) { rg.dataset.ux53mo = "1"; new MutationObserver(() => setTimeout(misTrabajos, 0)).observe(rg, { childList: true, subtree: true }); }
+    const n = rg.querySelectorAll("input[data-reg]").length;
+    if (rg.dataset.ux53 !== String(n > 0)) { rg.dataset.ux53 = String(n > 0); rg.open = n > 0; }
+  }
+
   /* ---------- montaje ---------- */
   function montar() {
     for (const [id, cfg] of Object.entries(HERR)) {
       const g = $(id); if (!g) continue;
-      const ctl = g.querySelector(":scope > .ctl"); if (!ctl || !ctl.dataset.ux45) continue;   // se espera a que app27 arme los controles
+      const ctl = g.querySelector(":scope > .ctl"); if (!ctl || (!ctl.dataset.ux45 && !cfg.sinUx45)) continue;   // se espera a que app27 arme los controles
       if (cfg.avanzadas) avanzadas(g, cfg);
       if (cfg.variantes) variantes(g, cfg);
     }
     // Simulación: supuestos en una columna a la izquierda y el resultado a la derecha
     document.querySelectorAll("#modelos .grid-arriba").forEach(g => { if (g.querySelector(":scope > .ctl-arriba")) g.classList.add("dos-col"); });
     document.querySelectorAll(".grid-arriba > .ctl-arriba").forEach(plegar);
-    acciones(); franja(); datos(); empresas(); lienzo();
+    acciones(); franja(); datos(); empresas(); lienzo(); misTrabajos();
     if (window.APP && window.APP.coyTitular) portada();
   }
   let tm = 0; const luego = (ms = 160) => { clearTimeout(tm); tm = setTimeout(montar, ms); };

@@ -21,7 +21,8 @@ function toolbar(sec){const host=$(sec),bar=node('nav',null,'rev23-taskbar');bar
   bar.append(save,exp);const sync=()=>{const root=sectionView(sec),ok=captured.has(root?.id);save.hidden=exp.hidden=!ok;};host.addEventListener('change',sync);host.addEventListener('click',sync);window.addEventListener('hashchange',()=>setTimeout(sync,0));setTimeout(sync,0);
  }
  const guardar=btn('Guardar configuración',()=>$('pjOpen').click());if(sec==='econometria')guardar.id='ecoGuardar22';bar.append(guardar,status);
- if(sec==='econometria'){$('ecoConfig22').closest('.rev22-eco-nav').replaceWith(bar);}else{const sub=$({microdatos:'mdSub',modelos:'modSub',finanzas:'finSub'}[sec]);sub.after(bar);} }
+ // v53: la barra de tareas va directo al pie de la sección, como franja (antes se insertaba arriba y simplificar.js la movía)
+ bar.classList.add('franja-pie');if(sec==='econometria'){$('ecoConfig22').closest('.rev22-eco-nav').remove();}host.append(bar); }
 for(const s of ['econometria','microdatos','modelos'])toolbar(s);
 // v52 (auditoría H01): al editar la configuración de una vista se invalida su resultado capturado, antes de que la herramienta recalcule
 // (fase de captura). Si el nuevo cálculo termina bien, la herramienta lo vuelve a capturar; si falla, no queda nada para registrar ni
