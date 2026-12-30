@@ -235,7 +235,7 @@ function verFicha(k) {
 function espec() {
   const trs = sel.map(trDe), comunTr = trs.every(t => t === trs[0]) ? trs[0] : null;
   return { version: E.ESPEC_VERSION, motor: "core6", series: sel.map(k => ({ k, tr: trDe(k), eje: ejeSel[k] || "auto" })), transformacion: comunTr || "mixta", frecuencia: $("xpFq").value, meses: desdeP != null || hastaP != null ? null : rango || null, desde: desdeP, hasta: hastaP,
-           faltantes: "se excluyen; la muestra común usa solo períodos con todas las series", datos: E.dataId().id, release: (window.ECO_META || {}).release || null, creado: new Date().toISOString() };
+           faltantes: "se excluyen; la muestra común usa solo períodos con todas las series", datos: (id => id.canon || id.id)(E.dataId()), release: (window.ECO_META || {}).release || null, creado: new Date().toISOString() };
 }
 const TRN = { niv: "nivel", vp: "variación % contra el período anterior", vi: "variación % interanual", b100: "índice, primer período común = 100", log: "logaritmo", dif: "diferencia contra el período anterior" };
 /* Organismo que publica la serie; las calculadas por la plataforma nombran el organismo de la serie de origen. */

@@ -13,8 +13,9 @@ for(const [k,v] of Object.entries(labels)){
  $("puY").add(new Option(v[0],k));const l=document.createElement("label"),i=document.createElement("input");i.type="checkbox";i.value=k;i.checked=k==="act";l.append(i,document.createTextNode(" "+v[0]));$("puX").append(l);
 }
 $("puY").value="des";
-const qs=[...new Set((window.EPH_AGLO||[]).map(r=>r.q))].sort();
-for(const q of qs)for(const id of ["puDesde","puHasta"])$(id).add(new Option(q,q));$("puHasta").value=qs.at(-1)||"";
+// v56: los trimestres salen del panel por aglomerado, que se carga a pedido
+ECO_DIFERIDO.alCargar("eph_aglo",()=>{const qs=[...new Set((window.EPH_AGLO||[]).map(r=>r.q))].sort();
+for(const q of qs)for(const id of ["puDesde","puHasta"])$(id).add(new Option(q,q));$("puHasta").value=qs.at(-1)||"";});
 function invalidate(){fit=null;$("puSalida").replaceChildren();$("puEstado").textContent="Estimación pendiente.";exportar.disabled=true;}
 function parse(s){
  if(s.length>8000000)throw Error("Tabla demasiado extensa");
@@ -22,7 +23,7 @@ function parse(s){
  const rows=lines.map((line,i)=>{const c=line.split("\t").map(x=>x.trim());if(c.length!==h.length||!c[0]||!c[1]||c.slice(2).some(v=>!v||!Number.isFinite(Number(v))))throw Error("Fila inválida "+(i+2));return {id:c[0],periodo:c[1],y:Number(c[2]),x:c.slice(3).map(Number)};});
  return {rows,nombres:h.slice(3),op:{identidadVerificada:$("puIdentidad").checked,fuenteIdentidad:$("puFuente").value.trim(),tiempo:$("puTiempo").checked},excluidas:0};
 }
-function run(){invalidate();try{let sample;
+function run(){if($("puOrigen").value==="eph"&&!ECO_DIFERIDO.listo("eph_aglo")){$("puEstado").textContent="Cargando el panel por aglomerado…";ECO_DIFERIDO.cargar("eph_aglo").then(run,e=>{$("puEstado").textContent=e.message;});return;}invalidate();try{let sample;
  if($("puOrigen").value==="eph"){const x=[...$("puX").querySelectorAll("input:checked")].map(i=>i.value),y=$("puY").value;
  sample=P.desdeEPH(window.EPH_AGLO,y,x,{desde:$("puDesde").value,hasta:$("puHasta").value,tiempo:$("puTiempo").checked});sample.nombres=x.map(k=>labels[k][0]);sample.y=labels[y][0];}
  else sample=parse($("puDatos").value);

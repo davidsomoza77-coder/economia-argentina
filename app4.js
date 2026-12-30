@@ -96,7 +96,7 @@ async function restore(p) {
   if (p.csv && p.csv.hash) { const cur = A.csvInfo ? A.csvInfo() : null; if (!cur || cur.hash !== p.csv.hash) msgs.push(`Este proyecto usa el archivo «${p.csv.nombre}»: volvé a cargarlo en Tus datos para recuperar la estimación (los datos propios no se guardan en el proyecto).`); }
   if (p.datos !== DATOS()) msgs.push(`Se guardó con otros datos (${p.datos}).`);
   if (p.idDatos) {
-    const cur = E.dataId(), dif = Object.keys(p.idDatos.partes || {}).filter(k => cur.partes[k] !== p.idDatos.partes[k]);
+    const cur = E.dataId(), dif = Object.keys(p.idDatos.partes || {}).filter(k => k in cur.partes && cur.partes[k] !== p.idDatos.partes[k]);  // v56: los bloques que se cargan a pedido y todavía no llegaron no cuentan como cambio
     // 1) manifiesto canónico: compara los archivos publicados aunque no estén cargados
     if (p.idDatos.canon && cur.canon && p.idDatos.canon !== cur.canon) {
       const fa = p.idDatos.archivos || {}, fb = cur.archivos || {}, cambios = Object.keys({ ...fa, ...fb }).filter(f => fa[f] !== fb[f]);

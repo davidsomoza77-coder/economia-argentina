@@ -521,6 +521,7 @@ function realRows(out, treat, t0) {
   return { s0, qs, rows: ok.map(r => { const tr = treat.includes(RGN[r.rg]) ? 1 : 0, s = qs.indexOf(r.q); return { u: ags.indexOf(r.ag), s, tr, post: tr && s >= s0 ? 1 : 0, ev: tr ? s - s0 : null, y: val(r), rg: r.rg }; }) };
 }
 function didRun() {
+  if ($("didSrc").value === "real" && !ECO_DIFERIDO.listo("eph_aglo")) { ECO_DIFERIDO.cargar("eph_aglo").then(didRun, e => { $("didMsg").innerHTML = '<p class="msg warn">' + esc(e.message) + '</p>'; }); return; }
   E.invalidarComun?.("ecoDid");
   ["E", "P", "S", "R"].forEach(k => $("did" + k + "o").textContent = nf(+$("did" + k).value, k === "R" ? 0 : 2));
   const src = $("didSrc").value, treat = [...$("didReg").querySelectorAll("input:checked")].map(i => i.value);

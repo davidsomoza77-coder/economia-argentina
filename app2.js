@@ -110,7 +110,8 @@ const PV = [["des", "Tasa de desocupación"], ["inf", "Informalidad de asalariad
 $("paY").innerHTML = PV.map(([k, n]) => `<option value="${k}">${n}</option>`).join(""); $("paY").value = "ly_i";
 $("paX").innerHTML = PV.map(([k, n]) => `<label><input type="checkbox" value="${k}" ${k === "des" || k === "inf" ? "checked" : ""}>${n}</label>`).join("");
 const aglVal = (r, k) => { if (k.startsWith("ly_")) { const v = realQ(r["y_" + k.slice(3)], r.q); return v ? Math.log(v) * 100 : null; } return r[k] ?? null; };
-function panRun() { E.invalidarComun?.("ecoPan");
+function panRun() { if (!window.EPH_AGLO) { ECO_DIFERIDO.cargar("eph_aglo").then(panRun, e => { $("paTiles").innerHTML = '<p class="msg warn">' + esc(e.message) + '</p>'; }); return; }
+  E.invalidarComun?.("ecoPan");
   const yk = $("paY").value, xs = [...$("paX").querySelectorAll("input:checked")].map(i => i.value).filter(k => k !== yk);
   if (!xs.length) { $("paTiles").innerHTML = '<p class="msg warn">Elegí al menos un regresor distinto de la dependiente.</p>'; return; }
   const AG = window.EPH_AGLO, ags = [...new Set(AG.map(r => r.ag))].sort((a, b) => a - b);
@@ -356,11 +357,16 @@ function hkCalc(Q) {
 }
 $("hkQ").addEventListener("change", hkRun);
 
-const D = window.EPH_DESOC;
-$("duFrom").innerHTML = $("duTo").innerHTML = D.qs.slice(0, -1).map((q, i) => `<option value="${i}">${qLab(q)}</option>`).join("");
-$("duFrom").value = "0"; $("duTo").value = String(D.qs.length - 2);
+// v56: el panel de duración (eph_desoc.js) se carga a pedido; los selectores se arman cuando llega
+let D = null;
+ECO_DIFERIDO.alCargar("eph_desoc", () => {
+  D = window.EPH_DESOC;
+  $("duFrom").innerHTML = $("duTo").innerHTML = D.qs.slice(0, -1).map((q, i) => `<option value="${i}">${qLab(q)}</option>`).join("");
+  $("duFrom").value = "0"; $("duTo").value = String(D.qs.length - 2);
+});
 const DUR = ["Menos de 1 mes", "1 a 3 meses", "3 a 6 meses", "6 a 12 meses", "Más de 1 año"];
-function durRun() { E.invalidarComun?.("mdDur");
+function durRun() { if (!D) { ECO_DIFERIDO.cargar("eph_desoc").then(durRun, e => { $("duTiles").innerHTML = '<p class="msg warn">' + esc(e.message) + '</p>'; }); return; }
+  E.invalidarComun?.("mdDur");
   const f = +$("duFrom").value, t = +$("duTo").value, by = $("duBy").value;
   const ix = D.q.map((q, i) => q >= f && q <= t && D.out[i] !== 2 ? i : -1).filter(i => i >= 0); // salidas a inactividad: censuradas
   const nPer = D.q.filter(q => q >= f && q <= t).length;

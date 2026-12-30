@@ -54,3 +54,9 @@ Reglas para cambios nuevos: un texto se corrige en su fuente, no reescribiéndol
 
 108 scripts, 6,3 MB sin comprimir y 1,8 MB comprimidos; `index.html`, 325 KB (75 KB comprimido, 109 KB de estilos en 17 bloques). Casi dos tercios del peso son datos que se cargan al abrir aunque la vista no los use: `data.js` (739 KB), `eph_desoc.js` (504 KB), `datos_meta.js` (431 KB), `laboratorio_series.js` (395 KB), `eph_indicadores.js` (366 KB) y `eph_aglo.js` (310 KB). La reducción grande es cargarlos a pedido, cuando se abre Empleo e ingresos o Análisis; exige que `app.js`, `app2.js`, `core4.js` y los paneles esperen esos datos en vez de leerlos al cargar. Queda planteada como una versión propia, con la medición antes y después.
 
+
+### Carga a pedido y medición (v56)
+
+`carga_diferida.js` define los datos que se cargan a pedido (`ECO_DIFERIDO.DEF`): hoy `eph_aglo.js` y `eph_desoc.js`. Quien los use llama `ECO_DIFERIDO.cargar(nombre)` (promesa) antes de leerlos, o `ECO_DIFERIDO.alCargar(nombre, fn)` para armar controles cuando llegan; la página los precarga en reposo después del evento `load`. Para sumar un archivo: agregarlo a `DEF`, sacar su `<script>` de `index.html` y revisar cada lector con `grep` del nombre global; la foto de referencia (`herramientas/foto_referencia.py`) tiene que dar igual.
+
+Medición de la v56 (traza de la carga en Chrome, sin red): leer el HTML 0,55 s, ejecutar scripts 0,39 s, calcular la ubicación 0,23 s; la compilación de los 5,4 MB de scripts va en segundo plano (0,81 s). Con el procesador emulado de un celular de gama media la página queda armada a los 3,7 s. El siguiente salto de velocidad sale del HTML de base y de cargar los scripts de cada módulo al abrirlo, no de los datos.
