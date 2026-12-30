@@ -55,3 +55,48 @@ window.REFERENCIAS_MODELOS = {
   oat: [["Oates (1972)", "Oates, W. E. (1972). Fiscal Federalism. Nueva York: Harcourt Brace Jovanovich."]],
   ibc: [["Fisher (1930)", "Fisher, I. (1930). The Theory of Interest. Nueva York: Macmillan."]]
 };
+
+// v55 · trabajos de donde salen las técnicas o las especificaciones de las aplicaciones empíricas de Análisis. La clave es
+// «origen:clave» (series, eph o vista). Las aplicaciones sin un trabajo de referencia claro no llevan cita.
+window.REFERENCIAS_APLICACIONES = {
+  "series:phc": [["Phillips (1958)", "Phillips, A. W. (1958). «The Relation between Unemployment and the Rate of Change of Money Wage Rates in the United Kingdom, 1861–1957». Economica, 25(100), 283–299."],
+    ["Samuelson y Solow (1960)", "Samuelson, P. A. y Solow, R. M. (1960). «Analytical Aspects of Anti-Inflation Policy». American Economic Review, 50(2), 177–194."]],
+  "series:phe": [["Phelps (1967)", "Phelps, E. S. (1967). «Phillips Curves, Expectations of Inflation and Optimal Unemployment over Time». Economica, 34(135), 254–281."],
+    ["Friedman (1968)", "Friedman, M. (1968). «The Role of Monetary Policy». American Economic Review, 58(1), 1–17."]],
+  "series:pt": [["Taylor (2000)", "Taylor, J. B. (2000). «Low Inflation, Pass-Through, and the Pricing Power of Firms». European Economic Review, 44(7), 1389–1408."],
+    ["Campa y Goldberg (2005)", "Campa, J. M. y Goldberg, L. S. (2005). «Exchange Rate Pass-Through into Import Prices». Review of Economics and Statistics, 87(4), 679–690."]],
+  "series:ptt": [["Cottarelli y Kourelis (1994)", "Cottarelli, C. y Kourelis, A. (1994). «Financial Structure, Bank Lending Rates, and the Transmission Mechanism of Monetary Policy». IMF Staff Papers, 41(4), 587–623."]],
+  "series:okun": [["Okun (1962)", "Okun, A. M. (1962). «Potential GNP: Its Measurement and Significance». Proceedings of the Business and Economic Statistics Section, American Statistical Association, 98–104."]],
+  "series:taylor": [["Taylor (1993)", "Taylor, J. B. (1993). «Discretion versus Policy Rules in Practice». Carnegie-Rochester Conference Series on Public Policy, 39, 195–214."]],
+  "series:dm": [["Cagan (1956)", "Cagan, P. (1956). «The Monetary Dynamics of Hyperinflation». En M. Friedman (ed.), Studies in the Quantity Theory of Money (pp. 25–117). University of Chicago Press."],
+    ["Goldfeld (1973)", "Goldfeld, S. M. (1973). «The Demand for Money Revisited». Brookings Papers on Economic Activity, 1973(3), 577–646."]],
+  "series:emi": [["Friedman (1956)", "Friedman, M. (1956). «The Quantity Theory of Money: A Restatement». En M. Friedman (ed.), Studies in the Quantity Theory of Money (pp. 3–21). University of Chicago Press."]],
+  "series:coi": [["Engle y Granger (1987)", "Engle, R. F. y Granger, C. W. J. (1987). «Co-Integration and Error Correction: Representation, Estimation, and Testing». Econometrica, 55(2), 251–276."],
+    ["Johansen (1991)", "Johansen, S. (1991). «Estimation and Hypothesis Testing of Cointegration Vectors in Gaussian Vector Autoregressive Models». Econometrica, 59(6), 1551–1580."],
+    ["Toda y Yamamoto (1995)", "Toda, H. Y. y Yamamoto, T. (1995). «Statistical Inference in Vector Autoregressions with Possibly Integrated Processes». Journal of Econometrics, 66(1–2), 225–250."]],
+  "series:varm": [["Sims (1980)", "Sims, C. A. (1980). «Macroeconomics and Reality». Econometrica, 48(1), 1–48."]],
+  "series:proi": [["Box y Jenkins (1970)", "Box, G. E. P. y Jenkins, G. M. (1970). Time Series Analysis: Forecasting and Control. San Francisco: Holden-Day."]],
+  "series:tcx": [["Goldstein y Khan (1985)", "Goldstein, M. y Khan, M. S. (1985). «Income and Price Effects in Foreign Trade». En R. W. Jones y P. B. Kenen (eds.), Handbook of International Economics, vol. 2 (pp. 1041–1105). Ámsterdam: North-Holland."]],
+  "series:rec": [["Belinga et al. (2014)", "Belinga, V., Benedek, D., de Mooij, R. y Norregaard, J. (2014). «Tax Buoyancy in OECD Countries». IMF Working Paper 14/110. Fondo Monetario Internacional."]],
+  "series:brc": [["Kiguel y O'Connell (1995)", "Kiguel, M. A. y O'Connell, S. A. (1995). «Parallel Exchange Rates in Developing Countries». World Bank Research Observer, 10(1), 21–52."]],
+  "series:adp": [["Cagan (1956)", "Cagan, P. (1956). «The Monetary Dynamics of Hyperinflation». En M. Friedman (ed.), Studies in the Quantity Theory of Money (pp. 25–117). University of Chicago Press."],
+    ["Nerlove (1958)", "Nerlove, M. (1958). «Adaptive Expectations and Cobweb Phenomena». Quarterly Journal of Economics, 72(2), 227–240."]],
+  "series:emp": [["Okun (1962)", "Okun, A. M. (1962). «Potential GNP: Its Measurement and Significance». Proceedings of the Business and Economic Statistics Section, American Statistical Association, 98–104."]],
+  "eph:mincer": [["Mincer (1974)", "Mincer, J. (1974). Schooling, Experience, and Earnings. Nueva York: National Bureau of Economic Research y Columbia University Press."]],
+  "eph:genero": [["Oaxaca (1973)", "Oaxaca, R. (1973). «Male-Female Wage Differentials in Urban Labor Markets». International Economic Review, 14(3), 693–709."],
+    ["Blinder (1973)", "Blinder, A. S. (1973). «Wage Discrimination: Reduced Form and Structural Estimates». Journal of Human Resources, 8(4), 436–455."]],
+  "eph:retgen": [["Mincer (1974)", "Mincer, J. (1974). Schooling, Experience, and Earnings. Nueva York: National Bureau of Economic Research y Columbia University Press."],
+    ["Psacharopoulos y Patrinos (2018)", "Psacharopoulos, G. y Patrinos, H. A. (2018). «Returns to Investment in Education: A Decennial Review of the Global Literature». Education Economics, 26(5), 445–458."]],
+  "eph:desoc": [["McFadden (1974)", "McFadden, D. (1974). «Conditional Logit Analysis of Qualitative Choice Behavior». En P. Zarembka (ed.), Frontiers in Econometrics (pp. 105–142). Nueva York: Academic Press."]],
+  "eph:informal": [["Maloney (2004)", "Maloney, W. F. (2004). «Informality Revisited». World Development, 32(7), 1159–1178."]],
+  "eph:partic": [["Mroz (1987)", "Mroz, T. A. (1987). «The Sensitivity of an Empirical Model of Married Women's Hours of Work to Economic and Statistical Assumptions». Econometrica, 55(4), 765–799."]],
+  "eph:mediana": [["Koenker y Bassett (1978)", "Koenker, R. y Bassett, G. (1978). «Regression Quantiles». Econometrica, 46(1), 33–50."]],
+  "vista:ml": [["McFadden (1974)", "McFadden, D. (1974). «Conditional Logit Analysis of Qualitative Choice Behavior». En P. Zarembka (ed.), Frontiers in Econometrics (pp. 105–142). Nueva York: Academic Press."]],
+  "vista:dec": [["Oaxaca (1973)", "Oaxaca, R. (1973). «Male-Female Wage Differentials in Urban Labor Markets». International Economic Review, 14(3), 693–709."],
+    ["Blinder (1973)", "Blinder, A. S. (1973). «Wage Discrimination: Reduced Form and Structural Estimates». Journal of Human Resources, 8(4), 436–455."],
+    ["Firpo, Fortin y Lemieux (2009)", "Firpo, S., Fortin, N. M. y Lemieux, T. (2009). «Unconditional Quantile Regressions». Econometrica, 77(3), 953–973."]],
+  "vista:hk": [["Tobin (1958)", "Tobin, J. (1958). «Estimation of Relationships for Limited Dependent Variables». Econometrica, 26(1), 24–36."],
+    ["Heckman (1979)", "Heckman, J. J. (1979). «Sample Selection Bias as a Specification Error». Econometrica, 47(1), 153–161."]],
+  "vista:dur": [["Cox (1972)", "Cox, D. R. (1972). «Regression Models and Life-Tables». Journal of the Royal Statistical Society, Series B, 34(2), 187–220."],
+    ["Meyer (1990)", "Meyer, B. D. (1990). «Unemployment Insurance and Unemployment Spells». Econometrica, 58(4), 757–782."]]
+};

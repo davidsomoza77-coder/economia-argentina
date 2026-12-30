@@ -252,9 +252,11 @@
     defaults: { fin: false, barras: false, enfasis: false },
     beforeUpdate(ch, _a, op) { if (op && op.enfasis) aplicarEnfasis(ch); },
     beforeDatasetsDraw(ch, _a, op) {
-      if (!op || !op.fin || !ch.chartArea || ch.chartArea.width < 240) return;
+      // v55 · la trama grabada va bajo la curva siempre que quede una sola visible: también en gráficos con eje derecho o con
+      // muchas series, y cuando se apagan las demás desde la leyenda (antes dependía de los rótulos al final de las curvas)
+      if (!op || !ch.chartArea || ch.chartArea.width < 240) return;
       const vs = visibles(ch);
-      if (vs.length === 1 && vs[0].m.type === "line" && !vs[0].d.fill && vs[0].d.borderWidth !== 0) trama(ch, vs[0]);
+      if (vs.length === 1 && vs[0].m.type === "line" && !vs[0].d.fill && vs[0].d.borderWidth !== 0 && vs[0].d.showLine !== false) trama(ch, vs[0]);
     },
     afterDatasetsDraw(ch, _a, op) {
       if (!op || !ch.chartArea || ch.chartArea.width < 240 || (ch.$rev && ch.$rev.p < 1)) return;

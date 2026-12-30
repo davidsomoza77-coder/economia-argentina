@@ -561,10 +561,13 @@
     .concat(A.constructorEPH && A.constructorEPH.CASOS ? A.constructorEPH.CASOS.map(c => ({ k: c.k, datos: "eph", tema: c.tema, n: c.n, d: c.d, tag: "EPH · " + c.tag })) : [])
     // v36: estimaciones armadas con la EPH que conservan sus propios controles (app21: A.APL_VISTAS)
     .concat((A.APL_VISTAS || []).map(c => ({ k: c.k, datos: "vista", tema: c.tema, n: c.n, d: c.d, tag: "EPH · " + c.tag })));
+  // v55 · trabajos de donde salen la técnica o la especificación (referencias_modelos.js): cita corta y, al desplegar, la completa
+  const refsApl = a => ((window.REFERENCIAS_APLICACIONES || {})[(a.datos === "vista" ? "vista" : a.datos) + ":" + a.k]) || [];
+  const refsAplHTML = a => { const r = refsApl(a); return r.length ? `<details class="cmApRef"><summary>${esc(r.map(x => x[0]).join("; "))}</summary><ul>${r.map(x => `<li>${esc(x[1])}</li>`).join("")}</ul></details>` : ""; };
   function pintarApl() {
     const q = norm($("cmAplQ").value).trim().split(/\s+/).filter(Boolean), f = $("cmAplF").value, temas = {};
-    aplicaciones().filter(a => (!f || a.datos === f || (f === "eph" && a.datos === "vista")) && q.every(t => norm(a.n + " " + a.d + " " + a.tema + " " + a.tag).includes(t))).forEach(a => (temas[a.tema] = temas[a.tema] || []).push(a));
-    $("cmAplL").innerHTML = Object.entries(temas).map(([t, l]) => `<h4 class="cmApG">${esc(t)}</h4>` + l.map(a => `<div class="cmApR"><div><b>${esc(a.n)}</b><span class="cmTag">${esc(a.tag)}</span><p>${esc(a.d)}</p></div><button type="button" class="btn alt" data-abrir="${a.datos}:${a.k}" aria-label="Abrir ${esc(a.n)}">Abrir</button></div>`).join("")).join("") || `<p class="small mute">Sin coincidencias. Probá otro término.</p>`;
+    aplicaciones().filter(a => (!f || a.datos === f || (f === "eph" && a.datos === "vista")) && q.every(t => norm(a.n + " " + a.d + " " + a.tema + " " + a.tag + " " + refsApl(a).map(r => r[0]).join(" ")).includes(t))).forEach(a => (temas[a.tema] = temas[a.tema] || []).push(a));
+    $("cmAplL").innerHTML = Object.entries(temas).map(([t, l]) => `<h4 class="cmApG">${esc(t)}</h4>` + l.map(a => `<div class="cmApR"><div><b>${esc(a.n)}</b><span class="cmTag">${esc(a.tag)}</span><p>${esc(a.d)}</p>${refsAplHTML(a)}</div><button type="button" class="btn alt" data-abrir="${a.datos}:${a.k}" aria-label="Abrir ${esc(a.n)}">Abrir</button></div>`).join("")).join("") || `<p class="small mute">Sin coincidencias. Probá otro término.</p>`;
   }
   $("cmAplQ").addEventListener("input", pintarApl); $("cmAplF").addEventListener("change", pintarApl);
   $("cmAplL").addEventListener("click", e => { const b = e.target.closest("[data-abrir]"); if (!b) return; const [d, k] = b.dataset.abrir.split(":"); if (d === "vista") { if (A.abrirAplVista) A.abrirAplVista(k); return; } if (d === "eph") { modo("eph"); A.constructorEPH.cargarCaso(k); } else { modo("series"); cargarCaso(k); } host.scrollIntoView({ block: "start" }); });

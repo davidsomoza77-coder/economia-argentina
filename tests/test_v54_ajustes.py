@@ -36,15 +36,21 @@ def main():
         pg = ctx.new_page(); pg.set_default_timeout(30000); pg.on("pageerror", lambda e: errs.append(str(e)))
         pg.goto(BASE); pg.wait_for_timeout(3500)
         # portada
-        lead = pg.inner_text(".por-lead")
-        ok("la leyenda de la portada nombra las series, la EPH, la valuación y los informes", "series" in lead and "EPH" in lead and "valuá" in lead and "informes" in lead, lead)
+        lead = pg.inner_text(".por-texto")
+        ok("la introducción de la portada nombra las series, la EPH, la valuación, los informes y el acceso gratuito", "series económicas de fuentes oficiales" in lead and "EPH" in lead and "valuá empresas" in lead and "informes profesionales" in lead and "Acceso libre y gratuito" in lead, lead)
         pg.click(".firma-btn"); pg.wait_for_timeout(300)
         bio = pg.inner_text("#autorPanel")
         ok("«Sobre el autor» en tercera persona y solo con el correo y LinkedIn como contacto", bio.startswith("Sobre el autor") and "David Martín Somoza es licenciado en Economía" in bio and "Soy " not in bio and "davidsomoza.77@gmail.com" in bio and "linkedin.com/in/davidsomoza" in bio, bio[:200])
         # cabecera de módulo
         pg.evaluate("location.hash='#observatorio'"); pg.wait_for_timeout(2500)
         r = pg.evaluate("(()=>{const t=document.querySelector('#modHead .mh-texto').getBoundingClientRect(),i=document.querySelector('#modHead .mh-ilus').getBoundingClientRect();return [i.left-t.right,i.width,getComputedStyle(document.querySelector('#modHead .mh-ilus')).backgroundSize]})()")
-        ok("la imagen de cabecera arranca junto al título y ocupa el resto del ancho", r[0] < 40 and r[1] > 800 and r[2] == "cover", r)
+        ok("la imagen de cabecera arranca junto al título, ocupa el resto del ancho y se ve entera de alto", r[0] < 40 and r[1] > 800 and r[2] == "auto 100%", r)
+        # trama bajo una curva sola, también con eje derecho y al apagar las demás desde la leyenda
+        r = pg.evaluate("""(()=>{const c=document.createElement('canvas');c.id='v55t';const d=document.createElement('div');d.style.cssText='width:700px;height:300px';d.append(c);document.querySelector('main').append(d);
+          const L=[...Array(24)].map((_,i)=>String(i));window.chart('v55t',{type:'line',data:{labels:L,datasets:[{label:'A',data:L.map(i=>+i),borderColor:'#005872',borderWidth:2,pointRadius:0},{label:'B',data:L.map(i=>30-i),borderColor:'#B4610C',borderWidth:2,pointRadius:0,yAxisID:'y1'}]},options:{scales:{y1:{position:'right'}}}});
+          const ch=APP.CH.v55t;const px=()=>{const a=ch.chartArea,g=ch.ctx.getImageData(Math.round(a.left+a.width*0.25),Math.round(a.bottom-14),6,10).data;let t=0;for(let i=0;i<g.length;i+=4)t+=765-(g[i]+g[i+1]+g[i+2]);return t};
+          const antes=px();ch.setDatasetVisibility(0,false);ch.update('none');const despues=px();ch.destroy();d.remove();return [antes,despues]})()""")
+        ok("con una sola curva visible (al apagar la otra en la leyenda, aun con eje derecho) se dibuja la trama grabada", r[1] > r[0], r)
         # correlogramas
         pestana(pg, "econometria", "ts")
         pg.evaluate("(()=>{const m=document.getElementById('ecoMenu');if(m&&m.value!=='ts'){m.value='ts';m.dispatchEvent(new Event('change'))}})()"); pg.wait_for_timeout(2500)

@@ -137,7 +137,9 @@
   };
   const acceso = (href, icon, t, d) => `<a class="por-acc" href="${href}"><span class="por-ic">${icon}</span><span><b>${t} <span aria-hidden="true">→</span></b><small>${d}</small></span></a>`;
   por.innerHTML = `<div class="por-hero"><div class="por-texto"><p class="por-ceja">Datos e investigación económica</p><h1 class="por-titulo">Economía<br>Argentina</h1>
-      <p class="por-lead"><b id="porSeries">Más de 19.500 series</b> oficiales de precios, actividad, empleo, comercio exterior, cuentas públicas y mercados, actualizadas a diario. Estimá modelos econométricos, simulá políticas con los microdatos de la EPH, valuá empresas y descargá informes listos para compartir.</p>
+      <p class="por-lead"><b id="porSeries">Más de 12.400 series económicas de fuentes oficiales</b>, actualizadas diariamente.</p>
+      <p class="por-lead por-lead2">Explorá datos, realizá análisis econométricos, investigá con microdatos de la EPH, simulá políticas económicas y valuá empresas. Generá informes profesionales con fuentes, métodos y resultados verificables.</p>
+      <p class="por-libre">Acceso libre y gratuito</p>
       <p class="por-cta"><a class="btn por-prim" href="#observatorio">Ver Panorama <span aria-hidden="true">→</span></a><a class="por-sec" href="#observatorio/cat">Explorar datos</a></p></div>
       <div class="por-arte"><img src="img/portada.jpg" srcset="img/portada_780.jpg 780w, img/portada.jpg 1420w" sizes="(max-width: 900px) 100vw, 60vw" width="1420" height="960" alt="Grabado de Buenos Aires con el Congreso, el Obelisco, Puerto Madero, el Puente de la Mujer, el puerto, campos de trigo y el sol de la bandera"></div></div>
     <nav class="por-accesos" aria-label="Accesos principales">${acceso("#econometria", ic.datos, "Analizar datos", "Series de tiempo y microdatos de la EPH")}${acceso("#modelos", ic.sim, "Simular escenarios", "Políticas y modelos económicos")}${acceso("#proyectos", ic.arch, "Mis trabajos", "Análisis guardados e informes")}</nav>

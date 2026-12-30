@@ -91,9 +91,9 @@ def chromium():
         pg.click("#ayudaBtn"); pg.wait_for_timeout(150); ops = pg.inner_text("#ayudaMenu"); pg.keyboard.press("Escape")
         check("v43 · «Ayuda» junto al título ofrece el Asistente y Metodología y guías", "Asistente" in ops and "Metodología y guías" in ops and pg.evaluate("document.getElementById('ayudaMenu').hidden"), ops)
         # v44 · guía de UX, etapa 2: logo, desplegables de la barra, Panorama, Datos con pestañas, Empleo con «Aplicar» y Mercados
-        lg = pg.evaluate("""(()=>{const r=e=>e.getBoundingClientRect(),m=document.querySelector('#barra .marca'),s=r(m.querySelector('.sol')),b=r(m.querySelector('.bandera')),n=r(m.querySelector('.nm'));
-          return {sol:s.height, band:b.height, ancho:b.width, centro:Math.abs((s.top+s.bottom)/2-(b.top+b.bottom)/2), orden:s.right<=n.left && n.right<=b.left}})()""")
-        check("v44 · logo: el sol y la bandera ocupan los dos renglones, alineados y de tamaño parejo", lg["orden"] and lg["centro"] < 4 and lg["band"] >= 24 and lg["ancho"] <= lg["sol"] * 1.15, lg)
+        lg = pg.evaluate("""(()=>{const m=document.querySelector('#barra .marca'),s=m.querySelector('.logo-cinta svg'),r=s?s.getBoundingClientRect():{height:0,width:0};
+          return {svg:!!s, alto:Math.round(r.height), ancho:Math.round(r.width), bandera:!!m.querySelector('.bandera'), titulo:(s&&s.querySelector('title')||{}).textContent}})()""")
+        check("v55 · logo definitivo: sol, nombre y cinta en una sola pieza, sin la bandera aparte", lg["svg"] and lg["alto"] >= 40 and abs(lg["ancho"] / max(lg["alto"], 1) - 149 / 50) < 0.08 and not lg["bandera"] and lg["titulo"] == "Economía Argentina", lg)
         pg.hover("#nav > a[href='#finanzas']"); pg.wait_for_timeout(400)
         mm = pg.evaluate("""(()=>{const m=document.getElementById('navMenu');return {vis:!m.hidden&&!!m.offsetParent, l:[...m.querySelectorAll('a')].map(a=>a.getAttribute('href')), fondo:getComputedStyle(m).backgroundColor}})()""")
         pg.keyboard.press("Escape"); pg.mouse.move(5, 700); pg.wait_for_timeout(300)

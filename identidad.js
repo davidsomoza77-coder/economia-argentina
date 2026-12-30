@@ -51,7 +51,7 @@
   // Lema con la cantidad de series del catálogo completo (se redondea hacia abajo a la centena)
   const lema = document.getElementById("lemaSeries");
   const ponerLema = () => { const api = A.masivo && A.masivo.api; if (!api || !api.manifest || !lema) return false;
-    api.manifest().then(m => { const n = Math.floor((+m.series || 0) / 100) * 100; if (n > 1000) { lema.textContent = "Más de " + n.toLocaleString("es-AR") + " series, con actualización diaria"; const ps = document.getElementById("porSeries"); if (ps) ps.textContent = "Más de " + n.toLocaleString("es-AR") + " series"; } }).catch(() => {}); return true; };
+    api.manifest().then(m => { const n = Math.floor((+m.series || 0) / 100) * 100; if (n > 1000) { lema.textContent = "Más de " + n.toLocaleString("es-AR") + " series, con actualización diaria"; const ps = document.getElementById("porSeries"); if (ps) ps.textContent = "Más de " + n.toLocaleString("es-AR") + " series económicas de fuentes oficiales"; } }).catch(() => {}); return true; };
   if (!ponerLema()) setTimeout(ponerLema, 2500);
   // Panorama y Datos comparten la sección del observatorio: la ceja sigue al título visible
   const titulo = document.getElementById("obsTitle"), headObs = titulo && titulo.closest(".head");

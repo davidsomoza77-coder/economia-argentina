@@ -2,6 +2,14 @@
 
 Registro breve de las decisiones que condicionan el trabajo. Las más nuevas, arriba.
 
+## 30/12/2026 · logo definitivo, portada, trama y referencias de las aplicaciones (versión 55)
+
+- **Logo definitivo.** El sol, el nombre y la cinta celeste van en una sola pieza (el SVG entregado por la dirección, con el texto en trazos, así no depende de la fuente), en la barra superior y en el menú lateral del celular, separado del menú por una línea fina. Reemplaza al sol, el nombre en dos renglones y la bandera. La pestaña del navegador lleva el sol del logo como ícono.
+- **Portada.** Introducción con el texto de la dirección: la cantidad de series (calculada del catálogo; el valor de respaldo pasa a 12.400, igual que el lema), lo que se puede hacer y «Acceso libre y gratuito».
+- **Trama bajo una curva sola.** La trama grabada se dibuja siempre que quede una sola curva visible: también en gráficos con eje derecho o con muchas series, y cuando se apagan las demás desde la leyenda. Antes dependía de los rótulos al final de las curvas, que no se ponen en esos gráficos.
+- **Cabeceras de módulo.** El grabado vuelve a mostrarse entero de alto (sin el recorte de arriba que cortaba el obelisco y el sol) y sigue ocupando el ancho junto al título; el fundido de arriba y abajo es más corto.
+- **Aplicaciones empíricas de Análisis.** Cada especificación o técnica cita el trabajo del que sale (cita corta y, al desplegar, la referencia completa; `referencias_modelos.js`). La búsqueda también encuentra por autor citado. Salarios reales e inflación no lleva cita porque no sigue un trabajo de referencia en particular.
+
 ## 30/12/2026 · ajustes de presentación pedidos por la dirección (versión 54)
 
 - **Cabeceras de módulo.** El título ocupa solo su ancho y el grabado llena el resto (cubre la caja, anclado a la derecha, con el fundido izquierdo más corto); desaparece el hueco entre «Panorama» y la imagen en todos los módulos.
