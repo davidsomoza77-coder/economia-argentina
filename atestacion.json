@@ -1,11 +1,11 @@
 {
  "tipo": "atestacion-tecnica-v1",
- "generado": "2026-12-30T02:35:32",
- "paquete_id": "3fb0e4a55f2f9668e6a5",
- "sha256_manifiesto": "b9ead8cfb2b197afea73ff8c6d0c56da0cb6b5a20146e61bbcc62046bb69fae2",
+ "generado": "2026-12-30T04:49:34",
+ "paquete_id": "59805f09ee22e14dc072",
+ "sha256_manifiesto": "1df110edab738280b1ea8cfb42b019025e8415aa261d47b37af134d022880201",
  "release_datos": "20261230T003010",
  "id_datos": "08abb288566764590d09",
- "sha256_inventario": "773cb1322b859a15fc67aa5f41cee6e37cad1d0df2e4cab1395007e14ba12472",
+ "sha256_inventario": "df41aa4976a801b438e67c2788849a3c3f78aedc5cd58a4fd6b5040333121b60",
  "alcance": "completo",
  "estado": "aprobado",
  "aprobado": true,
@@ -358,7 +358,7 @@
    "flujo": "pruebas",
    "control": "los totales coinciden con las baterías",
    "ok": true,
-   "detalle": "totales 1961/0, baterías 1961/0",
+   "detalle": "totales 1973/0, baterías 1973/0",
    "degradado": false
   },
   {
@@ -377,11 +377,11 @@
   }
  ],
  "huellas_software": {
-  "codigo": "81b6a6c926e68799",
+  "codigo": "a5db31cdb4214b4a",
   "configuracion": "3977373e813e152c",
   "catalogo": "28ec8fb2ebc9773b",
   "motor": "a505ac1fc295441a",
-  "interfaz": "a526d79b43fd06dc"
+  "interfaz": "c315f6b727767f98"
  },
  "historial": {
   "dias_observados": 11,
