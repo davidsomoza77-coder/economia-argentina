@@ -1,12 +1,12 @@
 {
  "tipo": "atestacion-tecnica-v1",
- "generado": "2026-12-30T15:17:16",
- "paquete_id": "d9b3c13a39c16c2f27dd",
- "sha256_manifiesto": "01bbb41706164ff2017dcda684f9b49792229683b5d051b82cc517aefcf83d56",
+ "generado": "2026-12-30T15:56:38",
+ "paquete_id": "43d4e24552a7cb769057",
+ "sha256_manifiesto": "4487c4919e5454cdefee6098de14aa1ce86f85cb1b09fb38a2672bdd6d84aaee",
  "release_datos": "20261230T145931",
  "id_datos": "17ebb2be1df16fcaa18b",
- "sha256_inventario": "fa896621fba8e2fae5a15d1392d8680ba06118ad9bfb01114b396ae560768171",
- "alcance": "datos y modelos",
+ "sha256_inventario": "67a7796cabdc49ff92eb599101a673cdaacbe8035910e84ceb2de99d4fd08033",
+ "alcance": "completo",
  "estado": "aprobado",
  "aprobado": true,
  "flujos": {
@@ -328,9 +328,37 @@
   },
   {
    "flujo": "pruebas",
+   "control": "batería navegación (Chromium y WebKit): código 0, sin fallas y completa",
+   "ok": true,
+   "detalle": "código 0, 327 pasaron (mínimo 201), 0 fallaron",
+   "degradado": false
+  },
+  {
+   "flujo": "pruebas",
+   "control": "batería navegación (Chromium y WebKit) · WebKit: código 0, sin fallas y completa",
+   "ok": true,
+   "detalle": "código 0, 82 pasaron (mínimo 80), 0 fallaron",
+   "degradado": false
+  },
+  {
+   "flujo": "pruebas",
+   "control": "batería Rev23 interfaz inline: código 0, sin fallas y completa",
+   "ok": true,
+   "detalle": "código 0, 20 pasaron (mínimo 20), 0 fallaron",
+   "degradado": false
+  },
+  {
+   "flujo": "pruebas",
+   "control": "batería Rev24 interfaz dirigida: código 0, sin fallas y completa",
+   "ok": true,
+   "detalle": "código 0, 28 pasaron (mínimo 28), 0 fallaron",
+   "degradado": false
+  },
+  {
+   "flujo": "pruebas",
    "control": "los totales coinciden con las baterías",
    "ok": true,
-   "detalle": "totales 2014/0, baterías 2014/0",
+   "detalle": "totales 2027/0, baterías 2027/0",
    "degradado": false
   },
   {
@@ -339,14 +367,21 @@
    "ok": true,
    "detalle": "",
    "degradado": false
+  },
+  {
+   "flujo": "pruebas",
+   "control": "incluyen la navegación en el navegador",
+   "ok": true,
+   "detalle": "",
+   "degradado": false
   }
  ],
  "huellas_software": {
-  "codigo": "646dc63f1f549a39",
+  "codigo": "91ab68c7a23258db",
   "configuracion": "3977373e813e152c",
   "catalogo": "28ec8fb2ebc9773b",
   "motor": "a505ac1fc295441a",
-  "interfaz": "10afa9a38230f469"
+  "interfaz": "1ecbf6c34bcfe152"
  },
  "historial": {
   "dias_observados": 12,
