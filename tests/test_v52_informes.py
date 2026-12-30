@@ -61,9 +61,9 @@ def main():
         raw = open(d.value.path(), "rb").read()
         ok("Empresas: el Informe de Valuación sale en PDF con la carátula", raw[:5] == b"%PDF-" and raw.count(b"/Filter /DCTDecode") == 2 and "valuacion" in d.value.suggested_filename, d.value.suggested_filename)
         ok("valuación: el criterio de los flujos ya devengados se elige (ex flujo por defecto)", pg.evaluate("document.getElementById('vaS_convencion_fechas').value") == "ex_flujo")
-        # 4. tipografía: dos familias
+        # 4. tipografía: v61 · las cuatro familias de la guía de identidad visual (antes eran dos)
         f = pg.evaluate("""(()=>{const fams=new Set();document.querySelectorAll('body *').forEach(e=>{if(!e.offsetParent&&e.tagName!=='BODY')return;const f=getComputedStyle(e).fontFamily.split(',')[0].replace(/["']/g,'').trim();fams.add(f)});return [...fams]})()""")
-        ok("la plataforma usa dos familias: Faustina para títulos y cifras, Manrope para el resto (más la de código)", set(f) <= {"Faustina", "Manrope", "ui-monospace"} and {"Faustina", "Manrope"} <= set(f), f)
+        ok("la plataforma usa las cuatro familias de la guía: Faustina en títulos, Manrope en textos, Source Serif 4 en el menú e IBM Plex Sans en cifras (más la de código)", set(f) <= {"Faustina", "Manrope", "Source Serif 4", "IBM Plex Sans", "ui-monospace"} and {"Faustina", "Manrope", "Source Serif 4"} <= set(f), f)
         # 5. H01: tras un cambio inválido no queda nada para registrar ni descargar
         pg.evaluate("location.hash='#microdatos/ev'"); pg.wait_for_timeout(2500); pg.click("#ephPuenteEco"); pg.wait_for_timeout(5000)
         est = "(()=>{const E=APP.E,tb=[...document.querySelectorAll('#econometria > .rev23-taskbar button')].filter(b=>/^3 · Registrar|^Descargar resultado/.test(b.textContent.trim()));return [!!(E.comunActual('ecoMod')||E.nativoActual('ecoMod')), tb.length&&tb.every(b=>b.hidden)]})()"
