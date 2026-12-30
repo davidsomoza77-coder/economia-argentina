@@ -195,6 +195,8 @@
   // v46 (etapa 5): la nota de fuente de cada parámetro calibrado («Argentina») va dentro de su control, para que los controles
   // sigan en fila en lugar de quedar uno por renglón
   const anidarNotas = ctl => ctl.querySelectorAll(":scope > p.calib-fuente").forEach(n => { let l = n.previousElementSibling; while (l && l.matches(".ctl-mas")) l = l.previousElementSibling; if (l && l.matches("label.lab-rng")) l.append(n); });
+  // v59: un formateador por cantidad de decimales, en lugar de uno nuevo por cada número (mismo resultado que toLocaleString)
+  const FMTS = new Map(), numFmt = d => { let f = FMTS.get(d); if (!f) { f = new Intl.NumberFormat("es-AR", { useGrouping: false, minimumFractionDigits: 0, maximumFractionDigits: d }); FMTS.set(d, f); } return f; };
   function montarCtl(ctl) {
     anidarNotas(ctl);
     if (ctl.dataset.ux45) return; ctl.dataset.ux45 = "1";
@@ -207,7 +209,7 @@
       // el rótulo va en su renglón y debajo, el deslizador con su valor editable
       [...lab.childNodes].filter(n => n.nodeType === 3 && n.textContent.trim()).slice(0, 1).forEach(n => { const t = document.createElement("span"); t.className = "rng-tit"; n.before(t); t.append(n); });
       // valor editable con coma decimal, como en el resto de la plataforma
-      const fmt = v => { const d = dec(r.step); return Number(v).toLocaleString("es-AR", { useGrouping: false, minimumFractionDigits: 0, maximumFractionDigits: Math.max(d, 2) }); };
+      const fmt = v => numFmt(Math.max(dec(r.step), 2)).format(Number(v));
       const num = document.createElement("input"); num.type = "text"; num.inputMode = "decimal"; num.className = "rng-num"; num.dataset.efimero = ""; num.value = fmt(r.value); num.autocomplete = "off";
       num.setAttribute("aria-label", "Valor de " + (lab.firstChild && lab.firstChild.textContent ? lab.firstChild.textContent.trim() : "el parámetro"));
       const caja = document.createElement("span"); caja.className = "rng-caja"; caja.append(num);

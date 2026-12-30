@@ -176,7 +176,7 @@ button,select,input,textarea,optgroup{font:inherit;font-size:16px;color:inherit}
 
 /* ---------- cabecera del módulo ---------- */
 .ux43 main.wrap{max-width:1440px;padding:0 max(16px,min(48px,4vw))}
-.ux43 .modhead{position:relative;display:grid;grid-template-columns:minmax(240px,max-content) minmax(0,1fr);align-items:end;gap:8px;min-height:160px;margin:0 0 4px;padding:18px 0 14px;border-bottom:1px solid #c9d6e3}
+.ux43 .modhead{position:relative;display:grid;grid-template-columns:minmax(240px,max-content) minmax(0,1fr);align-items:end;gap:8px;min-height:0;margin:0 0 4px;padding:14px 0 12px;border-bottom:1px solid #c9d6e3}
 .ux43 .mh-ceja{display:flex;align-items:center;gap:12px;margin:0 0 6px;font-size:12.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--ux-acc-t)}
 .ux43 .mh-ceja::before{content:"";width:34px;height:3px;background:var(--ux-sel);flex:0 0 auto}
 .ux43 .mh-titulo{font-family:var(--ux-serif);font-size:clamp(32px,3.6vw,48px);font-weight:700;letter-spacing:-.01em;line-height:1.02;color:light-dark(var(--ux-cab),#f2f6fa);margin:0}
@@ -194,14 +194,16 @@ button,select,input,textarea,optgroup{font:inherit;font-size:16px;color:inherit}
 .ux43 .mh-op b{color:var(--ux-acc-t)}.ux43 .mh-op small{color:var(--mute);font-size:13px}
 /* el grabado se funde con el fondo: el blanco de la imagen toma el color de la página (multiplicar) y los cuatro bordes se
    desvanecen, así no se ve el recorte rectangular */
-.ux43 .mh-ilus{align-self:end;min-height:0;aspect-ratio:864/175;margin:-10px 0 -12px;background:right bottom/100% auto no-repeat;mix-blend-mode:multiply;
+/* v60: el grabado ocupa el espacio junto al título (hasta 880 px de ancho) con 150 px de alto; para eso se recorta apenas
+   arriba y abajo, en la franja que la máscara ya desvanece */
+.ux43 .mh-ilus{align-self:end;justify-self:center;width:calc(100% - 56px);max-width:880px;height:150px;min-height:0;margin:-10px 0 -12px;background:center 35%/cover no-repeat;mix-blend-mode:multiply;
   -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 12%,#000 93%,transparent 100%),linear-gradient(180deg,transparent 0,#000 7%,#000 90%,transparent 100%);-webkit-mask-composite:source-in;
   mask-image:linear-gradient(90deg,transparent 0,#000 12%,#000 93%,transparent 100%),linear-gradient(180deg,transparent 0,#000 7%,#000 90%,transparent 100%);mask-composite:intersect}
 @media(prefers-color-scheme:dark){.ux43:not([data-theme=light]) .mh-ilus{filter:invert(1) hue-rotate(180deg) brightness(.92);mix-blend-mode:screen;opacity:.8}}
 .ux43[data-theme=dark] .mh-ilus{filter:invert(1) hue-rotate(180deg) brightness(.92);mix-blend-mode:screen;opacity:.8}
 .ux43 body.en-portada #modHead{display:none}
 @media(max-width:900px){.ux43 .modhead{grid-template-columns:minmax(0,1fr);min-height:0;padding:14px 0 10px}.ux43 .mh-titulo{font-size:clamp(26px,7vw,32px)}.ux43 .mh-ilus{display:none}}
-@media(max-height:700px) and (min-width:901px){.ux43 .modhead{min-height:88px;padding:10px 0}}
+@media(max-height:700px) and (min-width:901px){.ux43 .modhead{padding:10px 0}}
 
 .ux43 main section{padding-top:10px}
 .ux43 main section>.pestanas{margin-bottom:6px}

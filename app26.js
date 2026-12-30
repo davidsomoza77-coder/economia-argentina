@@ -92,7 +92,8 @@
     const reponer = () => window.scrollTo(0, y);
     setTimeout(reponer, 60); setTimeout(reponer, 450);
   });
-  marcaHist();
+  // v59: la entrada inicial se marca recién cuando hace falta (al leer o al volver a ella); marcarla al abrir costaba una
+  // escritura del historial sin cambiar lo que pasa al ir «Atrás»
 
   /* ---------- 3. Panorama: pestañas con los nombres de la guía y pie de tarjeta ordenado ---------- */
   const obsSub = $("obsSub");

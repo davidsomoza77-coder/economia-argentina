@@ -2,6 +2,12 @@
 
 Registro breve de las decisiones que condicionan el trabajo. Las más nuevas, arriba.
 
+## 30/12/2026 · arquitectura, etapa 2d: cálculos repetidos al abrir y cabecera más baja (versión 60)
+
+- **Cálculos repetidos.** Al armar las series, el mes de inicio de cada una se leía del texto («2017-01») en cada celda: ahora se calcula una vez por serie (las series salen idénticas y se arman en un tercio menos de tiempo). Los números de las tarjetas y de los deslizadores de Simulación usan un formateador por cantidad de decimales en lugar de crear uno nuevo por número (mismo texto). La entrada inicial del historial ya no se marca al abrir: se marca al leer la página o al volver a ella, y «Atrás» repone la posición igual que antes.
+- **Resultado acumulado.** En un celular emulado la página queda armada en 2,0–2,3 s; con la v56 tardaba 3,4 s y con la v58, 2,6–2,8 s.
+- **Cabecera.** Con el grabado ocupando todo el ancho de su columna a su proporción, en pantallas anchas la cabecera llegaba a 230 px de alto; con el grabado entero y más chico quedaba un hueco grande a un costado. Ahora el grabado ocupa el espacio junto al título (hasta 880 px, centrado) con 150 px de alto, sin deformarse: para eso se recortan unos pocos píxeles arriba y abajo, dentro de la franja que la máscara ya desvanece. La cabecera mide unos 150 px en cualquier ancho. Si se rehacen los grabados, la proporción que entra sin recorte es de unos 6 a 1 (por ejemplo 2.400 × 400 px).
+
 ## 30/12/2026 · arquitectura, etapa 2c: menos trabajo al abrir la página (versión 59)
 
 - **Qué se midió.** Con el perfil de la CPU de la carga (procesador emulado 4 veces más lento), el costo no estaba en bajar los scripts de cada módulo sino en lo que hacen al arrancar. Los más caros eran los seis selectores de series de Análisis, que armaban cada uno una lista de más de mil opciones; tres observadores de cambios que recorrían la página entera o armaban el texto completo de cada bloque agregado; el cálculo del último riesgo país, que creaba un objeto de fecha por cada observación diaria; y el catálogo de series, que buscaba duplicados recorriendo toda la lista. Pasar los archivos de datos a `JSON.parse` se probó y no cambia nada medible: no se hizo.

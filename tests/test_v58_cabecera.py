@@ -50,7 +50,7 @@ def main():
         ok("la fecha de los datos está en la cabecera", "Datos actualizados" in (pg.text_content("#modHead .top") or ""))
         pg.evaluate("location.hash='#finanzas'"); pg.wait_for_timeout(1200)
         r = pg.evaluate("(()=>{const i=document.querySelector('#modHead .mh-ilus');const c=i.getBoundingClientRect();return [Math.round(c.width),Math.round(c.height),getComputedStyle(i).backgroundSize]})()")
-        ok("el grabado de la cabecera llena su columna y se ve entero (proporción 864 × 175)", r[0] > 900 and abs(r[0] / r[1] - 864 / 175) < 0.05 and r[2].startswith("100%"), r)
+        ok("el grabado de la cabecera ocupa el espacio junto al título (hasta 880 px) con 150 px de alto, sin deformarse (v60)", 700 <= r[0] <= 882 and 148 <= r[1] <= 152 and r[2] == "cover", r)
         pg.click("#ayudaBtn"); pg.wait_for_timeout(200)
         ok("«Ayuda» abre su menú con el asistente y las guías", pg.evaluate("!document.getElementById('ayudaMenu').hidden") and "Asistente" in pg.inner_text("#ayudaMenu") and "Metodología y guías" in pg.inner_text("#ayudaMenu"))
         pg.click("#asBtn"); pg.wait_for_timeout(300)

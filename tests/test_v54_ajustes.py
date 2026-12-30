@@ -43,8 +43,8 @@ def main():
         ok("«Sobre el autor» en tercera persona y solo con el correo y LinkedIn como contacto", bio.startswith("Sobre el autor") and "David Martín Somoza es licenciado en Economía" in bio and "Soy " not in bio and "davidsomoza.77@gmail.com" in bio and "linkedin.com/in/davidsomoza" in bio, bio[:200])
         # cabecera de módulo
         pg.evaluate("location.hash='#observatorio'"); pg.wait_for_timeout(2500)
-        r = pg.evaluate("(()=>{const t=document.querySelector('#modHead .mh-texto').getBoundingClientRect(),i=document.querySelector('#modHead .mh-ilus').getBoundingClientRect();return [i.left-t.right,i.width,getComputedStyle(document.querySelector('#modHead .mh-ilus')).backgroundSize]})()")
-        ok("la imagen de cabecera arranca junto al título, ocupa el resto del ancho y se ve entera (v58: llena la columna a su proporción)", r[0] < 40 and r[1] > 800 and r[2].startswith("100%"), r)
+        r = pg.evaluate("(()=>{const t=document.querySelector('#modHead .mh-texto').getBoundingClientRect(),i=document.querySelector('#modHead .mh-ilus').getBoundingClientRect();h=document.getElementById('modHead').getBoundingClientRect();return [i.left-t.right,i.width,getComputedStyle(document.querySelector('#modHead .mh-ilus')).backgroundSize,h.right-i.right]})()")
+        ok("la imagen de cabecera queda centrada en el espacio junto al título, sin huecos grandes a los lados y sin deformarse (v60)", r[1] >= 700 and r[2] == "cover" and abs(r[0] - r[3]) < 12 and r[0] < 150, r)
         # trama bajo una curva sola, también con eje derecho y al apagar las demás desde la leyenda
         r = pg.evaluate("""(()=>{const c=document.createElement('canvas');c.id='v55t';const d=document.createElement('div');d.style.cssText='width:700px;height:300px';d.append(c);document.querySelector('main').append(d);
           const L=[...Array(24)].map((_,i)=>String(i));window.chart('v55t',{type:'line',data:{labels:L,datasets:[{label:'A',data:L.map(i=>+i),borderColor:'#005872',borderWidth:2,pointRadius:0},{label:'B',data:L.map(i=>30-i),borderColor:'#B4610C',borderWidth:2,pointRadius:0,yAxisID:'y1'}]},options:{scales:{y1:{position:'right'}}}});

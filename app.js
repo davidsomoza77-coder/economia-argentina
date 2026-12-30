@@ -2,7 +2,8 @@
 const E = window.ECO, D = window.ECO_DATA, SR = E.buildSeries(D);
 const EPH_AG = [...new Set(E.registrarEPHInd(SR, window.ECO_EPH_IND).concat(E.registrarEPH(SR, window.EPH_SERIES)))];
 const $ = id => document.getElementById(id);
-const nf = (v, d = 1) => v == null || !isFinite(v) ? "–" : Number(v).toLocaleString("es-AR", { minimumFractionDigits: d, maximumFractionDigits: d });
+// v59: un formateador por cantidad de decimales (mismo resultado que toLocaleString, sin crear uno nuevo por cada número)
+const NF = new Map(), nf = (v, d = 1) => { if (v == null || !isFinite(v)) return "–"; let f = NF.get(d); if (!f) { f = new Intl.NumberFormat("es-AR", { minimumFractionDigits: d, maximumFractionDigits: d }); NF.set(d, f); } return f.format(Number(v)); };
 // v35.1 (Etapa 6): lectura de una descomposición de Oaxaca-Blinder en puntos de log y en palabras, sin porcentajes de la brecha
 // cuando la parte explicada y la no explicada tienen signos opuestos (ahí «−64% explicado» confunde).
 E.lecturaOaxaca = (o, gA, gB) => {

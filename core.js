@@ -36,7 +36,8 @@
     // El horizonte termina en el último mes con datos de alguna serie mensual: se extiende solo al cargar datos nuevos
     const T0 = mi("2017-01"), T1 = Math.max(mi("2026-01"), ...Object.values(D).filter(s => s && s.v && s.start && s.f === "M").map(s => mi(s.start) + s.v.length - 1));
     const n = T1 - T0 + 1, idx = Array.from({ length: n }, (_, k) => T0 + k);
-    const get = (s, t) => { const k = (t - mi(s.start)) / (s.f === "T" ? 3 : 1); return Number.isInteger(k) && k >= 0 && k < s.v.length ? s.v[k] : null; };
+    const miS = new Map(), miC = x => { let v = miS.get(x); if (v === undefined) { v = mi(x); miS.set(x, v); } return v; };  // v59: el mes de inicio de cada serie se calcula una vez
+    const get = (s, t) => { const k = (t - miC(s.start)) / (s.f === "T" ? 3 : 1); return Number.isInteger(k) && k >= 0 && k < s.v.length ? s.v[k] : null; };
     const lvl = s => idx.map(t => get(s, t));
     const pct = (a, l) => a.map((v, k) => (k >= l && v != null && a[k - l] != null) ? (v / a[k - l] - 1) * 100 : null);
     // Variación mensual del TC usa diciembre 2016 para enero 2017
