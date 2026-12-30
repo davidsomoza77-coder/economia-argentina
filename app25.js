@@ -33,23 +33,9 @@
   }
 
   /* ---------- barra superior: logo a la portada, ocho destinos y lupa ---------- */
-  const marca = barra.querySelector(".marca");
-  if (marca) { marca.setAttribute("href", "#inicio"); marca.title = "Economía Argentina · ir a la portada"; }
-  const modBtn = $("menuBtn");
-  if (modBtn) { modBtn.textContent = "Módulos"; modBtn.setAttribute("aria-label", "Ver los ocho módulos"); modBtn.setAttribute("aria-expanded", "false"); modBtn.setAttribute("aria-controls", "nav"); }
-  if (marca) marca.after(nav); else barra.prepend(nav);
-  nav.classList.add("navsup");
-  const lupa = document.createElement("button");
-  lupa.type = "button"; lupa.id = "gqAbrir"; lupa.className = "lupa"; lupa.setAttribute("aria-label", "Buscar en toda la plataforma"); lupa.setAttribute("aria-expanded", "false"); lupa.setAttribute("aria-controls", "gqPanel");
-  lupa.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Buscar</span>';
-  barra.append(lupa);
-
-  // búsqueda de ancho completo bajo la barra (el campo y sus resultados son los de siempre: #gq y #gqRes)
-  const gqBox = barra.querySelector(".gq"), panel = document.createElement("div");
-  panel.id = "gqPanel"; panel.className = "gqpanel"; panel.hidden = true; panel.setAttribute("role", "search");
-  panel.innerHTML = '<div class="gqfila"><label for="gq" class="gqlab">Buscar en toda la plataforma</label><div class="gqcampo"></div><button type="button" class="btn alt" id="gqCancelar">Cancelar</button></div><p class="small mute gqayuda">Series, herramientas, modelos y guías. Flechas para recorrer, Enter para abrir y Escape para cerrar.</p>';
-  barra.after(panel);
-  if (gqBox) panel.querySelector(".gqcampo").append(gqBox);
+  // v57 (arquitectura, etapa 2a): el logo, el botón «Módulos», el menú dentro de la barra, la lupa y el panel de búsqueda
+  // vienen escritos en index.html; acá solo se les da comportamiento
+  const modBtn = $("menuBtn"), lupa = $("gqAbrir"), panel = $("gqPanel");
   let volverFoco = null;
   const abrirBusqueda = v => {
     if (v) { volverFoco = document.activeElement; panel.hidden = false; lupa.setAttribute("aria-expanded", "true"); setTimeout(() => $("gq") && $("gq").focus(), 0); }
@@ -109,15 +95,8 @@
   A.uxMontarPestanas = montarPestanas;
 
   /* ---------- pie con la firma y «Sobre el autor y contacto» ---------- */
-  const BIO = ["David Martín Somoza es licenciado en Economía por la Universidad de Buenos Aires, con mención Cum Laude, y maestrando en Economía Aplicada en la Facultad de Ciencias Económicas de la misma universidad.",
-    "Se desempeña como líder de Finanzas en una empresa de tecnología y cuenta con experiencia en docencia universitaria en las asignaturas Macroeconomía II y Organización Industrial de la UBA.",
-    "Es el creador de Economía Argentina, una plataforma independiente de acceso gratuito orientada al estudio y la investigación de la economía argentina. El proyecto surge con el propósito de facilitar el acceso a la información económica, las herramientas econométricas y los modelos de simulación, promoviendo el rigor metodológico, la transparencia de las fuentes y la reproducibilidad de los resultados."];
-  const firma = () => `<div class="firma"><p class="firma-nom"><b>David M. Somoza</b><span>Economista · Universidad de Buenos Aires</span></p><button type="button" class="lnk firma-btn" aria-expanded="false" aria-controls="autorPanel">Sobre el autor y contacto <span aria-hidden="true">↗</span></button></div>`;
-  const autor = document.createElement("div");
-  autor.id = "autorPanel"; autor.className = "autor-panel"; autor.hidden = true; autor.setAttribute("role", "region"); autor.setAttribute("aria-label", "Sobre el autor y contacto");
-  autor.innerHTML = `<div class="ap-in"><h2>Sobre el autor</h2>${BIO.map(t => `<p>${esc(t)}</p>`).join("")}<p class="ap-contacto"><a href="mailto:davidsomoza.77@gmail.com">davidsomoza.77@gmail.com</a><a href="https://www.linkedin.com/in/davidsomoza/" target="_blank" rel="noopener">linkedin.com/in/davidsomoza</a></p><button type="button" class="btn alt" id="autorCerrar">Cerrar</button></div>`;
-  const pie = main.querySelector(":scope > footer");
-  if (pie) { pie.insertAdjacentHTML("afterbegin", firma()); pie.querySelector(".firma").after(autor); }
+  // v57: la firma y el panel «Sobre el autor» vienen escritos en index.html, en el pie y en la portada
+  const autor = $("autorPanel"), pie = main.querySelector(":scope > footer");
   let autorVolver = null;
   const abrirAutor = (v, desde) => {
     autor.hidden = !v; document.querySelectorAll(".firma-btn").forEach(b => b.setAttribute("aria-expanded", String(v)));
@@ -127,24 +106,8 @@
   document.addEventListener("click", e => { const b = e.target.closest(".firma-btn"); if (b) abrirAutor(autor.hidden, b); });
   $("autorCerrar").addEventListener("click", () => abrirAutor(false));
 
-  /* ---------- portada: entrada independiente en la dirección principal ---------- */
-  const por = document.createElement("section");
-  por.id = "inicio"; por.className = "portada"; por.setAttribute("aria-label", "Portada");
-  const ic = {
-    datos: '<svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true"><path d="M6 6v36h36" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M13 36V26M20 36V20M27 36V24M34 36V14" stroke="#EEAE24" stroke-width="4" stroke-linecap="round"/><path d="M12 22l8-7 7 5 11-11" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M33 9h5v5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>',
-    sim: '<svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true"><path d="M6 6v36h36" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M10 32c6-14 12-14 18-6s9 6 12-4" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M10 36c8-6 14-2 20 2s8 0 10-4" fill="none" stroke="#EEAE24" stroke-width="2.4" stroke-dasharray="3 3"/><circle cx="28" cy="26" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
-    arch: '<svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true"><path d="M5 14h14l4 5h20v21H5z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M5 24h38" stroke="currentColor" stroke-width="2"/><path d="M11 19h7" stroke="#EEAE24" stroke-width="3" stroke-linecap="round"/></svg>'
-  };
-  const acceso = (href, icon, t, d) => `<a class="por-acc" href="${href}"><span class="por-ic">${icon}</span><span><b>${t} <span aria-hidden="true">→</span></b><small>${d}</small></span></a>`;
-  por.innerHTML = `<div class="por-hero"><div class="por-texto"><p class="por-ceja">Datos e investigación económica</p><h1 class="por-titulo">Economía<br>Argentina</h1>
-      <p class="por-lead"><b id="porSeries">Más de 12.400 series económicas de fuentes oficiales</b>, actualizadas diariamente.</p>
-      <p class="por-lead por-lead2">Explorá datos, realizá análisis econométricos, investigá con microdatos de la EPH, simulá políticas económicas y valuá empresas. Generá informes profesionales con fuentes, métodos y resultados verificables.</p>
-      <p class="por-libre">Acceso libre y gratuito</p>
-      <p class="por-cta"><a class="btn por-prim" href="#observatorio">Ver Panorama <span aria-hidden="true">→</span></a><a class="por-sec" href="#observatorio/cat">Explorar datos</a></p></div>
-      <div class="por-arte"><img src="img/portada.jpg" srcset="img/portada_780.jpg 780w, img/portada.jpg 1420w" sizes="(max-width: 900px) 100vw, 60vw" width="1420" height="960" alt="Grabado de Buenos Aires con el Congreso, el Obelisco, Puerto Madero, el Puente de la Mujer, el puerto, campos de trigo y el sol de la bandera"></div></div>
-    <nav class="por-accesos" aria-label="Accesos principales">${acceso("#econometria", ic.datos, "Analizar datos", "Series de tiempo y microdatos de la EPH")}${acceso("#modelos", ic.sim, "Simular escenarios", "Políticas y modelos económicos")}${acceso("#proyectos", ic.arch, "Mis trabajos", "Análisis guardados e informes")}</nav>
-    <div class="por-pie">${firma()}</div>`;
-  main.insertBefore(por, cab.nextSibling);
+  /* ---------- portada: entrada independiente en la dirección principal (v57: escrita en index.html) ---------- */
+  const por = $("inicio");
 
   /* ---------- estado: portada o módulo, cabecera y menú marcados ---------- */
   function pintar() {

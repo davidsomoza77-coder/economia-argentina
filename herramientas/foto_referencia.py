@@ -24,6 +24,14 @@ o.graficos={};for(const k of Object.keys(APP.CH||{})){const c=APP.CH[k];if(!c||!
   o.graficos[k]=JSON.stringify([c.config.type,c.data.labels,c.data.datasets.map((d,i)=>[d.label,d.data,d.type||null,d.yAxisID||null,c.isDatasetVisible(i)])])}
 o.tablas=[...sec.querySelectorAll('table')].filter(vis).map(t=>limpio(t.innerText));
 o.controles=[...sec.querySelectorAll('input,select,textarea')].filter(e=>e.id&&vis(e)).map(e=>e.id+'='+(e.type==='checkbox'||e.type==='radio'?e.checked:e.value));
+// v57: estructura normalizada de las regiones comunes (barra, buscador, cabecera, portada y pie): etiqueta, atributos ordenados
+// y texto, sin depender del orden en que se escribieron los atributos, para comprobar que el HTML de base da el mismo resultado
+const norm=e=>{if(e.nodeType===3){const t=e.textContent.replace(/\s+/g,' ').trim();return t?JSON.stringify(t):''}if(e.nodeType!==1)return '';
+  if(e.tagName==='svg'||e.tagName==='SVG')return '<svg '+[...e.attributes].map(a=>a.name+'='+a.value).sort().join(' ')+'>';
+  const at=[...e.attributes].filter(a=>a.name!=='style'||e.style.length).map(a=>a.name+'='+(a.name==='class'?a.value.split(/\s+/).filter(Boolean).sort().join('.'):a.value)).sort().join(' ');
+  return '<'+e.tagName.toLowerCase()+(at?' '+at:'')+'>'+[...e.childNodes].map(norm).join('')+'</'+e.tagName.toLowerCase()+'>'};
+o.estructura={};for(const q of ['#barra','#gqPanel','#modHead','#inicio','main > footer','#lateral']){const e=document.querySelector(q);o.estructura[q]=e?norm(e):null}
+o.clases=[document.documentElement.className.split(/\s+/).sort().join(' '),document.body.className.split(/\s+/).sort().join(' ')];
 o.ids=[...sec.querySelectorAll('[id]')].filter(e=>e.matches('input,select,textarea,button,canvas,table')).map(e=>e.id).sort();
 return o})()"""
 
@@ -45,7 +53,7 @@ def capturar(puerto, salida, ancho=1440, alto=900):
         ctx.route("**/*", lambda r: r.abort() if not r.request.url.startswith("http://127.0.0.1") else r.continue_())
         pg = ctx.new_page(); pg.on("pageerror", lambda e: errs.append(str(e)))
         pg.goto(f"http://127.0.0.1:{puerto}/index.html"); pg.wait_for_timeout(3500)
-        out["#inicio"] = {"texto": pg.evaluate("document.getElementById('inicio').innerText.replace(/\\s+/g,' ').trim()")}
+        out["#inicio"] = pg.evaluate(FOTO.replace("document.querySelector('main section.on')||", "document.getElementById('inicio')||"))
         pg.screenshot(path=str(salida / "capturas" / "inicio.png"))
         for mod, sub, v in vistas():
             h = "#" + mod + ("/" + v if v else "")
@@ -71,11 +79,17 @@ def comparar(a, b, pixeles=False):
         if h == "_errores": continue
         if h not in B: dif.append((h, "falta la vista")); continue
         x, y = A[h], B[h]
-        for campo in ("texto", "cabecera", "tarjetas", "tablas", "controles"):
+        for campo in ("texto", "cabecera", "tarjetas", "tablas", "controles", "clases"):
             if x.get(campo) != y.get(campo): dif.append((h, campo))
         if x.get("ids") is not None:
             faltan = sorted(set(x["ids"]) - set(y.get("ids", [])))
             if faltan: dif.append((h, "controles que faltan", faltan[:8]))
+        ex, ey = x.get("estructura") or {}, y.get("estructura") or {}
+        for q in ex:
+            if ex[q] != ey.get(q):
+                a_, b_ = ex[q] or "", ey.get(q) or ""
+                k = next((i for i in range(min(len(a_), len(b_))) if a_[i] != b_[i]), min(len(a_), len(b_)))
+                dif.append((h, "estructura de " + q, "…" + a_[max(0, k - 80):k + 80] + "  ≠  …" + b_[max(0, k - 80):k + 80]))
         gx, gy = x.get("graficos", {}), y.get("graficos", {})
         if set(gx) != set(gy): dif.append((h, "gráficos distintos", sorted(set(gx) ^ set(gy))[:8]))
         for k in gx:

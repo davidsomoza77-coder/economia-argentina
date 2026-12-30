@@ -2,6 +2,13 @@
 
 Registro breve de las decisiones que condicionan el trabajo. Las más nuevas, arriba.
 
+## 30/12/2026 · arquitectura, etapa 2a: barra, búsqueda, portada y firma en el HTML de base (versión 57)
+
+- **Qué cambió.** La barra superior (botón «Módulos», logo, menú de los ocho módulos y lupa), el panel de búsqueda, la portada y la firma con «Sobre el autor» vienen escritos en `index.html` tal como se ven. `app25.js` ya no los crea ni los mueve: solo les da comportamiento (abrir y cerrar la búsqueda, el menú de módulos en celular, el panel del autor, marcar el módulo actual). Se borró el menú lateral, oculto desde la v43, con el código de `app15.js` que lo abría; la cifra de series de la portada se sigue calculando sola (`identidad.js`).
+- **Lo que todavía se mueve.** La fecha de los datos, el enlace de ayuda y el botón del asistente nacen en la barra y `app25.js` los lleva a la cabecera del módulo; pasan a su lugar en la etapa 2b, con la cabecera y las pestañas.
+- **Comprobación.** La foto de referencia de la v56 y la de la v57 dan igual en las 82 vistas (texto, tarjetas, 141 gráficos, tablas, controles y estructura de la barra, la búsqueda, la cabecera, la portada y el pie), con dos diferencias esperadas: el menú lateral ya no está, y el botón «Módulos» ya no queda marcado como abierto. En la v56, al pasar la ventana de angosta a ancha, el código del menú lateral marcaba el botón como desplegado aunque el menú estuviera cerrado (lo anunciaba así un lector de pantalla); la v57 lo deja en su estado real. `tests/test_v57_base.py` comprueba que el HTML leído del archivo coincide con la página armada y que ningún script crea ni mueve esas piezas.
+- **Velocidad.** Esta etapa ordena la estructura; el tiempo de apertura queda igual (0,73 a 0,78 segundos en una computadora y 3,0 a 3,1 en el celular emulado, dentro de la variación entre mediciones). La mejora de velocidad viene con la carga de los scripts de cada módulo al abrirlo.
+
 ## 30/12/2026 · arquitectura, etapas 0 y 1: foto de referencia y carga a pedido (versión 56)
 
 - **Etapa 0: foto de referencia.** `herramientas/foto_referencia.py` recorre las 81 vistas de `tests/e2e.py` más la portada y guarda de cada una el texto visible, las tarjetas, los datos de cada gráfico (tipo, rótulos, series, valores, eje y visibilidad), las tablas, los controles con su valor y una captura de página completa; después compara dos fotos. Es la red de seguridad de la refactorización: cada etapa tiene que dar igual a la foto de la versión 55.
