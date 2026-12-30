@@ -1,0 +1,14 @@
+{
+ "serie": "ust3m",
+ "fuente": "fred",
+ "id": "DGS3MO",
+ "url": "https://api.stlouisfed.org/fred/series/observations?series_id=DGS3MO&api_key=***&file_type=json&observation_start=2016-01-01",
+ "consulta": "2026-12-30T08:16:11",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 235,
+ "bytes": 272220,
+ "sha256": "1731fb3723cc6463365903e56b1c2bca3e45e9839c2e390bd977ef28c828b318",
+ "archivo": "20261230T081611_fred_DGS3MO_p0.json"
+}

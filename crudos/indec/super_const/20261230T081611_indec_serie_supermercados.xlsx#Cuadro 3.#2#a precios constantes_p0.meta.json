@@ -1,0 +1,14 @@
+{
+ "serie": "super_const",
+ "fuente": "indec",
+ "id": "serie_supermercados.xlsx#Cuadro 3.#2#a precios constantes",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/serie_supermercados.xlsx",
+ "consulta": "2026-12-30T08:16:11",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 2129,
+ "bytes": 4388,
+ "sha256": "f20c313bfed0b580c85e5fb7142245bd4521a6bf879f114e8ae9eb7ba8653f1d",
+ "archivo": "20261230T081611_indec_serie_supermercados.xlsx#Cuadro 3.#2#a precios constantes_p0.json"
+}
