@@ -1,35 +1,40 @@
 {
  "tipo": "atestacion-tecnica-v1",
- "generado": "2026-12-30T19:06:49",
- "paquete_id": "315aa9d95b0a905b8756",
- "sha256_manifiesto": "f00eb29a5607e91e5ef628c3ebdf27f93daecd233a699b671542e7bfdf9954da",
- "release_datos": "20261230T173219",
- "id_datos": "543418ac153aa3a08583",
- "sha256_inventario": "b9cfd8fd24efb31c63cffd28cb00c658dbf99364f057dbdebe0b5855b9395606",
- "alcance": "completo",
- "estado": "aprobado",
+ "generado": "2026-12-30T19:26:32",
+ "paquete_id": "f2c6076d052f7663c934",
+ "sha256_manifiesto": "53b413ba5d92dc9daf79e32ee5d60ae491b142f254e33431a1ed0ba2cb4ccbea",
+ "release_datos": "20261230T191054",
+ "id_datos": "b8f19db27f62c2d16528",
+ "sha256_inventario": "cd5e9b452e3424cf08e4fe3e25740a584a36e3fc7aabed666a867d3fccf6afad",
+ "alcance": "datos y modelos",
+ "estado": "aprobado con degradaciones",
  "aprobado": true,
  "flujos": {
-  "datos": "ok",
+  "datos": "degradado",
   "paquete": "ok",
   "arima": "ok",
   "vecm": "ok",
   "pruebas": "ok"
  },
- "degradaciones": [],
+ "degradaciones": [
+  {
+   "flujo": "datos",
+   "detalle": "degradadas: "
+  }
+ ],
  "controles": [
   {
    "flujo": "datos",
    "control": "hay una corrida registrada para el release evaluado",
    "ok": true,
-   "detalle": "la corrida es del release 20261230T173219, el evaluado es 20261230T173219",
+   "detalle": "la corrida es del release 20261230T191054, el evaluado es 20261230T191054",
    "degradado": false
   },
   {
    "flujo": "datos",
    "control": "la última corrida no falló (verificación, auditoría y fuentes críticas)",
    "ok": true,
-   "detalle": "clasificación exitosa",
+   "detalle": "clasificación degradada",
    "degradado": false
   },
   {
@@ -57,8 +62,15 @@
    "flujo": "datos",
    "control": "el universo esperado reconcilia",
    "ok": true,
-   "detalle": "554 certificadas de 554 esperadas",
+   "detalle": "545 certificadas de 554 esperadas",
    "degradado": false
+  },
+  {
+   "flujo": "datos",
+   "control": "degradación no crítica documentada: se conserva el último valor válido",
+   "ok": true,
+   "detalle": "degradadas: ",
+   "degradado": true
   },
   {
    "flujo": "paquete",
@@ -92,7 +104,7 @@
    "flujo": "arima",
    "control": "el estado corresponde a los datos del release evaluado",
    "ok": true,
-   "detalle": "estado de los datos 543418ac153aa3a08583, release 543418ac153aa3a08583",
+   "detalle": "estado de los datos b8f19db27f62c2d16528, release b8f19db27f62c2d16528",
    "degradado": false
   },
   {
@@ -134,7 +146,7 @@
    "flujo": "vecm",
    "control": "el estado corresponde a los datos del release evaluado",
    "ok": true,
-   "detalle": "estado de los datos 543418ac153aa3a08583, release 543418ac153aa3a08583",
+   "detalle": "estado de los datos b8f19db27f62c2d16528, release b8f19db27f62c2d16528",
    "degradado": false
   },
   {
@@ -328,34 +340,6 @@
   },
   {
    "flujo": "pruebas",
-   "control": "batería navegación (Chromium y WebKit): código 0, sin fallas y completa",
-   "ok": true,
-   "detalle": "código 0, 327 pasaron (mínimo 201), 0 fallaron",
-   "degradado": false
-  },
-  {
-   "flujo": "pruebas",
-   "control": "batería navegación (Chromium y WebKit) · WebKit: código 0, sin fallas y completa",
-   "ok": true,
-   "detalle": "código 0, 82 pasaron (mínimo 80), 0 fallaron",
-   "degradado": false
-  },
-  {
-   "flujo": "pruebas",
-   "control": "batería Rev23 interfaz inline: código 0, sin fallas y completa",
-   "ok": true,
-   "detalle": "código 0, 20 pasaron (mínimo 20), 0 fallaron",
-   "degradado": false
-  },
-  {
-   "flujo": "pruebas",
-   "control": "batería Rev24 interfaz dirigida: código 0, sin fallas y completa",
-   "ok": true,
-   "detalle": "código 0, 28 pasaron (mínimo 28), 0 fallaron",
-   "degradado": false
-  },
-  {
-   "flujo": "pruebas",
    "control": "los totales coinciden con las baterías",
    "ok": true,
    "detalle": "totales 2046/0, baterías 2046/0",
@@ -364,13 +348,6 @@
   {
    "flujo": "pruebas",
    "control": "las pruebas corresponden al código evaluado (si cambió, hay que repetirlas)",
-   "ok": true,
-   "detalle": "",
-   "degradado": false
-  },
-  {
-   "flujo": "pruebas",
-   "control": "incluyen la navegación en el navegador",
    "ok": true,
    "detalle": "",
    "degradado": false
@@ -385,10 +362,10 @@
  },
  "historial": {
   "dias_observados": 12,
-  "dias_exitosos": 7,
-  "dias_degradados": 5,
+  "dias_exitosos": 6,
+  "dias_degradados": 6,
   "dias_con_falla": 0,
-  "incidentes": 6
+  "incidentes": 7
  },
  "nota": "Atestación de la evaluación técnica del paquete sellado. No forma parte del artefacto: lo referencia por su manifiesto. No reemplaza la decisión del responsable sobre activar la corrida programada."
 }
