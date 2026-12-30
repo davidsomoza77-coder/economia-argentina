@@ -1,5 +1,5 @@
-- Release de datos 20261230T191054 (identificador de datos b824bb20605b3deca8c4).
-- Series de fuente que descarga y audita el actualizador: 554 (INDEC (archivos directos) 207, BCRA 149, datos.gob.ar 127, trabajo 33, BCRA cambiario 20, FRED 11, ArgentinaDatos 4, bcraplanilla 3); certificadas en el release: 545, degradadas: 0; el universo esperado reconcilia.
+- Release de datos 20261230T233557 (identificador de datos ce1fe28ef29a21d524be).
+- Series de fuente que descarga y audita el actualizador: 554 (INDEC (archivos directos) 207, BCRA 149, datos.gob.ar 127, trabajo 33, BCRA cambiario 20, FRED 11, ArgentinaDatos 4, bcraplanilla 3); certificadas en el release: 554, degradadas: 0; el universo esperado reconcilia.
 - Series publicadas en data.js: 556, 556 con datos. Con las 723 derivadas que calcula la página, el navegador muestra 1.272 series con datos.
 - Indicadores: 553 vigentes y 1 con estado «indicador discontinuado».
 - FRED: 11 de 11 consultas con respuesta 200 en la corrida del release.
