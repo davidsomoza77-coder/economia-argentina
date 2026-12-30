@@ -109,7 +109,7 @@
   A.uxMontarPestanas = montarPestanas;
 
   /* ---------- pie con la firma y «Sobre el autor y contacto» ---------- */
-  const BIO = "Soy David Martín Somoza, economista por la Universidad de Buenos Aires y maestrando en Economía Aplicada en la Facultad de Ciencias Económicas de la UBA. Trabajo en finanzas y soy ayudante docente de Macroeconomía y de Organización Industrial. Armé Economía Argentina para reunir en un mismo lugar los datos oficiales, las herramientas para analizarlos y los modelos para explorar qué cambia con cada supuesto.";
+  const BIO = "David Martín Somoza es licenciado en Economía por la Universidad de Buenos Aires, con mención Cum Laude, y cursa la Maestría en Economía Aplicada en la Facultad de Ciencias Económicas de la UBA. Es supervisor de finanzas en una empresa de servicios tecnológicos, donde tiene a cargo la tesorería, la planificación financiera y la evaluación de proyectos de inversión. En la misma facultad es ayudante docente de Macroeconomía II y de Organización Industrial. Desarrolló Economía Argentina para reunir en un solo lugar los datos oficiales, los métodos para analizarlos y los modelos para evaluar políticas, con fuentes y cálculos que se pueden verificar.";
   const firma = () => `<div class="firma"><p class="firma-nom"><b>David M. Somoza</b><span>Economista · Universidad de Buenos Aires</span></p><button type="button" class="lnk firma-btn" aria-expanded="false" aria-controls="autorPanel">Sobre el autor y contacto <span aria-hidden="true">↗</span></button></div>`;
   const autor = document.createElement("div");
   autor.id = "autorPanel"; autor.className = "autor-panel"; autor.hidden = true; autor.setAttribute("role", "region"); autor.setAttribute("aria-label", "Sobre el autor y contacto");
@@ -135,7 +135,7 @@
   };
   const acceso = (href, icon, t, d) => `<a class="por-acc" href="${href}"><span class="por-ic">${icon}</span><span><b>${t} <span aria-hidden="true">→</span></b><small>${d}</small></span></a>`;
   por.innerHTML = `<div class="por-hero"><div class="por-texto"><p class="por-ceja">Datos e investigación económica</p><h1 class="por-titulo">Economía<br>Argentina</h1>
-      <p class="por-lead">Consultá indicadores, compará series históricas y explorá cómo cambian los resultados según tus supuestos.</p>
+      <p class="por-lead"><b id="porSeries">Más de 19.500 series</b> oficiales de precios, actividad, empleo, comercio exterior, cuentas públicas y mercados, actualizadas a diario. Estimá modelos econométricos, simulá políticas con los microdatos de la EPH, valuá empresas y descargá informes listos para compartir.</p>
       <p class="por-cta"><a class="btn por-prim" href="#observatorio">Ver Panorama <span aria-hidden="true">→</span></a><a class="por-sec" href="#observatorio/cat">Explorar datos</a></p></div>
       <div class="por-arte"><img src="img/portada.jpg" srcset="img/portada_780.jpg 780w, img/portada.jpg 1420w" sizes="(max-width: 900px) 100vw, 60vw" width="1420" height="960" alt="Grabado de Buenos Aires con el Congreso, el Obelisco, Puerto Madero, el Puente de la Mujer, el puerto, campos de trigo y el sol de la bandera"></div></div>
     <nav class="por-accesos" aria-label="Accesos principales">${acceso("#econometria", ic.datos, "Analizar datos", "Series de tiempo y microdatos de la EPH")}${acceso("#modelos", ic.sim, "Simular escenarios", "Políticas y modelos económicos")}${acceso("#proyectos", ic.arch, "Mis trabajos", "Análisis guardados e informes")}</nav>

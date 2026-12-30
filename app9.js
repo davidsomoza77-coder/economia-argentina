@@ -63,7 +63,7 @@ async function arRun() {
     ds("95% inferior", pad(P.inf95), 2, { pointRadius: 0, borderWidth: 1, borderDash: [2, 3] }), ds("95% superior", pad(P.sup95), 2, { pointRadius: 0, borderWidth: 1, borderDash: [2, 3] }),
     ds("80% inferior", pad(P.inf80), 3, { pointRadius: 0, borderWidth: 1 }), ds("80% superior", pad(P.sup80), 3, { pointRadius: 0, borderWidth: 1 })] }, options: { scales: { x: { ticks: { maxTicksLimit: 10 } }, y: { title: { display: true, text: r.unidad } } } } });
   $("arN1").textContent = (P.nota ? "El pronóstico es la " + P.nota + ". " : "") + "Los intervalos suponen que el modelo es correcto y no incluyen la incertidumbre de la elección del modelo ni de los parámetros. No es un pronóstico profesional: es un modelo estadístico univariado.";
-  const barras = (id, v, nom) => chart(id, { type: "bar", data: { labels: v.map((_, i) => i), datasets: [ds(nom, v.map((x, i) => (i === 0 ? null : x)), 0), ds("Banda 95%", v.map(() => r.banda), 2, { type: "line", pointRadius: 0, borderDash: [4, 3], borderWidth: 1 }), ds("", v.map(() => -r.banda), 2, { type: "line", pointRadius: 0, borderDash: [4, 3], borderWidth: 1 })] }, options: { plugins: { legend: { display: false } }, scales: { y: { min: -1, max: 1 }, x: { title: { display: true, text: "Rezago" } } } } });
+  const barras = (id, v, nom) => window.ECO_GRAF.correlograma(id, v, r.banda, nom);
   barras("arC2", r.acf, "ACF"); barras("arC3", r.pacf, "PACF");
   $("arSel").tBodies[0].innerHTML = r.seleccion.top.map(z => `<tr${nomMod(z) === nomMod(m) ? ' style="font-weight:700"' : ""}><td style="text-align:left">${esc(nomMod(z))}</td><td>${nf(z.aic, 1)}</td><td>${nf(z.bic, 1)}</td></tr>`).join("");
   const df = r.seleccion.diferencias || {};

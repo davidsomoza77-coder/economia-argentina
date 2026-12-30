@@ -17,7 +17,7 @@
   const lbl = id => { const e = $(id); return e ? e.closest("label") : null; };
   const css = document.createElement("style");
   css.textContent = "#mdTr[data-modo] .tr-mincer{display:none}#mdTr[data-modo=lab] #mdTiles,#mdTr[data-modo=lab] .tr-dist,#mdTr[data-modo=lab] #mdIng{display:none}" +
-    "#mdTr[data-modo=ing] #mdTiles>.tile:nth-child(-n+4){display:none}#mdPob[data-modo=sim] .tph-ir{display:none}" +
+    "#mdTr[data-modo=ing] #mdTiles>.tile:nth-child(-n+4){display:none}#mdPob[data-modo=sim] .tph-ir{display:none}#mod-tph #mdCtx{display:none!important}.ux43 #mod-tph .lienzo{display:block}.ux43 #mod-tph .lienzo>.tiles{flex-direction:row!important;flex-wrap:wrap;padding-left:0;border-left:0;border-top:1px solid var(--line,#D7DCE1);border-bottom:1px solid var(--line,#D7DCE1);margin:0 0 16px}.ux43 #mod-tph .lienzo>.tiles>.tile{flex:1 1 150px;border-bottom:0!important;border-left:1px solid var(--line,#D7DCE1)!important;padding:12px 18px!important}.ux43 #mod-tph .lienzo>.tiles>.tile:first-child{border-left:0!important}.ux43 #mod-tph .lienzo>.tiles>.tile:first-child .v{font-size:30px}" +
     ".lab-tabla td:first-child{text-align:left}.lab-tabla tr.grp td{font-weight:700;background:var(--soft);text-align:left}.apl-cab{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:0 0 6px}.apl-cab h4{margin:0;font-size:17px}";
   document.head.append(css);
 
@@ -82,13 +82,14 @@
   };
 
   /* ---------- Transferencias y pobreza en Simulación ---------- */
-  const pob = $("mdPob"), marcaPob = document.createComment("mdPob"), tph = $("mod-tph");
+  const pob = $("mdPob"), marcaPob = document.createComment("mdPob"), tph = $("mod-tph"), ctlPob = pob.querySelector(".ctl");
   pob.before(marcaPob);
   if (tph) tph.innerHTML = `<p class="note" style="margin:0 0 8px">Microsimulación con los hogares de la EPH: elegí el trimestre, la transferencia y la población que la recibe; se recalculan la pobreza, la indigencia y el costo directo.</p><div class="estado" id="tphCtx"></div>`;
   const pobRun = A.MDR.pob, simRun = A.MDR.msim;
-  A.MDR.pob = () => { if (pob.parentElement !== marcaPob.parentElement) marcaPob.after(pob); pobRun(); };
-  A.MODR.tph = () => { if (pob.parentElement !== tph) tph.append(pob); simRun(); A.pintarCtxEPH(); };
-  const ctlPob = pob.querySelector(".ctl");
+  // v54: el bloque es uno solo y se muda entre Empleo e ingresos (filtros arriba) y Simulación (supuestos a la izquierda); el
+  // armado de columnas de Simulación no debe viajar con él, porque en Empleo dejaba la ficha debajo del gráfico
+  A.MDR.pob = () => { if (pob.parentElement !== marcaPob.parentElement) marcaPob.after(pob); pob.classList.remove("grid-arriba", "dos-col"); pobRun(); };
+  A.MODR.tph = () => { if (pob.parentElement !== tph) tph.append(pob); if (ctlPob && ctlPob.dataset.ux45) pob.classList.add("grid-arriba", "dos-col"); simRun(); A.pintarCtxEPH(); };
   if (ctlPob) { const p = document.createElement("p"); p.className = "tph-ir"; p.style.margin = "4px 0 0"; p.innerHTML = '<button type="button" class="btn alt" id="pbIrSim">Simular una transferencia</button>'; ctlPob.append(p); $("pbIrSim").addEventListener("click", () => A.abrirModelo("tph")); }
 
   /* ---------- Mercado laboral e Ingresos y desigualdad (comparten la base del trimestre) ---------- */

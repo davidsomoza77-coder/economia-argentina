@@ -173,7 +173,7 @@ button,select,input,textarea,optgroup{font:inherit;font-size:16px;color:inherit}
 
 /* ---------- cabecera del módulo ---------- */
 .ux43 main.wrap{max-width:1440px;padding:0 max(16px,min(48px,4vw))}
-.ux43 .modhead{position:relative;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr);align-items:end;gap:20px;min-height:160px;margin:0 0 4px;padding:18px 0 14px;border-bottom:1px solid #c9d6e3}
+.ux43 .modhead{position:relative;display:grid;grid-template-columns:minmax(240px,max-content) minmax(0,1fr);align-items:end;gap:8px;min-height:160px;margin:0 0 4px;padding:18px 0 14px;border-bottom:1px solid #c9d6e3}
 .ux43 .mh-ceja{display:flex;align-items:center;gap:12px;margin:0 0 6px;font-size:12.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--ux-acc-t)}
 .ux43 .mh-ceja::before{content:"";width:34px;height:3px;background:var(--ux-sel);flex:0 0 auto}
 .ux43 .mh-titulo{font-family:var(--ux-serif);font-size:clamp(32px,3.6vw,48px);font-weight:700;letter-spacing:-.01em;line-height:1.02;color:light-dark(var(--ux-cab),#f2f6fa);margin:0}
@@ -191,9 +191,9 @@ button,select,input,textarea,optgroup{font:inherit;font-size:16px;color:inherit}
 .ux43 .mh-op b{color:var(--ux-acc-t)}.ux43 .mh-op small{color:var(--mute);font-size:13px}
 /* el grabado se funde con el fondo: el blanco de la imagen toma el color de la página (multiplicar) y los cuatro bordes se
    desvanecen, así no se ve el recorte rectangular */
-.ux43 .mh-ilus{align-self:stretch;min-height:172px;margin:-10px 0 -12px;background:center right/auto 100% no-repeat;mix-blend-mode:multiply;
-  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 22%,#000 90%,transparent 100%),linear-gradient(180deg,transparent 0,#000 16%,#000 80%,transparent 100%);-webkit-mask-composite:source-in;
-  mask-image:linear-gradient(90deg,transparent 0,#000 22%,#000 90%,transparent 100%),linear-gradient(180deg,transparent 0,#000 16%,#000 80%,transparent 100%);mask-composite:intersect}
+.ux43 .mh-ilus{align-self:stretch;min-height:172px;margin:-10px 0 -12px;background:right center/cover no-repeat;mix-blend-mode:multiply;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 12%,#000 93%,transparent 100%),linear-gradient(180deg,transparent 0,#000 16%,#000 80%,transparent 100%);-webkit-mask-composite:source-in;
+  mask-image:linear-gradient(90deg,transparent 0,#000 12%,#000 93%,transparent 100%),linear-gradient(180deg,transparent 0,#000 16%,#000 80%,transparent 100%);mask-composite:intersect}
 @media(prefers-color-scheme:dark){.ux43:not([data-theme=light]) .mh-ilus{filter:invert(1) hue-rotate(180deg) brightness(.92);mix-blend-mode:screen;opacity:.8}}
 .ux43[data-theme=dark] .mh-ilus{filter:invert(1) hue-rotate(180deg) brightness(.92);mix-blend-mode:screen;opacity:.8}
 .ux43 body.en-portada #modHead{display:none}
@@ -252,7 +252,7 @@ button,select,input,textarea,optgroup{font:inherit;font-size:16px;color:inherit}
 .ux43 .por-ceja{display:flex;align-items:center;gap:18px;white-space:nowrap;margin:0 0 30px;font-size:14px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:#095591}
 .ux43 .por-ceja::before{content:"";width:54px;height:3px;background:var(--ux-sel)}
 .ux43 .por-titulo{font-family:var(--ux-serif);font-size:clamp(56px,7.4vw,118px);font-weight:800;line-height:.98;letter-spacing:-.02em;color:#062344;margin:0 0 30px}
-.ux43 .por-lead{font-size:clamp(18px,1.45vw,22px);line-height:1.5;color:#21384E;max-width:30ch;margin:0 0 34px}
+.ux43 .por-lead{font-size:clamp(17px,1.3vw,20px);line-height:1.55;color:#21384E;max-width:40ch;margin:0 0 34px}.ux43 .por-lead b{color:#062344;font-weight:700}
 .ux43 .por-cta{display:flex;align-items:center;gap:22px 38px;flex-wrap:wrap;margin:0}
 .ux43 .por-prim{display:inline-flex;align-items:center;gap:22px;min-height:56px;padding:0 26px;border-radius:6px;background:#062344;color:#fff!important;font-size:18px;text-decoration:none}
 .ux43 .por-prim:hover{background:#0b3a66}
@@ -330,10 +330,20 @@ button,select,input,textarea,optgroup{font:inherit;font-size:16px;color:inherit}
 .ux43 #nav.navsup>a{border-left:0!important;box-shadow:none}
 .ux43 #nav.navsup>a::before{display:none!important}
 
-/* portada: el título nunca queda debajo del grabado */
+/* portada: el título nunca queda debajo del grabado (solo en pantallas anchas; en celular el grabado va arriba, a todo el ancho) */
+@media(min-width:901px){
 .ux43 .por-hero{grid-template-columns:minmax(min-content,.8fr) minmax(0,1.2fr)}
+.ux43 .por-titulo{font-size:clamp(52px,6.3vw,112px)}}
 .ux43 .por-texto{position:relative;z-index:2}
-.ux43 .por-titulo{font-size:clamp(52px,6.3vw,112px)}
+@media(max-width:900px){
+  .ux43 .por-hero{display:flex;flex-direction:column}
+  .ux43 .por-arte{order:-1;width:100%;margin:0}
+  .ux43 .por-arte img{display:block;width:100%;max-height:52vh;object-fit:cover;object-position:center 40%;
+    -webkit-mask-image:linear-gradient(180deg,#000 0,#000 78%,transparent 100%);mask-image:linear-gradient(180deg,#000 0,#000 78%,transparent 100%)}
+  .ux43 .por-texto{padding:6px 20px 18px;margin-top:-14px;max-width:none}
+  .ux43 .por-titulo{font-size:clamp(44px,13vw,60px)}
+  .ux43 .por-lead{max-width:none}
+}
 /* ---------- Panorama: pie de tarjeta con «Ver serie» separado ---------- */
 .ux43 #observatorio .tile .pie{line-height:1.6}
 .ux43 #observatorio .tile .pie details{display:inline-block;margin-right:12px}
@@ -1114,7 +1124,10 @@ html :is(input[type=search],input[placeholder^="Buscar" i],input[placeholder*="b
 .modulo-pie > summary::-webkit-details-marker{display:none}
 .modulo-pie > summary::after{content:" →"}
 .modulo-pie[open] > summary::after{content:" ↑"}
-.modulo-pie > .head{margin:4px 0 2px;padding:4px 0}
+.modulo-pie > .head{margin:8px 0 10px;padding:20px 26px 22px!important;border-radius:12px}
+.modelo-refs{margin:12px 0 0;padding-top:10px;border-top:1px solid var(--line,#D7DCE1)}.modelo-refs p{margin:0 0 4px}.modelo-refs ul{margin:0;padding-left:18px;display:grid;gap:4px}.modelo-refs li{font-size:13.5px;line-height:1.45;color:var(--ink)}
+.sim-lista .sim-ref{color:var(--a,#005872);font-style:italic}
+.modulo-pie > .head .mas-det{color:#F2C46B}.modulo-pie > .head .mas-det:hover{color:#fff}
 .modulo-pie .breve,.modulo-pie .head > p{max-width:none!important}
 /* resultado con su panel lateral: el gráfico principal a la izquierda y las cifras clave a la derecha */
 @media (min-width:1100px){
@@ -2731,6 +2744,7 @@ table,th,td,label,.note,.small,.msg,.btn,.lnk,input,select,textarea,button{font-
 <script src="app12.js"></script>
 <script src="app13.js"></script>
 <script src="app14.js"></script>
+<script src="referencias_modelos.js"></script>
 <script src="app16.js"></script>
 <script src="app17.js"></script>
 <script src="estado_publico.js"></script><script src="app15.js"></script>

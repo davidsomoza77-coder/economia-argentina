@@ -291,5 +291,29 @@
     }
   });
   Ch.defaults.plugins.legend.align = "start";
-  window.ECO_GRAF = { PALETA, preparar, color, animOn, GRIS };
+
+  // v54 · correlogramas del catálogo (tipos 05 y 06): tallos finos con punto en la punta, banda del 95 % sombreada con borde
+  // rayado, eje de valores ajustado a los datos y, arriba a la derecha, el ancho de la banda de ruido blanco. vals trae el
+  // rezago 0 en la posición 0 (se omite); banda es un número o un vector por rezago (Bartlett).
+  function correlograma(id, vals, banda, nombre) {
+    const v = (vals || []).slice(1), L = v.length, labs = Array.from({ length: L }, (_, i) => String(i + 1));
+    const sup = Array.isArray(banda) ? banda.slice(1, L + 1) : labs.map(() => banda);
+    const osc = oscuro(), tallo = osc ? "#4FB3D1" : PALETA[0], bordeBanda = osc ? "rgba(79,179,209,.6)" : "rgba(0,88,114,.42)", relleno = osc ? "rgba(79,179,209,.16)" : "rgba(30,140,178,.17)";
+    const fija = !Array.isArray(banda) && num(banda);
+    const nota = fija ? "Ruido blanco · ±" + fmt(banda, 3) : "Banda de Bartlett del 95 %";
+    const bs = sup.filter(num), a0 = Math.max(0.1, ...v.filter(num), ...bs) * 1.08, b0 = Math.max(0.1, ...v.filter(num).map(x => -x), ...bs) * 1.08;
+    // eje en múltiplos redondos con el cero siempre marcado (paso de 0,1, 0,2 o 0,5 según el rango, para no pasar de siete rótulos)
+    const paso = a0 + b0 <= 0.62 ? 0.1 : a0 + b0 <= 1.22 ? 0.2 : 0.5, arriba = Math.min(1, Math.ceil(a0 / paso - 1e-9) * paso), abajo = Math.min(1, Math.ceil(b0 / paso - 1e-9) * paso);
+    window.chart(id, { type: "bar", data: { labels: labs, datasets: [
+      { type: "line", label: "Banda del 95 %", data: sup, borderColor: bordeBanda, borderWidth: 1, borderDash: [4, 3], pointRadius: 0, fill: false, order: 3, tension: 0 },
+      { type: "line", label: "", data: sup.map(x => num(x) ? -x : null), borderColor: bordeBanda, borderWidth: 1, borderDash: [4, 3], pointRadius: 0, fill: "-1", backgroundColor: relleno, order: 3, tension: 0 },
+      { type: "bar", label: nombre, data: v, backgroundColor: tallo, borderWidth: 0, barThickness: 2, order: 2 },
+      { type: "line", label: nombre, data: v, showLine: false, pointRadius: 3.6, pointHoverRadius: 5, pointBackgroundColor: tallo, pointBorderWidth: 0, borderColor: tallo, order: 1 }] },
+      options: { interaction: { mode: "index", intersect: false },
+        plugins: { ecoEstilo: false, legend: { display: false },
+          title: { display: true, position: "bottom", text: nota, align: "end", color: osc ? "#B9C7D6" : "#46566A", font: { size: 11.5, weight: "500" }, padding: { top: 6, bottom: 0 } },
+          tooltip: { filter: c => c.datasetIndex === 3, callbacks: { title: it => "Rezago " + (it[0] ? it[0].label : ""), label: c => nombre + ": " + fmt(c.parsed.y, 3) } } },
+        scales: { x: { title: { display: true, text: "Rezago" }, ticks: { autoSkip: true, maxRotation: 0 } }, y: { min: -abajo, max: arriba, ticks: { stepSize: paso, autoSkip: false, callback: x => fmt(Math.round(x * 10) / 10, 1) } } } } });
+  }
+  window.ECO_GRAF = { PALETA, preparar, color, animOn, GRIS, correlograma };
 })();

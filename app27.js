@@ -127,12 +127,12 @@
     (ficha || bib).before(volver); volver.after(cabM);
     const ALIAS = { dorn: "dornbusch overshooting", islm: "is lm islm hicks hansen", mf: "mundell fleming", ml: "marshall lerner devaluacion", kru: "krugman", ca: "frenazo subito sudden stop", dep: "diamand stop and go", ram: "ramsey cass koopmans crecimiento", rms: "regla de ramsey impuestos optimos sector publico", sol: "solow swan", samu: "samuelson", lind: "lindahl", pig: "pigou", coa: "coase", oat: "oates", ho: "heckscher ohlin", ric: "ricardo ricardiano", mel: "melitz", ntc: "krugman nueva teoria", cag: "cagan senoreaje", dsge: "gali woodford nuevo keynesiano", tri: "carlin soskice", dd: "diamond dybvig", pf: "markowitz sharpe capm" };
     let fam = "Todas";
-    const texto = k => norm([NOMBRE(k), rot(k), FAM_DE[k], (F[k] || [])[0], (F[k] || [])[1], ALIAS[k] || "", (GUIA[k] || []).join(" ")].join(" "));
+    const texto = k => norm([NOMBRE(k), rot(k), FAM_DE[k], (F[k] || [])[0], (F[k] || [])[1], ALIAS[k] || "", (GUIA[k] || []).join(" "), ((window.REFERENCIAS_MODELOS || {})[k] || []).map(r => r[0]).join(" ")].join(" "));
     function listar() {
       const q = norm($("simBibQ").value).split(/\s+/).filter(Boolean);
       const ks = FAM.flatMap(x => x[1]).filter(k => (fam === "Todas" || FAM_DE[k] === fam) && q.every(w => texto(k).includes(w)));
       $("simBibN").textContent = ks.length ? ks.length + (ks.length === 1 ? " modelo" : " modelos") + (fam !== "Todas" ? " en " + fam : "") + "." : "Ningún modelo coincide. Probá con otro tema o elegí «Todas».";
-      $("simBibLista").innerHTML = ks.map(k => `<li><button type="button" data-v="${k}"><span class="sim-fam-et">${esc(FAM_DE[k])}</span><b>${esc(rot(k))}</b><small>${esc((F[k] || [])[0] || "")}</small>${GUIA[k] ? `<small class="sim-lee">Primero se ve: ${esc(GUIA[k][1].toLowerCase())}</small>` : ""}</button></li>`).join("");
+      $("simBibLista").innerHTML = ks.map(k => `<li><button type="button" data-v="${k}"><span class="sim-fam-et">${esc(FAM_DE[k])}</span><b>${esc(rot(k))}</b><small>${esc((F[k] || [])[0] || "")}</small>${(window.REFERENCIAS_MODELOS || {})[k] ? `<small class="sim-ref">${esc(window.REFERENCIAS_MODELOS[k].map(r => r[0]).join("; "))}</small>` : ""}${GUIA[k] ? `<small class="sim-lee">Primero se ve: ${esc(GUIA[k][1].toLowerCase())}</small>` : ""}</button></li>`).join("");
     }
     const abrirDesdeBib = k => { if (A.abrirModelo) A.abrirModelo(k); };
     $("simBibQ").addEventListener("input", listar);

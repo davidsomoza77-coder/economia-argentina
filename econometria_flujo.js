@@ -202,17 +202,13 @@
     $(P + "ResV").innerHTML = nn.map((nm, j) => `<option value="${j}">${esc(nm)}</option>`).join(""); correlograma(R, P);
     if (P === "cf") captura(R);
   }
-  function barras(id, vals, banda, titulo) {
-    const L = vals.length - 1, labs = Array.from({ length: L }, (_, i) => String(i + 1)), sup = Array.isArray(banda) ? banda.slice(1) : labs.map(() => banda);
-    chart(id, { type: "bar", data: { labels: labs, datasets: [Object.assign(ds(titulo, vals.slice(1), 0), { type: "bar", backgroundColor: vals.slice(1).map((v, i) => Math.abs(v) > sup[i] ? "#C0392B" : "#2E6DA4"), borderWidth: 0 }),
-      Object.assign(ds("Banda del 95%", sup, 3, { borderDash: [5, 4], pointRadius: 0 }), { type: "line", fill: false }), Object.assign(ds("", sup.map(v => -v), 3, { borderDash: [5, 4], pointRadius: 0 }), { type: "line", fill: false })] },
-      options: { plugins: { legend: { display: false } }, scales: { x: { title: { display: true, text: "rezago" } }, y: { suggestedMin: -1, suggestedMax: 1 } } } });
-  }
+  function barras(id, vals, banda, titulo) { window.ECO_GRAF.correlograma(id, vals, banda, titulo); }
+
   function correlograma(R, P = "cf") {
     const j = +$(P + "ResV").value || 0, e = R.resV.map(r => r[j]), L = Math.max(4, Math.min(36, Math.round(+$(P + "ResL").value || 18), Math.floor(e.length / 2) - 1));
     const a = ST.acf(e, L), p = ST.pacf(e, L); barras(P + "C1", a.acf, a.banda, "ACF"); barras(P + "C2", p.pacf, p.banda, "PACF");
     const ks = [6, 12, 24].filter(k => k <= L); const malos = ks.filter(k => a.p[k - 1] < 0.05);
-    $(P + "LB").innerHTML = `Residuos del ${esc(R.resOrigen)}, ecuación de ${esc(R.D.cortos[j])} (${e.length} observaciones). Barras en rojo: fuera de la banda del 95% (Bartlett en la ACF, ±1,96/√n en la PACF). Ljung-Box: ` +
+    $(P + "LB").innerHTML = `Residuos del ${esc(R.resOrigen)}, ecuación de ${esc(R.D.cortos[j])} (${e.length} observaciones). Los tallos que salen de la banda sombreada son significativos al 95% (Bartlett en la ACF, ±1,96/√n en la PACF). Ljung-Box: ` +
       ks.map(k => `Q(${k}) = ${nf(a.q[k - 1], 2)}, p ${pTxt(a.p[k - 1])}`).join("; ") + ". " + (malos.length ? "Queda autocorrelación en los residuos: conviene sumar rezagos." : "Sin autocorrelación significativa al 5% en esos rezagos.") + " Con residuos de un modelo estimado, los grados de libertad efectivos son menores y la prueba es aproximada.";
   }
   function captura(R) {
@@ -257,7 +253,7 @@
       const a = ST.acf(x, L), q = ST.pacf(x, L); barras("tsCorrC1", a.acf, a.banda, "ACF"); barras("tsCorrC2", q.pacf, q.banda, "PACF");
       $("tsCorrLB").tBodies[0].innerHTML = [1, 4, 6, 12, 24].filter(k => k <= L).map(k => `<tr><td>${k}</td><td>${nf(a.q[k - 1], 2)}</td><td>${pTxt(a.p[k - 1])}</td></tr>`).join("");
       const paso = u.step === 3 ? 3 : 1, huecos = u.lab.some((t, i) => i && t - u.lab[i - 1] !== paso);
-      $("tsCorrN").textContent = `${x.length} observaciones${huecos ? ", con períodos faltantes dentro de la muestra (el correlograma las encadena)" : ""}. Barras en rojo: fuera de la banda del 95% (Bartlett en la ACF, ±1,96/√n en la PACF). La ACF de los residuos que decae lento o muchas barras fuera de la banda indican autocorrelación: probá más rezagos o errores HAC. Para residuos con la dependiente rezagada entre los regresores, la prueba adecuada es Breusch-Godfrey (pestaña Diagnósticos).`;
+      $("tsCorrN").textContent = `${x.length} observaciones${huecos ? ", con períodos faltantes dentro de la muestra (el correlograma las encadena)" : ""}. Los tallos que salen de la banda sombreada son significativos al 95% (Bartlett en la ACF, ±1,96/√n en la PACF). La ACF de los residuos que decae lento o muchos tallos fuera de la banda indican autocorrelación: probá más rezagos o errores HAC. Para residuos con la dependiente rezagada entre los regresores, la prueba adecuada es Breusch-Godfrey (pestaña Diagnósticos).`;
     }
     ["tsCorrV", "tsCorrL"].forEach(id => $(id).addEventListener("change", pintarTs));
     document.addEventListener("eco:ts", pintarTs);
