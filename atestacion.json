@@ -1,12 +1,12 @@
 {
  "tipo": "atestacion-tecnica-v1",
- "generado": "2026-12-29T23:59:42",
- "paquete_id": "6509bf385c41c76b5b7a",
- "sha256_manifiesto": "3e938b575b0b15364bf402effcee30ac448b6919b4dfaabda799adfead2732e2",
+ "generado": "2026-12-30T00:25:41",
+ "paquete_id": "234d7c8a7d2660c15154",
+ "sha256_manifiesto": "b0e68303e5101849e064c736281502636df68b484ded611f54b6f14e40a5bdae",
  "release_datos": "20261229T234440",
  "id_datos": "27b8f9c00f60ab4be4d8",
- "sha256_inventario": "b817ec80b6c124a04105d4be5dcef6adeabb0c13a773d2120dd5a102176e5b87",
- "alcance": "datos y modelos",
+ "sha256_inventario": "c8e7c386348678f24a29dfe0b20cb4dee232d2569fedd227435e6c83d2b519a9",
+ "alcance": "completo",
  "estado": "aprobado",
  "aprobado": true,
  "flujos": {
@@ -218,7 +218,7 @@
    "flujo": "pruebas",
    "control": "batería informes PDF y Excel: código 0, sin fallas y completa",
    "ok": true,
-   "detalle": "código 0, 23 pasaron (mínimo 21), 0 fallaron",
+   "detalle": "código 0, 24 pasaron (mínimo 21), 0 fallaron",
    "degradado": false
   },
   {
@@ -328,9 +328,37 @@
   },
   {
    "flujo": "pruebas",
+   "control": "batería navegación (Chromium y WebKit): código 0, sin fallas y completa",
+   "ok": true,
+   "detalle": "código 0, 327 pasaron (mínimo 201), 0 fallaron",
+   "degradado": false
+  },
+  {
+   "flujo": "pruebas",
+   "control": "batería navegación (Chromium y WebKit) · WebKit: código 0, sin fallas y completa",
+   "ok": true,
+   "detalle": "código 0, 82 pasaron (mínimo 80), 0 fallaron",
+   "degradado": false
+  },
+  {
+   "flujo": "pruebas",
+   "control": "batería Rev23 interfaz inline: código 0, sin fallas y completa",
+   "ok": true,
+   "detalle": "código 0, 20 pasaron (mínimo 20), 0 fallaron",
+   "degradado": false
+  },
+  {
+   "flujo": "pruebas",
+   "control": "batería Rev24 interfaz dirigida: código 0, sin fallas y completa",
+   "ok": true,
+   "detalle": "código 0, 28 pasaron (mínimo 28), 0 fallaron",
+   "degradado": false
+  },
+  {
+   "flujo": "pruebas",
    "control": "los totales coinciden con las baterías",
    "ok": true,
-   "detalle": "totales 1958/0, baterías 1958/0",
+   "detalle": "totales 1959/0, baterías 1959/0",
    "degradado": false
   },
   {
@@ -339,14 +367,21 @@
    "ok": true,
    "detalle": "",
    "degradado": false
+  },
+  {
+   "flujo": "pruebas",
+   "control": "incluyen la navegación en el navegador",
+   "ok": true,
+   "detalle": "",
+   "degradado": false
   }
  ],
  "huellas_software": {
-  "codigo": "40b42b8073d9524b",
+  "codigo": "ce49637a881fbbf5",
   "configuracion": "93a88f5b48b12ede",
   "catalogo": "28ec8fb2ebc9773b",
   "motor": "a505ac1fc295441a",
-  "interfaz": "c23753c6d0c1dda2"
+  "interfaz": "56ed8ee42a3e8ee5"
  },
  "historial": {
   "dias_observados": 11,
