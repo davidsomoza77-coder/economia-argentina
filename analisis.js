@@ -647,7 +647,7 @@
       chart("nwC1", { type: "line", data: { labels: L, datasets: [ds("Efectivo", act, 7, { borderColor: "#111", backgroundColor: "#111", borderWidth: 2.5 })].concat(C.slice(0, v === "inf" ? 2 : 1).map(([n, a, c]) => ds(n, a, c, { borderDash: c ? [5, 4] : [] }))) }, options: { scales: { x: { ticks: { maxTicksLimit: 10 } }, y: { title: { display: true, text: unit } } } } });
       const other = v === "inf" ? rem : rw, eM = err(fc), eO = err(other); let cum = 0; const cs = eM.map((z, i) => { if (z != null && eO[i] != null) cum += eO[i] * eO[i] - z * z; return cum; });
       $("nwS2").textContent = `Suma acumulada de (error del ${v === "inf" ? "REM" : "paseo aleatorio"})² − (error del modelo)². Si sube, el modelo pronostica mejor en ese tramo.`;
-      chart("nwC2", { type: "line", data: { labels: L, datasets: [ds("Ventaja del modelo", cs, 0, { fill: true, backgroundColor: "rgba(45,121,192,.12)" })] }, options: { plugins: { legend: { display: false } }, scales: { x: { ticks: { maxTicksLimit: 10 } }, y: { title: { display: true, text: "puntos²" } } } } });
+      chart("nwC2", { type: "line", data: { labels: L, datasets: [ds("Ventaja del modelo", cs, 0)] }, options: { plugins: { legend: { display: false } }, scales: { x: { ticks: { maxTicksLimit: 10 } }, y: { title: { display: true, text: "puntos²" } } } } });
       // Nowcast de los meses sin dato
       const kY = lastK(yk), pred = {}, fut = [];
       for (let t = kY + 1; t < N && t <= kY + 3; t++) {

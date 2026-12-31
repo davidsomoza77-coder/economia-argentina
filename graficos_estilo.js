@@ -99,7 +99,8 @@
     if (cfg.type === "line" && xCat && !ejeDer && lin.length >= 1 && (lin.length <= 6 || conEnfasis) && !barras.length) e.fin = true;
     // valores sobre las barras: pocas barras, sin apilar y con datos numéricos
     const nBar = barras.reduce((s, d) => s + (Array.isArray(d.data) ? d.data.length : 0), 0);
-    if (barras.length && barras.length === D.length && !apil && nBar <= 24 && barras.every(d => Array.isArray(d.data) && d.data.every(v => v == null || num(v)))) {
+    // v73: en barras horizontales (un rótulo por fila, como las provincias) entran hasta 30 valores sin superponerse
+    if (barras.length && barras.length === D.length && !apil && nBar <= (horiz ? 30 : 24) && barras.every(d => Array.isArray(d.data) && d.data.every(v => v == null || num(v)))) {
       e.barras = true;
       const ev = horiz ? "x" : "y"; sc[ev] = sc[ev] || {};
       if (sc[ev].grace == null && sc[ev].max == null && sc[ev].suggestedMax == null) sc[ev].grace = "8%";
@@ -110,6 +111,7 @@
       if (e.fin) base.right = Math.max(base.right || 0, 54);
       if (e.barras && !horiz) base.top = Math.max(base.top || 0, 16);
       if (e.barras && horiz) base.right = Math.max(base.right || 0, 40);
+      if (e.barras && horiz && barras.some(d => d.data.some(v => v < 0))) base.left = Math.max(base.left || 0, 8);
       o.layout = Object.assign({}, o.layout, { padding: base });
     }
     o.plugins = Object.assign({}, o.plugins, { ecoEstilo: Object.assign({}, e, o.plugins && o.plugins.ecoEstilo) });

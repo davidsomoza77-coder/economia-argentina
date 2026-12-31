@@ -92,13 +92,13 @@
       $("fmN1").textContent = "Base caja. Un punto por trimestre: la suma de los 12 meses que terminan en el cierre del trimestre, dividida por el PIB de esos mismos 4 trimestres. Los intereses son la diferencia entre ambos resultados." + (estQ.length ? " PIB estimado en: " + estQ.join(", ") + "." : "");
       const kpp = lastK("rprimp"), est = E.PIB_EST[kpp];
       $("fmTiles").innerHTML = [tile("Resultado primario, últimos 12 meses", sg(g("rprimp", kpp), 2) + "% del PIB", nf(g("rprim12", kp), 0) + " miles de millones de $ de " + E.lab(SR.idx[lastK("ipc")]) + (est ? " · PIB estimado" : ""), true), tile("Resultado financiero, últimos 12 meses", sg(g("rfinp", kpp), 2) + "% del PIB", "Intereses: " + nf(g("intp", kpp), 2) + "% del PIB"),
-        tile("Recaudación total de ARCA", nf(g("recp", kpp), 1) + "% del PIB", "Últimos 12 meses, a " + E.lab(SR.idx[kpp])), tile("M2 privado descontada la inflación", sg(g("m2pr", km), 1) + "%", "Interanual, " + E.lab(SR.idx[km])), tile("Préstamos en pesos descontada la inflación", sg(g("prestr", km), 1) + "%", "Interanual"), tile("Depósitos privados en dólares", "US$ " + nf(g("depuusd", kd) / 1000, 1) + " mil millones", E.lab(SR.idx[kd]))].join("");
+        tile("Recaudación total de ARCA", nf(g("recp", kpp), 1) + "% del PIB", "Últimos 12 meses, a " + E.lab(SR.idx[kpp])), tile("M2 privado descontada la inflación, " + E.lab(SR.idx[km]), sg(g("m2pr", km), 1) + "%", "Variación interanual"), tile("Préstamos en pesos descontada la inflación, " + E.lab(SR.idx[km]), sg(g("prestr", km), 1) + "%", "Variación interanual"), tile("Depósitos privados en dólares, " + E.lab(SR.idx[kd]), nf(g("depuusd", kd), 0), "Millones de US$" + (g("depuusd", kd - 12) ? "; " + sg((g("depuusd", kd) / g("depuusd", kd - 12) - 1) * 100, 1) + "% en un año" : ""))].join("");
       const c1 = (k) => ks.map(kk => S[k].v[kk]);
       chart("fmC1", { type: "line", data: { labels: L, datasets: [ds("Resultado primario", c1("rprimp"), 0), ds("Resultado financiero", c1("rfinp"), 1), ds("Intereses", c1("intp"), 3, { borderDash: [5, 4] })] }, options: { scales: { x: { ticks: { maxTicksLimit: 9 } }, y: { title: { display: true, text: "% del PIB" } } } } });
       chart("fmC5", { type: "line", data: { labels: L, datasets: [ds("IVA", c1("ivap"), 0), ds("Ganancias", c1("ganp"), 1), ds("Derechos de exportación", c1("dexp"), 2), ds("Seguridad social", c1("aporp"), 3), ds("Total ARCA (eje derecho)", c1("recp"), 7, { yAxisID: "y1", borderColor: "#5b6573", backgroundColor: "#5b6573", borderDash: [5, 4] })] }, options: { scales: { x: { ticks: { maxTicksLimit: 9 } }, y: { title: { display: true, text: "% del PIB" } }, y1: { position: "right", grid: { drawOnChartArea: false }, title: { display: true, text: "% del PIB, total" } } } } });
       chart("fmC2", { type: "line", data: { labels: L, datasets: [["IVA", "ivar", 0], ["Ganancias", "ganr", 1], ["Derechos de exportación", "dexr", 2], ["Seguridad social", "aporr", 3]].map(([n, k, c]) => ds(n, ma3(S[k].v).filter((_, i) => i >= k0), c)) }, options: { scales: { x: { ticks: { maxTicksLimit: 9 } }, y: { title: { display: true, text: "% interanual real" } } } } });
       chart("fmC3", { type: "line", data: { labels: L, datasets: [ds("M2 privado", c1("m2pi"), 0), ds("Depósitos en pesos", c1("deppi"), 2), ds("Préstamos en pesos", c1("presti"), 1)] }, options: { scales: { x: { ticks: { maxTicksLimit: 9 } }, y: { title: { display: true, text: "índice ene-17 = 100" } } } } });
-      chart("fmC4", { type: "line", data: { labels: L, datasets: [ds("Depósitos privados en dólares", c1("depuusd"), 4, { fill: true, backgroundColor: "rgba(45,121,192,.12)" })] }, options: { plugins: { legend: { display: false } }, scales: { x: { ticks: { maxTicksLimit: 9 } }, y: { title: { display: true, text: "US$ millones" } } } } });
+      chart("fmC4", { type: "line", data: { labels: L, datasets: [ds("Depósitos privados en dólares", c1("depuusd"), 0)] }, options: { plugins: { legend: { display: false } }, scales: { x: { ticks: { maxTicksLimit: 9 } }, y: { title: { display: true, text: "US$ millones" } } } } });
       $("fmMsg").innerHTML = `<p class="msg">Todo está en términos reales: los montos fiscales se llevan a pesos de ${E.lab(SR.idx[lastK("ipc")])} y los agregados se deflactan con el IPC. Los derechos de exportación son muy volátiles por el calendario de la cosecha y los cambios de alícuotas; los diciembres concentran pagos de aguinaldo y caen fuerte en el resultado mensual, por eso se muestra el acumulado de 12 meses. Las series también están disponibles en la pestaña Series y como variables de las regresiones.</p>`;
     }
 
@@ -107,7 +107,7 @@
       const S = SR.S, k0 = SR.idx.indexOf(E.mi("2017-12")), ks = SR.idx.map((_, k) => k).filter(k => k >= k0 && (SR.idx[k] % 3) === 2), L = ks.map(k => E.qlab ? E.qlab(SR.idx[k]) : (Math.floor((SR.idx[k] % 12) / 3) + 1) + "T" + Math.floor(SR.idx[k] / 12));
       const g = (key, k) => S[key].v[k], kL = ks.filter(k => g("pibusd", k) != null).pop(), kO = ks.filter(k => !E.PIB_EST[k] && g("pib", k) != null).pop();
       const lab = k => (Math.floor((SR.idx[k] % 12) / 3) + 1) + "T" + Math.floor(SR.idx[k] / 12), estL = E.PIB_EST[kL];
-      $("pbiTiles").innerHTML = [tile("PIB nominal (a precios corrientes), últimos 4 trimestres", "$" + nf(g("pib", kO), 0) + " billones", "Valor en pesos de lo producido, a los precios de cada trimestre. Hasta el " + lab(kO) + " (último dato oficial)", true), tile("PIB en dólares, últimos 4 trimestres", "US$ " + nf(g("pibusd", kL), 0) + " mil millones", "El PIB nominal al dólar mayorista promedio de cada trimestre. Hasta el " + lab(kL) + (estL ? " (estimado)" : "")), tile("PIB per cápita en dólares", "US$ " + nf(g("pibpc", kL), 0), "PIB en dólares dividido por la población. En pesos: $" + nf(g("pibpcp", kL), 0) + " mil por habitante"), tile("Crecimiento económico (PIB real), " + lab(kO), `<span class="vv${(g("pibra", kO) || 0) > 0 ? " bueno" : (g("pibra", kO) || 0) < 0 ? " malo" : ""}">${sg(g("pibra", kO), 1)}%</span>`, "Variación interanual del PIB a precios constantes de 2004: cuánto más o menos se produjo frente al mismo trimestre del año anterior")].join("");
+      $("pbiTiles").innerHTML = [tile("PIB nominal (a precios corrientes), últimos 4 trimestres", "$" + nf(g("pib", kO), 0) + " billones", "Valor en pesos de lo producido, a precios de cada trimestre. Último dato oficial: " + lab(kO), true), tile("PIB en dólares, últimos 4 trimestres", "US$ " + nf(g("pibusd", kL), 0) + " mil millones", "El PIB nominal al dólar mayorista promedio de cada trimestre. Hasta el " + lab(kL) + (estL ? " (estimado)" : "")), tile("PIB per cápita en dólares", "US$ " + nf(g("pibpc", kL), 0), "PIB en dólares dividido por la población. En pesos: $" + nf(g("pibpcp", kL), 0) + " mil por habitante"), tile("Crecimiento económico (PIB real), " + lab(kO), `<span class="vv${(g("pibra", kO) || 0) > 0 ? " bueno" : (g("pibra", kO) || 0) < 0 ? " malo" : ""}">${sg(g("pibra", kO), 1)}%</span>`, "Variación interanual del PIB a precios de 2004, frente al mismo trimestre del año anterior")].join("");
       chart("pbiC1", { type: "bar", data: { labels: L, datasets: [{ type: "line", label: "PIB per cápita (US$, eje derecho)", data: ks.map(k => g("pibpc", k)), borderColor: PAL[1], backgroundColor: PAL[1], yAxisID: "y1", pointRadius: 2, borderWidth: 2 }, { label: "PIB (US$ miles de millones)", data: ks.map(k => g("pibusd", k)), backgroundColor: ks.map(k => E.PIB_EST[k] ? "rgba(45,121,192,.3)" : "rgba(45,121,192,.7)") }] }, options: { scales: { x: { ticks: { maxTicksLimit: 10 } }, y: { title: { display: true, text: "US$ miles de millones" } }, y1: { position: "right", grid: { drawOnChartArea: false }, title: { display: true, text: "US$ por habitante" } } } } });
       chart("pbiC2", { type: "bar", data: { labels: L, datasets: [{ type: "line", label: "PIB per cápita real (índice, eje derecho)", data: ks.map(k => g("pibpcr", k)), borderColor: PAL[0], backgroundColor: PAL[0], yAxisID: "y1", pointRadius: 2, borderWidth: 2 }, { label: "Crecimiento real interanual (%)", data: ks.map(k => g("pibra", k)), backgroundColor: ks.map(k => (g("pibra", k) || 0) < 0 ? PAL[1] : "rgba(42,157,143,.7)") }] }, options: { scales: { x: { ticks: { maxTicksLimit: 10 } }, y: { title: { display: true, text: "% interanual" } }, y1: { position: "right", grid: { drawOnChartArea: false }, title: { display: true, text: "1T2017 = 100" } } } } });
       // Año cerrado: diciembre (4 trimestres del año calendario). Año en curso: últimos 4 trimestres disponibles, rotulados como tales.
@@ -191,8 +191,9 @@
     E.textoTcr = L => {
       const a = S.itcrm.v[L.i - 12], m = S.itcrm.v[L.i - 1]; if (!a) return null;
       const vy = (L.v / a - 1) * 100, vm = m ? (L.v / m - 1) * 100 : null;
-      return { l: "Tipo de cambio real multilateral, variación en un año a " + E.lab(L.t), v: sg(vy, 1) + "%",
-        d: (vm != null ? "Frente a " + E.lab(SR.idx[L.i - 1]) + ": " + sg(vm, 1) + "%. " : "") + "Una caída indica que el peso se encareció frente a los países con los que se comercia; una suba, que se abarató. Índice: " + nf(L.v, 1) + " (17/12/2015 = 100)" };
+      // v73: la explicación de qué significa una suba o una caída va en la nota del gráfico, para que la tarjeta no alargue toda la fila
+      return { l: "Tipo de cambio real multilateral, " + E.lab(L.t), v: sg(vy, 1) + "%",
+        d: "Variación en un año" + (vm != null ? "; frente a " + E.lab(SR.idx[L.i - 1]) + ": " + sg(vm, 1) + "%" : "") + ". Índice: " + nf(L.v, 1) + " (17/12/2015 = 100)" };
     };
     function coyRun() {
       const tc = last("tc"), bp = last("bandpos"), im = last("infm"), inu = last("infnuc"), ia = last("infa"), r12 = last("rem12"), bd = last("badlar"), tr = last("trealx"), em = last("embi"), rs = last("res"), ea = last("emaea"), de = last("desoc"), sr = last("salra"), rp = last("rprimp"), rf = last("rfinp");
@@ -223,7 +224,7 @@
         pob ? tile("Pobreza, " + qTxt(pob.q), nf(pob.v) + "%", (pob.a != null ? sg(pob.v - pob.a) + " p.p. en un año. " : "") + "Personas bajo la línea de pobreza, 31 aglomerados urbanos (EPH)") : "",
         tile("Reservas brutas del BCRA (USD millones), " + E.lab(rs.t), nf(rs.v, 0), sg(rs.v - S.res.v[rs.i - 12], 0) + " millones en un año; incluyen swap, encajes y repos"),
         E.tarjetaRiesgoDiario(),
-        mvT ? tile("MSCI MERVAL, cierre del " + mvT.fecha, nf(mvT.cierre, 0), (mvT.variacion != null ? sg(mvT.variacion) + "% en la rueda. " : "") + "Índice de las acciones líderes de BYMA, en pesos. Reemplazó al S&P Merval desde el 19/10/2026") :
+        mvT ? tile("MSCI MERVAL, cierre del " + mvT.fecha, nf(mvT.cierre, 0), (mvT.variacion != null ? sg(mvT.variacion) + "% en la rueda. " : "") + "Acciones líderes de BYMA, en pesos. Reemplazó al S&P Merval el 19/10/2026") :
         tcr && E.textoTcr(tcr) ? tile(E.textoTcr(tcr).l, E.textoTcr(tcr).v, E.textoTcr(tcr).d) : "",
         tile("Resultado primario (% del PIB), 12 meses a " + E.labQ(rp.t), sg(rp.v, 2) + "%", (S.rprimp.v[rp.i - 12] != null ? sg(rp.v - S.rprimp.v[rp.i - 12], 2) + " p.p. en un año. " : "") + "Resultado financiero: " + sg(rf.v, 2) + "% del PIB. Sector Público Nacional, base caja")
       ].join("");
@@ -296,7 +297,7 @@
       const mon = () => {
         $("obsFm").dataset.modo = "mon"; $("obsFm").hidden = false; fmRun();
         const rs = last("res"), em = last("embi"), kr = since("2023-01");
-        $("fmTiles").insertAdjacentHTML("beforeend", [E.tarjetaRiesgoDiario(), rs && A.tile("Reservas brutas del BCRA, " + E.lab(rs.t), "USD " + nf(rs.v, 0) + " millones", A.sg(rs.v - S.res.v[rs.i - 12], 0) + " millones en un año")].filter(Boolean).join("").replace(/class="tile/g, 'class="tile extra'));
+        $("fmTiles").insertAdjacentHTML("beforeend", [E.tarjetaRiesgoDiario(), rs && A.tile("Reservas brutas del BCRA, " + E.lab(rs.t), nf(rs.v, 0), "Millones de USD; " + A.sg(rs.v - S.res.v[rs.i - 12], 0) + " en un año")].filter(Boolean).join("").replace(/class="tile/g, 'class="tile extra'));
         E.actualizarRiesgoDiario();
         A.chart("monC1", { type: "line", data: { labels: kr.map(k => E.lab(idx[k])), datasets: [A.ds("Riesgo país (pb)", kr.map(k => S.embi.v[k]), 1, { yAxisID: "y" }), A.ds("Reservas brutas (miles de millones de USD)", kr.map(k => S.res.v[k] == null ? null : S.res.v[k] / 1000), 0, { yAxisID: "y1" })] }, options: { scales: { y: { title: { display: true, text: "puntos básicos" } }, y1: { position: "right", grid: { drawOnChartArea: false }, title: { display: true, text: "miles de millones de USD" } } } } });
       };
@@ -315,7 +316,7 @@
     // ventas en supermercados por provincia descontada la inflación).
     // Usa las series que ya carga la página; si una serie todavía no llegó, su tarjeta o su gráfico no se muestran.
     const A = window.APP, { E, $, esc, SR, nf, sg, tile, chart, ds, PAL } = A, S = SR.S, idx = SR.idx;
-    const VERDE = "rgba(42,157,143,.78)", ROJO = "rgba(200,62,77,.78)";
+    const VERDE = "#15704E", ROJO = "#AC5434";  // v73: verde y ladrillo plenos del catálogo (antes, al 78 % de opacidad)
     const last = k => { const v = S[k] && S[k].v; if (!v) return null; for (let i = v.length - 1; i >= 0; i--) if (v[i] != null) return { i, v: v[i], t: idx[i] }; return null; };
     const at = (k, i) => S[k] && i >= 0 ? S[k].v[i] : null;
     const ia = (k, i) => { const a = at(k, i), b = at(k, i - 12); return a != null && b ? (a / b - 1) * 100 : null; };
@@ -397,8 +398,8 @@
         im && tarjeta("Inflación mensual, " + lab(im.t), nf(im.v, 1) + "%", "Nivel general del IPC nacional. " + pp("infm", im), { k: "infm", key: true }),
         ya && tarjeta("Inflación interanual, " + lab(ya.t), nf(ya.v, 1) + "%", "Suba de precios de los últimos 12 meses. " + pp("infa", ya), { k: "infa" }),
         nu && tarjeta("Inflación núcleo interanual, " + lab(nu.t), nf(nu.v, 1) + "%", "Sin precios regulados ni estacionales. " + pp("infnuca", nu), { k: "infnuca" }),
-        rg && tarjeta("Precios regulados, interanual, " + lab(rg.t), nf(rg.v, 1) + "%", "Tarifas, combustibles, transporte, prepagas y otros precios con intervención oficial. " + pp("infrega", rg), { k: "infrega" }),
-        es && tarjeta("Precios estacionales, interanual, " + lab(es.t), nf(es.v, 1) + "%", "Frutas, verduras, ropa exterior, turismo y otros bienes con estacionalidad. " + pp("infesta", es), { k: "infesta" })
+        rg && tarjeta("Precios regulados, interanual, " + lab(rg.t), nf(rg.v, 1) + "%", "Tarifas, combustibles, transporte y prepagas. " + pp("infrega", rg), { k: "infrega" }),
+        es && tarjeta("Precios estacionales, interanual, " + lab(es.t), nf(es.v, 1) + "%", "Frutas, verduras, ropa y turismo. " + pp("infesta", es), { k: "infesta" })
       ].filter(Boolean).join("");
       enlazar($("infTiles"));
       const ks = desde("2021-01"), L = ks.map(i => lab(idx[i])), c = k => ks.map(i => at(k, i));
@@ -428,11 +429,11 @@
     function fiscalExtra() {
       const T = [], cu = last("cuasip");
       if (cu) { const cv = Math.abs(cu.v) < 0.005 ? 0 : cu.v, ci = last("cuasi_int");
-        T.push(tarjeta("Déficit cuasifiscal del BCRA (% del PIB), 12 meses a " + labQ(cu.t), nf(cv, 2) + "%", (at("cuasip", cu.i - 12) != null ? sg(cv - at("cuasip", cu.i - 12), 2) + " p.p. en un año. " : "") + "Intereses del BCRA por pases, primas y cuentas corrientes remuneradas" + (ci ? ". Último mes publicado por el BCRA: " + lab(ci.t) : ""), { k: "cuasip" })); }
-      const vidaTxt = () => { const Sx = DT.sostenibilidad || {}, n = (Sx.periodos || []).length - 1, vp = n >= 0 && Sx.vida_promedio ? Sx.vida_promedio[n] : null; return vp != null ? ". Vida promedio de la deuda: " + nf(vp, 1) + " años" : ""; };
+        T.push(tarjeta("Déficit cuasifiscal del BCRA (% del PIB), 12 meses a " + labQ(cu.t), nf(cv, 2) + "%", (at("cuasip", cu.i - 12) != null ? sg(cv - at("cuasip", cu.i - 12), 2) + " p.p. en un año. " : "") + "Intereses por pases, primas y cuentas remuneradas" + (ci ? ". Último mes publicado: " + lab(ci.t) : ""), { k: "cuasip" })); }
+      const vidaTxt = () => { const Sx = DT.sostenibilidad || {}, n = (Sx.periodos || []).length - 1, vp = n >= 0 && Sx.vida_promedio ? Sx.vida_promedio[n] : null; return vp != null ? ". Vida promedio: " + nf(vp, 1) + " años" : ""; };
       if (DT && DT.perfil) {
         const P = DT.perfil, j = P.anios.findIndex(a => +a === +DT.corte.slice(0, 4) + 1);
-        if (j >= 0) T.push(tarjeta("Vencimientos de deuda en " + P.anios[j] + " (USD millones)", nf(P.capital[j] + P.interes[j], 0), "Capital " + nf(P.capital[j], 0) + " e intereses " + nf(P.interes[j], 0) + ". Administración Central, perfil al " + fechaDMA(DT.corte) + vidaTxt(),
+        if (j >= 0) T.push(tarjeta("Vencimientos de deuda en " + P.anios[j] + " (USD millones)", nf(P.capital[j] + P.interes[j], 0), "Capital " + nf(P.capital[j], 0) + " e intereses " + nf(P.interes[j], 0) + ". Perfil al " + fechaDMA(DT.corte) + vidaTxt(),
           { arr: P.capital.slice(0, 10).map((c, k) => c + P.interes[k]), pie: pieTxt("Vigente", "corte al " + fechaDMA(DT.corte), "trimestral · Secretaría de Finanzas (Ministerio de Economía), datos trimestrales de la deuda", `<a class="lnk" href="https://www.argentina.gob.ar/economia/finanzas/datos-trimestrales-de-la-deuda" target="_blank" rel="noopener">Ver planilla oficial</a>`) }));
       }
       $("fmTiles").insertAdjacentHTML("beforeend", extra(T.join("")));
@@ -440,7 +441,7 @@
       const sa = DT && DT.saldos, viejo = [...$("fmTiles").querySelectorAll(".tile")].find(t => /^Deuda bruta/.test((t.querySelector(".l") || {}).textContent || ""));
       if (sa && sa.deuda_bruta && sa.deuda_bruta.length) {
         const n = sa.deuda_bruta.length - 1, v = sa.deuda_bruta[n], a = n >= 4 ? sa.deuda_bruta[n - 4] : null, Sx = DT.sostenibilidad || {}, dp = Sx.deuda_pib ? Sx.deuda_pib[Sx.deuda_pib.length - 1] : null;
-        const html = extra(tarjeta("Deuda bruta de la Administración Central (USD millones), " + fechaDMA(sa.fechas[n]), nf(v, 0), (a != null ? sg(v - a, 0) + " millones en un año. " : "") + (dp != null ? nf(dp, 1) + "% del PIB según la Secretaría de Finanzas (sin la deuda elegible pendiente de reestructuración)" : ""),
+        const html = extra(tarjeta("Deuda bruta de la Administración Central (USD millones), " + fechaDMA(sa.fechas[n]), nf(v, 0), (a != null ? sg(v - a, 0) + " millones en un año. " : "") + (dp != null ? nf(dp, 1) + "% del PIB, sin la deuda pendiente de reestructuración" : ""),
           { arr: sa.deuda_bruta, pie: pieTxt("Vigente", "corte al " + fechaDMA(sa.fechas[n]), "trimestral · Secretaría de Finanzas (Ministerio de Economía), datos trimestrales de la deuda", `<a class="lnk" href="https://www.argentina.gob.ar/economia/finanzas/datos-trimestrales-de-la-deuda" target="_blank" rel="noopener">Ver planilla oficial</a>`) }));
         if (viejo) viejo.outerHTML = html; else $("fmTiles").insertAdjacentHTML("beforeend", html);
       }
@@ -468,7 +469,7 @@
       const T = [], tc = last("itcrm"), sa = last("saldo"), cc = last("bp_cuenta_corriente"), rv = last("bp_reservas"), ti = last("iti"), bd = last("badlar");
       if (tc) { const x = E.textoTcr(tc); if (x) T.push(tarjeta(x.l, x.v, x.d, { k: "itcrm" })); }
       if (sa) { let s12 = 0; for (let j = sa.i - 11; j <= sa.i; j++) s12 += at("saldo", j) || 0;
-        T.push(tarjeta("Balanza comercial (USD millones), " + lab(sa.t), nf(sa.v, 0), "Exportaciones: " + nf(at("expo", sa.i), 0) + " (" + sg(ia("expo", sa.i), 1) + "% interanual). Importaciones: " + nf(at("impo", sa.i), 0) + ". Saldo de 12 meses: " + nf(s12, 0), { k: "saldo" })); }
+        T.push(tarjeta("Balanza comercial (USD millones), " + lab(sa.t), nf(sa.v, 0), "Exportaciones: " + nf(at("expo", sa.i), 0) + ", " + sg(ia("expo", sa.i), 1) + "% interanual. Importaciones: " + nf(at("impo", sa.i), 0) + ". Saldo de 12 meses: " + nf(s12, 0), { k: "saldo" })); }
       if (cc) T.push(tarjeta("Cuenta corriente (USD millones), " + labQ(cc.t), nf(cc.v, 0), "Bienes " + nf(at("bp_bienes", cc.i), 0) + ", servicios " + nf(at("bp_servicios", cc.i), 0) + ". Últimos 4 trimestres: " + nf(sumaQ("bp_cuenta_corriente", cc.i), 0), { k: "bp_cuenta_corriente" }));
       if (rv) T.push(tarjeta("Resultado del balance de pagos (USD millones), " + labQ(rv.t), nf(rv.v, 0), "Variación de los activos de reserva en el trimestre. Últimos 4 trimestres: " + nf(sumaQ("bp_reservas", rv.i), 0), { k: "bp_reservas" }));
       if (ti) T.push(tarjeta("Términos del intercambio, " + labQ(ti.t), nf(ti.v, 1), (at("iti", ti.i - 12) ? sg((ti.v / at("iti", ti.i - 12) - 1) * 100, 1) + "% en un año. " : "") + "Precios de exportación sobre precios de importación, 2004 = 100", { k: "iti" }));

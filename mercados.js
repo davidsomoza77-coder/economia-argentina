@@ -94,7 +94,7 @@
       const tc = (m, x) => fF(x) != null ? nf(fF(x), 1) + "%" : "No disponible";
       const pend = fh.pendiente != null ? { v: fh.pendiente, l: "12 y 3 meses" } : fh.pendiente_6_3 != null ? { v: fh.pendiente_6_3, l: "6 y 3 meses" } : null;
       const plazoMax = Math.round(xMax * 12 * 10) / 10;
-      const tPend = pend ? tile("Pendiente de la curva en pesos", (pend.v >= 0 ? "+" : "") + nf(pend.v, 2) + " pp", `Diferencia de tasa fija entre ${pend.l}.` + (fh.pendiente == null ? ` La pendiente entre 12 y 3 meses no está disponible: la curva llega a ${nf(plazoMax, 1)} meses.` : "") + " " + (pend.v > 1.5 ? "Los rendimientos aumentan con el plazo" : pend.v < -1.5 ? "Los plazos cortos rinden más que los largos" : "Rendimientos similares en los plazos comparados") + "; la forma combina expectativas de tasas, primas por plazo y liquidez.")
+      const tPend = pend ? tile("Pendiente de la curva en pesos", (pend.v >= 0 ? "+" : "") + nf(pend.v, 2) + " pp", `Tasa fija a ${pend.l.split(" y ")[0]} meses menos la de 3 meses.` + (fh.pendiente == null ? ` Sin dato a 12 meses: la curva llega a ${nf(plazoMax, 1)}.` : "") + " " + (pend.v > 1.5 ? "Los rendimientos suben con el plazo." : pend.v < -1.5 ? "Los plazos cortos rinden más." : "Rendimientos similares entre plazos."))
         : tile("Pendiente de la curva en pesos", "No disponible", "Faltan bonos para cubrir los plazos de 3 y 6 meses.");
       const tDev = d => d.dev != null ? "Depreciación al vencimiento " + sg(d.dev, 2) + "% en " + d.n + " días" : "Depreciación no disponible (spot de otra rueda)";
       $("ycTiles").innerHTML = [tile("Tasa fija a 3 meses", tc(3, 0.25) + (fF(0.25) != null ? " TEA" : ""), "Plazo constante, interpolado en la curva. A 6 meses: " + tc(6, 0.5) + "; a 12 meses: " + tc(12, 1)),
@@ -585,7 +585,7 @@
       $("moBon").innerHTML = out.join("");
       if (E.actualizarRiesgoDiario) E.actualizarRiesgoDiario();
       nat("embi").then(o => { const L = ultimos(o, 260); if (!L.length) return;
-        chart("moC2", { type: "line", data: { labels: L.map(r => fdt(r[0])), datasets: [ds("Riesgo país (pb)", L.map(r => r[1]), 1, { fill: true, backgroundColor: "rgba(200,62,77,.08)" })] }, options: { plugins: { legend: { display: false } }, scales: { x: { ticks: { maxTicksLimit: 8 } }, y: { title: { display: true, text: "puntos básicos" } } } } }); });
+        chart("moC2", { type: "line", data: { labels: L.map(r => fdt(r[0])), datasets: [ds("Riesgo país (pb)", L.map(r => r[1]), 1)] }, options: { plugins: { legend: { display: false } }, scales: { x: { ticks: { maxTicksLimit: 8 } }, y: { title: { display: true, text: "puntos básicos" } } } } }); });
       if (C && C.soberanos) { const a = C.soberanos.GD30, c = C.soberanos.AL30; if (a) { const d = [...new Set(a.d.concat(c ? c.d : []))].sort((x, y) => x - y).slice(-250), va = new Map(a.d.map((x, j) => [x, a.v[j]])), vc = c ? new Map(c.d.map((x, j) => [x, c.v[j]])) : new Map();
         chart("moC3", { type: "line", data: { labels: d.map(x => fdt(diaA(x))), datasets: [ds("GD30 (ley Nueva York)", d.map(x => va.get(x) ?? null), 0), ds("AL30 (ley argentina)", d.map(x => vc.get(x) ?? null), 2)] }, options: { scales: { x: { ticks: { maxTicksLimit: 8 } }, y: { title: { display: true, text: "TIR % anual" } } } } }); } }
     }

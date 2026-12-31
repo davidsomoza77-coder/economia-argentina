@@ -2,6 +2,14 @@
 
 Registro breve de las decisiones que condicionan el trabajo. Las más nuevas, arriba.
 
+## 31/12/2026 · gráficos fuera de estilo y tarjetas que alargaban la fila (versión 73)
+
+- **Qué se encontró.** La dirección marcó dos gráficos de Panorama con el estilo viejo: los depósitos privados en dólares (Monetario y externo), con el área rellena en violeta, y las ventas en supermercados por provincia (Regiones), con colores translúcidos y sin los valores. Un barrido de las 82 vistas encontró el mismo relleno en el riesgo país del último año (Mercados › Curva) y en la ventaja acumulada del nowcast (Análisis), y los mismos colores translúcidos en los sectores del EMAE y las divisiones del IPC.
+- **Qué cambió.** Esos gráficos son ahora una sola curva sin relleno, con la trama, el rótulo final y el máximo del catálogo. Las barras usan el verde y el ladrillo plenos. En barras horizontales los valores se muestran hasta 30 filas, en lugar de 24, para que entren las 25 jurisdicciones. Las bandas de confianza y las distribuciones superpuestas conservan su relleno, porque ahí el área es el dato.
+- **Corrección de la nota.** La nota de los depósitos en dólares decía que estaban convertidos al tipo de cambio mayorista. La serie es la suma de cuenta corriente, caja de ahorro, plazo fijo y otros depósitos que la fuente publica en dólares, sin conversión. La nota ahora lo dice así.
+- **Tarjetas.** En una grilla, la tarjeta con más texto fija el alto de toda la fila y deja huecos en las demás. Se acortaron las explicaciones de más de 100 caracteres de Panorama y de la curva en pesos, y el período pasó al título. La explicación de qué indica una suba del tipo de cambio real quedó en la nota de su gráfico. En Monetario y externo el alto de la primera fila bajó de 343 a 287 px.
+- **Comprobación.** `tests/test_v73_graficos.py` recorre esas vistas y comprueba que ninguna curva única rellena el área, que las barras horizontales muestran sus valores con colores plenos, que la nota de los depósitos es correcta y que ninguna tarjeta de Panorama supera los 120 caracteres de explicación.
+
 ## 31/12/2026 · catálogo de series armado una vez y cierre del reordenamiento por módulo (versión 72)
 
 - **Qué se encontró.** Al abrir la página, cuatro pantallas pedían el catálogo de series con los mismos datos: Análisis (app14.js), la ficha de indicadores (app16.js), la búsqueda (app15.js) y Empleo (empleo.js). Las cuatro listas resultaban idénticas, byte por byte.
