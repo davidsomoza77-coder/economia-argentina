@@ -50,7 +50,7 @@ def main():
         ok("la fecha de los datos está en la cabecera", "Datos actualizados" in (pg.text_content("#modHead .top") or ""))
         pg.evaluate("location.hash='#finanzas'"); pg.wait_for_timeout(1200)
         r = pg.evaluate("(()=>{const i=document.querySelector('#modHead .mh-ilus');const c=i.getBoundingClientRect();return [Math.round(c.width),Math.round(c.height),getComputedStyle(i).backgroundSize,getComputedStyle(i).backgroundPosition]})()")
-        ok("el grabado de la cabecera (6 a 1) es panorámico y bajo: más de 1.100 px de ancho, hasta 165 px de alto, sin recorte arriba ni a los costados (v74)", r[0] >= 1100 and 115 <= r[1] <= 165 and r[0] / r[1] >= 6 and r[2] == "cover" and r[3] == "50% 0%", r)
+        ok("el grabado de la cabecera es panorámico y bajo, entero y en su proporción (2435 × 400): de 100 a 125 px de alto, apoyado a la derecha (v78)", r[0] >= 600 and 100 <= r[1] <= 125 and abs(r[0] / r[1] - 2435 / 400) < 0.06 and r[2] == "contain" and r[3] == "100% 50%", r)
         pg.click("#ayudaBtn"); pg.wait_for_timeout(200)
         ok("«Ayuda» abre su menú con el asistente y las guías", pg.evaluate("!document.getElementById('ayudaMenu').hidden") and "Asistente" in pg.inner_text("#ayudaMenu") and "Metodología y guías" in pg.inner_text("#ayudaMenu"))
         pg.click("#asBtn"); pg.wait_for_timeout(300)

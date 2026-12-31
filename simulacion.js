@@ -216,18 +216,21 @@
        v33: sale de la última encuesta publicada (datos_meta.js, rem_base, lo arma el actualizador); el valor fijo de la
        encuesta de noviembre de 2026 queda solo como respaldo si el release no lo trae. */
     const REMB = (() => {
-      const r = (window.ECO_META || {}).rem_base, ok = r && /^\d{4}-\d{2}$/.test(r.encuesta || "") && [r.e12, ...(r.m || []), ...(r.tamar || []), ...(r.tc || [])].every(Number.isFinite) && r.m.length === 2 && r.tamar.length === 2 && r.tc.length === 2;
+      const r = (window.ECO_META || {}).rem_base, ok = r && /^\d{4}-\d{2}$/.test(r.encuesta || "") && [r.e12, ...(r.m || []), ...(r.tamar || []), ...(r.tc || [])].every(Number.isFinite) && (r.m.length === 2 || r.m.length === 3) && r.tamar.length === 2 && r.tc.length === 2;
       return ok ? { enc: E.lab(E.mi(r.encuesta)), encuesta: r.encuesta, q0: r.trimestre0, m: r.m, e12: r.e12, tamar: r.tamar, tc: r.tc, fuente: r.fuente, fecha: r.fecha }
         : { enc: "nov 2026", encuesta: "2026-11", q0: "2026-10", m: [1.8, 1.9], e12: 23.5, tamar: [24.0, 22.5], tc: [1616, 2028], respaldo: true };
     })();
     const QL = ["I", "II", "III", "IV"];
     function remBase(H, anc) {
       // trimestre 0 = el de la encuesta: los meses anteriores a la encuesta con la inflación efectiva, el resto con el REM
-      const t0 = E.mi(REMB.q0), ts = E.mi(REMB.encuesta); let g = 1; const efectivos = [];
+      // v78 (auditoría técnica 08): cada mes toma el pronóstico de su propio horizonte (0, 1 o 2 meses desde la encuesta). Si la encuesta
+      // no trae ese horizonte, se repite el último disponible y el mes queda marcado como imputado.
+      const t0 = E.mi(REMB.q0), ts = E.mi(REMB.encuesta); let g = 1; const efectivos = [], imputados = [];
       for (let t = t0; t < t0 + 3; t++) {
-        const k = SR.idx.indexOf(t), obs = t < ts && k >= 0 ? SR.S.infm.v[k] : null;
+        const k = SR.idx.indexOf(t), obs = t < ts && k >= 0 ? SR.S.infm.v[k] : null, h = Math.max(0, t - ts);
         if (obs != null) efectivos.push(t);
-        g *= 1 + (obs ?? REMB.m[Math.max(0, Math.min(1, t - ts))]) / 100;
+        else if (h >= REMB.m.length) imputados.push(t);
+        g *= 1 + (obs ?? REMB.m[Math.min(h, REMB.m.length - 1)]) / 100;
       }
       const q0 = (Math.pow(g, 4) - 1) * 100, oct = efectivos.length ? SR.S.infm.v[SR.idx.indexOf(efectivos[0])] : null;
       const pi = [], i = [], tc = [], lab = [];
@@ -238,7 +241,7 @@
         tc.push(t === 0 ? REMB.tc[0] : t <= 4 ? REMB.tc[0] * Math.pow(REMB.tc[1] / REMB.tc[0], t / 4) : tc[t - 1] * Math.pow(1 + p / 100, 0.25) * Math.pow(REMB.tc[1] / REMB.tc[0] / (1 + REMB.e12 / 100), 0.25));
         lab.push(E.labQ(t0 + 3 * t));
       }
-      return { pi, i, tc, lab, q0, oct, t0, ts, efectivos };
+      return { pi, i, tc, lab, q0, oct, t0, ts, efectivos, imputados };
     }
     const y1 = a => (a.slice(1, 5).reduce((acc, v) => acc * Math.pow(1 + v / 100, 0.25), 1) - 1) * 100;
     function siShock() { const s = SH[$("siK").value]; Object.assign($("siSz"), { min: s.min, max: s.max, step: s.st, value: s.v }); $("siP").value = s.p; $("siP").disabled = !!s.np; $("siSzL").textContent = s.l; }
@@ -271,7 +274,7 @@
       if (!sc.length) { $("siDiag").textContent = ""; $("siTab").tBodies[0].innerHTML = '<tr><td colspan="6">Elegí al menos una variante.</td></tr>'; Object.keys(CH).filter(k => k.startsWith("si")).forEach(k => { CH[k].destroy(); delete CH[k]; }); return; }
       const rem = $("siBase").value === "rem", H = sc[0].s.length - 1, B = rem ? remBase(H, val("siAnc")) : null;
       $("siAncL").hidden = !rem; $("siAnco").textContent = nf(val("siAnc"), 1);
-      $("siBaseNote").textContent = rem ? `El trimestre 0 es el ${E.labQ(B.t0)} (${B.efectivos.length ? B.efectivos.map(t => E.lab(t).split(" ")[0]).join(" y ") + (B.efectivos.length > 1 ? " efectivos, " : " efectivo, ") : ""}${[0, 1, 2].map(k => B.t0 + k).filter(t => !B.efectivos.includes(t)).map(t => E.lab(t).split(" ")[0]).join(" y ")} del REM de ${REMB.enc}). Durante el primer año el escenario base sigue al REM: ${nf(REMB.e12, 1)}% de inflación a 12 meses, TAMAR de ${nf(REMB.tamar[0], 1)}% a ${nf(REMB.tamar[1], 1)}% y dólar mayorista de $${nf(REMB.tc[0], 0)} a $${nf(REMB.tc[1], 0)}. Después la inflación converge al valor que elijas, con la tasa real constante. Los shocks se suman a ese escenario.` : "Todas las variables se miden como desvíos respecto de un equilibrio estable sin shocks.";
+      $("siBaseNote").textContent = rem ? `El trimestre 0 es el ${E.labQ(B.t0)} (${B.efectivos.length ? B.efectivos.map(t => E.lab(t).split(" ")[0]).join(" y ") + (B.efectivos.length > 1 ? " efectivos, " : " efectivo, ") : ""}${[0, 1, 2].map(k => B.t0 + k).filter(t => !B.efectivos.includes(t)).map(t => E.lab(t).split(" ")[0]).join(" y ")} del REM de ${REMB.enc}${B.imputados && B.imputados.length ? "; la encuesta no trae " + B.imputados.map(t => E.lab(t).split(" ")[0]).join(" ni ") + ", que repite el último pronóstico mensual (imputado)" : ""}). Durante el primer año el escenario base sigue al REM: ${nf(REMB.e12, 1)}% de inflación a 12 meses, TAMAR de ${nf(REMB.tamar[0], 1)}% a ${nf(REMB.tamar[1], 1)}% y dólar mayorista de $${nf(REMB.tc[0], 0)} a $${nf(REMB.tc[1], 0)}. Después la inflación converge al valor que elijas, con la tasa real constante. Los shocks se suman a ese escenario.` : "Todas las variables se miden como desvíos respecto de un equilibrio estable sin shocks.";
       const labs = rem ? B.lab : sc[0].s.map(z => z.t);
       const nom = x => { let lv = 1; return x.s.map((z, t) => { if (t > 0) lv *= 1 + z.de / 100; return B.tc[t] * lv; }); };
       const val4 = { pi: x => x.s.map((z, t) => rem ? B.pi[t] + z.pi : z.pi), Y: x => x.s.map(z => z.Y), i: x => x.s.map((z, t) => rem ? B.i[t] + z.i : z.i), q: x => rem ? nom(x) : x.s.map(z => z.q) };
@@ -367,7 +370,20 @@
         const grid = [0, qmx];
         chart("olChart", { type: "scatter", data: { datasets: [ds("Función de reacción del seguidor", grid.map(q => ({ x: q, y: r.br2(q) })), 0, { showLine: true }), ds("Función de reacción del líder (si jugara Cournot)", grid.map(q => ({ x: r.br1(q), y: q })), 1, { showLine: true, borderDash: [5, 4] }), ds("Cournot", [{ x: K.q1, y: K.q2 }], 3, { pointRadius: 7 }), ds("Stackelberg", [{ x: r.q1, y: r.q2 }], 4, { pointRadius: 8, pointStyle: "rectRot" })] }, options: sc("Producción del líder", "Producción del seguidor") });
         const esq = r.nadie ? "Con estos costos ninguna empresa cubre su costo marginal y nadie produce. " : r.q1 === 0 ? "El costo del líder es demasiado alto para producir con ganancia: se queda afuera y el seguidor actúa como monopolio. " : r.excl ? "El líder produce lo suficiente para que al seguidor no le convenga entrar (exclusión estratégica). " : "";
-        $("olMsg").innerHTML = (esq ? `<p class="msg warn">${esq}</p>` : "") + `<p class="msg">Mover primero da ventaja. El líder sabe cómo va a reaccionar el seguidor y produce más que en Cournot, el seguidor produce menos y el precio baja. La cantidad total queda entre Cournot y competencia perfecta. El compromiso del líder tiene que ser creíble, por ejemplo con capacidad instalada que ya no puede deshacer (Stackelberg, 1934).</p>`;
+        // v78 (auditoría técnica 07): la comparación con Cournot sale de las diferencias calculadas (con tolerancia), no de un texto fijo
+        const tolS = 1e-6 * Math.max(1, a), dif = (x, y) => Math.abs(x - y) <= tolS ? 0 : Math.sign(x - y);
+        const dq1 = dif(r.q1, K.q1), dq2 = dif(r.q2, K.q2), dP = dif(r.P, K.P), dQ = dif(r.Q, K.Q), dPi = dif(r.pi1, K.pi1);
+        let comp;
+        if (r.nadie) comp = "No hay producción con estos costos, ni con un líder ni en Cournot.";
+        else if (r.q1 === 0 && dq1 === 0 && dq2 === 0 && dP === 0) comp = `Como el líder no entra, mover primero no le da ninguna ventaja: el seguidor produce ${nf(r.q2)} como monopolio, igual que en Cournot, y el precio es ${nf(r.P)} en los dos casos.`;
+        else if (dq1 === 0 && dq2 === 0) comp = "Con estos costos, el resultado coincide con Cournot: mover primero no cambia las cantidades ni el precio.";
+        else {
+          const tq1 = dq1 > 0 ? "produce más que en Cournot (" + nf(r.q1) + " contra " + nf(K.q1) + ")" : dq1 < 0 ? "produce menos que en Cournot (" + nf(r.q1) + " contra " + nf(K.q1) + ")" : "produce lo mismo que en Cournot";
+          const tq2 = dq2 < 0 ? "el seguidor produce menos" + (r.q2 === 0 ? " (nada)" : "") : dq2 > 0 ? "el seguidor produce más" : "el seguidor produce lo mismo";
+          const tP = dP < 0 ? "el precio baja de " + nf(K.P) + " a " + nf(r.P) : dP > 0 ? "el precio sube de " + nf(K.P) + " a " + nf(r.P) : "el precio no cambia";
+          comp = `Mover primero da ventaja: el líder sabe cómo va a reaccionar el seguidor y ${tq1}; ${tq2} y ${tP}. El beneficio del líder ${dPi > 0 ? "sube" : dPi < 0 ? "baja" : "no cambia"} frente a Cournot.` + (dQ > 0 ? " La cantidad total queda entre Cournot y competencia perfecta." : "");
+        }
+        $("olMsg").innerHTML = (esq ? `<p class="msg warn">${esq}</p>` : "") + `<p class="msg">${comp} El compromiso del líder tiene que ser creíble, por ejemplo con capacidad instalada que ya no puede deshacer (Stackelberg, 1934).</p>`;
         $("olNote").textContent = "Elegí costos distintos para ver cómo una empresa más eficiente aprovecha el liderazgo.";
       } else if (m === "ber") {
         const p = { A: val("olBA"), c: val("olBC"), d: val("olBD") }, r = E.bertrandDiff(p);

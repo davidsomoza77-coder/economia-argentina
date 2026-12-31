@@ -521,7 +521,7 @@
           <label>Cierre del balance<input type="date" id="vaS_fecha_balance" value="${esc(s.fecha_balance || (va.anio_base ? va.anio_base + "-12-31" : ""))}"></label>
           <label>Fecha de valuación<input type="date" id="vaS_fecha_valuacion" value="${esc(s.fecha_valuacion || hoy())}"></label>
           <label>Flujos ya devengados<select id="vaS_convencion_fechas"><option value="ex_flujo"${s.convencion_fechas === "acumulada" ? "" : " selected"}>Se descuentan solo los pendientes (ex flujo)</option><option value="acumulada"${s.convencion_fechas === "acumulada" ? " selected" : ""}>Se suman reinvertidos al WACC (riqueza acumulada)</option></select></label>
-          <p class="va-f">Cada flujo ocurre al cierre de su año. A la fecha de valuación se descuentan los flujos pendientes desde esa fecha; los ya devengados no se cuentan, salvo que elijas sumarlos reinvertidos. El plazo se mide en días sobre 365 (ACT/365). Por defecto, la valuación es a hoy.</p>`;
+          <p class="va-f">Cada flujo ocurre al cierre de su año. A la fecha de valuación se descuentan los flujos pendientes desde esa fecha; los ya devengados no se cuentan, salvo que elijas sumarlos reinvertidos. Cada flujo se cobra en el aniversario del cierre (el mismo día y mes de cada año); el plazo cuenta los años completos y la fracción del año en curso en días. Por defecto, la valuación es a hoy.</p>`;
         pintarWacc();
       }
       const numDe = id => { const el = $(id); if (!el || el.value.trim() === "") return null; const v = Number(el.value); return Number.isFinite(v) ? v : NaN; };
@@ -535,7 +535,12 @@
         delete va.supuestos.medio_anio;
         va.supuestos.convencion_fechas = $("vaS_convencion_fechas") ? $("vaS_convencion_fechas").value : "ex_flujo";
       }
-      $("vaForm").addEventListener("input", e => { if (e.target.closest("#vaWacc")) { calcWacc(); return; } leerForm(); pintarResultado(); });
+      $("vaForm").addEventListener("input", e => { if (e.target.closest("#vaWacc")) { calcWacc(); return; }
+        // v78 (auditoría técnica 09): el año base y el cierre del balance van juntos; si el cierre era del año anterior, se mueve con él
+        if (e.target.id === "vaAnio") { const an = numDe("vaAnio"), fbI = $("vaS_fecha_balance"), m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(fbI.value || "");
+          if (Number.isInteger(an) && an >= 1900 && an <= 2100 && m && +m[1] === va.anio_base && an !== va.anio_base) { const ult = new Date(Date.UTC(an, +m[2], 0)).getUTCDate(); fbI.value = an + "-" + m[2] + "-" + String(Math.min(+m[3], ult)).padStart(2, "0");
+            msg("El cierre del balance pasó al " + fbI.value.slice(8, 10) + "/" + m[2] + "/" + an + ", para que coincida con el año base. Revisá también la fecha de valuación."); } }
+        leerForm(); pintarResultado(); });
 
       /* ---------- ayuda del WACC ---------- */
       const ult = k => { const s = SR.S[k]; if (!s) return null; for (let i = s.v.length - 1; i >= 0; i--) if (s.v[i] != null) return { v: s.v[i], t: E.lab(SR.idx[i]) }; return null; };
@@ -548,7 +553,7 @@
         const rf = ult("ust10"), rp = ult("embi"), dv = devREM(), mon = va.moneda === "ARS" ? "ARS" : "USD";
         const f = (id, n, v, fuente, extra) => `<label>${n}${inp(id, v == null ? "" : Math.round(v * 100) / 100, extra)}</label>${fuente ? `<p class="va-f">${fuente}</p>` : ""}`;
         $("vaWaccC").innerHTML = `<p class="va-f" style="margin-top:6px">CAPM con riesgo país: costo del capital propio = tasa libre de riesgo + beta × prima de mercado + riesgo país. El costo de la deuda se toma después de impuestos.</p>
-          <label>Moneda de los flujos<select id="vwMon"><option value="USD"${mon === "USD" ? " selected" : ""}>Dólares u otra moneda dura</option><option value="ARS"${mon === "ARS" ? " selected" : ""}>Pesos corrientes</option></select></label>
+          <label>Moneda del WACC (la de los flujos)<select id="vwMon"><option value="USD"${mon === "USD" ? " selected" : ""}>Dólares u otra moneda dura</option><option value="ARS"${mon === "ARS" ? " selected" : ""}>Pesos corrientes</option></select></label>
           ${f("vwRf", "Tasa libre de riesgo (%)", rf && rf.v, rf ? "Bono del Tesoro de EE. UU. a 10 años, " + rf.t + " (FRED)." : "")}
           ${f("vwB", "Beta", 1, "Sensibilidad de la acción al mercado. Supuesto: 1, la de una empresa promedio; buscá el de empresas comparables de tu sector.")}
           ${f("vwPm", "Prima de mercado (%)", 5, "Supuesto: 5%, un valor de referencia habitual para el mercado de EE. UU.")}
@@ -560,19 +565,25 @@
           <p class="small" id="vwRes" aria-live="polite" style="margin:8px 0 6px"></p><button class="btn alt" type="button" id="vwUsar">Usar este WACC</button>`;
         calcWacc();
       }
-      let waccCalc = null;
+      let waccCalc = null, waccMoneda = null;
       function calcWacc() {
         const mon = $("vwMon").value; $("vwDevBox").hidden = mon !== "ARS";
         const g = id => numDe(id), d = g("vwD");
         const r = V.wacc({ rf: g("vwRf"), beta: g("vwB"), prima: g("vwPm"), riesgo_pais: g("vwRp"), kd: g("vwKd"), t: g("vwT"), deuda: d, patrimonio: d == null ? null : 100 - d, moneda: mon, devaluacion: g("vwDev") });
         if (r.err || d < 0 || d > 100) { waccCalc = null; $("vwRes").textContent = d < 0 || d > 100 ? "La deuda va de 0 a 100% del financiamiento." : /^falta/.test(r.err || "") ? "Completá todos los datos." : "Revisá los datos: " + r.err + "."; return; }
         waccCalc = r.wacc;
+        // v78 (auditoría técnica 03): el WACC tiene que estar en la moneda de los flujos. Cambiar la moneda del descuento no convierte
+        // ventas, costos, deuda ni crecimiento, así que si no coinciden el botón no lo carga
+        const monFlujos = va.moneda === "ARS" ? "ARS" : "duro", choca = (mon === "ARS") !== (monFlujos === "ARS"), nomMon = va.moneda === "EUR" ? "euros" : va.moneda === "USD" ? "dólares" : "pesos";
+        $("vwUsar").disabled = choca; $("vwUsar").title = choca ? "La moneda del WACC no coincide con la de los flujos" : "";
+        if (choca) { waccMoneda = null; $("vwRes").innerHTML = `WACC ${mon === "ARS" ? "en pesos corrientes" : "en dólares"} <b>${n2(r.wacc)}%</b>. <span class="msg warn" style="display:block;margin-top:6px">Los flujos de esta valuación están en ${nomMon}: este WACC no se puede aplicar sin convertir todo el escenario (ventas, costos, deuda y crecimiento) a ${mon === "ARS" ? "pesos" : "moneda dura"}. Elegí ${monFlujos === "ARS" ? "pesos corrientes" : "dólares u otra moneda dura"} o cargá la valuación en esa moneda.</span>`; return; }
+        waccMoneda = mon;
         $("vwRes").innerHTML = `Costo del capital propio <b>${n2(r.ke)}%</b> · costo de la deuda después de impuestos <b>${n2(r.kd_neto)}%</b> · WACC en dólares <b>${n2(r.wacc_usd)}%</b>` + (mon === "ARS" ? ` · WACC en pesos corrientes <b>${n2(r.wacc)}%</b>` : "");
       }
       $("vaForm").addEventListener("change", e => { if (e.target.id === "vwMon") calcWacc(); });
       $("vaForm").addEventListener("click", e => {
-        if (e.target.id !== "vwUsar" || waccCalc == null) return;
-        $("vaS_wacc").value = Math.round(waccCalc * 100) / 100; va.moneda = $("vwMon").value === "ARS" ? "ARS" : va.moneda === "ARS" ? "USD" : va.moneda;
+        if (e.target.id !== "vwUsar" || waccCalc == null || waccMoneda == null) return;
+        $("vaS_wacc").value = Math.round(waccCalc * 100) / 100;   // la moneda de la valuación no cambia: el WACC ya está en la misma
         leerForm(); pintarResultado(); msg("Se cargó un WACC de " + n2(waccCalc) + "%. Es un supuesto tuyo: revisá cada componente.");
       });
 
@@ -608,7 +619,7 @@
         $("vaNotas").innerHTML = r.notas.map(t => `<p class="note">${esc(t)}</p>`).join("") +
           `<p class="note">Valor terminal al cierre de ${esc(fin_)} = flujo del año siguiente (${n1(r.filas.flujo[N + 1])}) / (WACC ${n2(va.supuestos.wacc)}% − largo plazo ${n2(va.supuestos.g_lp)}%) = ${n1(r.valor_terminal)}.</p>` +
           `<p class="note">Valor al cierre del balance${r.fecha_balance ? " (" + fDia(r.fecha_balance) + ")" : ""} = flujos de ${N === 1 ? esc(fin_) : esc(String(r.columnas[1])) + " a " + esc(fin_)} descontados (${n1(r.vp_explicitos_balance)}) + valor terminal descontado ${N} ${N === 1 ? "año" : "años"} (${n1(r.vp_terminal_balance)}) = ${n1(r.valor_balance)}. El flujo del año base ya ocurrió y no se suma.</p>` +
-          (r.fecha_balance ? `<p class="note">${mesesCap > 0 ? (r.convencion === "acumulada" ? "Llevado a la fecha de valuación (" + fDia(r.fecha_valuacion) + "), " + nf(r.anios_capitalizacion, 3) + " años después (ACT/365), con el WACC: × " + nf(r.factor_fechas, 4) + " = " + n1(r.valor) + ", como si los flujos devengados se hubieran reinvertido a esa tasa." : "A la fecha de valuación (" + fDia(r.fecha_valuacion) + "), " + nf(r.anios_capitalizacion, 3) + " años después del cierre (ACT/365), se descuentan los flujos pendientes desde esa fecha y la perpetuidad: " + n1(r.valor) + ".") : "La fecha de valuación coincide con el cierre del balance."}</p>` : "");
+          (r.fecha_balance ? `<p class="note">${mesesCap > 0 ? (r.convencion === "acumulada" ? "Llevado a la fecha de valuación (" + fDia(r.fecha_valuacion) + "), " + nf(r.anios_capitalizacion, 3) + " años después (aniversarios y fracción del año en días), con el WACC: × " + nf(r.factor_fechas, 4) + " = " + n1(r.valor) + ", como si los flujos devengados se hubieran reinvertido a esa tasa." : "A la fecha de valuación (" + fDia(r.fecha_valuacion) + "), " + nf(r.anios_capitalizacion, 3) + " años después del cierre (aniversarios y fracción del año en días), se descuentan los flujos pendientes desde esa fecha y la perpetuidad: " + n1(r.valor) + ".") : "La fecha de valuación coincide con el cierre del balance."}</p>` : "");
         const W = va.supuestos.wacc, G = va.supuestos.g_lp, ws = [-4, -2, 0, 2, 4].map(d => Math.round((W + d) * 100) / 100), gs = [-2, -1, 0, 1, 2].map(d => Math.round((G + d) * 100) / 100);
         const S = V.sensibilidad(va, ws, gs);   // misma fecha de valuación que el caso cargado
         $("vaSens").tHead.innerHTML = "<tr><th>WACC \\ largo plazo</th>" + gs.map(g => `<th>${n2(g)}%</th>`).join("") + "</tr>";

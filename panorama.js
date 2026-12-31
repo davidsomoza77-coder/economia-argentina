@@ -297,7 +297,10 @@
       const mon = () => {
         $("obsFm").dataset.modo = "mon"; $("obsFm").hidden = false; fmRun();
         const rs = last("res"), em = last("embi"), kr = since("2023-01");
-        $("fmTiles").insertAdjacentHTML("beforeend", [E.tarjetaRiesgoDiario(), rs && A.tile("Reservas brutas del BCRA, " + E.lab(rs.t), nf(rs.v, 0), "Millones de USD; " + A.sg(rs.v - S.res.v[rs.i - 12], 0) + " en un año")].filter(Boolean).join("").replace(/class="tile/g, 'class="tile extra'));
+        // v78: la base monetaria completa la fila de tarjetas (doce en cuatro columnas)
+        const bm = S.base ? last("base") : null, ip = S.ipc && bm ? S.ipc.v : null, bmR = bm && ip && bm.i >= 12 && S.base.v[bm.i - 12] > 0 && ip[bm.i] > 0 && ip[bm.i - 12] > 0 ? ((bm.v / S.base.v[bm.i - 12]) / (ip[bm.i] / ip[bm.i - 12]) - 1) * 100 : null;
+        $("fmTiles").insertAdjacentHTML("beforeend", [E.tarjetaRiesgoDiario(), rs && A.tile("Reservas brutas del BCRA, " + E.lab(rs.t), nf(rs.v, 0), "Millones de USD; " + A.sg(rs.v - S.res.v[rs.i - 12], 0) + " en un año"),
+          bm && A.tile("Base monetaria (billones de $), " + E.lab(bm.t), nf(bm.v / 1e6, 1), (bmR != null ? "Descontada la inflación: " + A.sg(bmR, 1) + "% en un año. " : "") + "Billetes y monedas en circulación más los depósitos de los bancos en el BCRA.")].filter(Boolean).join("").replace(/class="tile/g, 'class="tile extra'));
         E.actualizarRiesgoDiario();
         A.chart("monC1", { type: "line", data: { labels: kr.map(k => E.lab(idx[k])), datasets: [A.ds("Riesgo país (pb)", kr.map(k => S.embi.v[k]), 1, { yAxisID: "y" }), A.ds("Reservas brutas (miles de millones de USD)", kr.map(k => S.res.v[k] == null ? null : S.res.v[k] / 1000), 0, { yAxisID: "y1" })] }, options: { scales: { y: { title: { display: true, text: "puntos básicos" } }, y1: { position: "right", grid: { drawOnChartArea: false }, title: { display: true, text: "miles de millones de USD" } } } } });
       };

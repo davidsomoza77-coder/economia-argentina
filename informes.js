@@ -440,8 +440,14 @@
      mediana de los desvíos absolutos de sus cambios). En una variación, que baje no es que caiga el nivel: se describe como
      desaceleración. Las señales contrapuestas solo se buscan entre pares declarados que miden lo mismo con el mismo orden y
      cortes cercanos; nunca entre un nivel y su propia tasa de crecimiento. No se atribuyen causas. */
-  const VARIACIONES = new Set(Object.keys(C.VENTANA_LINAJE).filter(k => [V1, V12].includes(C.VENTANA_LINAJE[k])).concat(["reme", "brccl", "brmep", "brblue"]));
-  const ordenDe = r => { const tr = (r.analisis || {}).transformacion || "niv"; const base = r.analisis && r.analisis.serie && VARIACIONES.has(r.analisis.serie) ? 1 : 0; return base + (["vp", "vi", "dif", "difa"].includes(tr) ? 1 : 0); };
+  /* v78 (auditoría técnica 05): una brecha cambiaria es la distancia entre dos precios en un momento, no una tasa de crecimiento: que sea
+     positiva dice que el dólar financiero o informal está por encima del oficial, no que la brecha crezca. Las brechas son niveles con
+     su propia lectura (puntos porcentuales y cruces de cero); las tasas de crecimiento, con la suya (aceleración, desaceleración y cambio de signo). */
+  C.BRECHAS_RESUMEN = new Set(["brccl", "brmep", "brblue"]);
+  const VARIACIONES = new Set(Object.keys(C.VENTANA_LINAJE).filter(k => [V1, V12].includes(C.VENTANA_LINAJE[k])).concat(["reme"]));
+  const serieDe = r => r.analisis && r.analisis.serie;
+  const ordenDe = r => { const tr = (r.analisis || {}).transformacion || "niv"; const base = serieDe(r) && VARIACIONES.has(serieDe(r)) ? 1 : 0; return base + (["vp", "vi", "dif", "difa"].includes(tr) ? 1 : 0); };
+  const esBrecha = r => C.BRECHAS_RESUMEN.has(serieDe(r)) && ((r.analisis || {}).transformacion || "niv") === "niv";
   C.PARES_RESUMEN = [["infm", "infnuc", "la inflación general y la núcleo (mensual)"], ["infa", "infnuca", "la inflación general y la núcleo (interanual)"], ["emaea", "ipia", "la actividad y la industria"],
     ["emaea", "isaca", "la actividad y la construcción"], ["ipia", "isaca", "la industria y la construcción"], ["sipaa", "emaea", "el empleo registrado y la actividad"], ["tc", "ccl", "el dólar oficial y el contado con liquidación"], ["badlar", "pf30", "la BADLAR y el plazo fijo"]];
   C.REGLAS_RESUMEN = ["Un movimiento es relevante si el cambio contra el período anterior supera 1 vez la volatilidad robusta de los cambios de la serie en la ventana del informe (1,4826 × la mediana de los desvíos absolutos); es pequeño si queda por debajo de 0,5.",
@@ -460,13 +466,30 @@
     const sd = mad > 0 ? mad : Math.sqrt(ds.reduce((a, b) => a + (b - ds.reduce((x, y) => x + y, 0) / ds.length) ** 2, 0) / (ds.length - 1));
     return sd > 0 ? (r.valor - r.anterior) / sd : null;
   }
+  const n2 = x => nfmt(x, 2);
+  function lecturaBrecha(r) {
+    const a = r.anterior, v = r.valor, d = v - a, nom = r.nombre.replace(/^Brecha( cambiaria)?/i, "La brecha").replace(/ \(.*\)$/, "");
+    if (Math.abs(d) < 1e-9) return " " + nom + " no cambió: " + n2(v) + "%.";
+    if (a > 0 && v < 0) return " " + nom + " pasó de " + n2(a) + "% a " + n2(v) + "%: el dólar quedó por debajo del oficial.";
+    if (a < 0 && v > 0) return " " + nom + " pasó de " + n2(a) + "% a " + n2(v) + "%: el dólar volvió a quedar por encima del oficial.";
+    if (v === 0) return " " + nom + " se cerró: pasó de " + n2(a) + "% a cero.";
+    const ab = Math.abs(v) < Math.abs(a);
+    return " " + nom + (ab ? " se redujo " : " se amplió ") + n2(Math.abs(d)) + " puntos porcentuales, de " + n2(a) + "% a " + n2(v) + "%.";
+  }
+  C.lecturaResumen = r => lectura(r);
   function lectura(r) {
-    if (ordenDe(r) < 1 || !fin(r.anterior)) return "";
-    const d = r.valor - r.anterior;
-    if (Math.abs(d) < 1e-12) return "";
-    if (r.valor > 0 && d < 0) return " Crece a menor ritmo: es una desaceleración, el nivel sigue subiendo.";
-    if (r.valor > 0 && d > 0) return " Crece a mayor ritmo.";
-    if (r.valor < 0 && d > 0) return " Sigue en baja pero a menor ritmo.";
+    if (!fin(r.anterior) || !fin(r.valor)) return "";
+    if (esBrecha(r)) return lecturaBrecha(r);
+    if (ordenDe(r) < 1) return "";
+    const a = r.anterior, v = r.valor, d = v - a;
+    if (Math.abs(d) < 1e-12) return v > 0 ? " Crece al mismo ritmo." : v < 0 ? " Cae al mismo ritmo." : "";
+    if (a < 0 && v > 0) return " Pasa de caer a crecer.";
+    if (a > 0 && v < 0) return " Pasa de crecer a caer: el nivel baja.";
+    if (v === 0) return a > 0 ? " Deja de crecer: el nivel queda igual." : " Deja de caer: el nivel queda igual.";
+    if (a === 0) return v > 0 ? " Vuelve a crecer." : " Empieza a caer.";
+    if (v > 0 && d < 0) return " Crece a menor ritmo: es una desaceleración, el nivel sigue subiendo.";
+    if (v > 0 && d > 0) return " Crece a mayor ritmo.";
+    if (v < 0 && d > 0) return " Sigue en baja pero a menor ritmo.";
     return " La baja se profundiza.";
   }
   function resumenEjecutivo(secciones, win, idx) {
@@ -652,11 +675,17 @@
     return !!C.IMG_INFORME;
   };
   // fecha de la carátula: «Diciembre de 2026» y «Datos al 29 de diciembre de 2026»
-  const fechaCaratula = iso => { const m = String(iso || "").match(/^(\d{4})-(\d{2})-(\d{2})/); if (!m) return { periodo: "", datos: "" };
-    const mes = MESES_CAP[+m[2] - 1]; return { periodo: mes.charAt(0).toUpperCase() + mes.slice(1) + " de " + m[1], datos: "Datos al " + (+m[3]) + " de " + mes + " de " + m[1] }; };
+  // v78 (auditoría técnica 10): un instante con hora (la emisión) se lleva al día de Buenos Aires; una fecha sola se usa tal cual
+  const diaBA = iso => { const t = String(iso || ""); if (!/T\d/.test(t)) return t.slice(0, 10); const d = new Date(t); if (isNaN(d)) return t.slice(0, 10);
+    try { const p = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Argentina/Buenos_Aires", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(d), g = k => p.find(x => x.type === k).value; return g("year") + "-" + g("month") + "-" + g("day"); }
+    catch (e) { return new Date(d.getTime() - 3 * 3600e3).toISOString().slice(0, 10); } };
+  C.diaBA = diaBA;
+  const fechaCaratula = (iso, prefijo) => { const m = diaBA(iso).match(/^(\d{4})-(\d{2})-(\d{2})/); if (!m) return { periodo: "", datos: "" };
+    const mes = MESES_CAP[+m[2] - 1]; return { periodo: mes.charAt(0).toUpperCase() + mes.slice(1) + " de " + m[1], datos: (prefijo || "Datos al") + " " + (+m[3]) + " de " + mes + " de " + m[1] }; };
+  const fechaLarga = iso => { const m = diaBA(iso).match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? (+m[3]) + " de " + MESES_CAP[+m[2] - 1] + " de " + m[1] : ""; };
   // operaciones de la carátula (una página entera) y de la cabecera de las páginas interiores
-  function opsCaratula(W, H, titulo, iso, f) {
-    const o = [], img = C.IMG_INFORME, fc = fechaCaratula(iso);
+  function opsCaratula(W, H, titulo, iso, f, opc) {
+    const o = [], img = C.IMG_INFORME, fc = fechaCaratula(iso, opc && opc.prefijo);
     if (img) o.push("q " + f(W) + " 0 0 " + f(H) + " 0 0 cm /ImP Do Q");
     else { o.push(AZUL.map(f).join(" ") + " rg 0 " + f(H - 8) + " " + f(W) + " 8 re f"); o.push(solOps(W / 2 - 92, H - 120, 11, ORO)); o.push(AZUL.map(f).join(" ") + " rg BT /F2 22 Tf " + f(W / 2 - 74) + " " + f(H - 128) + " Td " + pdfStr(MARCA) + " Tj ET"); }
     let tam = 40; while (anchoT(titulo, tam) > W - 100 && tam > 24) tam -= 1;
@@ -667,6 +696,7 @@
     o.push(ORO.map(f).join(" ") + " rg " + f(W / 2 - 22) + " " + f(yy + tam * 0.55) + " 44 2.6 re f");   // filete dorado, como el de los títulos de la plataforma
     yy -= 14; if (fc.periodo) centrado(fc.periodo, 19, "F1", ACENTO, (t, z) => ancho(t, z));
     yy -= 34; if (fc.datos) centrado(fc.datos, 11.5, "F1", GRIS, (t, z) => ancho(t, z));
+    if (opc && opc.emision) { yy -= 17; centrado("Emitido el " + fechaLarga(opc.emision), 9, "F1", GRIS, (t, z) => ancho(t, z)); }
     return o.join("\n");
   }
   const ALTO_CAB = 78;
@@ -947,7 +977,10 @@
     const lugar = h => { if (y - h < PISO) nueva(); };
     const parrafo = (t, tam, b, sang) => { for (const l of envolver(String(t), tam, AN - (sang || 0), !!b)) { lugar(tam + 4); texto(MX + (sang || 0), y, l, tam, b); y -= tam + 3.4; } };
     // v52: carátula con el título del informe y la fecha de los datos; desde la página 2, la cabecera de la marca
-    paginas.push(opsCaratula(W, H, doc.titulo, doc.generado || new Date().toISOString(), f)); nPag = 1;
+    // v78 (auditoría técnica 10): si el documento tiene una fecha efectiva propia (la de una valuación), la carátula muestra esa fecha
+    // y, aparte, el día de emisión; si no, la fecha de emisión en hora de Buenos Aires
+    const emitido = doc.generado || new Date().toISOString();
+    paginas.push(doc.fechaDatos ? opsCaratula(W, H, doc.titulo, doc.fechaDatos, f, { prefijo: doc.rotuloFecha || "Datos al", emision: emitido }) : opsCaratula(W, H, doc.titulo, emitido, f)); nPag = 1;
     nueva();
     parrafo(doc.titulo, 22, "s"); y -= 4;
     if (doc.subtitulo) { parrafo(doc.subtitulo, 10, false); y -= 6; }

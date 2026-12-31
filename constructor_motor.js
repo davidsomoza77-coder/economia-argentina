@@ -44,6 +44,24 @@
   function invMat(A) { const n = A.length, M = A.map((r, i) => r.concat(Array.from({ length: n }, (_, j) => +(i === j)))); for (let c = 0; c < n; c++) { let p = c; for (let r = c + 1; r < n; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r; if (Math.abs(M[p][c]) < 1e-300) return null; [M[c], M[p]] = [M[p], M[c]]; const d = M[c][c]; for (let j = 0; j < 2 * n; j++) M[c][j] /= d; for (let r = 0; r < n; r++) if (r !== c) { const k = M[r][c]; if (k) for (let j = 0; j < 2 * n; j++) M[r][j] -= k * M[c][j]; } } return M.map(r => r.slice(n)); }
   function wald(b, V, idx) { const bb = idx.map(i => b[i]), VV = idx.map(i => idx.map(j => V[i][j])), Vi = invMat(VV); if (!Vi) return null; let w = 0; for (let i = 0; i < bb.length; i++) for (let j = 0; j < bb.length; j++) w += bb[i] * Vi[i][j] * bb[j]; return w; }
 
+  /* v78 (auditoría técnica 01): estabilidad dinámica de un ARDL. Con p > 1 no alcanza |Σφ| < 1: hay que mirar todas las raíces de
+     z^p − φ1·z^(p−1) − … − φp, que son los autovalores de la matriz compañera. El modelo converge si el radio (la raíz de mayor módulo)
+     es menor que 1 − 1e-6; con radio entre 1 − 1e-6 y 1 + 1e-6 se informa raíz unitaria. Raíces con Durand y Kerner. */
+  function radioCompanera(phi) {
+    let q = phi.slice(); while (q.length && Math.abs(q[q.length - 1]) < 1e-15) q.pop();
+    const p = q.length; if (!p) return { radio: 0, raices: [] };
+    if (p === 1) return { radio: Math.abs(q[0]), raices: [{ re: q[0], im: 0 }] };
+    const c = [1, ...q.map(v => -v)], ev = x => c.reduce((a, ci) => ({ re: a.re * x.re - a.im * x.im + ci, im: a.re * x.im + a.im * x.re }), { re: 0, im: 0 });
+    const R = 1 + Math.max(...q.map(Math.abs));
+    let z = Array.from({ length: p }, (_, k) => ({ re: R * 0.9 * Math.cos(2 * Math.PI * k / p + 0.4), im: R * 0.9 * Math.sin(2 * Math.PI * k / p + 0.4) }));
+    for (let it = 0; it < 2000; it++) { let mx = 0;
+      z = z.map((zi, i) => { let d = { re: 1, im: 0 }; z.forEach((zj, j) => { if (i !== j) { const a = zi.re - zj.re, b = zi.im - zj.im; d = { re: d.re * a - d.im * b, im: d.re * b + d.im * a }; } });
+        const f = ev(zi), d2 = d.re * d.re + d.im * d.im || 1e-300, w = { re: (f.re * d.re + f.im * d.im) / d2, im: (f.im * d.re - f.re * d.im) / d2 }; mx = Math.max(mx, Math.hypot(w.re, w.im)); return { re: zi.re - w.re, im: zi.im - w.im }; });
+      if (mx < 1e-13) break; }
+    return { radio: Math.max(...z.map(x => Math.hypot(x.re, x.im))), raices: z };
+  }
+  const TOL_RAIZ = 1e-6;
+  function estabilidadArdl(phi) { const { radio, raices } = radioCompanera(phi); return { radio, raices, estable: radio < 1 - TOL_RAIZ, estado: radio < 1 - TOL_RAIZ ? "converge" : radio <= 1 + TOL_RAIZ ? "raíz unitaria" : "explosivo" }; }
   // autovalores de una matriz simétrica (Jacobi cíclico)
   function autovalores(M) { const n = M.length, A = M.map(r => r.slice()); for (let it = 0; it < 100; it++) { let off = 0; for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) off += A[i][j] ** 2; if (off < 1e-22) break; for (let p = 0; p < n; p++) for (let q = p + 1; q < n; q++) { if (Math.abs(A[p][q]) < 1e-300) continue; const th = (A[q][q] - A[p][p]) / (2 * A[p][q]), t = Math.sign(th || 1) / (Math.abs(th) + Math.sqrt(th * th + 1)), c = 1 / Math.sqrt(t * t + 1), s2 = t * c; for (let k = 0; k < n; k++) { const apk = A[p][k], aqk = A[q][k]; A[p][k] = c * apk - s2 * aqk; A[q][k] = s2 * apk + c * aqk; } for (let k = 0; k < n; k++) { const akp = A[k][p], akq = A[k][q]; A[k][p] = c * akp - s2 * akq; A[k][q] = s2 * akp + c * akq; } } } return A.map((r, i) => r[i]); }
 
@@ -121,11 +139,15 @@
     const iY = names.map((nm, i) => tipos[i - (hayC ? 1 : 0)] && tipos[i - (hayC ? 1 : 0)].tipo === "ylag" ? i : -1).filter(i => i >= 0);
     if (iY.length && metodo !== "mc2e") {
       const sY = iY.reduce((a, i) => a + fit.b[i], 0), den = 1 - sY;
+      const phi = []; iY.forEach(i => { const t = tipos[i - (hayC ? 1 : 0)]; phi[t.l - 1] = fit.b[i]; }); for (let l = 0; l < phi.length; l++) if (phi[l] == null) phi[l] = 0;
+      const est = estabilidadArdl(phi); extra.dinamica = { radio: est.radio, estado: est.estado, estable: est.estable, sumaPhi: sY, rezagos: phi.length };
       extra.largoPlazo = xs.map((x, xi) => {
         const ix = names.map((nm, i) => { const t = tipos[i - (hayC ? 1 : 0)]; return t && t.tipo === "x" && t.i === xi ? i : -1; }).filter(i => i >= 0);
         const sX = ix.reduce((a, i) => a + fit.b[i], 0), val = sX / den; let ee = null;
         if (V) { const g = names.map((_, i) => ix.includes(i) ? 1 / den : iY.includes(i) ? sX / (den * den) : 0); let v = 0; for (let a = 0; a < g.length; a++) for (let c = 0; c < g.length; c++) v += g[a] * V[a][c] * g[c]; ee = Math.sqrt(Math.max(v, 0)); }
-        return { nombre: x.nombre || x.s.meta.titulo, valor: Math.abs(den) > 1e-9 ? val : null, ee: Math.abs(den) > 1e-9 ? ee : null, inercia: sY, estable: Math.abs(sY) < 1 };
+        // con un sistema que no converge, el cociente no es un equilibrio: no se informa ni el efecto ni su intervalo
+        const ok = est.estable && Math.abs(den) > 1e-9;
+        return { nombre: x.nombre || x.s.meta.titulo, valor: ok ? val : null, ee: ok ? ee : null, inercia: sY, estable: est.estable, radio: est.radio, estado: est.estado };
       });
     }
     // diagnósticos
@@ -374,6 +396,6 @@
       datos: { nombres: [yv.n].concat(usar.map(c => c.n)), columnas: [Y].concat(usar.map(c => c.v)), w: W, trimestre: QK, aglomerado: AG, hogar: HG }, fitted, df };
   }
 
-  root.ECO_CONSTRUCTOR = { ephModelo, VARS_EPH, UNIV_EPH: UNIV, espacio, continuo, etapaBase, descriptiva, correlaciones, histograma, var: var_, pronostico, frecMenor, TRF, estimar, dummy, estacionales, reglaPorDefecto, etiqueta, scripts, FREC, PASO };
+  root.ECO_CONSTRUCTOR = { estabilidadArdl, ephModelo, VARS_EPH, UNIV_EPH: UNIV, espacio, continuo, etapaBase, descriptiva, correlaciones, histograma, var: var_, pronostico, frecMenor, TRF, estimar, dummy, estacionales, reglaPorDefecto, etiqueta, scripts, FREC, PASO };
   if (typeof module !== "undefined") module.exports = root.ECO_CONSTRUCTOR;
 })(typeof window !== "undefined" ? window : globalThis);

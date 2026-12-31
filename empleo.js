@@ -114,7 +114,9 @@
         tile("Informalidad asalariada", nf(ASI / AS * 100) + "%", "Sin descuento jubilatorio"),
         tile("Ingreso mediano", "$" + nf(med / 1000, 0) + " mil", "Media $" + nf(mean / 1000, 0) + " mil, pesos del " + qLab($("mdQ").value), true),
         tile("Brecha formal / informal", nf((sF / wF) / (sN / wN), 2) + " veces", "Ingreso medio de asalariados"),
-        tile("Coeficiente de Gini", nf(gi.g, 3), "Del ingreso de la ocupación principal. La media con PONDERA queda " + sg((sP / wP) / (sI / wI) * 100 - 100) + "% respecto de la de PONDIIO")
+        tile("Coeficiente de Gini", nf(gi.g, 3), "Del ingreso de la ocupación principal. La media con PONDERA queda " + sg((sP / wP) / (sI / wI) * 100 - 100) + "% respecto de la de PONDIIO"),
+        // v78: cuarta tarjeta de Ingresos y desigualdad, para completar la fila
+        tile("Participación del 10% de mayores ingresos", nf(dec.sh[9], 1) + "%", "Del ingreso de la ocupación principal. El 10% de menores ingresos recibe " + nf(dec.sh[0], 1) + "%" + (dec.sh[0] > 0 ? ", o sea " + nf(dec.sh[9] / dec.sh[0], 1) + " veces menos" : "") + ".")
       ].join("");
       chart("mdDec", { type: "bar", data: { labels: dec.sh.map((_, i) => "D" + (i + 1)), datasets: [ds("% del ingreso total", dec.sh, 0, { borderWidth: 0 })] }, options: { plugins: { legend: { display: false } }, scales: { x: {}, y: { title: { display: true, text: "%" } } } } });
       const lz = gi.lor, step = Math.max(1, Math.floor(lz.length / 80)), pts = lz.filter((_, i) => i % step === 0 || i === lz.length - 1);

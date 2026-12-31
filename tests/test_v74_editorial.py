@@ -65,7 +65,7 @@ def main():
                 ok("los avisos de los gráficos también tienen esquinas rectas", pg.evaluate("Chart.defaults.plugins.tooltip.cornerRadius") == 0)
                 f = pg.evaluate(FUENTES)
                 ok("las cuatro familias están cargadas con los pesos de la guía", all(f["cargadas"]), f["cargadas"])
-                ok("rótulo de ficha en Manrope 650 de 14 px y cifra en IBM Plex Sans 600", f["l"][:2] == ["Manrope", "650"] and f["l"][2] == "14px" and f["v"][:2] == ["IBM Plex Sans", "600"], f)
+                ok("rótulo de ficha en Faustina 600 de 17 px (v78, modelo de tarjeta de la dirección) y cifra en IBM Plex Sans 600", f["l"][:2] == ["Faustina", "600"] and f["l"][2] == "17px" and f["v"][:2] == ["IBM Plex Sans", "600"], f)
                 ok("explicación de la ficha en Faustina 400 de 16 px", f["d"] == ["Faustina", "400", "16px"], f["d"])
                 ok("pestañas en Source Serif 4 y título del módulo en Faustina 600", f["pest"][0] == "Source Serif 4" and f["titulo"] == ["Faustina", "600"], [f["pest"], f["titulo"]])
                 t = pg.evaluate("(()=>{const g=[...document.querySelectorAll('main section.on .tiles')].find(e=>e.offsetParent),t=g.querySelector('.tile'),s=getComputedStyle(t);return [s.borderTopWidth,s.borderLeftWidth,s.boxShadow,getComputedStyle(g).rowGap]})()")
@@ -79,7 +79,7 @@ def main():
                 fo = pg.evaluate("(()=>{const s=getComputedStyle(document.activeElement);return [s.outlineWidth,s.outlineOffset,s.outlineStyle]})()")
                 ok("el foco de teclado se ve: contorno de 2 px separado 3 px", fo == ["2px", "3px", "solid"], fo)
                 c = pg.evaluate("(()=>{const h=document.getElementById('modHead').getBoundingClientRect(),i=getComputedStyle(document.querySelector('#modHead .mh-ilus'));return [Math.round(h.height),i.backgroundSize,i.backgroundPosition]})()")
-                ok("la cabecera es panorámica y baja, apoyada arriba para no recortar banderas ni sol", 115 <= c[0] <= 170 and c[1] == "cover" and c[2] == "50% 0%", c)
+                ok("la cabecera es panorámica y baja, con el grabado entero (v78: sin recortar banderas ni sol)", 100 <= c[0] <= 125 and c[1] == "contain" and c[2] == "100% 50%", c)
                 ok("de día, la página #F5F8FA y los paneles blancos", pg.evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(245, 248, 250)")
             if tema == "noche":
                 ok("de noche, la página #10263A", pg.evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(16, 38, 58)")

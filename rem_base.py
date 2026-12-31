@@ -2,7 +2,7 @@
 
 Lee la hoja «Base de Datos Completa» del archivo histórico del REM (el mismo que ya se descarga para las series
 rem24 y remn12) y arma lo que usan el simulador de políticas, Empresas y Finanzas: inflación mensual esperada del
-mes de la encuesta y el siguiente, inflación a 12 meses, y TAMAR y tipo de cambio al cierre del trimestre de la
+mes de la encuesta y el siguiente (y el tercero, si la encuesta lo trae: v78, auditoría técnica 08), inflación a 12 meses, y TAMAR y tipo de cambio al cierre del trimestre de la
 encuesta y cuatro trimestres después. Todo con la mediana. Si algo no está, falla: el release conserva la base
 anterior en lugar de inventar una."""
 import io
@@ -80,7 +80,7 @@ def desde_planilla(contenido: bytes) -> dict:
         return [ini, fin]
 
     base = {"encuesta": _iso(s), "etiqueta": f"{MESES[s % 12]} {s // 12}", "fecha": u.date().isoformat(), "fuente": "REM del BCRA (mediana)",
-            "trimestre0": _iso(q0), "m": [ipc[s], ipc[s + 1]], "e12": e12, "tamar": par(TAMAR, "TNA; %", "TNA; %"), "tc": par(TC, "$/USD", "$/USD")}
+            "trimestre0": _iso(q0), "m": [ipc[s], ipc[s + 1]] + ([ipc[s + 2]] if s + 2 in ipc else []), "e12": e12, "tamar": par(TAMAR, "TNA; %", "TNA; %"), "tc": par(TC, "$/USD", "$/USD")}
     for k in ("m", "tamar", "tc"):
         if not all(isinstance(v, float) and math.isfinite(v) for v in base[k]):
             raise FormatoREM(f"valor no numérico en {k}")

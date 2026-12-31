@@ -9,6 +9,13 @@ tipografía, barra o gráficos parte de acá.
 La auditoría visual del 31/12/2026 manda sobre lo que sigue cuando difieren. Está en `editorial.css`, que se carga al final y se
 activa con la clase `ea-editorial` de `<html>`.
 
+Ajustes de la v78 (pedidos de la dirección): botones secundarios con fondo celeste claro #E3EDF5 (noche #203F58; al pasar el
+mouse #CFE0EC / #2B5070), sin cambiar tipografía, marco ni esquinas. Tarjetas de indicadores con fondo #EDF4F9 (noche #1B3650) y
+marco #9FB4C3, título en Faustina 600 de 17 px con la aclaración entre paréntesis en Faustina 400 de 14 px, y el detalle de
+varios renglones como lista con viñeta cuadrada. Las grillas de tarjetas eligen sus columnas para no dejar media fila vacía.
+Cabecera de módulo de 104 a 124 px con el grabado entero (2435 × 400) a la derecha. Valores negativos de Indicadores clave en
+#B3261E de día.
+
 - Esquinas rectas (0 px) en toda superficie, también en capas internas, seudoelementos y estados; sin sombras decorativas.
   Se conservan el sol, los puntos de datos y los controles nativos. Foco de 2 px separado 3 px.
 - Marco de 1 px para cada unidad independiente y filete de 1 px dentro de un panel. Fichas: 14 px arriba y abajo, 16 px a los

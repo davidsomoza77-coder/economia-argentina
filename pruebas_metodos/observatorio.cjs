@@ -13,7 +13,8 @@ const datos = { ECO_NATIVO:motor };
 for (const f of ["data","datos_meta","catalogo","manifiesto_datos"]) {
   vm.runInNewContext(fs.readFileSync(path.join(root,f+".js"),"utf8"),{window:datos});
 }
-const casos = { salarios:["sal","ipc"], industria:["ipi","emae"], cambio:["tc","ipc"], comercio:["expo","impo"] };
+const casos = { salarios:["sal","ipc"], industria:["ipi","emae"], cambio:["tc","ipc"], comercio:["expo","impo"], privpub:["salpr","salpu"], minimo:["smvm","ipc"], credito:["prestp","ipc"], dinero:["m2p","ipc"], recaudacion:["recaud","ipc"], construccion:["isac","emae"], empleo:["sipa","emae"], financiero:["ccl","tc"] };
+const REALES = new Set(["salarios","minimo","credito","dinero","recaudacion"]);
 const mes = i => Math.floor(i/12)+"-"+String(i%12+1).padStart(2,"0");
 const posicion = p => +p.slice(0,4)*12 + +p.slice(5,7) - 1;
 const igual = (a,b) => b===null ? assert.equal(a,null) : assert.ok(Number.isFinite(a) && Math.abs(a-b)<1e-9, a+" != "+b);
@@ -42,7 +43,7 @@ function contrastes() {
         assert.equal(r.base,q);
         assert.equal(r.datos,datos.ECO_MANIF.id);
         assert.equal(r.ultimo_comun,meses.at(-1));
-        assert.equal(r.unidad,tema==="salarios"?"%":"p.p.");
+        assert.equal(r.unidad,REALES.has(tema)?"%":"p.p.");
         const cambios = [a,b].map((serie,i)=>{
           const fila=r.series[i], actual=serie.get(p), base=serie.get(q);
           const resultado=base ? 100*(actual-base)/base : null;
@@ -58,7 +59,7 @@ function contrastes() {
           igual(fila.variacion_pct,resultado);
           return resultado;
         });
-        const esperado = cambios.includes(null) ? null : tema==="salarios" ?
+        const esperado = cambios.includes(null) ? null : REALES.has(tema) ?
           (b.get(p)>0 ? 100*((a.get(p)/b.get(p))/(a.get(q)/b.get(q))-1) : null) : cambios[0]-cambios[1];
         igual(r.valor,esperado);
         n++;

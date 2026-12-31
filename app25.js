@@ -150,4 +150,39 @@
     if (!menu.hidden && !e.target.closest(".mh-ayuda")) abrirAyuda(false);
     if (document.body.classList.contains("modulosabiertos") && !e.target.closest("#nav, #menuBtn")) abrirModulos(false);
   });
+
+  /* ---------- v78: grillas de tarjetas sin huecos ----------
+     Cada grilla de tarjetas elige su cantidad de columnas según el ancho disponible y la cantidad de tarjetas: entre las que entran
+     (tarjetas de 195 px como mínimo), la que deja menos lugares vacíos en la última fila, sin bajar del 60 % de las que entran.
+     Con 4 u 8 tarjetas quedan filas completas en escritorio; con 6, dos filas de 3; en el celular, una columna. También separa la
+     aclaración entre paréntesis del título de cada tarjeta, que va más liviana. */
+  const MINW = 195;
+  function columnas(g) {
+    if (!g.isConnected || g.id === "coyTiles" || (g.parentElement && g.parentElement.classList.contains("lienzo"))) return;
+    const cs = getComputedStyle(g); if (cs.display !== "grid") return;
+    const kids = [...g.children].flatMap(k => getComputedStyle(k).display === "contents" ? [...k.children] : [k]).filter(k => !k.hidden && k.getClientRects().length), n = kids.length, w = g.clientWidth; if (!n || !w) return;
+    const gap = parseFloat(cs.columnGap) || 14, max = Math.max(1, Math.min(n, Math.floor((w + gap) / (MINW + gap))));
+    let best = max, vac = Infinity;
+    for (let c = max; c >= Math.max(1, Math.ceil(max * 0.6)); c--) { const e = Math.ceil(n / c) * c - n; if (e < vac) { vac = e; best = c; } }
+    const v = "repeat(" + best + ", minmax(0, 1fr))";
+    if (g.style.getPropertyValue("grid-template-columns") !== v) g.style.setProperty("grid-template-columns", v, "important");
+    g.dataset.cols = best;
+  }
+  function parentesis(l) {
+    if (l.dataset.par || l.children.length) return; l.dataset.par = "1";
+    const m = /^(.*\S)\s+(\([^()]+\))$/.exec(l.textContent.trim()); if (!m) return;
+    l.textContent = m[1] + " "; const sp = document.createElement("span"); sp.className = "l-par"; sp.textContent = m[2]; l.append(sp);
+  }
+  const ro = typeof ResizeObserver === "function" ? new ResizeObserver(es => es.forEach(e => columnas(e.target))) : null, vistas = new WeakSet();
+  let pend = false;
+  function repasar() {
+    pend = false;
+    main.querySelectorAll(".tiles").forEach(g => { if (ro && !vistas.has(g)) { vistas.add(g); ro.observe(g); } columnas(g); });
+    main.querySelectorAll(".tile > .l").forEach(parentesis);
+  }
+  const pedir = () => { if (!pend) { pend = true; requestAnimationFrame(repasar); } };
+  new MutationObserver(pedir).observe(main, { childList: true, subtree: true });
+  window.addEventListener("hashchange", () => setTimeout(pedir, 60));
+  pedir();
+  A.acomodarTarjetas = repasar;
 })();

@@ -60,12 +60,17 @@
       const activo = t >= 1 && !(sh.temp && t > 1);
       if (activo) { if (sh.k === "G") q.G += sh.z; else if (sh.k === "M") q.M *= 1 + sh.z / 100; else if (sh.k === "I") q.I0 -= sh.z; else if (sh.k === "mu") mkt = 1 + sh.z / 100; else if (sh.k === "Yn") Yn = p0.Yn * (1 + sh.z / 100); }
       const qLR = { ...q, Yn }, PLR = pLR(qLR);
-      const Pe = p.exp === "rac" ? (PLR ?? Pprev) * (sh.k === "mu" ? mkt : 1) : Pprev;
+      /* v78 (auditoría técnica 06): con expectativas racionales en una economía determinista y anunciada, Pe = P. La oferta queda
+         1 = mk·mkt·exp((Y − Yn)/θ), así que primero se resuelve el producto de equilibrio Y* = Yn − θ·ln(mk·mkt) y después su precio,
+         de la demanda (el P que hace que IS-LM dé Y*). Antes el margen se aplicaba al precio esperado y otra vez en la oferta, y el
+         precio esperado no coincidía con el realizado. */
+      const Yeq = Yn - p.theta * Math.log(mk * mkt), Peq = p.exp === "rac" ? pLR({ ...q, Yn: Yeq }) : null;
+      const Pe = p.exp === "rac" ? (Peq ?? Pprev) : Pprev;
       const f = lp => { const P = Math.exp(lp); return lp - Math.log(Pe * mk * mkt) - (C.daY(q, P) - Yn) / p.theta; };
       const lp = bisect(f, Math.log(Pe) - 8, Math.log(Pe) + 8);
       if (!Number.isFinite(lp)) return { err: "No se encontró un nivel de precios que iguale oferta y demanda en el período " + t + "." };
       const P = Math.exp(lp), Y = C.daY(q, P), r = C.islm({ ...q, P, zlb: false });
-      out.push({ t, Y, P, i: r.i, Yn, Pe, pi: t ? (P / Pprev - 1) * 100 : 0, PLR, res: f(lp) }); Pprev = P;
+      out.push({ t, Y, P, i: r.i, Yn, Pe, pi: t ? (P / Pprev - 1) * 100 : 0, PLR, Yeq, res: f(lp) }); Pprev = P;
     }
     return { path: out, P0, mk };
   };

@@ -5,7 +5,7 @@
      estados. Se conservan el sol, los puntos de datos y los controles nativos de opción. Sin sombras decorativas.
    · Marco de 1 px para cada unidad independiente; dentro de un panel, filetes de 1 px.
    · Tipografía por función: Faustina para títulos de módulo y de bloque, explicaciones (16 px) y botones de acción (17 px);
-     Manrope para cejas, títulos de tarjeta y rótulos; IBM Plex Sans para campos, valores, cifras y pies; Source Serif 4 en el
+     Manrope para cejas y rótulos (desde la v78, el título de tarjeta va en Faustina); IBM Plex Sans para campos, valores, cifras y pies; Source Serif 4 en el
      menú principal y las pestañas.
    · Paleta de día y de noche de la auditoría. La barra (#09233D), el filete dorado (#D4AB55) y la ceja se conservan.
    · Controles de 41 px en escritorio y 44 px en pantallas táctiles; foco de 2 px separado 3 px.
@@ -42,25 +42,24 @@ html.ea-editorial :is(main,dialog,[role=dialog],#gqPanel,#barra,#navMenu,#asDraw
 html.ea-editorial #gq:focus-visible{outline:2px solid var(--ea-focus)!important;outline-offset:3px!important;box-shadow:none!important}
 
 /* ---------- 2. Cabecera de módulo: grabado panorámico ----------
-   Ancho cercano al 96 % de la cabecera, proporcional y sin estirar. A pedido de la dirección, la franja es más baja: el grabado
-   se apoya arriba (el cielo, las banderas y el sol quedan enteros) y lo que no entra se pierde abajo, con un fundido. */
+   v78: grabados nuevos de la dirección (2435 × 400, la escena entera). Se ven completos, sin recorte: el grabado ocupa toda la
+   altura de la franja a la derecha, en su proporción, y el título queda afuera, a la izquierda. La franja es más baja (104 a 124 px). */
 @media(min-width:901px){
-  html.ea-editorial body:not(.en-portada) #modHead{position:relative;isolation:isolate;overflow:hidden;display:flex!important;align-items:center;padding:0;margin-bottom:10px;min-height:clamp(118px,11.6vw,164px);border-bottom:1px solid var(--ea-hair)}
-  html.ea-editorial #modHead .mh-texto{position:relative;z-index:1;max-width:35%;padding:10px 0}
-  html.ea-editorial #modHead .mh-ilus{position:absolute;inset:0 auto 0 17%;margin:0;max-width:none;width:96%;height:100%;aspect-ratio:auto;background-size:cover!important;background-position:center top!important;pointer-events:none;
-    -webkit-mask-image:linear-gradient(90deg,transparent 3%,#000 17%,#000 85%,transparent 97%),linear-gradient(180deg,#000 0,#000 80%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent 3%,#000 17%,#000 85%,transparent 97%),linear-gradient(180deg,#000 0,#000 80%,transparent 100%);mask-composite:intersect;mix-blend-mode:multiply}
-  html.ea-editorial #modHead:has(.mh-texto.largo) .mh-ilus{left:25%;width:86%}
+  html.ea-editorial body:not(.en-portada) #modHead{position:relative;isolation:isolate;overflow:hidden;display:flex!important;align-items:center;padding:0;margin-bottom:10px;min-height:clamp(104px,9.2vw,124px);border-bottom:1px solid var(--ea-hair)}
+  html.ea-editorial #modHead .mh-texto{position:relative;z-index:1;max-width:38%;padding:8px 0}
+  html.ea-editorial #modHead .mh-ilus{position:absolute;inset:0 0 0 auto;margin:0;height:100%;width:auto;max-width:calc(100% - 330px);aspect-ratio:2435/400;min-height:0;background-size:contain!important;background-position:right center!important;background-repeat:no-repeat!important;pointer-events:none;
+    -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 9%);mask-image:linear-gradient(90deg,transparent 0,#000 9%);mix-blend-mode:multiply}
   html.ea-editorial[data-theme=dark] #modHead .mh-ilus{mix-blend-mode:screen;opacity:.84;
-    -webkit-mask-image:linear-gradient(90deg,transparent 5%,#000 21%,#000 78%,transparent 94%),linear-gradient(0deg,transparent,#000 14%,#000 86%,transparent);-webkit-mask-composite:source-in;
-    mask-image:linear-gradient(90deg,transparent 5%,#000 21%,#000 78%,transparent 94%),linear-gradient(0deg,transparent,#000 14%,#000 86%,transparent);mask-composite:intersect}
+    -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 12%,#000 94%,transparent),linear-gradient(0deg,transparent,#000 7%,#000 93%,transparent);-webkit-mask-composite:source-in;
+    mask-image:linear-gradient(90deg,transparent 0,#000 12%,#000 94%,transparent),linear-gradient(0deg,transparent,#000 7%,#000 93%,transparent);mask-composite:intersect}
 }
-/* entre 901 y 1180 px las acciones (Guardar, Ayuda) siguen en la cabecera: van en una fila, el texto toma más ancho y el
-   grabado, entero en 6 a 1, se apoya arriba a la derecha sin pasar por debajo del título */
+/* entre 901 y 1180 px las acciones (Guardar, Ayuda) siguen en la cabecera: el texto toma más ancho y el grabado, entero, se
+   achica en su proporción a la derecha sin pasar por debajo del título */
 @media(min-width:901px) and (max-width:1180px){
-  html.ea-editorial #modHead .mh-texto{max-width:54%}
+  html.ea-editorial #modHead .mh-texto{max-width:61%}
   html.ea-editorial #modHead .mh-acciones{flex-wrap:wrap;align-items:flex-end;gap:8px 10px}
   html.ea-editorial #modHead :is(#ayudaBtn,#pjOpen){white-space:nowrap}
-  html.ea-editorial #modHead .mh-ilus{inset:0 0 auto auto;left:auto;width:54%;height:auto;aspect-ratio:6/1}
+  html.ea-editorial #modHead .mh-ilus{max-width:38%}
 }
 html.ea-editorial #modHead .mh-titulo{font-family:var(--ea-title)!important;font-weight:600!important;color:var(--ea-ink)}
 html.ea-editorial #modHead .mh-acciones .small{font:500 12px/1.5 var(--ea-ui)!important;color:var(--ea-mute)!important}
@@ -179,3 +178,40 @@ html.ea-editorial[data-theme=dark] .va-hay-mas{background:linear-gradient(270deg
 /* ---------- v77 · UX10: fecha de rueda, moneda y tipo de dato debajo del título de cada bloque de Renta fija ---------- */
 .rf-fecha{margin:0 0 6px;color:var(--mute)}
 html.ea-editorial .rf-fecha{font:500 12px/1.5 var(--ea-ui)!important;color:var(--ea-mute)!important}
+
+/* ---------- v78 · Botones secundarios con fondo celeste claro: se notan como botones pero quedan discretos. La tipografía, el
+   marco y las esquinas rectas no cambian; el botón principal (azul oscuro) tampoco ---------- */
+html.ea-editorial{--ea-btn:#E3EDF5;--ea-btn-hover:#CFE0EC;--ea-card:#EDF4F9;--ea-card-border:#9FB4C3;--ea-neg:#B3261E}
+html.ea-editorial[data-theme=dark]{--ea-btn:#203F58;--ea-btn-hover:#2B5070;--ea-card:#1B3650;--ea-card-border:#5D7C94;--ea-neg:#FF9D8A}
+html.ea-editorial :is(main,dialog,[role=dialog]) :is(.btn.alt,.mh-ayudabtn,.btn.sec),html.ea-editorial main section label.btn.alt,html.ea-editorial .gacc button,html.ea-editorial #gqCancelar{background:var(--ea-btn)!important}
+html.ea-editorial :is(main,dialog,[role=dialog]) :is(.btn.alt,.mh-ayudabtn,.btn.sec):not(:disabled):hover,html.ea-editorial main section label.btn.alt:hover,html.ea-editorial .gacc button:hover,html.ea-editorial #gqCancelar:hover{background:var(--ea-btn-hover)!important}
+
+/* ---------- v78 · Tarjetas: fondo celeste muy claro (como el del área de los gráficos), título en Faustina con la aclaración
+   entre paréntesis más liviana, y los renglones del detalle como lista ---------- */
+html.ea-editorial main .tiles:not(#coyTiles):not(.lienzo > .tiles) > .tile,html.ea-editorial main #coyTiles > .tile,html.ea-editorial main section .tile:not(.lienzo .tile){background:var(--ea-card)!important;border-color:var(--ea-card-border)!important}
+html.ea-editorial main section .tile .l{font-family:var(--ea-title)!important;font-weight:600!important;font-size:17px!important;line-height:1.3!important}
+html.ea-editorial main section .tile .l .l-par{font-family:var(--ea-title);font-weight:400;font-size:14px;color:var(--ea-mute)}
+html.ea-editorial main section .tile .pie{border-top-color:var(--ea-card-border)}
+html.ea-editorial main section .tile ul.t-lista{list-style:none;margin:6px 0 0;padding:0}
+html.ea-editorial main section .tile ul.t-lista li{position:relative;padding:0 0 0 12px;margin:0 0 3px;font:400 14px/1.45 var(--ea-serif);color:var(--ea-copy)}
+html.ea-editorial main section .tile ul.t-lista li::before{content:"";position:absolute;left:0;top:.62em;width:4px;height:4px;background:var(--ea-action)}
+html.ea-editorial main section .tile ul.t-lista li b{font-weight:600;color:var(--ea-ink)}
+html.ea-editorial main section .tile ul.t-lista li .t-acento{font-weight:600;color:#8A5A00}
+html.ea-editorial[data-theme=dark] main section .tile ul.t-lista li .t-acento{color:#F2C757}
+html.ea-editorial main section .tile ul.t-lista li .t-sub{display:block;font:400 13px/1.4 var(--ea-ui);color:var(--ea-mute)}
+/* dos gráficos por fila: si queda uno solo en la última, ocupa el ancho entero en lugar de dejar el hueco */
+@media(min-width:901px){html.ea-editorial main section :is(.two,.four) > .card:last-child:nth-child(odd):not(:first-child){grid-column:1/-1}}
+
+/* ---------- v78 · Indicadores clave: los valores negativos en rojo, como de noche ---------- */
+html.ea-editorial .coy-ind li .v .vv.malo{color:var(--ea-neg)!important}
+
+/* ---------- v78 · Cálculos largos: una barra que avanza mientras se estima (sin movimiento si el sistema lo pide) ---------- */
+.eco-cargando{position:relative;padding-bottom:8px}
+.eco-cargando::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:32%;background:var(--ea-action,#183E58);animation:ecoCarga 1.3s ease-in-out infinite alternate}
+@keyframes ecoCarga{from{left:0}to{left:68%}}
+@media(prefers-reduced-motion:reduce){.eco-cargando::after{animation:none;width:100%;opacity:.35}}
+/* ---------- v78 · Análisis: gráfico de dispersión con la recta de la regresión, a la vista después de estimar ---------- */
+.cm-disp{margin:18px 0 6px}
+.cm-disp .cm-disp-cab{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 16px;margin-bottom:6px}
+.cm-disp h4{margin:0}
+.cm-disp .cv{height:340px}

@@ -45,7 +45,8 @@ def main():
         pg.evaluate("location.hash='#observatorio'"); pg.wait_for_timeout(2500)
         r = pg.evaluate("(()=>{const t=document.querySelector('#modHead .mh-texto').getBoundingClientRect(),i=document.querySelector('#modHead .mh-ilus').getBoundingClientRect();h=document.getElementById('modHead').getBoundingClientRect();return [i.left-t.right,i.width,getComputedStyle(document.querySelector('#modHead .mh-ilus')).backgroundSize,h.right-i.right]})()")
         # v74 (Editorial A): grabado panorámico detrás del título, apoyado arriba; con la franja más ancha que 6 a 1 no se recorta arriba ni a los costados
-        ok("la imagen de cabecera es panorámica, proporcional y apoyada arriba (v74)", r[1] >= 1000 and r[2] == "cover" and r[3] <= 0, r)
+        # v78: grabados nuevos de la dirección, enteros (contain), a la derecha, sin pasar por debajo del título
+        ok("la imagen de cabecera es panorámica, entera y a la derecha, sin tapar el título (v78)", r[0] >= 0 and r[1] >= 600 and r[2] == "contain" and r[3] <= 1, r)
         # trama bajo una curva sola, también con eje derecho y al apagar las demás desde la leyenda
         r = pg.evaluate("""(()=>{const c=document.createElement('canvas');c.id='v55t';const d=document.createElement('div');d.style.cssText='width:700px;height:300px';d.append(c);document.querySelector('main').append(d);
           const L=[...Array(24)].map((_,i)=>String(i));window.chart('v55t',{type:'line',data:{labels:L,datasets:[{label:'A',data:L.map(i=>+i),borderColor:'#005872',borderWidth:2,pointRadius:0},{label:'B',data:L.map(i=>30-i),borderColor:'#B4610C',borderWidth:2,pointRadius:0,yAxisID:'y1'}]},options:{scales:{y1:{position:'right'}}}});

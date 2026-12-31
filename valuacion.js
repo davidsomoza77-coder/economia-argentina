@@ -37,6 +37,17 @@
      Vale cero con la misma fecha, nunca es negativo para una fecha posterior y crece día a día (antes, 31/01 → 01/02 daba −0,07 meses).
      La misma fórmula va al Excel: (valuación − cierre) / 365. «meses» se conserva por compatibilidad: años × 12. */
   const BASE_DIAS = 365;
+  /* v78 (auditoría técnica 04): cada flujo se cobra en el aniversario de calendario del cierre (el año t, el mismo día y mes t años
+     después; un cierre al 29 de febrero cobra el 28 en los años no bisiestos, como FECHA.MES de Excel). El plazo se cuenta desde esas
+     fechas efectivas (ver plazoCal). Antes el vencimiento se asociaba a bloques de 365 días y en los años
+     bisiestos un cobro del 31/12 se daba por cobrado el 30/12. */
+  /* plazo entre el cierre y una fecha posterior: aniversarios completos más la fracción del año en curso (días transcurridos desde el
+     último aniversario sobre los días hasta el siguiente). En un año de 365 días es exactamente ACT/365; en uno que incluye un 29 de
+     febrero divide por 366. Así el plazo vale un entero justo en cada fecha de cobro: el día anterior el flujo está pendiente y se
+     descuenta, el mismo día ya se cobró («ex flujo») y el valor no salta por el año bisiesto. */
+  const plazoCal = (fb, fv) => { if (!(fv > fb)) return 0; let n = fv.getUTCFullYear() - fb.getUTCFullYear(); while (n > 0 && aniversario(fb, n) > fv) n--; while (aniversario(fb, n + 1) <= fv) n++;
+    const a = aniversario(fb, n), b = aniversario(fb, n + 1); return n + (fv - a) / (b - a); };
+  const aniversario = (d, t) => { const y = d.getUTCFullYear() + t, m = d.getUTCMonth(), dd = d.getUTCDate(), ult = new Date(Date.UTC(y, m + 1, 0)).getUTCDate(); return new Date(Date.UTC(y, m, Math.min(dd, ult))); };
   const anios = (a, b) => (Date.UTC(b.getUTCFullYear(), b.getUTCMonth(), b.getUTCDate()) - Date.UTC(a.getUTCFullYear(), a.getUTCMonth(), a.getUTCDate())) / 864e5 / BASE_DIAS;
   const meses = (a, b) => anios(a, b) * 12;
   const serial = d => Math.round((Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) - Date.UTC(1899, 11, 30)) / 864e5);
@@ -57,6 +68,8 @@
     for (const k of ["t_base", "t1", "t"]) if (!fin(s[k]) || s[k] < 0 || s[k] >= 100) q("supuestos." + k, "tasa de Ganancias en %, de 0 a menos de 100");
     if (s.ct_pct != null && (!fin(s.ct_pct) || s.ct_pct < -100 || s.ct_pct > 300)) q("supuestos.ct_pct", "capital de trabajo en % de las ventas, entre −100 y 300");
     for (const k of ["fecha_balance", "fecha_valuacion"]) if (s[k] != null && s[k] !== "" && !fecha(s[k])) q("supuestos." + k, "fecha inválida (día, mes y año)");
+    // v78 (auditoría técnica 09): las columnas se rotulan con el año base y el descuento parte del cierre del balance: tienen que ser el mismo año
+    if (fecha(s.fecha_balance) && fin(v.anio_base) && fecha(s.fecha_balance).getUTCFullYear() !== v.anio_base) q("anio_base", "el año base (" + v.anio_base + ") no coincide con el año del cierre del balance (" + s.fecha_balance.slice(8, 10) + "/" + s.fecha_balance.slice(5, 7) + "/" + s.fecha_balance.slice(0, 4) + "); las columnas se rotulan con el año del cierre, así que cambiá uno de los dos");
     if (fecha(s.fecha_balance) && fecha(s.fecha_valuacion) && fecha(s.fecha_valuacion) < fecha(s.fecha_balance)) q("supuestos.fecha_valuacion", "la fecha de valuación no puede ser anterior al cierre del balance");
     if (!Number.isInteger(s.anios) || s.anios < 1 || s.anios > 10) q("supuestos.anios", "de 1 a 10 años proyectados");
     return e;
@@ -124,7 +137,7 @@
     const hoy = (opc && opc.hoy) || new Date().toISOString().slice(0, 10);
     const fb = fecha(s.fecha_balance) || (fin(v.anio_base) ? fecha(v.anio_base + "-12-31") : null), fv = fecha(s.fecha_valuacion) || fecha(hoy);
     if (!fecha(s.fecha_balance)) r.notas.push(fb ? "Sin la fecha de cierre del balance, se toma el 31 de diciembre de " + v.anio_base + "." : "Sin año base ni fecha de cierre del balance, el valor queda al cierre del balance.");
-    r.anios_capitalizacion = fb && fv && fv > fb ? anios(fb, fv) : 0; r.base_dias = "ACT/365";
+    r.anios_capitalizacion = fb && fv && fv > fb ? plazoCal(fb, fv) : 0; r.base_dias = "ACT/ACT por aniversario";
     r.fecha_balance = fb ? fb.toISOString().slice(0, 10) : null; r.fecha_valuacion = fb ? fv.toISOString().slice(0, 10) : null;
     if (fb && fv < fb) r.notas.push("La fecha de valuación es anterior al cierre del balance: el valor queda al cierre del balance.");
     if (r.anios_capitalizacion > 1) r.notas.push("Entre el cierre del balance y la fecha de valuación pasa más de un año. Conviene cargar un balance más reciente.");
@@ -142,6 +155,7 @@
       const k0 = Math.max(N + 1, Math.floor(tau) + 1);
       r.vp_terminal = F.flujo[N + 1] * Math.pow(1 + g, k0 - N - 1) / Math.pow(1 + W, k0 - tau) * (1 + W) / (W - g);
       r.valor = ex + r.vp_terminal; r.factor_fechas = r.valor_balance ? r.valor / r.valor_balance : null;
+      r.fechas_cobro = fb ? Array.from({ length: N }, (_, i) => aniversario(fb, i + 1).toISOString().slice(0, 10)) : null;
       r.flujos_devengados = F.flujo.slice(1, N + 1).filter((_, i) => i + 1 <= tau).length;
       if (r.flujos_devengados) r.notas.push("Entre el cierre y la fecha de valuación ya se devengaron " + r.flujos_devengados + (r.flujos_devengados === 1 ? " flujo anual" : " flujos anuales") + ": no se cuentan en el valor (criterio «ex flujo»). Conciliá la caja y la deuda neta a la misma fecha.");
     }
@@ -213,7 +227,7 @@
   }
 
   /* Excel con fórmulas: supuestos en la columna B y el cuadro debajo, con las mismas fórmulas que calcula la plataforma.
-     v52 (auditoría H08): las fechas son fechas de Excel y el plazo se calcula de ellas (ACT/365), así que cambiar una fecha cambia el valor;
+     v52 (auditoría H08): las fechas son fechas de Excel y el plazo se calcula de ellas (aniversarios del cierre, v78), así que cambiar una fecha cambia el valor;
      el valor a la fecha de valuación sigue el criterio elegido (ex flujo o acumulado); los impuestos llevan los quebrantos; el valor terminal
      solo existe con WACC mayor que la tasa de largo plazo, y unos controles al pie avisan si la hoja deja de coincidir con la plataforma. */
   function xlsx(v, r) {
@@ -223,11 +237,13 @@
       ["Tasa de corto plazo de intereses", s.g_intereses / 100], ["Tasa de corto plazo de inversiones", s.g_capex / 100], ["Tasa de largo plazo", s.g_lp / 100], ["WACC", s.wacc / 100],
       ["Ganancias del año base (escudo)", s.t_base / 100], ["Ganancias del primer año", s.t1 / 100], ["Ganancias de los años siguientes", s.t / 100],
       ["Capital de trabajo (% de las ventas)", r.ct_pct / 100], ["Fecha de cierre del balance", fb ? { d: serial(fb) } : "sin fecha"], ["Fecha de valuación", fv ? { d: serial(fv) } : "sin fecha"],
-      ["Años entre el balance y la valuación (días / 365)", null], ["Flujos ya devengados (escribí «ex flujo» o «acumulada»)", r.convencion === "acumulada" ? "acumulada" : "ex flujo"],
+      ["Años entre el balance y la valuación (aniversarios y fracción del año)", null], ["Flujos ya devengados (escribí «ex flujo» o «acumulada»)", r.convencion === "acumulada" ? "acumulada" : "ex flujo"],
       ["Capital de trabajo del año base", fin(b.ct) ? b.ct : null], ["Capital de trabajo del año anterior", fin(b.ct_anterior) ? b.ct_anterior : null], ["Deuda financiera neta", v.deuda_neta || 0], ["Cantidad de acciones", v.acciones]];
     const R = {}; SUP.forEach((z, i) => { R[z[0]] = "$B$" + (i + 3); });
-    const FB = R["Fecha de cierre del balance"], FV = R["Fecha de valuación"], TAU = R["Años entre el balance y la valuación (días / 365)"], CONV = R["Flujos ya devengados (escribí «ex flujo» o «acumulada»)"];
-    SUP[13][1] = { f: "IF(AND(ISNUMBER(" + FB + "),ISNUMBER(" + FV + ")),MAX(0," + FV + "-" + FB + ")/365,0)", v: r.anios_capitalizacion };
+    const FB = R["Fecha de cierre del balance"], FV = R["Fecha de valuación"], TAU = R["Años entre el balance y la valuación (aniversarios y fracción del año)"], CONV = R["Flujos ya devengados (escribí «ex flujo» o «acumulada»)"];
+    // v78 (auditoría técnica 04): aniversarios completos (FECHA.MES) más la fracción del año en curso, igual que la plataforma
+    const NA_ = "(DATEDIF(" + FB + "," + FV + ",\"y\")+(EDATE(" + FB + ",12*(DATEDIF(" + FB + "," + FV + ",\"y\")+1))<=" + FV + "))";
+    SUP[13][1] = { f: "IF(AND(ISNUMBER(" + FB + "),ISNUMBER(" + FV + ")),IF(" + FV + ">" + FB + "," + NA_ + "+(" + FV + "-EDATE(" + FB + ",12*" + NA_ + "))/(EDATE(" + FB + ",12*(" + NA_ + "+1))-EDATE(" + FB + ",12*" + NA_ + ")),0),0)", v: r.anios_capitalizacion };
     const gv = R["Tasa de corto plazo de ventas"], W = R["WACC"], G = R["Tasa de largo plazo"], PCT = R["Capital de trabajo (% de las ventas)"];
     const filas = [[{ t: v.nombre + " · valuación por flujo de fondos descontados (" + v.unidad + ")", s: 2 }], [{ t: "Supuestos", s: 2 }, { t: "Valor", s: 2 }]].concat(SUP.map(z => [z[0], z[1] == null ? "" : z[1]]));
     const F0 = SUP.length + 5; while (filas.length < F0 - 1) filas.push([]);
@@ -269,18 +285,21 @@
     const fv0 = fila["qs" + N] + 2;
     filas.push([]);
     const rng = k => c(1) + fila[k] + ":" + c(N) + fila[k], K0 = "MAX(" + (N + 1) + ",INT(" + TAU + ")+1)";
-    filas.push(["Valor terminal al cierre de " + r.columnas[N], { f: "IF(" + W + ">" + G + "," + ref("flujo", T) + "/(" + W + "-" + G + "),NA())", v: r.valor_terminal }]);
+    filas.push(["Valor terminal al cierre de " + r.columnas[N], { f: "IF(AND(" + W + ">0," + W + ">" + G + ")," + ref("flujo", T) + "/(" + W + "-" + G + "),NA())", v: r.valor_terminal }]);
     filas.push(["Valor al cierre del balance", { f: "NPV(" + W + "," + rng("flujo") + ")+B" + fv0 + "/(1+" + W + ")^" + N, v: r.valor_balance }]);
-    filas.push(["Valor a la fecha de valuación", { f: "IF(" + CONV + "=\"acumulada\",B" + (fv0 + 1) + "*(1+" + W + ")^" + TAU + ",SUMPRODUCT((" + rng("periodo") + ">" + TAU + ")*" + rng("flujo") + "/(1+" + W + ")^(" + rng("periodo") + "-" + TAU + "))+" + ref("flujo", T) + "*(1+" + G + ")^(" + K0 + "-" + (N + 1) + ")/(1+" + W + ")^(" + K0 + "-" + TAU + ")*(1+" + W + ")/(" + W + "-" + G + "))", v: r.valor }]);
+    // v78 (auditoría técnica 02): una sola condición válida, la misma de la plataforma (WACC positivo y mayor que la tasa de largo plazo);
+    // sin ella, ni el valor a la fecha, ni el patrimonio, ni el precio, ni la comparación muestran un número
+    const OK = "AND(" + W + ">0," + W + ">" + G + ")";
+    filas.push(["Valor a la fecha de valuación", { f: "IF(NOT(" + OK + "),NA(),IF(" + CONV + "=\"acumulada\",B" + (fv0 + 1) + "*(1+" + W + ")^" + TAU + ",SUMPRODUCT((" + rng("periodo") + ">" + TAU + ")*" + rng("flujo") + "/(1+" + W + ")^(" + rng("periodo") + "-" + TAU + "))+" + ref("flujo", T) + "*(1+" + G + ")^(" + K0 + "-" + (N + 1) + ")/(1+" + W + ")^(" + K0 + "-" + TAU + ")*(1+" + W + ")/(" + W + "-" + G + ")))", v: r.valor }]);
     filas.push(["Deuda financiera neta", { f: R["Deuda financiera neta"], v: r.deuda_neta }]);
     filas.push(["Valor del patrimonio", { f: "B" + (fv0 + 2) + "-B" + (fv0 + 3), v: r.patrimonio }]);
     filas.push(["Valor por acción", { f: "IF(" + R["Cantidad de acciones"] + ">0,B" + (fv0 + 4) + "/" + R["Cantidad de acciones"] + ",NA())", v: r.por_accion }]);
     filas.push([]);
     filas.push([{ t: "Controles", s: 2 }]);
-    filas.push(["WACC mayor que la tasa de largo plazo", { f: "IF(" + W + ">" + G + ",\"correcto\",\"revisar: el valor terminal no existe con WACC menor o igual que la tasa de largo plazo\")" }]);
+    filas.push(["WACC positivo y mayor que la tasa de largo plazo", { f: "IF(" + OK + ",\"correcto\",\"revisar: el valor terminal no existe con WACC menor o igual que la tasa de largo plazo\")" }]);
     filas.push(["Cantidad de acciones positiva", { f: "IF(" + R["Cantidad de acciones"] + ">0,\"correcto\",\"revisar: la cantidad de acciones tiene que ser positiva\")" }]);
     filas.push(["Fecha de valuación igual o posterior al cierre", { f: "IF(AND(ISNUMBER(" + FB + "),ISNUMBER(" + FV + ")),IF(" + FV + ">=" + FB + ",\"correcto\",\"revisar: la fecha de valuación es anterior al cierre\"),\"sin fechas\")" }]);
-    filas.push(["Valor por acción igual al de la plataforma (" + (Math.round(r.por_accion * 100) / 100).toLocaleString("es-AR") + ")", { f: "IF(ABS(B" + (fv0 + 5) + "-" + r.por_accion + ")<=1E-6*MAX(1,ABS(" + r.por_accion + ")),\"coincide\",\"cambió respecto de la plataforma: editaste supuestos en la hoja\")" }]);
+    filas.push(["Valor por acción igual al de la plataforma (" + (Math.round(r.por_accion * 100) / 100).toLocaleString("es-AR") + ")", { f: "IF(ISERROR(B" + (fv0 + 5) + "),\"sin valor: revisá los controles de arriba\",IF(ABS(B" + (fv0 + 5) + "-" + r.por_accion + ")<=1E-6*MAX(1,ABS(" + r.por_accion + ")),\"coincide\",\"cambió respecto de la plataforma: editaste supuestos en la hoja\"))" }]);
     filas.push([]); filas.push(["Flujo de fondos descontados estándar: la columna «" + r.columnas[T] + "» es el último año proyectado con todas las líneas creciendo a la tasa de largo plazo; el valor terminal es su flujo / (WACC − tasa de largo plazo) y se descuenta " + N + " períodos. El flujo del año base ya ocurrió y no se suma. Cada flujo ocurre al cierre de su año; con «ex flujo», a la fecha de valuación se descuentan solo los pendientes. Los años con resultado negativo no pagan impuesto y su pérdida se compensa después como quebranto, durante los cinco años siguientes y primero la más antigua."]);
     return E.libroXlsx([["Valuación", E.hojaXlsx(filas, 44)]]);
   }
@@ -292,14 +311,14 @@
     // v52: el valor final de la empresa, destacado al comienzo; el patrimonio, la deuda, el valor por acción y el peso del terminal, al lado
     const bloques = [{ destacado: { titulo: "Valor de la empresa al " + fd(r.fecha_valuacion), valor: n1(r.valor), nota: "En " + v.unidad + " · WACC " + n2(s.wacc) + "%",
         items: [["Deuda financiera neta", n1(r.deuda_neta)], ["Valor del patrimonio", n1(r.patrimonio)], ["Valor por acción", n2(r.por_accion)], ["Peso del valor terminal", fin(r.peso_terminal) ? n1(r.peso_terminal * 100) + "%" : "–"]] } },
-      { p: "Montos en " + v.unidad + ". Cierre del balance: " + fd(r.fecha_balance) + "; fecha de valuación: " + fd(r.fecha_valuacion) + " (" + n2(r.anios_capitalizacion) + " años, ACT/365). Criterio para los flujos ya devengados: " + (r.convencion === "acumulada" ? "se suman reinvertidos al WACC (riqueza acumulada)" : "se descuentan solo los pendientes (ex flujo)") + "." },
+      { p: "Montos en " + v.unidad + ". Cierre del balance: " + fd(r.fecha_balance) + "; fecha de valuación: " + fd(r.fecha_valuacion) + " (" + n2(r.anios_capitalizacion) + " años; cada flujo se cobra en el aniversario del cierre). Criterio para los flujos ya devengados: " + (r.convencion === "acumulada" ? "se suman reinvertidos al WACC (riqueza acumulada)" : "se descuentan solo los pendientes (ex flujo)") + "." },
       { h: "Supuestos" }, { tabla: { cols: ["Supuesto", "Valor"], anchos: [300, 203], filas: [["Ventas, costos, amortizaciones, intereses e inversiones (% anual)", [s.g_ventas, s.g_costos, s.g_amort, s.g_intereses, s.g_capex].map(n2).join(" · ")], ["Tasa de largo plazo (%)", n2(s.g_lp)], ["WACC (%)", n2(s.wacc)], ["Ganancias: año base, primer año y siguientes (%)", [s.t_base, s.t1, s.t].map(n2).join(" · ")], ["Capital de trabajo (% de las ventas)", n2(r.ct_pct)], ["Años proyectados", String(N)], ["Cantidad de acciones", n1(v.acciones)]] } },
       { h: "Flujo de fondos" }, { tabla: { cols: ["Concepto"].concat(r.columnas.map(c => String(c).replace(/ \(.*/, ""))), filas: r.lineas.map(([k, nm]) => [nm].concat(r.filas[k].map(n1))) } },
       { p: "Valor terminal al cierre de " + r.columnas[N] + ": " + n1(r.valor_terminal) + " (flujo del año siguiente / (WACC − tasa de largo plazo)). Valor al cierre del balance: " + n1(r.valor_balance) + "." }];
     if (r.notas.length) bloques.push({ h: "Notas" }, { vinetas: r.notas });
     if (sens) bloques.push({ h: "Sensibilidad del valor por acción" }, { tabla: { cols: ["WACC \\ largo plazo"].concat(sens.gs.map(g => n2(g) + "%")), filas: sens.ws.map((w, i) => [n2(w) + "%"].concat(sens.S[i].map(x => x == null ? "–" : n2(x)))) } });
     bloques.push({ h: "Alcance" }, { p: "Valuación por flujo de fondos descontados con los supuestos cargados. No es una recomendación de inversión. Los datos de la empresa se procesaron en el navegador y no se enviaron a ningún servidor." });
-    return E.pdfSimple({ titulo: "Informe de Valuación", generado: new Date().toISOString(), subtitulo: v.nombre + " · valuación al " + fd(r.fecha_valuacion), pie: "Valuación por flujo de fondos descontados · " + VER, bloques });
+    return E.pdfSimple({ titulo: "Informe de Valuación", generado: new Date().toISOString(), fechaDatos: r.fecha_valuacion || r.fecha_balance || null, rotuloFecha: "Valuación al", subtitulo: v.nombre + " · valuación al " + fd(r.fecha_valuacion), pie: "Valuación por flujo de fondos descontados · " + VER, bloques });
   }
 
   E.valuacion = { VERSION: VER, LINEAS, CAMPOS, ejemplo, BASE_DIAS, anios: (a, b) => anios(fecha(a), fecha(b)), meses: (a, b) => meses(fecha(a), fecha(b)), validar, calcular, sensibilidad, wacc, plantilla, desdeFilas, xlsx, pdf };

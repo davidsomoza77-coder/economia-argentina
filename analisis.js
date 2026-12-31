@@ -15,6 +15,54 @@
     partes: () => Object.keys(ETAPAS)
   };
 
+  /* v78: gráfico de dispersión con la recta de la regresión, a la vista apenas se estima.
+     Con una sola explicativa (más la constante): Y contra X y la recta ajustada b0 + b1·X. Con varias: gráfico de regresión parcial
+     (Frisch, Waugh y Lovell): los residuos de Y y de la explicativa elegida, cada uno regresado contra las demás; la pendiente de esa
+     nube es exactamente el coeficiente de la regresión múltiple. Vale para MCO (con o sin ponderadores). Para los métodos donde esa
+     igualdad no vale (MCGF, variables instrumentales), se muestra observado contra ajustado con la recta de 45°. */
+  function resolverMC(M, v) { const n = M.length, A = M.map((r, i) => r.concat([v[i]]));
+    for (let c = 0; c < n; c++) { let p = c; for (let r = c + 1; r < n; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r; if (Math.abs(A[p][c]) < 1e-12) return null; [A[c], A[p]] = [A[p], A[c]];
+      for (let r = 0; r < n; r++) if (r !== c) { const f = A[r][c] / A[c][c]; for (let k = c; k <= n; k++) A[r][k] -= f * A[c][k]; } }
+    return A.map((r, i) => r[n] / r[i]); }
+  function residuosMC(y, Z, w) {   // residuos de y regresada contra las columnas de Z (filas), con ponderadores w
+    if (!Z.length || !Z[0].length) return y.slice(); const k = Z[0].length, M = Array.from({ length: k }, () => Array(k).fill(0)), v = Array(k).fill(0);
+    y.forEach((yi, i) => { const wi = w ? w[i] : 1, z = Z[i]; for (let a = 0; a < k; a++) { v[a] += wi * z[a] * yi; for (let b = 0; b < k; b++) M[a][b] += wi * z[a] * z[b]; } });
+    const b = resolverMC(M, v); if (!b) return null; return y.map((yi, i) => yi - Z[i].reduce((s, z, j) => s + z * b[j], 0)); }
+  window.ECO_DISPERSION = function (o) {
+    // o: { cont, y, X (filas, con la constante si la hay), nombres, coef (b por columna), w, metodo, yNombre, fitted, id }
+    const { cont, y, X, nombres, w } = o, A = window.APP; if (!cont || !y || !X || !X.length) return;
+    const esc = A.esc, nf = A.nf, iC = nombres.indexOf("Constante"), cand = nombres.map((n, j) => j).filter(j => j !== iC && X.some(r => r[j] !== X[0][j]));
+    const lineal = ["mco", "ardl", "ols"].includes(o.metodo), id = o.id || "cmDisp";
+    const def = cand.find(j => !/\(t−\d+\)$/.test(nombres[j])) ?? cand[0];
+    const sel = lineal && cand.length > 1 ? `<label class="small">Explicativa <select data-disp-x>${cand.map(j => `<option value="${j}"${j === def ? " selected" : ""}>${esc(nombres[j])}</option>`).join("")}</select></label>` : "";
+    cont.innerHTML = `<div class="cm-disp"><div class="cm-disp-cab"><h4 data-disp-t></h4>${sel}</div><div class="cv"><canvas id="${id}"></canvas></div><p class="note" data-disp-n></p></div>`;
+    const MAXP = 2500, paso = Math.max(1, Math.ceil(y.length / MAXP));
+    function dibujar(j) {
+      let pts, linea, tit, nota, ex, ey;
+      if (lineal && j != null && cand.length === 1 && iC >= 0 && nombres.length === 2) {
+        const b0 = o.coef[iC], b1 = o.coef[j], xs = X.map(r => r[j]); pts = xs.map((x, i) => ({ x, y: y[i] }));
+        const lo = Math.min(...xs), hi = Math.max(...xs); linea = [{ x: lo, y: b0 + b1 * lo }, { x: hi, y: b0 + b1 * hi }];
+        tit = "Dispersión y recta de la regresión"; ex = nombres[j]; ey = o.yNombre || "Y";
+        nota = "Cada punto es una observación de la muestra. La recta es la ajustada: pendiente " + nf(b1, 4) + (o.r2 != null ? ", R² " + nf(o.r2, 3) : "") + ".";
+      } else if (lineal && j != null) {
+        const otras = X.map(r => r.filter((_, k) => k !== j)), ry = residuosMC(y, otras, w), rx = residuosMC(X.map(r => r[j]), otras, w);
+        if (!ry || !rx) { cont.querySelector("[data-disp-n]").textContent = "No se pudo armar el gráfico de regresión parcial con esta especificación."; return; }
+        const b = o.coef[j]; pts = rx.map((x, i) => ({ x, y: ry[i] })); const lo = Math.min(...rx), hi = Math.max(...rx); linea = [{ x: lo, y: b * lo }, { x: hi, y: b * hi }];
+        tit = "Dispersión y recta de la regresión (parcial)"; ex = nombres[j] + ", sin lo que explican las demás"; ey = (o.yNombre || "Y") + ", sin lo que explican las demás";
+        nota = "Gráfico de regresión parcial: cada eje muestra lo que queda de la variable después de descontar el resto de las explicativas. La pendiente de la recta, " + nf(b, 4) + ", es el coeficiente de " + nombres[j] + " en el modelo completo.";
+      } else {
+        const f = o.fitted; if (!f) return; pts = f.map((x, i) => ({ x, y: y[i] })); const lo = Math.min(...f, ...y), hi = Math.max(...f, ...y); linea = [{ x: lo, y: lo }, { x: hi, y: hi }];
+        tit = "Observado contra ajustado"; ex = "Ajustado"; ey = "Observado"; nota = "Cuanto más cerca de la recta de 45° quedan los puntos, mejor el ajuste. Con este método la recta de una regresión simple no representa el coeficiente estimado.";
+      }
+      if (paso > 1) { pts = pts.filter((_, i) => i % paso === 0); nota += " Se muestran " + nf(pts.length, 0) + " de " + nf(y.length, 0) + " observaciones (una de cada " + paso + "); la recta usa todas."; }
+      cont.querySelector("[data-disp-t]").textContent = tit; cont.querySelector("[data-disp-n]").textContent = nota;
+      A.chart(id, { type: "scatter", data: { datasets: [A.ds("Observaciones", pts, 0, { showLine: false, pointRadius: paso > 1 || pts.length > 400 ? 2 : 3.5, pointHoverRadius: 5 }), A.ds(lineal ? "Recta de la regresión" : "Recta de 45°", linea, 3, { showLine: true, pointRadius: 0, borderWidth: 2.5 })] },
+        options: { interaction: { mode: "nearest", intersect: true }, scales: { x: { type: "linear", title: { display: true, text: ex } }, y: { title: { display: true, text: ey } } } } });
+    }
+    dibujar(def);
+    const s = cont.querySelector("[data-disp-x]"); if (s) s.addEventListener("change", () => dibujar(+s.value));
+  };
+
   /* ======================================================================================================================
      series · regresión de series de tiempo, VAR, pronóstico, probit y logit, diferencias en diferencias y el menú de Análisis · antes app.js, dentro de su bloque principal (02 ECONOMETRÍA)
      ====================================================================================================================== */
@@ -515,6 +563,7 @@
       $("cvTab").tBodies[0].replaceChildren();
       $("cvTiles").replaceChildren();
       $("cvTabRepro")?.closest("p")?.remove();
+      const dp = $("cvDisp"); if (dp) dp.replaceChildren();
     }
     function csvLimpiarArchivo(){CSV=null;CSVTXT=null;CSVNAME='';csvLimpiarResultado();$("cvDiag").replaceChildren();for(const id of ['cvY','cvE','cvG','cvX','cvZ'])$(id).replaceChildren();}
     // Huella del archivo (FNV-1a de 32 bits) para reconocer si el usuario vuelve a cargar el mismo CSV
@@ -579,6 +628,9 @@
         ids, diagnostics: diag, metadata: { ...especificacion, muestra, avisos: [...avisos, ...r.warn] }
       }));
       $("cvMsg").innerHTML = (m === "qr" ? '<p class="msg">La regresión mediana se muestra sin errores estándar en esta versión.</p>' : "") + (r.warn && r.warn.length ? '<p class="msg warn">' + r.warn.map(esc).join(" ") + '</p>' : "");
+      // v78: dispersión con la recta de la regresión (MCO; los datos no salen del navegador)
+      if (lineal) try { let dp = $("cvDisp"); if (!dp) { dp = document.createElement("div"); dp.id = "cvDisp"; dp.dataset.privado = ""; $("cvMsg").after(dp); }
+        window.ECO_DISPERSION({ cont: dp, y, X, nombres: names, coef: r.b, w: null, metodo: "ols", yNombre: $("cvY").selectedOptions[0] ? $("cvY").selectedOptions[0].textContent : "Y", fitted: X.map(f => f.reduce((a, x, k) => a + x * r.b[k], 0)), r2: r.r2, id: "cvDispC" }); } catch (er) { /* sin gráfico */ }
     }
     ["cvM", "cvSe", "cvY", "cvE", "cvG"].forEach(id => $(id).addEventListener("change", csvRun)); ["cvX", "cvZ"].forEach(id => $(id).addEventListener("change", csvRun));
 
@@ -2326,7 +2378,7 @@
         const esp = st.res.esp, el = $("cmRes"); el.hidden = false;
         const sig = r.coef.filter(c => c.nombre !== "Constante" && c.p != null && c.p < 0.05), raiz = (r.diag.raiz || []).filter(z => z.raiz), bg = r.diag.bg && !r.diag.bg.err ? r.diag.bg : null;
         let ex = "";
-        if (r.extra.largoPlazo && r.extra.largoPlazo.length) ex += `<h4>Efecto de largo plazo</h4>` + tabla(["Variable", "Efecto", "E.E. (método delta)", "IC 95%"], r.extra.largoPlazo.map(z => [esc(z.nombre), num(z.valor, 4), num(z.ee, 4), z.valor == null || z.ee == null ? "–" : num(z.valor - 1.96 * z.ee, 3) + " a " + num(z.valor + 1.96 * z.ee, 3)])) + `<p class="note">Suma de los coeficientes de la explicativa dividida por 1 menos la suma de los coeficientes de los rezagos de Y (${num(r.extra.largoPlazo[0].inercia, 3)}). ${r.extra.largoPlazo[0].estable ? "La inercia es menor que 1, así que el efecto de largo plazo existe." : "La inercia no es menor que 1: el efecto de largo plazo no está definido."}</p>`;
+        if (r.extra.largoPlazo && r.extra.largoPlazo.length) ex += `<h4>Efecto de largo plazo</h4>` + tabla(["Variable", "Efecto", "E.E. (método delta)", "IC 95%"], r.extra.largoPlazo.map(z => [esc(z.nombre), num(z.valor, 4), num(z.ee, 4), z.valor == null || z.ee == null ? "–" : num(z.valor - 1.96 * z.ee, 3) + " a " + num(z.valor + 1.96 * z.ee, 3)])) + `<p class="note">Suma de los coeficientes de la explicativa dividida por 1 menos la suma de los coeficientes de los rezagos de Y (${num(r.extra.largoPlazo[0].inercia, 3)}). La estabilidad se juzga con todas las raíces de la parte autorregresiva: la de mayor módulo (radio de la matriz compañera) es ${num(r.extra.largoPlazo[0].radio, 3)}. ${r.extra.largoPlazo[0].estable ? "Como es menor que 1, la respuesta converge y el efecto de largo plazo existe." : r.extra.largoPlazo[0].estado === "raíz unitaria" ? "Hay una raíz unitaria: la respuesta no converge y el efecto de largo plazo no está definido. Esto no dice nada sobre cointegración, que se prueba aparte." : "El radio es mayor que 1: la respuesta es explosiva y el cociente no es un equilibrio, por eso no se muestra."}</p>`;
         if (r.extra.primeraEtapa) ex += `<h4>Primera etapa</h4>` + tabla(["Endógena", "F de los instrumentos excluidos", "Valor p", "Lectura"], r.extra.primeraEtapa.map(z => [esc(z.nombre), num(z.F, 2), pTxt(z.p), z.F == null ? "–" : z.debil ? "Instrumentos débiles (F menor que 10): la estimación puede estar sesgada hacia MCO" : "Instrumentos relevantes"]));
         if (st.caso === "pt" && E.ptDyn) { const xs = r.coef.filter(c => /cambio|depreciaci/i.test(c.nombre)), iy = r.coef.find(c => /\(t−1\)$/.test(c.nombre) && c.nombre.startsWith(etiquetaVar(porId(st.reg.y)))); if (xs.length && iy) { const P = E.ptDyn(xs.map(c => c.b), iy.b); ex += `<h4>Traspaso acumulado</h4><p>Una depreciación de 10% sube los precios ${nf(P.c1 * 10, 1)}% en el mes, ${nf(P.c3 * 10, 1)}% acumulado a 3 meses, ${nf(P.c6 * 10, 1)}% a 6 meses y ${nf(P.c12 * 10, 1)}% a 12 meses${P.lr != null ? " (largo plazo: " + nf(P.lr * 10, 1) + "%)" : ""}. Es una respuesta condicional a esta especificación, no un efecto causal.</p>`; } }
         const avisos = r.avisos.slice(); avisos.unshift("Los coeficientes miden asociaciones condicionales en la muestra; no son efectos causales.");
@@ -2339,7 +2391,9 @@
           tabla(["Variable", "Coeficiente", "Error estándar", "t", "Valor p", "IC 95%"], r.coef.map(c => [esc(c.nombre), num(c.b, 4) + estrellas(c.p), num(c.ee, 4), num(c.t, 2), pTxt(c.p), c.li == null ? "–" : num(c.li, 3) + " a " + num(c.ls, 3)])) +
           `<p class="note">Errores ${esc(r.tipoErrores)}. *** p < 0,01, ** p < 0,05, * p < 0,1. Intervalo del 95% con la t de ${r.df} grados de libertad.${r.instrumentos ? " Instrumentos: " + esc(r.instrumentos.join(", ")) + "." : ""}</p>` + ex +
           `<p>${sig.length ? "Significativas al 5%: " + sig.map(c => esc(c.nombre) + " (" + (c.b > 0 ? "positiva" : "negativa") + ")").join("; ") + "." : "Ninguna explicativa es significativa al 5%."} El modelo explica ${nf(r.r2 * 100, 0)}% de la variación de la dependiente.</p>` +
+          `<div data-cm-disp></div>` +
           bot([["diag", "Diagnósticos"], ["ajuste", "Observado y ajustado"], ["acf", "Correlograma de residuos"], ["desc", "Estadística descriptiva de la muestra"], ["exp", "Exportar: Python, Stata, CSV"]]) + `</div>`;
+        try { window.ECO_DISPERSION({ cont: el.querySelector("[data-cm-disp]"), y: r.y, X: r.X, nombres: r.nombres, coef: r.coef.map(c => c.b), w: null, metodo: r.metodo, yNombre: r.yNombre || (r.nombres && esp && esp.nombres ? esp.nombres[0] : "Y"), fitted: r.fitted, r2: r.r2, id: "cmDisp" }); } catch (er) { /* el resultado se muestra igual sin el gráfico */ }
         secciones = {
           diag: s => { const D = r.diag, f = []; if (D.bg) f.push(D.bg.err ? ["Breusch-Godfrey (autocorrelación)", "–", "–", esc(D.bg.err)] : ["Breusch-Godfrey de orden " + D.bg.order + " (autocorrelación)", num(D.bg.LM, 2), pTxt(D.bg.p), D.bg.p < 0.05 ? "Hay autocorrelación en los residuos" : "Sin evidencia de autocorrelación"]);
             if (r.dw != null) f.push(["Durbin-Watson (orden 1)", num(r.dw, 2), "–", r.dw < 1.5 ? "Autocorrelación positiva" : r.dw > 2.5 ? "Autocorrelación negativa" : "Sin autocorrelación de orden 1 evidente"]);
@@ -2544,6 +2598,10 @@
       const pTxt = p => p == null || !isFinite(p) ? "–" : p < 0.001 ? "<0,001" : nf(p, 3);
       const num = (v, d = 3) => v == null || !isFinite(v) ? "–" : nf(v, d);
       const estrellas = p => p == null ? "" : p < 0.01 ? "***" : p < 0.05 ? "**" : p < 0.1 ? "*" : "";
+      // v78: hilo para la regresión por cuantiles. Carga core.js (el mismo cálculo que la página) desde un archivo de la misma dirección.
+      if (!A.trabajadorCuantiles) { let wk = null; A.trabajadorCuantiles = () => { if (wk !== null || A._qSinHilo) return wk || null; try {
+        const src = "importScripts(" + JSON.stringify(new URL("core.js", location.href).href) + ");onmessage=e=>{const d=e.data;try{const b=self.ECO.qreg(d.Y,d.X,d.tau,d.w);postMessage({id:d.id,i:d.i,b:b?Array.from(b):null,conv:!!(b&&b.conv)})}catch(er){postMessage({id:d.id,i:d.i,error:String(er&&er.message||er)})}}";
+        wk = new Worker(URL.createObjectURL(new Blob([src], { type: "text/javascript" }))); } catch (er) { wk = false; } return wk || null; }; }
       const MODELOS = { mco: "MCO", logit: "Logit (dependiente 0/1)", probit: "Probit (dependiente 0/1)", cuantil: "Regresión por cuantiles" };
       const MDESC = { mco: "Mínimos cuadrados ordinarios ponderados. Con una dependiente 0/1 es un modelo lineal de probabilidad.", logit: "Probabilidad de un resultado 0/1 con la función logística. Se informan los efectos marginales promedio.", probit: "Probabilidad de un resultado 0/1 con la normal acumulada. Se informan los efectos marginales promedio.", cuantil: "Relación con un cuantil de la dependiente (por ejemplo, la mediana del ingreso) en lugar de la media." };
       // Aplicaciones empíricas con microdatos (se listan en la subsección del constructor)
@@ -2786,8 +2844,11 @@
           `<div class="tiles">${[["Personas", nf(r.n, 0), qs.length === 1 ? qLab(qs[0]) : qs.length + " trimestres"], [r.metrica, r.r2 != null ? nf(r.r2, 3) : "–", r.metodo === "cuantil" ? "sin medida de ajuste" : ""], ["Errores", r.tipoSE.startsWith("agrupados por hogar") ? "Por hogar" : r.tipoSE.startsWith("agrupados por trimestre") ? "Por trimestre" : r.tipoSE.startsWith("agrupados por aglomerado") ? "Por aglomerado" : r.tipoSE.startsWith("robustos") ? "Robustos" : r.tipoSE.charAt(0).toUpperCase() + r.tipoSE.slice(1), (r.peso === "none" ? "sin ponderar" : r.peso.toUpperCase()) + (r.tipoSE.includes("grupos") ? " · " + r.tipoSE.split("(")[1].replace(")", "") : "")]].concat(bin ? [["Proporción de 1", nf(r.extra.proporcion * 100, 1) + "%", "exactitud " + nf(r.extra.exactitud * 100, 1) + "%"]] : []).map(t => A.tile(esc(t[0]), esc(t[1]), esc(t[2] || ""))).join("")}</div>` +
           tabla(cab, r.coef.map(c => [esc(c.nombre), num(c.b, 4) + estrellas(c.p), num(c.ee, 4), pTxt(c.p), c.li == null ? "–" : num(c.li, 3) + " a " + num(c.ls, 3)].concat(bin ? [c.mg == null ? "–" : nf(c.mg * 100, 2)] : logY ? [c.pct == null ? "–" : nf(c.pct, 1)] : []))) +
           `<p class="note">*** p < 0,01, ** p < 0,05, * p < 0,1. Intervalos del 95% con la aproximación normal.${logY ? " Con la dependiente en logaritmo, el efecto aproximado es 100 × (e^β − 1)." : ""}${bin ? " Efecto marginal promedio: cambio en la probabilidad, en puntos porcentuales (diferencia discreta para las dummies)." : ""}</p>` +
+          (r.metodo === "mco" ? `<div data-ce-disp></div>` : "") +
           (() => { const sec = [["trim", "Por trimestre"], ["desc", "Estadística descriptiva de la muestra"], ["graf", "Ajuste y residuos"]].concat(r.metodo === "mco" && r.nombres.length > (r.nombres[0] === "Constante" ? 2 : 1) ? [["vif", "Colinealidad (VIF)"]] : []).concat(r.metodo === "cuantil" ? [["cuant", "Otros cuantiles"]] : []).concat([["exp", "Exportar"]]);
             return `<div class="cmResB">${sec.map(([k, t]) => `<button type="button" class="btn alt" data-esec="${k}" aria-pressed="false">${t}</button>`).join("")}</div>` + sec.map(([k]) => `<div class="cmSub" data-es="${k}" hidden></div>`).join(""); })() + `</div>`;
+        if (r.metodo === "mco") try { const d = r.datos, cte = r.nombres[0] === "Constante", X = d.columnas[0].map((_, i) => (cte ? [1] : []).concat(d.columnas.slice(1).map(c => c[i])));
+          window.ECO_DISPERSION({ cont: el.querySelector("[data-ce-disp]"), y: d.columnas[0], X, nombres: r.nombres, coef: r.coef.map(c => c.b), w: r.peso === "none" ? null : d.w, metodo: "mco", yNombre: r.yNombre, fitted: r.fitted, r2: r.r2, id: "ceDisp" }); } catch (er) { /* el resultado se muestra igual sin el gráfico */ }
         secciones = {
           trim: s => { s.innerHTML = tabla(["Trimestre", "Personas en la población elegida", "Con todos los datos"], qs.map(k => [esc(qLab(k)), nf(r.porQ[k].filtrado, 0), nf(r.porQ[k].efectivo, 0)])); },
           desc: s => { s.innerHTML = descriptiva(r); },
@@ -2798,17 +2859,31 @@
             chart("ceG2", { type: "bar", data: { labels: lab(h2), datasets: [Object.assign(ds("Personas", h2.cuenta, 1), { type: "bar", borderWidth: 0 })] }, options: { plugins: { legend: { display: false } } } }); },
           vif: s => { const cte = r.nombres[0] === "Constante", d = r.datos, X = d.w.map((_, i) => (cte ? [1] : []).concat(d.columnas.slice(1).map(c => c[i]))); s.innerHTML = `<div id="ceVif"></div>`;
             try { E.mostrarDiagnosticosLineales("ceVif", { vif: E.vif(X, r.nombres, { w: r.peso === "none" ? null : d.w, intercept: cte ? 0 : -1 }) }, { eph: true }); $("ceVif").hidden = false; } catch (er) { s.innerHTML = `<p class="msg warn">${esc(er.message)}</p>`; } },
-          cuant: s => { s.innerHTML = `<p class="small mute" id="ceQEst">Estimando los cuantiles 10, 25, 50, 75 y 90…</p><div class="cv"><canvas id="ceQp"></canvas></div><div id="ceQt"></div><p class="note">${logY ? "Efecto aproximado en %, 100 × (e^β − 1)." : "Coeficientes en las unidades de la dependiente."} Cada cuantil usa la misma muestra, los mismos ponderadores y la misma especificación; la regresión por cuantiles no informa errores estándar.</p>`;
-            setTimeout(() => { try { const T = [0.1, 0.25, 0.5, 0.75, 0.9], d = r.datos, cte = r.nombres[0] === "Constante", Y = d.columnas[0], X = Y.map((_, i) => (cte ? [1] : []).concat(d.columnas.slice(1).map(c => c[i]))), w = r.peso === "none" ? null : d.w;
-              const W = w || Y.map(() => 1), sw = W.reduce((a, v) => a + v, 0), e = Math.max(1, Math.sqrt(Y.reduce((a, v, i) => a + W[i] * v * v, 0) / sw)), Ys = Y.map(z => z / e);
-              const R = T.map(tau => { const v = E.qreg(Ys, X, tau, w); return v && Array.from(v).every(isFinite) ? { b: Array.from(v, z => z * e), conv: !!v.conv } : null; }), ok = R.find(Boolean);
-              if (!ok) throw Error("La regresión por cuantiles no se pudo calcular con esta especificación.");
+          cuant: s => { s.innerHTML = `<p class="small mute eco-cargando" id="ceQEst" role="status" aria-live="polite">Estimando los cuantiles 10, 25, 50, 75 y 90…</p><div class="cv"><canvas id="ceQp"></canvas></div><div id="ceQt"></div><p class="note">${logY ? "Efecto aproximado en %, 100 × (e^β − 1)." : "Coeficientes en las unidades de la dependiente."} Cada cuantil usa la misma muestra, los mismos ponderadores y la misma especificación; la regresión por cuantiles no informa errores estándar.</p>`;
+            // v78: los cinco cuantiles se estiman en un hilo aparte (Web Worker), así la página sigue respondiendo; el avance se anuncia
+            // cuantil por cuantil. Si el navegador no permite hilos, se estiman de a uno, cediendo el control entre cada uno.
+            const T = [0.1, 0.25, 0.5, 0.75, 0.9], d = r.datos, cte = r.nombres[0] === "Constante", Y = d.columnas[0], X = Y.map((_, i) => (cte ? [1] : []).concat(d.columnas.slice(1).map(c => c[i]))), w = r.peso === "none" ? null : d.w;
+            const W = w || Y.map(() => 1), sw = W.reduce((a, v) => a + v, 0), e = Math.max(1, Math.sqrt(Y.reduce((a, v, i) => a + W[i] * v * v, 0) / sw)), Ys = Y.map(z => z / e);
+            const est = $("ceQEst"), R = Array(T.length).fill(null); let hechos = 0;
+            const terminar = () => { try {
+              est.classList.remove("eco-cargando");
+              if (!R.some(Boolean)) throw Error("La regresión por cuantiles no se pudo calcular con esta especificación.");
               const ks = r.nombres.map((n, j) => j).filter(j => r.nombres[j] !== "Constante"), val = (x, j) => x ? (logY ? 100 * (Math.exp(x.b[j]) - 1) : x.b[j]) : null, lab = T.map((t, i) => "p" + Math.round(t * 100) + (R[i] && !R[i].conv ? " ≈" : ""));
               chart("ceQp", { type: "line", data: { labels: lab, datasets: ks.map((j, i) => ds(r.nombres[j], R.map(x => val(x, j)), i % 8)) }, options: { scales: { x: { title: { display: true, text: "Cuantil del ingreso" } }, y: { title: { display: true, text: logY ? "Efecto aproximado (%)" : "Coeficiente" } } } } });
               $("ceQt").innerHTML = tabla(["Variable"].concat(lab), ks.map(j => [esc(r.nombres[j])].concat(R.map(x => x ? num(val(x, j), logY ? 1 : 3) : "–"))));
               const aprox = T.filter((t, i) => R[i] && !R[i].conv).map(t => "p" + Math.round(t * 100));
-              $("ceQEst").textContent = nf(Y.length, 0) + " personas en cada cuantil." + (aprox.length ? " En " + aprox.join(", ") + " (marcados con ≈) el método no llegó a la tolerancia en 200 iteraciones: los coeficientes son aproximados." : "");
-            } catch (er) { $("ceQEst").textContent = er.message; } }, 0); },
+              est.textContent = nf(Y.length, 0) + " personas en cada cuantil." + (aprox.length ? " En " + aprox.join(", ") + " (marcados con ≈) el método no llegó a la tolerancia en 200 iteraciones: los coeficientes son aproximados." : "");
+            } catch (er) { est.textContent = er.message; } };
+            const listo = (i, v) => { if (!est.isConnected || st.res !== r) return; R[i] = v && v.b && v.b.every(isFinite) ? { b: v.b.map(z => z * e), conv: !!v.conv } : null; hechos++;
+              if (hechos < T.length) est.textContent = "Estimando los cuantiles 10, 25, 50, 75 y 90… (" + hechos + " de " + T.length + " listos)"; else terminar(); };
+            const wk = A.trabajadorCuantiles ? A.trabajadorCuantiles() : null;
+            if (wk) { const id = (A._qId = (A._qId || 0) + 1);
+              wk.onmessage = m => { if (m.data.id === id) listo(m.data.i, m.data.error ? null : m.data); };
+              wk.onerror = () => { wk.onmessage = null; A._qSinHilo = true; uno(0); };
+              T.forEach((tau, i) => wk.postMessage({ id, i, Y: Ys, X, tau, w }));
+            } else uno(0);
+            function uno(i) { if (i >= T.length) return; setTimeout(() => { let v = null; try { const b = E.qreg(Ys, X, T[i], w); v = b ? { b: Array.from(b), conv: !!b.conv } : null; } catch (er) { v = null; } listo(i, v); uno(i + 1); }, 30); }
+          },
           exp: s => { s.innerHTML = `<p class="rev18-actions"><button class="btn alt" type="button" data-eexp="coef">Coeficientes (CSV)</button><button class="btn alt" type="button" data-eexp="muestra">Muestra usada (CSV)</button><button class="btn alt" type="button" data-eexp="py">Script de Python (statsmodels)</button><button class="btn alt" type="button" data-eexp="json">Resultado (JSON)</button></p><p class="note">La muestra trae cada persona con sus variables, su ponderador, el trimestre, el aglomerado y el hogar, para reproducir la estimación en Stata, R o Python. El script de Python lee esa muestra y repite la estimación.</p>`; }
         };
       }

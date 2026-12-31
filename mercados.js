@@ -87,7 +87,7 @@
       $("ycBe").tBodies[0].innerHTML = be.map(z => `<tr><td>${z.t}</td><td>${nf(z.x, 2)}</td><td>${nf(z.tr, 1)}</td><td>${nf(z.fx, 1)}</td><td>${nf(z.be, 1)}</td></tr>`).join("");
       const be6 = be.filter(z => z.x >= 0.3 && z.x <= 0.6), beAvg = be6.length ? be6.reduce((a, z) => a + z.be, 0) / be6.length : null, xAvg = be6.length ? be6.reduce((a, z) => a + z.x, 0) / be6.length : null;
       // Expectativa REM a horizonte comparable: los 2 meses que releva mes a mes y, después, el equivalente mensual de su expectativa a 12 meses
-      const RB = A.REMB, mE = Math.pow(1 + RB.e12 / 100, 1 / 12) - 1, remH = xAvg ? (() => { const m = Math.round(xAvg * 12); let g = 1; for (let i = 0; i < m; i++) g *= 1 + (i < 2 ? RB.m[i] / 100 : mE); return (Math.pow(g, 12 / m) - 1) * 100; })() : null;
+      const RB = A.REMB, mE = Math.pow(1 + RB.e12 / 100, 1 / 12) - 1, remH = xAvg ? (() => { const m = Math.round(xAvg * 12); let g = 1; for (let i = 0; i < m; i++) g *= 1 + (i < RB.m.length ? RB.m[i] / 100 : mE); return (Math.pow(g, 12 / m) - 1) * 100; })() : null;
       const dec = rows[0], last = rows[rows.length - 1], gdL = MK.soberanos && MK.soberanos.filas ? MK.soberanos.filas.filter(r => r[1] === "Nueva York") : MK.globales, gdAvg = gdL.reduce((a, r) => a + r[3], 0) / gdL.length;
       const H = MK.historia || [], fh = H[H.length - 1] || {};
       // Revisión v27 (152): tasas a plazo constante solo dentro del rango con bonos; fuera, «No disponible»
@@ -102,7 +102,16 @@
         tile("Inflación implícita a 4-7 meses", beAvg != null ? nf(beAvg, 1) + "% anual" : "No disponible", beAvg != null && remH != null ? "Expectativa REM a horizonte comparable: " + nf(remH, 1) + "% anual" : CM.breakeven ? "Tasa fija y CER de fechas distintas" : ""),
         tile("Dólar futuro " + dec.c.replace("DLR/", ""), "ARS " + nf(dec.p, 1), tDev(dec)),
         tile("Dólar futuro " + last.c.replace("DLR/", ""), "ARS " + nf(last.p, 0), last.tea != null ? tDev(last) + " (TEA " + nf(last.tea, 1) + "%)" : tDev(last)),
-        tile("TIR promedio de los Globales", nf(gdAvg, 1) + "%", "Bonos en dólares, ley Nueva York" + (MK.soberanos ? ", rueda del " + fdt(MK.soberanos.rueda) : ", foto manual"))].join("");
+        tile("TIR promedio de los Globales", nf(gdAvg, 1) + "%", "Bonos en dólares, ley Nueva York" + (MK.soberanos ? ", rueda del " + fdt(MK.soberanos.rueda) : ", foto manual")),
+        // v78: dos tarjetas más para completar la fila: el riesgo país y la BADLAR, las referencias de la renta fija en dólares y en pesos
+        // el riesgo país, con el dato diario (el mismo de Indicadores clave y del Monitor) si está; si no, el último mensual
+        ...(E.tarjetaRiesgoDiario && E.tarjetaRiesgoDiario() ? [E.tarjetaRiesgoDiario()] : []),
+        ...[["embi", "Riesgo país (EMBI)", v => nf(v, 0) + " pb", "Sobretasa de los bonos argentinos en dólares sobre los del Tesoro de EE. UU. (JP Morgan)"],
+          ["badlar", "Tasa BADLAR de bancos privados", v => nf(v, 1) + "% TNA", "Plazos fijos de más de $1.000 millones a 30 días, la referencia de la tasa en pesos"]].filter(([k]) => k !== "embi" || !(E.tarjetaRiesgoDiario && E.tarjetaRiesgoDiario())).map(([k, n, f, d]) => {
+          const S = (window.APP.SR || {}).S || {}, x = S[k], ix = window.APP.SR.idx; if (!x) return tile(n, "No disponible", d);
+          let i = x.v.length - 1; while (i >= 0 && x.v[i] == null) i--;
+          return i < 0 ? tile(n, "No disponible", d) : tile(n + ", " + E.lab(ix[i]), f(x.v[i]), d + ".");
+        })].join("");
       $("ycDolTiles").innerHTML = [tile("Dólar mayorista (spot)", "ARS " + nf(S0, 1), "Comunicación A3500 del " + fdt(MK.spotFecha)), tile("Dólar futuro " + dec.c.replace("DLR/", ""), "ARS " + nf(dec.p, 1), tDev(dec)), tile("Dólar futuro " + last.c.replace("DLR/", ""), "ARS " + nf(last.p, 0), tDev(last))].join("");
       $("ycFechas").innerHTML = `<span>Tasa fija: <b>rueda del ${fdt(d0)}</b></span><span>CER: <b>${fdt(MK.fechaManual || d0)}</b> (manual)</span><span>Soberanos en dólares: <b>${MK.soberanos ? "rueda del " + fdt(MK.soberanos.rueda) : fdt(MK.fechaManual || d0) + " (manual)"}</b></span><span>Dólar futuro: <b>rueda del ${fdt(df)}</b></span><span>Spot: <b>${fdt(MK.spotFecha)}</b></span>`;
       // v77 · UX10: cada bloque de Renta fija lleva su fecha de rueda, su moneda y el tipo de dato, para no tener que volver arriba
@@ -306,14 +315,36 @@
     const DC = { rango: "1A", modo: "niv", casas: new Set(["oficial", "bolsa", "contadoconliqui", "blue"]) };
     function tarjetasDolar() {
       const C0 = COT();
-      return CASAS.map(c => {
+      // v78: el detalle va como lista (compra, variación, brecha y estado con la hora debajo), como pidió la dirección
+      const li = (x, cls) => `<li${cls ? ` class="${cls}"` : ""}>${x}</li>`, lista = xs => `<ul class="t-lista">${xs.filter(Boolean).join("")}</ul>`;
+      const out = CASAS.map(c => {
         const d = dato(c.k); if (!d) return tile(esc(c.n), "No disponible", "");
         const vd = E.variacionDia(C0, c.k, d);
         const br = c.k === "mayorista" ? null : brechaCon(c.k, "mayorista");
-        const hora = E.estadoCotizacion(d) + " · " + (d.origen === "vivo" && d.hora ? "Informado " + E.horaAR(d.hora) : fdt(d.fecha));
-        const det = [d.compra ? "Compra $" + nf(d.compra, 2) : null, vd ? `${sg(vd.var, 2)}% contra el cierre del ${fdt(vd.fechaPrevio)}` : null, br != null ? `Brecha con el mayorista ${sg(br, 1)}%` : null, hora].filter(Boolean).map(esc).join("<br>");
+        const hora = d.origen === "vivo" && d.hora ? "Informado " + E.horaAR(d.hora) : fdt(d.fecha);
+        const det = lista([d.compra ? li("<b>Compra $" + nf(d.compra, 2) + "</b>") : "", vd ? li(esc(`${sg(vd.var, 2)}% contra el cierre del ${fdt(vd.fechaPrevio)}`)) : "",
+          br != null ? li(`<b>Brecha con el mayorista</b> <span class="t-acento">${esc(sg(br, 1))}%</span>`) : "", li(`<b>${esc(E.estadoCotizacion(d))}</b><span class="t-sub">${esc(hora)}</span>`)]);
         return tile(esc(c.n), "$" + nf(d.venta, 2), det, c.k === "oficial");
-      }).join("");
+      });
+      // v78: tres tarjetas más para completar la fila: canje entre el contado con liquidación y el MEP, el primer dólar futuro y el
+      // tipo de cambio real multilateral
+      const ccl = dato("contadoconliqui"), mep = dato("bolsa");
+      if (ccl && mep && ccl.venta > 0 && mep.venta > 0) {
+        const canje = (ccl.venta / mep.venta - 1) * 100, mismo = ccl.fecha === mep.fecha;
+        out.push(tile("Canje <span class=\"l-par\">(CCL contra MEP)</span>", sg(canje, 2) + "%", lista([li("<b>CCL $" + nf(ccl.venta, 2) + " · MEP $" + nf(mep.venta, 2) + "</b>"), li("Costo de pasar dólares del país al exterior"), li(`<b>${mismo ? "Mismo día" : "Fechas distintas"}</b><span class="t-sub">${esc(fdt(ccl.fecha))}${mismo ? "" : " y " + esc(fdt(mep.fecha))}</span>`)])));
+      } else out.push(tile("Canje <span class=\"l-par\">(CCL contra MEP)</span>", "No disponible", ""));
+      // el primer contrato con al menos una semana de plazo (el que vence en días no dice mucho de la depreciación esperada)
+      const M = MK(), f0 = M.fut && (M.fut.find(r => (Date.parse(r[1]) - Date.parse(M.fechaFut)) / 864e5 >= 7) || M.fut[0]);
+      if (f0 && M.spot > 0) {
+        const dias = Math.round((Date.parse(f0[1]) - Date.parse(M.fechaFut)) / 864e5), ok = !E.compatMercado(M).devaluacion, fr = ok && dias > 0 ? E.futRow(f0[2], M.spot, dias) : null;
+        out.push(tile("Dólar futuro <span class=\"l-par\">(" + esc(String(f0[0]).replace("DLR/", "")) + ")</span>", "$" + nf(f0[2], 2), lista([fr ? li("<b>Depreciación implícita " + esc(sg(fr.dev, 2)) + "%</b>") : li("<b>Depreciación no disponible</b> (mayorista de otra rueda)"), li(esc((dias > 0 ? dias + " días hasta el vencimiento" : "Vence hoy") + (fr && fr.tna != null ? "; TNA " + nf(fr.tna, 1) + "%" : ""))), li(`<b>Precio de ajuste</b><span class="t-sub">Rueda del ${esc(fdt(M.fechaFut))}; mayorista ${esc(fdt(M.spotFecha))}</span>`)])));
+      } else out.push(tile("Dólar futuro", "No disponible", "Sin precios de ajuste cargados."));
+      const S = A.SR && A.SR.S, it = S && S.itcrm, iU = it ? it.v.map((v, i) => v != null ? i : -1).filter(i => i >= 0).pop() : -1;
+      if (iU >= 0) {
+        const v = it.v[iU], v12 = iU >= 12 ? it.v[iU - 12] : null, va = v12 ? (v / v12 - 1) * 100 : null;
+        out.push(tile("Tipo de cambio real multilateral", nf(v, 1), lista([va != null ? li(`<b>${esc(sg(va, 1))}% en un año</b>`) : "", li("Índice 17/12/2015 = 100; más alto, peso más barato"), li(`<b>Último dato</b><span class="t-sub">${esc(E.lab(A.SR.idx[iU]))} (BCRA)</span>`)])));
+      } else out.push(tile("Tipo de cambio real multilateral", "No disponible", ""));
+      return out.join("");
     }
     function datosGrafico() {
       const C0 = COT(); if (!C0 || !C0.dolar) return null;

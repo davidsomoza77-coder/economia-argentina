@@ -31,7 +31,7 @@ def main():
     ob = open(os.path.join(ROOT, "observatorio_beta.js"), encoding="utf-8").read()
     ok("observatorio_beta.js queda solo con el cálculo (sin pantalla)", "document." not in ob and "ECO_COMPARACIONES" in ob)
     r = subprocess.run(["node", "-e", "const m=require('./observatorio_beta.js');console.log(JSON.stringify([typeof m.preparar,Object.keys(m.temas)]))"], cwd=ROOT, capture_output=True, text=True)
-    ok("el cálculo de Comparaciones frecuentes se sigue cargando en Node", r.returncode == 0 and json.loads(r.stdout or "null") == ["function", ["salarios", "industria", "cambio", "comercio"]], r.stdout + r.stderr)
+    ok("el cálculo de Comparaciones frecuentes se sigue cargando en Node", r.returncode == 0 and json.loads(r.stdout or "null") == ["function", ["salarios", "industria", "cambio", "comercio", "privpub", "minimo", "credito", "dinero", "recaudacion", "construccion", "empleo", "financiero"]], r.stdout + r.stderr)
     otros = []
     for f in sorted(os.listdir(ROOT)):
         if not f.endswith(".js") or f == "datos.js": continue
