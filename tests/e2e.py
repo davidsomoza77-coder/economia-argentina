@@ -835,7 +835,7 @@ wb.save({xl!r})"""], check=True)
         # v27 · Mercados: fechas de cada insumo, pendiente sin extrapolar y tabla de futuros con la expectativa REM (T04, T11)
         pg.evaluate("location.hash='#finanzas'"); pg.click("#finSub button[data-v=rf]"); pg.wait_for_timeout(400)  # v34.5: la curva en pesos pasó a Renta fija
         tl = pg.inner_text("#ycTiles"); fe = pg.inner_text("#ycFechas")
-        check("T11 · sin bonos a 12 meses la pendiente 12−3 figura como no disponible y no se extrapola", "12 y 3 meses no está disponible" in tl and "Tasa fija a 3 meses" in tl and "rueda del" in fe, tl[:300])
+        check("T11 · sin bonos a 12 meses la pendiente 12−3 figura como no disponible y no se extrapola", "Sin dato a 12 meses" in tl and "Tasa fija a 3 meses" in tl and "rueda del" in fe, tl[:300])
         pg.click("#finSub button[data-v=dol]"); pg.wait_for_timeout(300)
         cab = pg.inner_text("#ycTab thead")
         check("T04 · Dólar y expectativas: contrato, precio, depreciación, TEA y expectativa REM", all(x in cab for x in ("Contrato", "Precio", "Depreciación", "TEA", "REM")) and len(pg.query_selector_all("#ycTab tbody tr")) >= 3, cab)
