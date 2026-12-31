@@ -2,6 +2,14 @@
 
 Registro breve de las decisiones que condicionan el trabajo. Las más nuevas, arriba.
 
+## 31/12/2026 · arquitectura por módulo, 8 de 8: Mis trabajos en un solo archivo (versión 71)
+
+- **Qué cambió.** Mis trabajos estaba en app4.js («Guardar análisis», proyectos guardados en el navegador y exportación reproducible en Python), app11.js (informes de coyuntura y personalizados), app24.js (Guardados y respaldo), app28.js (tabla de Guardados, Enter en «Guardar análisis» y elección entre Coyuntura y Personalizado) e informes_modulos.js (informes de cada módulo). Ahora está en `mis_trabajos.js`, en cinco partes copiadas tal cual que corren donde corrían (`ECO_TRABAJOS.correr`). Se retiran app4.js, app11.js, app24.js e informes_modulos.js; quedan en el historial de git. El motor de los informes sigue en informes.js. A app28.js le quedan sus utilidades y las dos llamadas, a Empresas y a Mis trabajos.
+- **«Guardar análisis».** Está en la cabecera de todos los módulos, pero su código va con Mis trabajos porque guarda ahí; las demás pantallas lo usan por `A.pj*`, como antes.
+- **Si el archivo no llega.** Las llamadas comprueban que el módulo esté cargado; sin él, el resto de la página carga igual.
+- **Velocidad.** Mis trabajos casi no pesa al abrir la página (menos de 20 ms con el procesador de un celular); no hay nada que diferir.
+- **Comprobación.** La foto de las 82 vistas es idéntica a la de la v70. `tests/test_v71_trabajos.py` comprueba los archivos retirados, el orden de las cinco partes, guardar y restaurar un análisis, Guardados, el informe de coyuntura y el personalizado, y que sin el archivo del módulo la página carga sin errores.
+
 ## 31/12/2026 · arquitectura por módulo, 7 de 8: Empresas en un solo archivo (versión 70)
 
 - **Qué cambió.** La pantalla de Empresas estaba en app13.js (presupuesto bajo escenarios), app23.js (selector de herramientas y valuación) y app28.js (pestañas, inicio y vistas abiertas). Ahora está en `empresas_modulo.js`, en tres partes copiadas tal cual que corren donde corrían (`ECO_EMPRESAS.correr`). Se retiran app13.js y app23.js; quedan en el historial de git. Los motores siguen aparte: empresas.js (presupuesto y escenarios) y valuacion.js (flujo de fondos descontados); por eso el archivo del módulo se llama empresas_modulo.js.

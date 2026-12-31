@@ -246,7 +246,6 @@
  ],
  "archivos_interfaz": [
   "app.js",
-  "app11.js",
   "app12.js",
   "app14.js",
   "app15.js",
@@ -263,7 +262,6 @@
   "app2.js",
   "app20.js",
   "app3.js",
-  "app4.js",
   "app5.js",
   "simulacion.js",
   "datos.js",
@@ -272,6 +270,7 @@
   "empleo.js",
   "mercados.js",
   "empresas_modulo.js",
+  "mis_trabajos.js",
   "llenado_diferido.js",
   "app8.js",
   "asistente.js",

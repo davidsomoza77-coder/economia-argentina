@@ -23,7 +23,7 @@ Leer primero STATUS.md (qué funciona), DECISIONS.md (por qué) y ROADMAP.md (qu
 
 - Actualizador: `actualizar_datos.py` (fuentes en `catalogo_series.json`), lectores de planillas `planillas.py` y `fuentes_indec.py`, auditoría independiente `auditar_historia.py`.
 - EPH: `motor/eph_indicadores.py` y `herramientas/eph_fuentes.json`.
-- Página: `index.html`, un archivo por módulo a medida que se ordenan (`simulacion.js`, `datos.js`, `analisis.js`, `panorama.js`, `empleo.js`, `mercados.js`, `empresas_modulo.js`; ver `docs/ARQUITECTURA.md`), el resto en `app*.js`, `core*.js` y `motor_nativo.js`.
+- Página: `index.html`, un archivo por módulo a medida que se ordenan (`simulacion.js`, `datos.js`, `analisis.js`, `panorama.js`, `empleo.js`, `mercados.js`, `empresas_modulo.js`, `mis_trabajos.js`; ver `docs/ARQUITECTURA.md`), el resto en `app*.js`, `core*.js` y `motor_nativo.js`.
 - Cálculo de series: toda transformación o agregación nueva va en `nucleo_series.js`, nunca en `core6.js` ni en `motor_nativo.js` por separado. `tests/test_paridad_motores.cjs` lo controla.
 - Pruebas: `tests/` (batería) y `pruebas_metodos/` (contrastes de métodos, muchos heredados de la BETA).
 - Identidad visual (colores, tipografía, barra, gráficos, día y noche): `docs/IDENTIDAD_VISUAL.md` y las guías en `docs/identidad/`. Después de cambiar estilos, regenerar el modo noche con `python herramientas/generar_noche.py`.

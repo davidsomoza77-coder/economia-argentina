@@ -104,7 +104,7 @@ $("gq").addEventListener("keydown", e => {
 $("gqRes").addEventListener("click", e => { const b = e.target.closest("button[data-i]"); if (b) ir(+b.dataset.i); });
 document.addEventListener("click", e => { if (!e.target.closest(".gq")) $("gqRes").hidden = true; });
 
-/* v39 (Etapa 9): la página Guardados de Mis trabajos la arma app24.js */
+/* v39 (Etapa 9): la página Guardados de Mis trabajos la arma app24.js (desde la v71, en mis_trabajos.js) */
 
 /* ---------- Metodología y ayuda ---------- */
 const META = window.ECO_META || {}, MK = window.ECO_MERC || {}, f = d => d ? String(d).slice(0, 10).split("-").reverse().join("/") : "No disponible";
