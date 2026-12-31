@@ -1,25 +1,9 @@
 {
- "corrida": "20261231T190114",
+ "corrida": "20261231T212442",
  "alertas": [
   {
    "serie": "ripte",
    "detalle": "2025-12: la fuente lo dejó sin valor; se conserva el publicado (1633547.0) hasta que haya un retiro oficial declarado"
-  },
-  {
-   "serie": "usd_por_cny",
-   "detalle": "la fuente empieza en 2022-12, después de lo publicado (2016-01): no se pierde historia"
-  },
-  {
-   "serie": "usd_por_eur",
-   "detalle": "la fuente no trajo ningún período cerrado"
-  },
-  {
-   "serie": "usd_por_gbp",
-   "detalle": "la fuente no trajo ningún período cerrado"
-  },
-  {
-   "serie": "usd_por_jpy",
-   "detalle": "la fuente no trajo ningún período cerrado"
   }
  ],
  "descartes_documentados": [
@@ -159,6 +143,78 @@
    "regla": "cotizaciones contradictorias en la fuente: el día se descarta"
   },
   {
+   "moneda": "CNY",
+   "fecha": "2017-09-06",
+   "valores": [
+    0.146295,
+    0.153275
+   ],
+   "regla": "cotizaciones contradictorias en la fuente: el día se descarta"
+  },
+  {
+   "moneda": "CNY",
+   "fecha": "2016-11-22",
+   "valores": [
+    0.143918,
+    0.145138
+   ],
+   "regla": "cotizaciones contradictorias en la fuente: el día se descarta"
+  },
+  {
+   "moneda": "EUR",
+   "fecha": "2017-09-06",
+   "valores": [
+    1.162,
+    1.1918
+   ],
+   "regla": "cotizaciones contradictorias en la fuente: el día se descarta"
+  },
+  {
+   "moneda": "EUR",
+   "fecha": "2016-11-22",
+   "valores": [
+    1.0442,
+    1.0624
+   ],
+   "regla": "cotizaciones contradictorias en la fuente: el día se descarta"
+  },
+  {
+   "moneda": "GBP",
+   "fecha": "2017-09-06",
+   "valores": [
+    1.2932,
+    1.3046
+   ],
+   "regla": "cotizaciones contradictorias en la fuente: el día se descarta"
+  },
+  {
+   "moneda": "GBP",
+   "fecha": "2016-11-22",
+   "valores": [
+    1.23,
+    1.2417
+   ],
+   "regla": "cotizaciones contradictorias en la fuente: el día se descarta"
+  },
+  {
+   "moneda": "JPY",
+   "fecha": "2017-09-06",
+   "valores": [
+    0.009025,
+    0.009147
+   ],
+   "regla": "cotizaciones contradictorias en la fuente: el día se descarta"
+  },
+  {
+   "moneda": "JPY",
+   "fecha": "2016-11-22",
+   "valores": [
+    0.008503,
+    0.009009
+   ],
+   "regla": "cotizaciones contradictorias en la fuente: el día se descarta"
+  },
+  {
    "moneda": "CHF",
    "fecha": "2017-09-06",
    "valores": [
@@ -209,42 +265,6 @@
    "valores": [
     0.7207,
     0.7392
-   ],
-   "regla": "cotizaciones contradictorias en la fuente: el día se descarta"
-  },
-  {
-   "moneda": "CNY",
-   "fecha": "2017-09-06",
-   "valores": [
-    2.638638,
-    5.464121
-   ],
-   "regla": "cotizaciones contradictorias en la fuente: el día se descarta"
-  },
-  {
-   "moneda": "CNY",
-   "fecha": "2016-11-22",
-   "valores": [
-    2.24238,
-    2.263831
-   ],
-   "regla": "cotizaciones contradictorias en la fuente: el día se descarta"
-  },
-  {
-   "moneda": "EUR",
-   "fecha": "2017-09-06",
-   "valores": [
-    20.516837,
-    43.4007
-   ],
-   "regla": "cotizaciones contradictorias en la fuente: el día se descarta"
-  },
-  {
-   "moneda": "EUR",
-   "fecha": "2016-11-22",
-   "valores": [
-    16.41408,
-    16.425266
    ],
    "regla": "cotizaciones contradictorias en la fuente: el día se descarta"
   }
