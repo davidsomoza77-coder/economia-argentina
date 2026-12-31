@@ -1,0 +1,14 @@
+{
+ "serie": "ripte",
+ "fuente": "trabajo",
+ "id": "https://www.argentina.gob.ar/trabajo/seguridadsocial/ripte#html_0#1#monto (en pesos)",
+ "url": "https://www.argentina.gob.ar/trabajo/seguridadsocial/ripte",
+ "consulta": "2026-12-31T00:54:25",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 154,
+ "bytes": 790,
+ "sha256": "dff4fd09ad565a24af9c7fbe7ebb177c2d5c20d79eab07fa62f1966f5b92109c",
+ "archivo": "20261231T005425_trabajo_https---www.argentina.gob.ar-trabajo-seguridadsocial-ripte#html_0#1#monto (en pesos)_p0.json"
+}
