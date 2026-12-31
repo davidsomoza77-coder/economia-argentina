@@ -1126,7 +1126,7 @@ wb.save({xl2!r})"""], check=True)
         # Rev. 13 · 138: si fallan los módulos avanzados (asistente, servicio local, registro, empresas), el observatorio y la
         # exportación básica siguen funcionando
         ctx2 = b.new_context(viewport={"width": 1280, "height": 900}, accept_downloads=True); errs2 = []
-        AVANZ = ("asistente.js", "servicio.js", "registro.js", "empresas.js", "app12.js", "app13.js")
+        AVANZ = ("asistente.js", "servicio.js", "registro.js", "empresas.js", "app12.js", "empresas_modulo.js")   # v70: app13.js pasó a empresas_modulo.js
         ctx2.route("**/*", lambda r: r.abort() if any(r.request.url.split("?")[0].endswith("/" + f) for f in AVANZ) or not (r.request.url.startswith(f"http://127.0.0.1:{PORT}/") or r.request.url.startswith(("data:", "blob:"))) else r.continue_())
         pg2 = ctx2.new_page(); pg2.on("pageerror", lambda e: errs2.append(str(e)))
         pg2.goto(BASE + "#observatorio"); pg2.wait_for_selector("#coyTiles .tile", state="attached", timeout=20000)

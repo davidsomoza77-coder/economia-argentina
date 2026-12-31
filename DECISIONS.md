@@ -2,6 +2,13 @@
 
 Registro breve de las decisiones que condicionan el trabajo. Las más nuevas, arriba.
 
+## 31/12/2026 · arquitectura por módulo, 7 de 8: Empresas en un solo archivo (versión 70)
+
+- **Qué cambió.** La pantalla de Empresas estaba en app13.js (presupuesto bajo escenarios), app23.js (selector de herramientas y valuación) y app28.js (pestañas, inicio y vistas abiertas). Ahora está en `empresas_modulo.js`, en tres partes copiadas tal cual que corren donde corrían (`ECO_EMPRESAS.correr`). Se retiran app13.js y app23.js; quedan en el historial de git. Los motores siguen aparte: empresas.js (presupuesto y escenarios) y valuacion.js (flujo de fondos descontados); por eso el archivo del módulo se llama empresas_modulo.js.
+- **Si el archivo no llega.** Las llamadas a sus partes comprueban que el módulo esté cargado, para que la página siga igual que antes cuando faltaba app13.js; la prueba de módulos avanzados de `tests/e2e.py` ahora bloquea empresas_modulo.js.
+- **Velocidad.** Empresas casi no pesa al abrir la página; no hay nada que diferir.
+- **Comprobación.** La foto de las 82 vistas es idéntica a la de la v69. `tests/test_v70_empresas.py` comprueba los archivos retirados, el orden de las tres partes, el presupuesto y la valuación de ejemplo, y que sin el archivo del módulo Panorama carga sin errores; `tests/test_v46_ui.py` sigue recorriendo el flujo completo de Empresas.
+
 ## 31/12/2026 · arquitectura por módulo, 6 de 8: Mercados en un solo archivo (versión 69)
 
 - **Qué cambió.** El código de Mercados estaba en app2.js (calculadora de bonos y menú), app3.js (curva de tasas y futuros), app8.js (conversor de tasas), app14.js («Estrategias y calculadoras»), app17.js (dólar, soberanos y acciones), monitor.js (Monitor de Mercados) y app26.js (títulos y fechas por pestaña). Ahora está en `mercados.js`, en ocho partes copiadas tal cual que corren donde corrían (`ECO_MERCADOS.correr`). Se retiran app17.js y monitor.js; quedan en el historial de git.
