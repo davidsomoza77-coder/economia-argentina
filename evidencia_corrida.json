@@ -1,13 +1,13 @@
 {
  "_doc": "Copia congelada al sellar: la entrada de bitacora_corridas.jsonl de la última corrida del release vigente.",
- "release": "20261231T130531",
+ "release": "20261231T172444",
  "corrida": {
   "tipo": "corrida",
-  "corrida": "20261231T130531",
-  "inicio_utc": "2026-12-31T13:19:52",
-  "duracion_s": 860.5,
+  "corrida": "20261231T172444",
+  "inicio_utc": "2026-12-31T17:45:28",
+  "duracion_s": 1243.3,
   "codigo_salida": 0,
-  "release_vigente": "20261231T130531",
+  "release_vigente": "20261231T172444",
   "release_publicado": true,
   "series": 554,
   "resultados": {
@@ -573,11 +573,11 @@
    "200": 798
   },
   "reintentos": 0,
-  "bytes": 32332965,
+  "bytes": 32333061,
   "latencia_ms": {
-   "mediana": 321.0,
-   "p95": 3060,
-   "max": 5326
+   "mediana": 752.0,
+   "p95": 3257,
+   "max": 6999
   },
   "alertas": 1,
   "revisiones": 1,
@@ -585,7 +585,7 @@
    "periodos_coinciden": 64983,
    "bloqueantes": []
   },
-  "verificacion": "release 20261231T130531 · archivos distintos: ninguno",
+  "verificacion": "release 20261231T172444 · archivos distintos: ninguno",
   "fuentes_fallidas": [],
   "estado_por_fuente": {
    "argdatos": {
@@ -673,8 +673,8 @@
    "origen": "plan de la corrida"
   },
   "huellas": {
-   "codigo": "649be95462e4173a",
-   "configuracion": "60ccea3482b9559a",
+   "codigo": "39f061524c0e378d",
+   "configuracion": "0506979de28357fb",
    "catalogo": "28ec8fb2ebc9773b"
   },
   "verificacion_ok": true,
