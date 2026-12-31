@@ -56,7 +56,9 @@ def main():
         ok("los gráficos de líneas llevan el valor al final de cada curva", c["fin"] is True, c)
         pg.evaluate("location.hash='#microdatos/ing'"); pg.wait_for_timeout(2000)
         bb = pg.evaluate("[APP.CH.mdDec.options.plugins.ecoEstilo.barras, APP.CH.provActC1 ? APP.CH.provActC1.options.plugins.ecoEstilo.barras : false]")
-        ok("las barras pocas llevan su valor encima y las muchas no (25 provincias)", bb == [True, False], bb)
+        # v73: en barras horizontales (una fila por rótulo) el valor entra hasta en 30 filas, así las 25 jurisdicciones lo muestran
+        mu = pg.evaluate("(()=>{const mk=(n,h)=>!!ECO_GRAF.preparar({type:'bar',data:{labels:[...Array(n).keys()],datasets:[{data:[...Array(n)].map((_,i)=>i+1),backgroundColor:'#005872'}]},options:h?{indexAxis:'y'}:{}}).options.plugins.ecoEstilo.barras;return [mk(40,false),mk(31,true)]})()")
+        ok("las barras pocas llevan su valor (también las 25 provincias, horizontales) y las muchas no", bb == [True, True] and mu == [False, False], [bb, mu])
         # 2. Simulación: el gráfico se actualiza en el lugar, con los valores nuevos al instante
         pg.evaluate("location.hash='#modelos'"); pg.wait_for_timeout(2500)
         a0 = pg.evaluate("(()=>{window.__c=APP.CH.si1;return JSON.stringify(APP.CH.si1.data.datasets.map(d=>d.data))})()")

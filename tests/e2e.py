@@ -436,7 +436,8 @@ def chromium():
         py = open(dl.value.path(), encoding="utf-8").read()
         check("etapa 6 · el script de Python repite la estimación con statsmodels sobre la muestra exportada", dl.value.suggested_filename == "eph_mco_lny.py" and "sm.WLS" in py and "eph_mco_lny_muestra.csv" in py, py[:200])
         pg.evaluate("APP.analisisElegir('mod:apl')"); pg.wait_for_timeout(300); pg.wait_for_timeout(300); pg.click("[data-abrir='eph:mediana']"); pg.wait_for_function("(()=>{const r=APP.constructorEPH.estado().res;return !!r && r.metodo==='cuantil' && !!document.querySelector('#ceRes [data-esec=cuant]')})()", timeout=90000)
-        pg.click("#ceRes [data-esec=cuant]"); pg.wait_for_function("/personas en cada cuantil/.test(document.getElementById('ceQEst').textContent)", timeout=120000)
+        # el cálculo de p10 a p90 ocupa el navegador cerca de 30 s en una máquina lenta: el clic no espera, espera la condición
+        pg.click("#ceRes [data-esec=cuant]", no_wait_after=True); pg.wait_for_function("/personas en cada cuantil/.test(document.getElementById('ceQEst').textContent)", timeout=120000)
         check("etapa 6 · regresión por cuantiles: «Otros cuantiles» estima p10 a p90 y grafica cada coeficiente", pg.evaluate("APP.CH.ceQp.data.labels.length") == 5 and "p90" in pg.inner_text("#ceQt"), pg.inner_text("#ceQEst"))
         pg.evaluate("APP.analisisElegir('mod:apl')"); pg.wait_for_timeout(300); pg.wait_for_timeout(300)
         check("etapa 6 · Aplicaciones empíricas lista las estimaciones armadas con la EPH", all(f"vista:{k}" in pg.inner_html("#cmAplL") for k in ["ml", "dec", "hk", "dur"]))
