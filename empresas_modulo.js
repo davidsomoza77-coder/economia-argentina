@@ -539,7 +539,9 @@
         // v78 (auditoría técnica 09): el año base y el cierre del balance van juntos; si el cierre era del año anterior, se mueve con él
         if (e.target.id === "vaAnio") { const an = numDe("vaAnio"), fbI = $("vaS_fecha_balance"), m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(fbI.value || "");
           if (Number.isInteger(an) && an >= 1900 && an <= 2100 && m && +m[1] === va.anio_base && an !== va.anio_base) { const ult = new Date(Date.UTC(an, +m[2], 0)).getUTCDate(); fbI.value = an + "-" + m[2] + "-" + String(Math.min(+m[3], ult)).padStart(2, "0");
-            msg("El cierre del balance pasó al " + fbI.value.slice(8, 10) + "/" + m[2] + "/" + an + ", para que coincida con el año base. Revisá también la fecha de valuación."); } }
+            // si la valuación quedaba antes del nuevo cierre (como en el ejemplo, valuado al mismo cierre), se mueve al cierre
+            const fvI = $("vaS_fecha_valuacion"), movida = fvI && fvI.value && fvI.value < fbI.value; if (movida) fvI.value = fbI.value;
+            msg("El cierre del balance" + (movida ? " y la fecha de valuación pasaron" : " pasó") + " al " + fbI.value.slice(8, 10) + "/" + m[2] + "/" + an + ", para que coincida" + (movida ? "n" : "") + " con el año base." + (movida ? "" : " Revisá también la fecha de valuación.")); } }
         leerForm(); pintarResultado(); });
 
       /* ---------- ayuda del WACC ---------- */

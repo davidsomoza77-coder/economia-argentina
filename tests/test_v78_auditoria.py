@@ -202,7 +202,7 @@ def main():
     calculo()
     navegador()
     n = sum(1 for c, _ in R if c)
-    print(f"\n{n}/{len(R)} controles de la v78")
+    print(f"\n{n} pasaron, {len(R) - n} fallaron")
     sys.exit(0 if n == len(R) else 1)
 
 

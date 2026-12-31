@@ -35,7 +35,8 @@
     const lineal = ["mco", "ardl", "ols"].includes(o.metodo), id = o.id || "cmDisp";
     const def = cand.find(j => !/\(t−\d+\)$/.test(nombres[j])) ?? cand[0];
     const sel = lineal && cand.length > 1 ? `<label class="small">Explicativa <select data-disp-x>${cand.map(j => `<option value="${j}"${j === def ? " selected" : ""}>${esc(nombres[j])}</option>`).join("")}</select></label>` : "";
-    cont.innerHTML = `<div class="cm-disp"><div class="cm-disp-cab"><h4 data-disp-t></h4>${sel}</div><div class="cv"><canvas id="${id}"></canvas></div><p class="note" data-disp-n></p></div>`;
+    // data-efimero: el selector del gráfico no es un control del análisis y no se guarda en los trabajos
+    cont.innerHTML = `<div class="cm-disp" data-efimero><div class="cm-disp-cab"><h4 data-disp-t></h4>${sel}</div><div class="cv"><canvas id="${id}"></canvas></div><p class="note" data-disp-n></p></div>`;
     const MAXP = 2500, paso = Math.max(1, Math.ceil(y.length / MAXP));
     function dibujar(j) {
       let pts, linea, tit, nota, ex, ey;
