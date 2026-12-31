@@ -1,13 +1,13 @@
 {
  "_doc": "Copia congelada al sellar: la entrada de bitacora_corridas.jsonl de la última corrida del release vigente.",
- "release": "20261231T172444",
+ "release": "20261231T190114",
  "corrida": {
   "tipo": "corrida",
-  "corrida": "20261231T172444",
-  "inicio_utc": "2026-12-31T17:45:28",
-  "duracion_s": 1243.3,
-  "codigo_salida": 0,
-  "release_vigente": "20261231T172444",
+  "corrida": "20261231T190114",
+  "inicio_utc": "2026-12-31T19:16:23",
+  "duracion_s": 908.2,
+  "codigo_salida": 2,
+  "release_vigente": "20261231T190114",
   "release_publicado": true,
   "series": 554,
   "resultados": {
@@ -548,11 +548,7 @@
     "usd_por_cad",
     "usd_por_chf",
     "usd_por_clp",
-    "usd_por_cny",
     "usd_por_cop",
-    "usd_por_eur",
-    "usd_por_gbp",
-    "usd_por_jpy",
     "usd_por_mxp",
     "usd_por_pen",
     "usd_por_pyg",
@@ -566,26 +562,32 @@
     "uva",
     "uvi",
     "vix"
+   ],
+   "rechazada; queda la última versión válida": [
+    "usd_por_cny",
+    "usd_por_eur",
+    "usd_por_gbp",
+    "usd_por_jpy"
    ]
   },
-  "consultas": 798,
+  "consultas": 791,
   "estados_http": {
-   "200": 798
+   "200": 791
   },
   "reintentos": 0,
-  "bytes": 32333061,
+  "bytes": 31016991,
   "latencia_ms": {
-   "mediana": 752.0,
-   "p95": 3257,
-   "max": 6999
+   "mediana": 709,
+   "p95": 2315,
+   "max": 9884
   },
-  "alertas": 1,
+  "alertas": 5,
   "revisiones": 1,
   "auditoria_historica": {
-   "periodos_coinciden": 64983,
+   "periodos_coinciden": 64459,
    "bloqueantes": []
   },
-  "verificacion": "release 20261231T172444 · archivos distintos: ninguno",
+  "verificacion": "release 20261231T190114 · archivos distintos: ninguno",
   "fuentes_fallidas": [],
   "estado_por_fuente": {
    "argdatos": {
@@ -595,8 +597,8 @@
     "series_fallidas": []
    },
    "bcracamb": {
-    "consultas": 60,
-    "ok": 60,
+    "consultas": 53,
+    "ok": 53,
     "fallas": 0,
     "series_fallidas": []
    },
@@ -644,10 +646,10 @@
    }
   },
   "degradadas": [],
-  "certificadas": 554,
+  "certificadas": 550,
   "denominadores": {
-   "esperados": 66389,
-   "comparados": 64983,
+   "esperados": 65865,
+   "comparados": 64459,
    "omitidos": 0,
    "retenidos": 0,
    "excluidos": 7521,
@@ -655,9 +657,9 @@
   },
   "universo": {
    "esperadas": 554,
-   "certificadas": 554,
+   "certificadas": 550,
    "degradadas": 0,
-   "rechazadas": 0,
+   "rechazadas": 4,
    "ausentes": 0,
    "fuera_del_catalogo": 0,
    "bloqueadas": 0,
@@ -665,7 +667,12 @@
    "reconcilia": true,
    "listas": {
     "degradadas": [],
-    "rechazadas": [],
+    "rechazadas": [
+     "usd_por_cny",
+     "usd_por_eur",
+     "usd_por_gbp",
+     "usd_por_jpy"
+    ],
     "ausentes": [],
     "fuera_del_catalogo": [],
     "bloqueadas": []
@@ -673,12 +680,12 @@
    "origen": "plan de la corrida"
   },
   "huellas": {
-   "codigo": "39f061524c0e378d",
+   "codigo": "242407e939c92789",
    "configuracion": "0506979de28357fb",
    "catalogo": "28ec8fb2ebc9773b"
   },
   "verificacion_ok": true,
-  "clasificacion": "exitosa",
+  "clasificacion": "degradada",
   "evaluacion": null
  }
 }

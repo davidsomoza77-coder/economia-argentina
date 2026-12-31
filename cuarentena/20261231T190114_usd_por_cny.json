@@ -1,0 +1,26 @@
+{
+ "serie": "usd_por_cny",
+ "corrida": "20261231T190114",
+ "motivo": "la fuente empieza en 2022-12, después de lo publicado (2016-01): no se pierde historia",
+ "cambios": [],
+ "consultas": [
+  {
+   "fuente": "bcracamb",
+   "url": "https://api.bcra.gob.ar/estadisticascambiarias/v1.0/Cotizaciones/CNY?fechadesde=2016-01-01&fechahasta=2026-12-31&limit=1000&offset=0",
+   "consulta": "2026-12-31T19:01:14",
+   "sha256": "47625a203e8f0d72afeb2ad4e592d1faa4e9054fdd50f5d1fae4bcb745296790",
+   "intentos": 1,
+   "ms": 1502,
+   "estado_http": 200
+  },
+  {
+   "fuente": "bcracamb",
+   "url": "https://api.bcra.gob.ar/estadisticascambiarias/v1.0/Cotizaciones/CNY?fechadesde=2016-01-01&fechahasta=2026-12-31&limit=1000&offset=1000",
+   "consulta": "2026-12-31T19:01:14",
+   "sha256": "af9f92720716d7d54018a4b0d53b2941aeb6af00abbeacca19796556ba0c42c5",
+   "intentos": 1,
+   "ms": 271,
+   "estado_http": 200
+  }
+ ]
+}
