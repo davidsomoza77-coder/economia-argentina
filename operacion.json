@@ -275,6 +275,7 @@
   "app4.js",
   "app5.js",
   "simulacion.js",
+  "datos.js",
   "app8.js",
   "app9.js",
   "asistente.js",
@@ -299,7 +300,6 @@
   "servicio.js",
   "acceso_masivo.js",
   "biblioteca_beta.js",
-  "explorador_seccion.js",
   "identidad.js",
   "econometria_modo.js",
   "rem_base.py",
@@ -309,7 +309,6 @@
   "chow_lin.js",
   "clasificacion_variables.js",
   "comparador_frecuencias.js",
-  "comparador_ui.js",
   "denton.js",
   "did_cortes.js",
   "did_cortes_ui.js",
@@ -328,7 +327,6 @@
   "riesgo_diario.js",
   "utilizabilidad.js",
   "variables.js",
-  "variables_ui.js",
   "vigencia_ui.js"
  ],
  "aprobacion": {
