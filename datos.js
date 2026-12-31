@@ -33,11 +33,11 @@
     // Registra (o actualiza) una serie en todos los selectores (Observatorio y Econometría) sin rehacer la página.
     function registrar(k, grupo = "Mis fórmulas") {
       const o = `<option value="${k}">${esc(S[k].n)}</option>`;
-      ["obsA", "obsB", "fS"].forEach(id => { const el = $(id); if (!el) return; const op = el.querySelector(`option[value="${k}"]`); if (op) op.textContent = S[k].n; else el.insertAdjacentHTML("beforeend", o); });
+      ["fS"].forEach(id => { const el = $(id); if (!el) return; const op = el.querySelector(`option[value="${k}"]`); if (op) op.textContent = S[k].n; else el.insertAdjacentHTML("beforeend", o); });
       const y = $("tsY");
       if (y) { const op = y.querySelector(`option[value="${k}"]`); if (op) op.textContent = S[k].n; else { let g = y.querySelector(`optgroup[label="${grupo}"]`); if (!g) { y.insertAdjacentHTML("beforeend", `<optgroup label="${grupo}"></optgroup>`); g = y.querySelector(`optgroup[label="${grupo}"]`); } g.insertAdjacentHTML("beforeend", o); } }
       const x = $("tsX"); if (x) { const inp = x.querySelector(`input[value="${k}"]`); if (inp) inp.parentElement.lastChild.textContent = S[k].n; else x.insertAdjacentHTML("beforeend", `<label><input type="checkbox" value="${k}">${esc(S[k].n)}</label>`); }
-      ["OBS", "TSV"].forEach(L => { if (A[L] && !A[L].includes(k)) A[L].push(k); }); if (A.TSALL && !A.TSALL.includes(k)) A.TSALL.push(k);
+      ["TSV"].forEach(L => { if (A[L] && !A[L].includes(k)) A[L].push(k); }); if (A.TSALL && !A.TSALL.includes(k)) A.TSALL.push(k);
     }
     function crearFormula(f, persist = true) {
       const existia = !!S[f.key];
@@ -53,9 +53,9 @@
     }
     // quita una serie de todos los selectores (la operación inversa de registrar)
     function desregistrar(k) {
-      ["obsA", "obsB", "fS", "tsY"].forEach(id => { const el = $(id); const op = el && el.querySelector(`option[value="${CSS.escape(k)}"]`); if (op) op.remove(); });
+      ["fS", "tsY"].forEach(id => { const el = $(id); const op = el && el.querySelector(`option[value="${CSS.escape(k)}"]`); if (op) op.remove(); });
       const inp = $("tsX") && $("tsX").querySelector(`input[value="${CSS.escape(k)}"]`); if (inp) inp.parentElement.remove();
-      ["OBS", "TSV", "TSALL"].forEach(L => { if (A[L]) { const i = A[L].indexOf(k); if (i >= 0) A[L].splice(i, 1); } });
+      ["TSV", "TSALL"].forEach(L => { if (A[L]) { const i = A[L].indexOf(k); if (i >= 0) A[L].splice(i, 1); } });
     }
     // dependientes directos e indirectos de una serie: otras fórmulas y proyectos guardados que la usan
     A.fxDependientes = k => {

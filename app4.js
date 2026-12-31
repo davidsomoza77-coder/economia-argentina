@@ -53,6 +53,8 @@ function snapshot(nombre) {
 }
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const loading = () => [...document.querySelectorAll('main section.on [id$="Load"]')].some(el => !el.hidden && el.offsetParent !== null && /Cargando/.test(el.textContent));
+// v67: controles de la vista de series de Panorama, retirada; un trabajo guardado antes que los traiga no cuenta como faltante
+const RETIRADOS = new Set(["obsA", "obsB", "obsFrom", "obsTo", "obsAt", "obsBt", "obsSame"]);
 function apply(p, kinds) {
   if (window.ECO_LLENADO) ECO_LLENADO.completarTodo();   // v65: las listas ocultas, completas antes de restaurar
   let n = 0, miss = 0;
@@ -61,7 +63,7 @@ function apply(p, kinds) {
   for (const [key, v] of Object.entries(p.ctl)) {
     const el = key.includes("::") ? enC(key.split("::")[0], key.split("::").slice(1).join("::")) : $(key);
     // v31: una casilla desmarcada o un campo vacío que no existe en este navegador (serie de otra sesión, columna de un CSV propio, conversión cambiaria) no cambia el análisis
-    if (!el) { if (v === false || v === "" || key.includes("::fx_") || (p.csv && /^(cvX|cvZ)::/.test(key))) continue; miss++; continue; }
+    if (!el) { if (RETIRADOS.has(key) || v === false || v === "" || key.includes("::fx_") || (p.csv && /^(cvX|cvZ)::/.test(key))) continue; miss++; continue; }
     const kind = el.tagName === "SELECT" ? "select" : el.type === "checkbox" || el.type === "radio" ? "check" : "input";
     if (!kinds.includes(kind)) continue;
     if (kind === "check") { if (el.checked !== v) { el.checked = !!v; el.dispatchEvent(new Event("change", { bubbles: true })); n++; } }

@@ -1473,24 +1473,6 @@ table,th,td,label,.note,.small,.msg,.btn,.lnk,input,select,textarea,button{font-
       </div>
     </div>
   </div>
-  <div id="obsSer" hidden>
-  <div class="tiles" id="obsTiles"></div>
-  <div class="grid">
-    <div class="ctl">
-      <label>Serie principal<select id="obsA"></select></label>
-      <label>Transformación<select id="obsAt"><option value="niv">Nivel</option><option value="log">Logaritmo</option><option value="dm">Variación % contra el período anterior</option><option value="da">Variación % interanual</option><option value="dif">Diferencia contra el período anterior</option><option value="b100">Índice, inicio del período = 100</option><option value="sm12">Suma móvil de 12 meses</option><option value="pm3">Promedio móvil de 3 meses</option><option value="pm12">Promedio móvil de 12 meses</option></select></label>
-      <label>Comparar con (eje derecho)<select id="obsB"></select></label>
-      <label>Transformación<select id="obsBt"><option value="niv">Nivel</option><option value="log">Logaritmo</option><option value="dm">Variación % contra el período anterior</option><option value="da">Variación % interanual</option><option value="dif">Diferencia contra el período anterior</option><option value="b100">Índice, inicio del período = 100</option><option value="sm12">Suma móvil de 12 meses</option><option value="pm3">Promedio móvil de 3 meses</option><option value="pm12">Promedio móvil de 12 meses</option></select></label>
-      <div class="chk"><label><input type="checkbox" id="obsSame">Mismo eje para las dos series</label></div>
-      <label>Desde<select id="obsFrom"></select></label>
-      <label>Hasta<select id="obsTo"></select></label>
-      <p class="note" style="margin:0">Las series se transforman en el navegador: variaciones, valores descontada la inflación y tasas reales.</p>
-    </div>
-    <div class="card"><div class="cv"><canvas id="obsChart"></canvas></div><p class="note" id="obsSrc"></p><p class="note" id="obsNote"></p><div id="obsCorr"></div></div>
-  </div>
-  <h3 style="margin:28px 0 8px">Fuentes oficiales cargadas</h3>
-  <div class="scroll"><table class="stack" id="obsFuentes"><thead><tr><th>Serie</th><th>Organismo</th><th>Identificador</th><th>Último dato</th></tr></thead><tbody></tbody></table></div>
-  </div>
   
   
   <div id="obsFm" hidden data-modo="fis">

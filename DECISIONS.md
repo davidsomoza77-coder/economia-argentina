@@ -2,6 +2,13 @@
 
 Registro breve de las decisiones que condicionan el trabajo. Las más nuevas, arriba.
 
+## 31/12/2026 · se retira la vista de series oculta de Panorama (versión 67)
+
+- **Decisión de la dirección.** Retirar las vistas viejas ocultas que no sirven, no se usan y no cambian nada.
+- **Qué se comprobó antes.** De las tres vistas ocultas desde la v26, solo la de series (#obsSer) estaba sin uso: carry trade (#obsCar) se muestra en Mercados › Estrategias y calculadoras y la sostenibilidad de la deuda (#obsDeu) en Simulación; app14.js las mueve allí. Esas dos siguen.
+- **Qué se retiró.** El HTML de #obsSer (selectores obsA, obsB, obsFrom, obsTo, obsAt, obsBt y obsSame, gráfico y notas) y su código: la lista OBS, las notas por serie, obsTiles y obsDraw, y las referencias en datos.js (registro de fórmulas) y app14.js. Los rótulos de unidad y transformación (UNIT y TFN), que usa Análisis, vuelven a app.js. Un trabajo guardado antes con esos controles se restaura sin contarlos como faltantes (app4.js). Todo queda en el historial de git.
+- **Comprobación.** En la foto de las 82 vistas cambian solo los controles retirados (texto, tarjetas, tablas y gráficos iguales). `tests/test_v66_panorama.py` comprueba además que la vista ya no está, que carry trade y deuda siguen, que la deuda en Simulación dibuja su resultado y que un trabajo con los controles retirados se restaura sin faltantes.
+
 ## 31/12/2026 · arquitectura por módulo, 4 de 8: Panorama en un solo archivo (versión 66)
 
 - **Qué cambió.** El código de Panorama estaba en app.js (series de Coyuntura y la vista de series que quedó oculta en la v26), app2.js (carry trade, deuda y expectativas), app3.js (fiscal y monetario, PIB y provincias), app5.js (Resumen), app16.js (Coyuntura por temas), coyuntura_temas.js (contenido de cada vista) y app26.js (nombres de las pestañas). Ahora está en `panorama.js`, en siete partes copiadas tal cual que corren donde corrían (`ECO_PANORAMA.correr`). Se retira coyuntura_temas.js; queda en el historial de git. La ficha de cada indicador y la fecha del release (app16.js, sección 6) siguen aparte porque las usan todos los módulos.

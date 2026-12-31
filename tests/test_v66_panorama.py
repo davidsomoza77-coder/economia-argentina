@@ -1,7 +1,8 @@
-"""v66 · arquitectura por módulo, Panorama: el código del módulo vive en panorama.js.
+"""v66 · arquitectura por módulo, Panorama: el código del módulo vive en panorama.js (v67: sin la vista de series oculta).
 Comprueba que coyuntura_temas.js ya no está ni se carga; que ningún otro archivo vuelve a definir piezas de Panorama; que las
-siete partes corren una vez y en el orden de siempre; que obsA y obsB (de la vista de series que quedó oculta en la v26) abren
-livianos y quedan completos e iguales después de cargar; y que cada pestaña de Panorama abre con su contenido y sin errores.
+seis partes corren una vez y en el orden de siempre; que la vista de series que quedó oculta en la v26 ya no está (ni su HTML
+ni sus listas) mientras carry trade y deuda siguen en Mercados y Simulación; que un trabajo guardado con sus controles se
+restaura sin faltantes; y que cada pestaña de Panorama abre con su contenido y sin errores.
 Uso: python tests/test_v66_panorama.py   (requiere Playwright; ECOARG_CHROMIUM para un Chrome propio)"""
 import os, re, sys, threading, http.server, socketserver
 from functools import partial
@@ -9,7 +10,7 @@ from functools import partial
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PORT = int(os.environ.get("ECOARG_PORT_V66", "8784"))
 R = []
-ORDEN = ["series", "carryDeuda", "fiscal", "resumen", "temas", "contenido", "pestanas"]
+ORDEN = ["carryDeuda", "fiscal", "resumen", "temas", "contenido", "pestanas"]   # v67: se retiró la vista de series
 
 
 def ok(nombre, cond, det=""):
@@ -39,18 +40,20 @@ def main():
         b = p.chromium.launch(executable_path=os.environ.get("ECOARG_CHROMIUM") or None, args=["--no-sandbox"])
         errs = []
         ctx = b.new_context(viewport={"width": 1440, "height": 900}); ctx.route("**/*", local)
-        ctx.add_init_script("document.addEventListener('DOMContentLoaded',()=>{window.__dcl=ECO_LLENADO.pendientes();window.__dclN=['obsA','obsB'].map(id=>document.getElementById(id).options.length)})")
         pg = ctx.new_page(); pg.set_default_timeout(30000); pg.on("pageerror", lambda e: errs.append(str(e)))
         pg.goto(BASE + "#inicio"); pg.wait_for_timeout(3500)
         r = pg.evaluate("[ECO_PANORAMA.corridas(), ECO_PANORAMA.partes()]")
-        ok("las siete partes de Panorama corren una vez y en el orden de siempre", r[0] == ORDEN and sorted(r[1]) == sorted(ORDEN), r)
-        r = pg.evaluate("[window.__dcl, window.__dclN]")
-        ok("obsA y obsB abren livianos", "obsA" in r[0] and "obsB" in r[0] and max(r[1]) <= 2, r)
-        r = pg.evaluate("""(()=>{const O=APP.OBS,a=document.getElementById('obsA'),b=document.getElementById('obsB');
-          return {pend:ECO_LLENADO.pendientes(), a:[a.options.length,O.length], b:[b.options.length,O.length+1], v:[a.value,b.value],
-                  orden:[...a.options].map(o=>o.value).join()===O.join()}})()""")
-        ok("después de cargar quedan completos, en el mismo orden y con los valores de siempre",
-           not r["pend"] and r["a"][0] == r["a"][1] and r["b"][0] == r["b"][1] and r["orden"] and r["v"] == ["infa", "salra"], r)
+        ok("las seis partes de Panorama corren una vez y en el orden de siempre", r[0] == ORDEN and sorted(r[1]) == sorted(ORDEN), r)
+        r = pg.evaluate("""(()=>{const A=APP;return {ser:['obsSer','obsA','obsB','obsChart','obsTiles'].filter(id=>document.getElementById(id)),
+          api:['OBS','obsTiles','obsDraw'].filter(k=>k in A), car:!!document.getElementById('obsCar'), deu:!!document.getElementById('obsDeu'), mercados:!!A.OBR&&!('ser' in A.OBR)}})()""")
+        ok("la vista de series oculta ya no está; carry trade y deuda siguen", not r["ser"] and not r["api"] and r["car"] and r["deu"], r)
+        pg.evaluate("location.hash='#modelos/deu'"); pg.wait_for_timeout(900)
+        r = pg.evaluate("(()=>{const s=document.getElementById('mod-deu');return !!s&&!s.hidden&&[...s.querySelectorAll('canvas')].some(c=>Chart.getChart(c))&&!!document.getElementById('dbD')})()")
+        ok("la sostenibilidad de la deuda (Simulación) sigue funcionando", r, r)
+        pg.evaluate("location.hash='#observatorio'"); pg.wait_for_timeout(900)
+        r = pg.evaluate("""(async()=>{const p=APP.pjSnapshot('prueba');p.ctl=Object.assign({obsA:'infa',obsB:'salra',obsFrom:'2017',obsTo:'2026',obsAt:'niv',obsBt:'niv',obsSame:false},p.ctl);
+          const r=await APP.pjRestore(p);return r})()""")
+        ok("un trabajo de Panorama guardado con los controles retirados se restaura sin faltantes", r and not r.get("miss"), r)
         malos = []
         for v in pg.evaluate("[...document.querySelectorAll('#obsSub button[data-v]')].map(b=>b.dataset.v).filter(v=>v!=='cat')"):
             n = len(errs)

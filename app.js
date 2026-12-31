@@ -164,7 +164,9 @@ const MQ = (() => { const m = Object.keys((window.ECO_MANIF || {}).archivos || {
 const realQ = (v, k) => { const d = ipcQ(k); return v == null || d == null ? null : v * IPC_REF / d; };
 
 /* ============ 01 OBSERVATORIO: en panorama.js (v66) ============ */
-const { OBS, UNIT, TFN, obsTiles, obsDraw } = window.ECO_PANORAMA.correr("series", { $, D, E, SR, atLag, chart, ds, esc, lastOf, nf, sg, tile });
+// v67: la vista de series que quedó oculta en la v26 se retiró; quedan los rótulos de unidad y transformación, que usa Análisis
+const UNIT = (k, t) => t === "log" ? "logaritmo" : t === "dm" || t === "da" || t === "realda" ? "%" : t === "b100" ? "índice" : t === "real" ? String(SR.S[k].u || "").replace(/corrientes?/i, "").trim() + ", pesos constantes" : SR.S[k].u;
+const TFN = t => t === "niv" ? "" : ", " + E.TF[t].toLowerCase();
 
 /* ============ 02 ECONOMETRÍA (series, VAR, pronóstico, probit y logit, DiD y menú de Análisis): en analisis.js (v65) ============ */
 const ANB = window.ECO_ANALISIS.correr("series", { $, A4, AE, CH, E, EPH_AG, EPQ, MQ, PAL, RGN, SR, TFN, UNIT, chart, ds, esc, loadQ, nf, qLab, realQ, sg, stars, state, tile });
@@ -339,7 +341,8 @@ const { MODR, siRun, siShock, REMB } = SIMB;
 
 /* ============ Navegación y tema ============ */
 const PTfin = Math.max(E.mi("2026-09"), E.finDatos(SR, ["infm", "dep"])), PT = E.passThrough(SR, E.mi("2017-02"), PTfin); state.theta = PT.err ? 0.2 : PT.thetaQ; state.thetaTxt = "traspaso trimestral (depreciación repartida en el trimestre) estimado con inflación mensual y depreciación, " + E.lab(E.mi("2017-02")) + " a " + E.lab(PTfin) + "; la persistencia posterior la genera la indexación del modelo";  // v33: la ventana avanza con los datos
-const MODS = { observatorio: () => { obsTiles(); obsDraw(); }, econometria: () => ECOR[ANB.getEco()](), microdatos: () => MDR[mdCur](), modelos: () => MODR[SIMB.getMod()](), simulador: siRun };
+const MODS = { observatorio: () => {},   // v67: lo arma Panorama (panorama.js, parte «carryDeuda»)
+  econometria: () => ECOR[ANB.getEco()](), microdatos: () => MDR[mdCur](), modelos: () => MODR[SIMB.getMod()](), simulador: siRun };
 let routeReady = false;
 function route() {
   if (!routeReady) return;
@@ -378,5 +381,5 @@ window.addEventListener("hashchange", () => { route(); window.scrollTo({ top: 0 
 new MutationObserver(route).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", route);
 window.addEventListener("DOMContentLoaded", () => { routeReady = true; route(); }, {once:true});
-window.APP = { EPHCTX, ctxEPH, REMB, E, SR, $, nf, sg, esc, stars, PAL, chart, ds, tile, CH, loadQ, qLab, qMid, MQ, AE, RGN, EPQ, realQ, ipcQ, val, out, AGN, DOUT, realRows, state, ECOR, ECOB, MODR, MDR, MDB, MODS, route, MON, OBS, TSL, TSALL, TSV, TSL, UNIT, TFN, obsTiles, obsDraw, setEco: ANB.setEco, setMd: v => { mdCur = v; }, setMod: SIMB.setMod };
+window.APP = { EPHCTX, ctxEPH, REMB, E, SR, $, nf, sg, esc, stars, PAL, chart, ds, tile, CH, loadQ, qLab, qMid, MQ, AE, RGN, EPQ, realQ, ipcQ, val, out, AGN, DOUT, realRows, state, ECOR, ECOB, MODR, MDR, MDB, MODS, route, MON, TSL, TSALL, TSV, TSL, UNIT, TFN, setEco: ANB.setEco, setMd: v => { mdCur = v; }, setMod: SIMB.setMod };
 }

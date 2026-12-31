@@ -1,9 +1,10 @@
 // panorama.js · v66: el código del módulo Panorama en un solo archivo.
-// Antes estaba repartido en app.js (series de Coyuntura y la vista de series que quedó oculta), app2.js (carry trade, deuda y
-// expectativas), app3.js (fiscal y monetario, PIB y provincias), app5.js (Resumen), app16.js (Coyuntura por temas),
+// Antes estaba repartido en app2.js (carry trade, deuda y expectativas), app3.js (fiscal y monetario, PIB y provincias), app5.js (Resumen), app16.js (Coyuntura por temas),
 // coyuntura_temas.js (contenido de cada vista) y app26.js (nombres de las pestañas). El código es el mismo, copiado tal cual;
 // cada parte corre exactamente donde corría antes: los archivos de origen la llaman con ECO_PANORAMA.correr(nombre, contexto)
-// pasándole sus propias variables, e index.html llama a «contenido» donde estaba coyuntura_temas.js. La ficha de cada indicador
+// pasándole sus propias variables, e index.html llama a «contenido» donde estaba coyuntura_temas.js. La vista de series
+// que quedó oculta en la v26 (antes en app.js) se retiró en la v67; carry trade y deuda siguen: se muestran en Mercados y en
+// Simulación (app14.js). La ficha de cada indicador
 // y la fecha del release (app16.js, sección 6) siguen aparte porque las usan todos los módulos.
 (function () {
   const ETAPAS = {}, corridas = [];
@@ -11,107 +12,6 @@
     correr(nombre, ctx) { const f = ETAPAS[nombre]; if (!f) throw new Error("Panorama: no existe la parte «" + nombre + "»"); corridas.push(nombre); return f(ctx || {}); },
     corridas: () => corridas.slice(),
     partes: () => Object.keys(ETAPAS)
-  };
-
-  /* ======================================================================================================================
-     series · lista de series de Coyuntura, notas, transformaciones y la vista de series que quedó oculta en la v26 · antes app.js, dentro de su bloque principal (01 OBSERVATORIO)
-     ====================================================================================================================== */
-  ETAPAS.series = function (c) {
-    const { $, D, E, SR, atLag, chart, ds, esc, lastOf, nf, sg, tile } = c;
-    const OBS = ["pib", "pibusd", "pibpc", "pibpcp", "pibpcr", "pibra", "rprimp", "rfinp", "intp", "cuasip", "recp", "ivap", "ganp", "dexp", "aporp", "infm", "infa", "tc", "dep", "ccl", "mep", "blue", "cclm", "mepm", "brccl", "brmep", "brblue", "tcr", "itcrm", "emae", "emaea", "ipi", "ipia", "sal", "salr", "salra", "salnrr", "salnra", "salpra", "salpua", "brecha", "sipa", "sipaa", "desoc", "tpm", "pf30", "pfreal", "badlar", "treal", "trealx", "embi", "bandsup", "bandinf", "bandpos", "infnuc", "infreg", "infest", "infnuca", "infrega", "infesta", "smvm", "smvmr", "smvmusd", "hmin", "hminr", "isac", "isaca", "iti", "fed", "usinf", "fedreal", "ustpend", "rem12", "rem24", "remn12", "remm1", "reme", "remerr", "rem12err", "utdt", "basea", "basera", "res", "resd", "recra", "expo", "impo", "saldo", "expoa", "impoa", "rprim12", "rfin12", "int12", "ivar", "ganr", "dexr", "aporr", "m2pr", "prestr", "deppr", "circr", "m2pi", "presti", "deppi", "depu", "prdep"].filter(k => SR.S[k]);
-    const NOTAS = {
-      tpm: "El BCRA dejó de fijar una tasa de política en julio de 2025, al pasar a un esquema de control de agregados monetarios con pases referenciados en las tasas de las LECAP. La serie termina en junio de 2025; para el período posterior conviene usar la tasa de plazo fijo o la BADLAR.",
-      pfreal: "Tasa efectiva anual del plazo fijo a 30 días renovado 12 veces, descontada la inflación esperada a 12 meses del REM.",
-      embi: "Valor del último día hábil de cada mes. El salto de 2020 refleja el default y la reestructuración de la deuda en dólares.",
-      bandsup: "Reconstruida con la regla oficial. Coincide con los valores publicados por el BCRA (techo de $1.989,12 y piso de $698,44 a fines de noviembre de 2026).",
-      bandinf: "Reconstruida con la regla oficial. Coincide con los valores publicados por el BCRA (techo de $1.989,12 y piso de $698,44 a fines de noviembre de 2026).",
-      bandpos: "Ubicación del tipo de cambio mayorista entre el piso (0) y el techo (100) de la banda. Por encima de 100 el BCRA vende dólares; por debajo de 0, compra.",
-      iti: "Serie trimestral; cada valor se ubica en el último mes del trimestre.",
-      smvmusd: "Convertido al tipo de cambio mayorista promedio del mes.",
-      usinf: "El IPC de EE. UU. de octubre de 2025 no se publicó por el cierre del gobierno federal; se completó con la media geométrica de septiembre y noviembre.",
-      infreg: "Bienes y servicios con precios regulados o con alto componente impositivo (combustibles, electricidad, gas, agua, transporte público, prepagas, educación formal, cigarrillos).",
-      infest: "Bienes y servicios con comportamiento estacional (frutas, verduras, ropa exterior, turismo).",
-      sipa: "En diciembre de 2024 la serie cae de golpe unos 395 mil trabajadores, un salto que parece de registro y conviene tratar como quiebre en cualquier regresión.",
-      sipaa: "Las variaciones interanuales entre diciembre de 2024 y noviembre de 2025 están afectadas por el quiebre de diciembre de 2024.",
-      salnrr: "El INDEC publica el componente no registrado con 5 meses de rezago, así que sus movimientos recientes reflejan salarios de meses anteriores.",
-      salnra: "El INDEC publica el componente no registrado con 5 meses de rezago, así que sus movimientos recientes reflejan salarios de meses anteriores.",
-      brecha: "El INDEC publica el componente no registrado con 5 meses de rezago, lo que distorsiona la brecha en los meses de inflación alta.",
-      basea: "Falta el dato de diciembre de 2025 en la fuente.", basera: "Falta el dato de diciembre de 2025 en la fuente.",
-      ccl: "Cotizaciones de mercado relevadas por ArgentinaDatos a partir de fuentes privadas; promedio mensual del precio de venta.", mep: "Cotizaciones de mercado relevadas por ArgentinaDatos; la serie empieza en noviembre de 2018.", blue: "Cotización informal relevada por ArgentinaDatos.",
-      brccl: "La brecha llega hasta septiembre de 2026 porque ahí termina la serie del mayorista del BCRA.", brmep: "La brecha llega hasta septiembre de 2026 porque ahí termina la serie del mayorista del BCRA.", brblue: "La brecha llega hasta septiembre de 2026 porque ahí termina la serie del mayorista del BCRA.",
-      itcrm: "La serie mensual publicada en datos.gob.ar termina en diciembre de 2024.",
-      rem12: "Mediana del REM del BCRA. Hasta diciembre de 2025 es la serie oficial de datos.gob.ar; los meses de 2026 se tomaron de los informes mensuales del REM.", remm1: "Mediana del REM del BCRA. Hasta diciembre de 2025 es la serie oficial de datos.gob.ar; los meses de 2026 se tomaron de los informes mensuales del REM.",
-      reme: "Es la inflación que el REM del mes anterior esperaba para cada mes, la comparación correcta con la inflación efectiva.", remerr: "Valores positivos indican que la inflación fue mayor que la esperada por el mercado.",
-      rem12err: "Compara lo que el REM esperaba en cada mes con la inflación interanual efectiva 12 meses después; por eso termina en octubre de 2025.",
-      rem24: "La publicación en datos.gob.ar llega hasta diciembre de 2025.", remn12: "La publicación en datos.gob.ar llega hasta diciembre de 2025.",
-      utdt: "Encuesta de hogares de la Universidad Torcuato Di Tella. Las respuestas se concentran en números redondos, por eso la serie se mueve de a saltos.",
-      pib: "Serie trimestral: un dato en el mes de cierre de cada trimestre. INDEC publica el PIB trimestral en valores anualizados; el anual es el promedio de los últimos 4 trimestres. El 3T2026 se estima con la inflación y el EMAE interanuales de los mismos meses hasta que salga el dato oficial.", pibusd: "Cada trimestre se convierte al tipo de cambio mayorista promedio del trimestre. El 3T2026 es estimado.", pibpc: "Población: proyecciones del INDEC 2010-2040, interpoladas entre el 1 de julio de cada año. El censo 2022 contó una población menor, lo que subiría el PIB per cápita cerca de 4%.", pibpcp: "Población: proyecciones del INDEC 2010-2040.", pibpcr: "PIB a precios de 2004 dividido por la población proyectada.",
-      rprimp: "Serie trimestral: suma de los 12 meses que terminan en el cierre del trimestre, dividida por el PIB de esos mismos 4 trimestres. El 3T2026 usa PIB estimado.", rfinp: "Serie trimestral: suma de los 12 meses que terminan en el cierre del trimestre, dividida por el PIB de esos mismos 4 trimestres. El 3T2026 usa PIB estimado.", intp: "Primario menos financiero, en % del PIB.", recp: "Recaudación de ARCA, que incluye impuestos coparticipados con las provincias.",
-      rprim12: "Base caja. Suma los últimos 12 meses llevando cada mes a pesos del último dato de inflación.", rfin12: "Base caja. Suma los últimos 12 meses llevando cada mes a pesos del último dato de inflación.", int12: "Se calcula como resultado primario menos financiero.",
-      dexr: "Muy volátil: depende del calendario de liquidación de la cosecha y de los cambios de alícuotas.", ganr: "En mayo se concentra el pago del impuesto anual, por eso conviene mirarla en variación interanual.",
-      trealx: "Usa la tasa efectiva anual de la BADLAR y la inflación esperada a 12 meses del REM, que es como se calcula la tasa real que decide un ahorrista."
-    };
-    const UNIT = (k, t) => t === "log" ? "logaritmo" : t === "dm" || t === "da" || t === "realda" ? "%" : t === "b100" ? "índice" : t === "real" ? String(SR.S[k].u || "").replace(/corrientes?/i, "").trim() + ", pesos constantes" : SR.S[k].u;
-    const TFN = t => t === "niv" ? "" : ", " + E.TF[t].toLowerCase();
-    Object.keys(SR.S).filter(k => SR.S[k].auto && !OBS.includes(k)).forEach(k => OBS.push(k));
-    // v66: obsA y obsB son de la vista de series que quedó oculta en la v26 (#obsSer) y tienen 1.270 opciones cada uno: abren con
-    // la opción elegida y la lista completa se arma después de cargar o cuando algún código la consulta (llenado_diferido.js)
-    { const html = OBS.map(k => `<option value="${k}">${esc(SR.S[k].n)}</option>`).join(""), op = k => `<option value="${k}">${esc(SR.S[k].n)}</option>`, admite = k => OBS.includes(k) && !!SR.S[k], texto = k => SR.S[k].n;
-      ECO_LLENADO.seleccion($("obsA"), html, { inicial: op(OBS[0]), admite, texto });
-      ECO_LLENADO.seleccion($("obsB"), '<option value="">Ninguna</option>' + html, { inicial: '<option value="">Ninguna</option>', admite, texto }); }
-    $("obsA").value = "infa"; $("obsB").value = "salra";
-    const YRS = Array.from({ length: 10 }, (_, k) => 2017 + k);
-    $("obsFrom").innerHTML = YRS.map(y => `<option>${y}</option>`).join(""); $("obsTo").innerHTML = $("obsFrom").innerHTML;
-    $("obsFrom").value = "2017"; $("obsTo").value = "2026";
-    function obsTiles() {
-      const im = lastOf("infm"), ia = lastOf("infa"), ea = lastOf("emaea"), sr = lastOf("salra"), de = lastOf("desoc"), tc = lastOf("tc"), tr = lastOf("treal");
-      const tcA = atLag("tc", tc, 12), deA = atLag("desoc", de, 12);
-      const qlab = t => E.labQ(t - 1);
-      $("obsTiles").innerHTML = [
-        tile("Inflación mensual, " + E.lab(im.t), nf(im.v) + "%", "Interanual " + nf(ia.v) + "%", true),
-        tile("Actividad, " + E.lab(ea.t), sg(ea.v) + "%", "Variación interanual del EMAE"),
-        tile("Salario real registrado, " + E.lab(sr.t), sg(sr.v) + "%", "Variación interanual, descontada la inflación"),
-        tile("Desocupación, " + qlab(de.t), nf(de.v) + "%", "Un año antes " + nf(deA) + "%"),
-        tile("Dólar mayorista, " + E.lab(tc.t), "$" + nf(tc.v, 0), sg((tc.v / tcA - 1) * 100) + "% interanual"),
-        tile("Tasa BADLAR real, " + E.lab(tr.t), sg(tr.v) + "%", "Anualizada, ex post"),
-        E.tarjetaRiesgoDiario(),
-        ...(SR.S.res ? (() => { const rs = lastOf("res"), sa = lastOf("saldo"), ip = lastOf("ipia"), sp = lastOf("sipaa"); return [
-          tile("Reservas del BCRA, " + E.lab(rs.t), "US$" + nf(rs.v / 1000) + " mil M", sg((rs.v - atLag("res", rs, 12)) / 1000) + " mil M en un año"),
-          tile("Saldo comercial, " + E.lab(sa.t), "US$" + nf(sa.v, 0) + " M", "Exportaciones " + sg(lastOf("expoa").v) + "% interanual"),
-          tile("Industria, " + E.lab(ip.t), sg(ip.v) + "%", "IPI manufacturero, variación interanual"),
-          tile("Empleo registrado, " + E.lab(sp.t), sg(sp.v) + "%", "Trabajadores SIPA, variación interanual")]; })() : [])
-      ].join("");
-      E.actualizarRiesgoDiario();
-      const iaA = atLag("infa", ia, 12);
-      $("obsLead").textContent = `La inflación interanual fue ${nf(ia.v)}% en ${E.lab(ia.t)}, frente a ${nf(iaA)}% un año antes. La actividad ${ea.v < 0 ? "cae" : "crece"} ${nf(Math.abs(ea.v))}% interanual y el salario real registrado ${sr.v < 0 ? "retrocede" : "avanza"} ${nf(Math.abs(sr.v))}% (${E.lab(ea.t)}).`;
-      $("obsFuentes").tBodies[0].innerHTML = Object.values(D).map(s => {
-        const st = E.mi(s.start), endT = st + (s.v.length - 1) * (s.f === "T" ? 3 : 1);
-        return `<tr><td>${esc(s.nombre)}</td><td>${esc(s.fuente)}</td><td><code>${esc(s.id)}</code></td><td>${s.f === "T" ? E.labQ(endT) : E.lab(endT)}</td></tr>`;
-      }).join("");
-    }
-    function obsDraw() {
-      const a = $("obsA").value, b = $("obsB").value, f = E.mi($("obsFrom").value + "-01"), t = E.mi($("obsTo").value + "-12");
-      if (f > t) { $("obsTo").value = $("obsFrom").value; return obsDraw(); }
-      const keep = SR.idx.map((x, k) => x >= f && x <= t ? k : -1).filter(k => k >= 0);
-      const at = $("obsAt").value, bt = $("obsBt").value, same = $("obsSame").checked;
-      const va = E.tfSerie(SR.S[a], at, keep[0]), vb = b ? E.tfSerie(SR.S[b], bt, keep[0]) : null;
-      const sets = [ds(SR.S[a].n + TFN(at) + " (" + UNIT(a, at) + ")", keep.map(k => va[k]), 0, { yAxisID: "y" })];
-      const scales = { x: { title: { display: true, text: "Mes" }, ticks: { maxTicksLimit: 10, autoSkip: true } }, y: { position: "left", title: { display: true, text: same && b ? UNIT(a, at) + " / " + UNIT(b, bt) : UNIT(a, at) } } };
-      if (b) { sets.push(ds(SR.S[b].n + TFN(bt) + " (" + UNIT(b, bt) + ")", keep.map(k => vb[k]), 1, { yAxisID: same ? "y" : "y1" })); if (!same) scales.y1 = { position: "right", grid: { drawOnChartArea: false }, title: { display: true, text: UNIT(b, bt) } }; }
-      if (b) {
-        const A = keep.map(k => va[k]), B = keep.map(k => vb[k]), c0 = E.corr(A, B), xc = E.xcorr(A, B, 12).filter(z => z.r != null);
-        const best = xc.reduce((m, z) => Math.abs(z.r) > Math.abs(m.r) ? z : m, { r: 0, l: 0 });
-        const lead = best.l === 0 ? "en el mismo mes" : best.l > 0 ? "cuando la serie comparada se adelanta " + best.l + (best.l > 1 ? " meses" : " mes") : "cuando la serie comparada se atrasa " + (-best.l) + (best.l < -1 ? " meses" : " mes");
-        const trend = ["niv", "log", "b100", "sm12", "pm12"].includes(at) && ["niv", "log", "b100", "sm12", "pm12"].includes(bt);
-        $("obsCorr").innerHTML = c0.r == null ? "" : `<p class="msg">Correlación en el mismo mes: <b>${nf(c0.r, 2)}</b> (${c0.n} meses). La correlación más fuerte es ${nf(best.r, 2)}, ${lead}.${trend ? " Con las dos series en niveles la correlación puede ser espuria por la tendencia; conviene compararlas en variaciones." : ""}</p>`;
-      } else $("obsCorr").innerHTML = "";
-      chart("obsChart", { type: "line", data: { labels: keep.map(k => E.lab(SR.idx[k])), datasets: sets }, options: { scales } });
-      const src = [...new Set([a, b].filter(Boolean).map(k => SR.S[k].src))];
-      $("obsNote").textContent = [a, b].filter(k => k && NOTAS[k]).map(k => NOTAS[k]).join(" ");
-      $("obsSrc").textContent = "Fuente: " + src.map(s => s.fuente + ", serie " + s.id).join(" y ") + ", vía datos.gob.ar.";
-    }
-    ["obsA", "obsB", "obsFrom", "obsTo", "obsAt", "obsBt", "obsSame"].forEach(id => $(id).addEventListener("change", obsDraw));
-    return { OBS, UNIT, TFN, obsTiles, obsDraw };
   };
 
   /* ======================================================================================================================
@@ -174,7 +74,7 @@
     }
     $("exH").addEventListener("change", expRun2);
     let obsCur = "coy";
-    const OBR = { ser: () => { A.obsTiles(); A.obsDraw(); }, car: carRun, deu: debtRun, exp: expRun2 }, OBB = { ser: "obsSer", car: "obsCar", deu: "obsDeu", exp: "obsExp" };
+    const OBR = { car: carRun, deu: debtRun, exp: expRun2 }, OBB = { car: "obsCar", deu: "obsDeu", exp: "obsExp" };   // v67: sin la vista de series, retirada
     sub("obsSub", OBB, OBR, () => obsCur, v => obsCur = v);
     A.MODS.observatorio = () => { if (OBR[obsCur]) OBR[obsCur](); };  // al cargar con #observatorio, las vistas de módulos posteriores todavía no se registraron
     A.OBR = OBR; A.OBB = OBB;

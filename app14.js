@@ -8,8 +8,8 @@ const norm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ
 /* ---------- 1. vistas que cambiaron de sección ---------- */
 // Coyuntura: el PIB va dentro del tablero; Series se unificó con el Explorador; carry pasa a Mercados y la deuda a Modelos
 const carRun = A.OBR.car, deuRun = A.OBR.deu;
-for (const k of ["car", "deu", "ser", "pib"]) delete A.OBB[k];
-for (const k of ["car", "deu", "ser"]) delete A.OBR[k];
+for (const k of ["car", "deu", "pib"]) delete A.OBB[k];
+for (const k of ["car", "deu"]) delete A.OBR[k];
 // Mercados y finanzas: coyuntura financiera primero, carry y conversor con la calculadora de bonos
 const boRun = A.FINR.bo, ctRun = A.FINR.tas, teor = { pf: A.FINR.pf, dd: A.FINR.dd, st: A.FINR.st };
 for (const k of ["bo", "pf", "dd", "st"]) { delete A.FINR[k]; delete A.FINB[k]; }
