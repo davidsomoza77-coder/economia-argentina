@@ -72,7 +72,7 @@ def main():
         ok("masivo_ui.js quedó repartido: catálogo en Datos, modelo con cualquier serie en Análisis, APP.masivo igual que antes",
            r[0] == "abrir,api,buscar,detalle,modelo,originalNativo,preparar" and r[1] == r[2] == "function" and r[3] and r[4], r)
         r = pg.evaluate("[window.__dcl, window.__dclN]")
-        ok("las siete listas ocultas abren livianas", sorted(r[0]) == sorted(OCULTAS) and max(r[1]) <= 2, r)
+        ok("las siete listas ocultas abren livianas", set(OCULTAS) <= set(r[0]) and max(r[1]) <= 2, r)   # v66: Panorama suma obsA y obsB
         r = pg.evaluate("""(()=>{const A=APP,c=id=>document.getElementById(id).querySelectorAll(id==='tsX'?'input':'option').length,
           orden=[...new Set(A.TSALL.concat(Object.keys(A.SR.S)))];
           return {pend:ECO_LLENADO.pendientes(), tsY:[c('tsY'),A.TSV.length+A.TSL.length], tsX:[c('tsX'),orden.length], vV1:[c('vV1'),A.TSV.length], vV3:[c('vV3'),A.TSV.length+1], fS:[c('fS'),A.TSV.length],
