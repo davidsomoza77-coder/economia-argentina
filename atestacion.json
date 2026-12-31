@@ -1,11 +1,11 @@
 {
  "tipo": "atestacion-tecnica-v1",
- "generado": "2026-12-31T18:14:45",
- "paquete_id": "c0096c9a76565776a43b",
- "sha256_manifiesto": "c9bf1d15d090cb8061f381aa8474c533725f907bcdf2c3b9914dbffd068f38c9",
- "release_datos": "20261231T130531",
- "id_datos": "358ceac8d032186fa776",
- "sha256_inventario": "4056c8bf5fa9d6d867623958fff00dfd4b8188fcd667d16d45a5f52c938c0699",
+ "generado": "2026-12-31T18:55:45",
+ "paquete_id": "b346de8a9bae57081597",
+ "sha256_manifiesto": "6c50086894c64fb58b6e3e128e435f9c64e3b085bf73c18e9890af237348e805",
+ "release_datos": "20261231T172444",
+ "id_datos": "096867c7ad156cf4a962",
+ "sha256_inventario": "a58442a111ba9cc3c6eaa057396100a267da8af4d90c81367b5aed1bdf524b64",
  "alcance": "completo",
  "estado": "aprobado",
  "aprobado": true,
@@ -22,7 +22,7 @@
    "flujo": "datos",
    "control": "hay una corrida registrada para el release evaluado",
    "ok": true,
-   "detalle": "la corrida es del release 20261231T130531, el evaluado es 20261231T130531",
+   "detalle": "la corrida es del release 20261231T172444, el evaluado es 20261231T172444",
    "degradado": false
   },
   {
@@ -92,7 +92,7 @@
    "flujo": "arima",
    "control": "el estado corresponde a los datos del release evaluado",
    "ok": true,
-   "detalle": "estado de los datos 358ceac8d032186fa776, release 358ceac8d032186fa776",
+   "detalle": "estado de los datos 096867c7ad156cf4a962, release 096867c7ad156cf4a962",
    "degradado": false
   },
   {
@@ -134,7 +134,7 @@
    "flujo": "vecm",
    "control": "el estado corresponde a los datos del release evaluado",
    "ok": true,
-   "detalle": "estado de los datos 358ceac8d032186fa776, release 358ceac8d032186fa776",
+   "detalle": "estado de los datos 096867c7ad156cf4a962, release 096867c7ad156cf4a962",
    "degradado": false
   },
   {
@@ -358,7 +358,7 @@
    "flujo": "pruebas",
    "control": "los totales coinciden con las baterías",
    "ok": true,
-   "detalle": "totales 2177/0, baterías 2177/0",
+   "detalle": "totales 2189/0, baterías 2189/0",
    "degradado": false
   },
   {
@@ -377,11 +377,11 @@
   }
  ],
  "huellas_software": {
-  "codigo": "dbe7450edf55eed4",
+  "codigo": "242407e939c92789",
   "configuracion": "0506979de28357fb",
   "catalogo": "28ec8fb2ebc9773b",
   "motor": "a505ac1fc295441a",
-  "interfaz": "563461efd889702b"
+  "interfaz": "8232f840b70b633c"
  },
  "historial": {
   "dias_observados": 13,
