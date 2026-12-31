@@ -1,0 +1,14 @@
+{
+ "serie": "ust5",
+ "fuente": "fred",
+ "id": "DGS5",
+ "url": "https://api.stlouisfed.org/fred/series/observations?series_id=DGS5&api_key=***&file_type=json&observation_start=2016-01-01",
+ "consulta": "2026-12-31T21:24:42",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 303,
+ "bytes": 272411,
+ "sha256": "b82c344a70c0844dbe63d4ac1a889c38abc6c5de5e0aeb97902db2c95377574f",
+ "archivo": "20261231T212442_fred_DGS5_p0.json"
+}
