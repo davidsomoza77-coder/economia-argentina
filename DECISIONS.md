@@ -2,6 +2,14 @@
 
 Registro breve de las decisiones que condicionan el trabajo. Las más nuevas, arriba.
 
+## 31/12/2026 · arquitectura por módulo, 6 de 8: Mercados en un solo archivo (versión 69)
+
+- **Qué cambió.** El código de Mercados estaba en app2.js (calculadora de bonos y menú), app3.js (curva de tasas y futuros), app8.js (conversor de tasas), app14.js («Estrategias y calculadoras»), app17.js (dólar, soberanos y acciones), monitor.js (Monitor de Mercados) y app26.js (títulos y fechas por pestaña). Ahora está en `mercados.js`, en ocho partes copiadas tal cual que corren donde corrían (`ECO_MERCADOS.correr`). Se retiran app17.js y monitor.js; quedan en el historial de git.
+- **A su módulo.** Las finanzas teóricas (paridad de tasas, deuda soberana dinámica y estrés bancario), que se ven en Simulación, y la reubicación de Simulación que hacía app14.js (simulador, deuda, finanzas teóricas y el enlace viejo #simulador) pasaron a simulacion.js. Los ejercicios guiados que app3.js sumaba a Análisis pasaron a analisis.js. Con esto Simulación no tiene piezas fuera de su archivo.
+- **Lo que sigue compartido.** Carry trade se registra en panorama.js (parte «carryDeuda») y app14.js lo lleva a «Estrategias y calculadoras»; moverlo exige cambiar ese pase. app14.js conserva el menú de Análisis por objetivo, las descripciones de Empleo e ingresos y los buscadores de series, que usan varios módulos.
+- **Velocidad.** Mercados casi no pesa al abrir la página (menos de 20 ms con el procesador emulado 4 veces más lento). Lo que más pesa entre lo compartido es armar el catálogo de series, que hoy se calcula cuatro veces al abrir (buscadores de series, buscador global, fichas de indicadores y laboratorio de microdatos): unos 60 ms en ese celular emulado. Se puede calcular una sola vez, pero es un cambio del núcleo y queda para después de terminar los módulos.
+- **Comprobación.** La foto de las 82 vistas es idéntica a la de la v68. `tests/test_v69_mercados.py` comprueba los archivos retirados, el orden de las ocho partes, que las piezas movidas a Simulación y Análisis corren en el mismo lugar, que cada pestaña y cada calculadora abre con su contenido y sin errores, que las finanzas teóricas siguen en Simulación y que #simulador lleva a Simulación.
+
 ## 31/12/2026 · arquitectura por módulo, 5 de 8: Empleo e ingresos en un solo archivo (versión 68)
 
 - **Qué cambió.** El código de Empleo e ingresos estaba en app.js (Evolución, Mercado laboral e ingresos, carga de trimestres y contexto de la EPH), app2.js (estados laborales, selección, duración, transiciones y descomposición), app3.js (pobreza e ingresos), app16.js (microdatos por fenómeno), app19.js (modelos propios con microdatos), app21.js (organización de la sección) y app26.js (fila de filtros). Ahora está en `empleo.js`, en siete partes copiadas tal cual que corren donde corrían (`ECO_EMPLEO.correr`). Se retiran app19.js y app21.js; quedan en el historial de git.

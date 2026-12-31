@@ -10,7 +10,7 @@ from functools import partial
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PORT = int(os.environ.get("ECOARG_PORT_V63", "8788"))
 R = []
-ORDEN = ["base", "cuentaCorriente", "modelosMacro", "comercio", "finanzasPublicas", "biblioteca", "transferencias", "calibracion", "interfaz"]   # v68: suma «Transferencias y pobreza»
+ORDEN = ["base", "cuentaCorriente", "finanzasTeoricas", "modelosMacro", "comercio", "finanzasPublicas", "reubicacion", "biblioteca", "transferencias", "calibracion", "interfaz"]   # v68: «Transferencias y pobreza»; v69: finanzas teóricas y reubicación
 
 
 def ok(nombre, cond, det=""):

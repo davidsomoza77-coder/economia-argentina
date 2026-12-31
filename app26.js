@@ -104,29 +104,6 @@
   /* ---------- 5. Empleo e ingresos: fila de filtros, en empleo.js (v68) ---------- */
   window.ECO_EMPLEO.correr("filtros", { A, $, esc, refrescarToggle });
 
-  /* ---------- 6. Mercados: título por pestaña, «Reintentar» si la consulta en vivo falla, fechas de cada mercado en su renglón ---------- */
-  const fin = $("finanzas");
-  if (fin) {
-    const T = { cot: "Cotizaciones del dólar", cur: "Monitor de mercado", rf: "Renta fija", acc: "Acciones", dol: "Dólar futuro y expectativas", est: "Estrategias y calculadoras" };
-    const h2 = fin.querySelector(":scope > .head h2"), finSub = $("finSub");
-    const titulo = () => { const b = finSub && finSub.querySelector("button[aria-pressed=true]"); if (h2 && b && T[b.dataset.v]) h2.textContent = T[b.dataset.v]; };
-    if (finSub) new MutationObserver(titulo).observe(finSub, { subtree: true, attributes: true, attributeFilter: ["aria-pressed"] });
-    titulo();
-    const est = $("dvEstado"), act = $("dvAct");
-    if (est && act) { const r = () => { act.textContent = /No se pudo/.test(est.textContent) ? "Reintentar" : "Actualizar"; }; new MutationObserver(r).observe(est, { childList: true, subtree: true, characterData: true }); r(); }
-    const hist = $("dvC1") && $("dvC1").closest(".card"), meto = hist && hist.parentElement.querySelector(":scope > details.meto");
-    if (hist) { const bar = document.createElement("div"); bar.className = "xp-salida fin-salida"; bar.innerHTML = '<span class="xp-desc"><button type="button" class="lnk" id="dvMeto">Metodología y fuentes</button></span><span class="xp-fin"><a class="btn xp-prim" href="#finanzas/cur">Ver monitor <span aria-hidden="true">→</span></a></span>';
-      (meto || hist).after(bar); const bm = $("dvMeto"); if (bm) bm.remove(); if (meto) { bar.querySelector(".xp-desc").append(meto); meto.classList.add("en-barra"); } }
-    const age = $("ycAge");
-    if (age) {
-      const ul = document.createElement("ul"); ul.className = "cortes"; ul.id = "ycAgeLista"; age.after(ul);
-      // la fecha de cada mercado ya está en su renglón (#ycFechas): del párrafo quedan las aclaraciones, una por línea
-      const EN_FRANJA = /^(Tasa fija|Curva CER|Soberanos en dólares|Dólar futuro)$/;
-      const partir = () => { const t = age.textContent.trim(); const fr = t.split(/\.\s+(?=[A-ZÁÉÍÓÚ])/).map(x => x.replace(/\.$/, "")).filter(Boolean), franja = !!$("ycFechas");
-        ul.innerHTML = fr.map(x => { const i = x.indexOf(": "), et = i > 0 && i < 40 ? x.slice(0, i) : null; if (et && franja && EN_FRANJA.test(et)) return "";
-          return et ? `<li><b>${esc(et)}</b> ${esc(x.slice(i + 2))}</li>` : `<li>${esc(x)}</li>`; }).join("");
-        age.classList.add("visually-hidden-text"); };
-      new MutationObserver(partir).observe(age, { childList: true, subtree: true, characterData: true }); partir();
-    }
-  }
+  /* ---------- 6. Mercados: títulos y fechas por pestaña, en mercados.js (v69) ---------- */
+  window.ECO_MERCADOS.correr("titulos", { $, esc });
 })();

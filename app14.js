@@ -10,23 +10,9 @@ const norm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ
 const carRun = A.OBR.car, deuRun = A.OBR.deu;
 for (const k of ["car", "deu", "pib"]) delete A.OBB[k];
 for (const k of ["car", "deu"]) delete A.OBR[k];
-// Mercados y finanzas: coyuntura financiera primero, carry y conversor con la calculadora de bonos
-const boRun = A.FINR.bo, ctRun = A.FINR.tas, teor = { pf: A.FINR.pf, dd: A.FINR.dd, st: A.FINR.st };
-for (const k of ["bo", "pf", "dd", "st"]) { delete A.FINR[k]; delete A.FINB[k]; }
-// v27 (UX-32): carry, conversor y calculadora de bonos quedan en «Estrategias y calculadoras», con un selector interno
-delete A.FINR.tas; delete A.FINB.tas;
-const EST = { car: ["estCar", carRun], ct: ["estCt", ctRun], bo: ["estBo", boRun] };
-const estRun = () => { const b = $("estSeg").querySelector('[aria-pressed="true"]'), k = b ? b.dataset.e : "car"; for (const x in EST) $(EST[x][0]).hidden = x !== k; EST[k][1](); };
-$("estSeg").addEventListener("click", e => { const b = e.target.closest("button[data-e]"); if (!b) return; $("estSeg").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); estRun(); });
-Object.assign(A.FINR, { est: estRun }); Object.assign(A.FINB, { est: "finEst" });
-A.MODS.finanzas = () => { const b = $("finSub").querySelector('[aria-pressed="true"]'); A.FINR[b ? b.dataset.v : "cur"](); };
-// Modelos y simulación: simulador de políticas, deuda y finanzas teóricas
-const siRun = A.MODS.simulador; delete A.MODS.simulador;
-Object.assign(A.MODR, { sim: siRun, deu: deuRun }, teor);
-A.setMod("sim"); $("mod-sim").hidden = false;
-// enlaces viejos a #simulador
-const viejo = () => { if (location.hash === "#simulador") { history.replaceState(null, "", "#modelos"); A.route(); $("modGrp").querySelector('[data-g="sim"]').click(); $("modSub").querySelector('[data-v="sim"]').click(); } };
-window.addEventListener("hashchange", viejo); viejo();
+// Mercados y finanzas: «Estrategias y calculadoras», en mercados.js (v69); Simulación, en simulacion.js
+const { teor } = window.ECO_MERCADOS.correr("estrategias", { A, $, carRun });
+window.ECO_SIM.correr("reubicacion", { A, $, deuRun, teor });
 
 /* ---------- 2. econometría: menú con explicación ---------- */
 // v27 (UX-38): agrupado por objetivo; datos propios y ejercicios son modos de trabajo, no modelos

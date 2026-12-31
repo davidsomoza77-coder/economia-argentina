@@ -13,7 +13,7 @@ from functools import partial
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PORT = int(os.environ.get("ECOARG_PORT_V65", "8785"))
 R = []
-ORDEN = ["series", "metodos", "nowcast", "laboratorio", "cointegracion", "regresores", "arima", "flujo", "cualquierSerie", "panel",
+ORDEN = ["series", "metodos", "nowcast", "ejerciciosGuiados", "laboratorio", "cointegracion", "regresores", "arima", "flujo", "cualquierSerie", "panel",
          "didCortes", "didEscalonado", "modo", "constructor", "constructorEph", "barra", "registrar"]
 VIEJOS = ["app9.js", "app10.js", "econometria_flujo.js", "econometria_modo.js", "constructor.js", "constructor_eph.js",
           "did_cortes_ui.js", "did_escalonado_ui.js", "panel_universal_ui.js", "masivo_ui.js"]
@@ -67,7 +67,7 @@ def main():
         pg = ctx.new_page(); pg.set_default_timeout(30000); pg.on("pageerror", lambda e: errs.append(str(e)))
         pg.goto(BASE + "#inicio"); pg.wait_for_timeout(3500)
         r = pg.evaluate("[ECO_ANALISIS.corridas(), ECO_ANALISIS.partes()]")
-        ok("las 17 partes de Análisis corren una vez y en el orden de siempre", r[0] == ORDEN and sorted(r[1]) == sorted(ORDEN), r)
+        ok("las partes de Análisis corren una vez y en el orden de siempre", r[0] == ORDEN and sorted(r[1]) == sorted(ORDEN), r)
         r = pg.evaluate("(()=>{const m=APP.masivo||{};return [Object.keys(m).sort().join(), typeof m.originalNativo, typeof m.preparar, !!document.querySelector('#ecoTs #masivoMco'), ECO_DATOS.corridas().includes('catalogoAmpliado')]})()")
         ok("masivo_ui.js quedó repartido: catálogo en Datos, modelo con cualquier serie en Análisis, APP.masivo igual que antes",
            r[0] == "abrir,api,buscar,detalle,modelo,originalNativo,preparar" and r[1] == r[2] == "function" and r[3] and r[4], r)
