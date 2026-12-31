@@ -7,67 +7,8 @@ const sub = (navId, boxes, runners, getCur, setCur) => $(navId).addEventListener
 const pesos = v => "$" + nf(v, 0);
 const qNext = (q, d) => { let y = +q.slice(0, 4), t = +q.slice(-1) + d; while (t > 4) { t -= 4; y++; } while (t < 1) { t += 4; y--; } return y + "T" + t; };
 
-/* ================= OBSERVATORIO: FISCAL Y MONETARIO ================= */
-function fmRun() {
-  const S = SR.S, k0 = SR.idx.indexOf(E.mi("2017-12")), ks = SR.idx.map((_, k) => k).filter(k => k >= k0), L = ks.map(k => E.lab(SR.idx[k]));
-  const g = (key, kk) => S[key].v[kk], kp = lastK("rprim12"), km = lastK("m2pr"), kd = lastK("depuusd");
-  const estQ = Object.values(E.PIB_INFO || {}).map(z => z.q);
-  $("fmN1").textContent = "Base caja. Un punto por trimestre: la suma de los 12 meses que terminan en el cierre del trimestre, dividida por el PIB de esos mismos 4 trimestres. Los intereses son la diferencia entre ambos resultados." + (estQ.length ? " PIB estimado en: " + estQ.join(", ") + "." : "");
-  const kpp = lastK("rprimp"), est = E.PIB_EST[kpp];
-  $("fmTiles").innerHTML = [tile("Resultado primario, últimos 12 meses", sg(g("rprimp", kpp), 2) + "% del PIB", nf(g("rprim12", kp), 0) + " miles de millones de $ de " + E.lab(SR.idx[lastK("ipc")]) + (est ? " · PIB estimado" : ""), true), tile("Resultado financiero, últimos 12 meses", sg(g("rfinp", kpp), 2) + "% del PIB", "Intereses: " + nf(g("intp", kpp), 2) + "% del PIB"),
-    tile("Recaudación total de ARCA", nf(g("recp", kpp), 1) + "% del PIB", "Últimos 12 meses, a " + E.lab(SR.idx[kpp])), tile("M2 privado descontada la inflación", sg(g("m2pr", km), 1) + "%", "Interanual, " + E.lab(SR.idx[km])), tile("Préstamos en pesos descontada la inflación", sg(g("prestr", km), 1) + "%", "Interanual"), tile("Depósitos privados en dólares", "US$ " + nf(g("depuusd", kd) / 1000, 1) + " mil millones", E.lab(SR.idx[kd]))].join("");
-  const c1 = (k) => ks.map(kk => S[k].v[kk]);
-  chart("fmC1", { type: "line", data: { labels: L, datasets: [ds("Resultado primario", c1("rprimp"), 0), ds("Resultado financiero", c1("rfinp"), 1), ds("Intereses", c1("intp"), 3, { borderDash: [5, 4] })] }, options: { scales: { x: { ticks: { maxTicksLimit: 9 } }, y: { title: { display: true, text: "% del PIB" } } } } });
-  chart("fmC5", { type: "line", data: { labels: L, datasets: [ds("IVA", c1("ivap"), 0), ds("Ganancias", c1("ganp"), 1), ds("Derechos de exportación", c1("dexp"), 2), ds("Seguridad social", c1("aporp"), 3), ds("Total ARCA (eje derecho)", c1("recp"), 7, { yAxisID: "y1", borderColor: "#5b6573", backgroundColor: "#5b6573", borderDash: [5, 4] })] }, options: { scales: { x: { ticks: { maxTicksLimit: 9 } }, y: { title: { display: true, text: "% del PIB" } }, y1: { position: "right", grid: { drawOnChartArea: false }, title: { display: true, text: "% del PIB, total" } } } } });
-  chart("fmC2", { type: "line", data: { labels: L, datasets: [["IVA", "ivar", 0], ["Ganancias", "ganr", 1], ["Derechos de exportación", "dexr", 2], ["Seguridad social", "aporr", 3]].map(([n, k, c]) => ds(n, ma3(S[k].v).filter((_, i) => i >= k0), c)) }, options: { scales: { x: { ticks: { maxTicksLimit: 9 } }, y: { title: { display: true, text: "% interanual real" } } } } });
-  chart("fmC3", { type: "line", data: { labels: L, datasets: [ds("M2 privado", c1("m2pi"), 0), ds("Depósitos en pesos", c1("deppi"), 2), ds("Préstamos en pesos", c1("presti"), 1)] }, options: { scales: { x: { ticks: { maxTicksLimit: 9 } }, y: { title: { display: true, text: "índice ene-17 = 100" } } } } });
-  chart("fmC4", { type: "line", data: { labels: L, datasets: [ds("Depósitos privados en dólares", c1("depuusd"), 4, { fill: true, backgroundColor: "rgba(45,121,192,.12)" })] }, options: { plugins: { legend: { display: false } }, scales: { x: { ticks: { maxTicksLimit: 9 } }, y: { title: { display: true, text: "US$ millones" } } } } });
-  $("fmMsg").innerHTML = `<p class="msg">Todo está en términos reales: los montos fiscales se llevan a pesos de ${E.lab(SR.idx[lastK("ipc")])} y los agregados se deflactan con el IPC. Los derechos de exportación son muy volátiles por el calendario de la cosecha y los cambios de alícuotas; los diciembres concentran pagos de aguinaldo y caen fuerte en el resultado mensual, por eso se muestra el acumulado de 12 meses. Las series también están disponibles en la pestaña Series y como variables de las regresiones.</p>`;
-}
-
-/* ================= OBSERVATORIO: PIB Y PIB PER CÁPITA ================= */
-function pibRun() {
-  const S = SR.S, k0 = SR.idx.indexOf(E.mi("2017-12")), ks = SR.idx.map((_, k) => k).filter(k => k >= k0 && (SR.idx[k] % 3) === 2), L = ks.map(k => E.qlab ? E.qlab(SR.idx[k]) : (Math.floor((SR.idx[k] % 12) / 3) + 1) + "T" + Math.floor(SR.idx[k] / 12));
-  const g = (key, k) => S[key].v[k], kL = ks.filter(k => g("pibusd", k) != null).pop(), kO = ks.filter(k => !E.PIB_EST[k] && g("pib", k) != null).pop();
-  const lab = k => (Math.floor((SR.idx[k] % 12) / 3) + 1) + "T" + Math.floor(SR.idx[k] / 12), estL = E.PIB_EST[kL];
-  $("pbiTiles").innerHTML = [tile("PIB nominal (a precios corrientes), últimos 4 trimestres", "$" + nf(g("pib", kO), 0) + " billones", "Valor en pesos de lo producido, a los precios de cada trimestre. Hasta el " + lab(kO) + " (último dato oficial)", true), tile("PIB en dólares, últimos 4 trimestres", "US$ " + nf(g("pibusd", kL), 0) + " mil millones", "El PIB nominal al dólar mayorista promedio de cada trimestre. Hasta el " + lab(kL) + (estL ? " (estimado)" : "")), tile("PIB per cápita en dólares", "US$ " + nf(g("pibpc", kL), 0), "PIB en dólares dividido por la población. En pesos: $" + nf(g("pibpcp", kL), 0) + " mil por habitante"), tile("Crecimiento económico (PIB real), " + lab(kO), `<span class="vv${(g("pibra", kO) || 0) > 0 ? " bueno" : (g("pibra", kO) || 0) < 0 ? " malo" : ""}">${sg(g("pibra", kO), 1)}%</span>`, "Variación interanual del PIB a precios constantes de 2004: cuánto más o menos se produjo frente al mismo trimestre del año anterior")].join("");
-  chart("pbiC1", { type: "bar", data: { labels: L, datasets: [{ type: "line", label: "PIB per cápita (US$, eje derecho)", data: ks.map(k => g("pibpc", k)), borderColor: PAL[1], backgroundColor: PAL[1], yAxisID: "y1", pointRadius: 2, borderWidth: 2 }, { label: "PIB (US$ miles de millones)", data: ks.map(k => g("pibusd", k)), backgroundColor: ks.map(k => E.PIB_EST[k] ? "rgba(45,121,192,.3)" : "rgba(45,121,192,.7)") }] }, options: { scales: { x: { ticks: { maxTicksLimit: 10 } }, y: { title: { display: true, text: "US$ miles de millones" } }, y1: { position: "right", grid: { drawOnChartArea: false }, title: { display: true, text: "US$ por habitante" } } } } });
-  chart("pbiC2", { type: "bar", data: { labels: L, datasets: [{ type: "line", label: "PIB per cápita real (índice, eje derecho)", data: ks.map(k => g("pibpcr", k)), borderColor: PAL[0], backgroundColor: PAL[0], yAxisID: "y1", pointRadius: 2, borderWidth: 2 }, { label: "Crecimiento real interanual (%)", data: ks.map(k => g("pibra", k)), backgroundColor: ks.map(k => (g("pibra", k) || 0) < 0 ? PAL[1] : "rgba(42,157,143,.7)") }] }, options: { scales: { x: { ticks: { maxTicksLimit: 10 } }, y: { title: { display: true, text: "% interanual" } }, y1: { position: "right", grid: { drawOnChartArea: false }, title: { display: true, text: "1T2017 = 100" } } } } });
-  // Año cerrado: diciembre (4 trimestres del año calendario). Año en curso: últimos 4 trimestres disponibles, rotulados como tales.
-  const rows = [], kLast = ks.filter(k => g("pib", k) != null).pop();
-  for (let y = 2017; y <= Math.floor(SR.idx[kLast] / 12); y++) {
-    let kk = SR.idx.indexOf(E.mi(y + "-12")), partial = false; if (kk < 0 || g("pib", kk) == null) { kk = kLast; partial = true; if (Math.floor(SR.idx[kk] / 12) !== y) continue; }
-    const kPrev = SR.idx.indexOf(SR.idx[kk] - 12);
-    const real = kPrev >= 0 && S.pibpcr.v[kPrev] ? ((S.pibpcr.v[kk] * E.PIB_POP(SR.idx[kk])) / (S.pibpcr.v[kPrev] * E.PIB_POP(SR.idx[kPrev])) - 1) * 100 : null;
-    const nm = partial ? `${y}: 4 trimestres hasta el ${lab(kk)}${E.PIB_EST[kk] ? ", estimado" : ""}` : String(y);
-    rows.push(`<tr><td>${nm}</td><td>${nf(g("pib", kk), 1)}</td><td>${nf(g("pibusd", kk), 1)}</td><td>${nf(g("pibpc", kk), 0)}</td><td>${nf(g("pibpcp", kk), 0)}</td><td>${real != null ? sg(real, 1) : "–"}</td><td>${nf(E.PIB_POP(SR.idx[kk]) / 1e6, 2)}</td></tr>`); }
-  $("pbiTab").tBodies[0].innerHTML = rows.reverse().join("");
-  // v33: la nota del trimestre estimado aparece solo si ese trimestre está en la tabla, y con el año que corresponde
-  const inf = (estL ? Object.values(E.PIB_INFO || {}).filter(z => z.q === lab(kL)) : []).map(z => `El ${z.q} es estimado: se aplica al mismo trimestre de ${+String(z.q).slice(-4) - 1} la variación interanual del IPC (meses usados: ${z.ipc.join(", ")}) y del EMAE (${z.emae.join(", ")}), comparando siempre los mismos meses de cada año.${z.partial ? ` Falta algún mes del trimestre; si el EMAE faltante quedara igual al último disponible, el PIB estimado cambiaría ${sg(z.sens, 2)}%.` : ""}`).join(" ");
-  $("pbiMsg").innerHTML = `<p class="msg">INDEC publica el PIB de cada trimestre en valores anualizados. Cada dato trimestral se ubica en el mes de cierre de su trimestre, sin repetirse en los otros meses, y el PIB de un año es el promedio de sus 4 trimestres. El último dato oficial es el ${lab(kO)}. La tarjeta compara ese trimestre con el mismo del año anterior; la tabla compara el promedio de 4 trimestres con el de los 4 anteriores. ${inf} El PIB en dólares usa el tipo de cambio mayorista oficial promedio de cada trimestre, que en los años de cepo (2019-2023) sobreestima el valor a tipo de cambio libre. La población sale de las proyecciones del INDEC 2010-2040 (anteriores al Censo 2022); las proyecciones basadas en el censo darían una población menor y un PIB per cápita algo más alto.</p>`;
-}
-
-/* ================= OBSERVATORIO: PROVINCIAS ================= */
-const PV = window.ECO_PROV, PN = Object.keys(PV.v), NQ = PV.v[PN[0]].length, PQ = Array.from({ length: NQ }, (_, i) => qNext(PV.q0, i));
-const TOT = PQ.map((_, i) => PN.reduce((s, p) => s + PV.v[p][i], 0));
-$("pvSel").innerHTML = PN.map(p => `<label><input type="checkbox" value="${esc(p)}" ${["CABA", "Buenos Aires", "Córdoba", "Neuquén", "Santa Cruz", "Catamarca"].includes(p) ? "checked" : ""}>${esc(p)}</label>`).join("");
-function pvRun() {
-  const b = $("pvBase").value, iL = NQ - 1, iB = b === "yoy" ? iL - 4 : PQ.indexOf(b);
-  const ch = p => (PV.v[p][iL] / PV.v[p][iB] - 1) * 100, rows = PN.map(p => ({ p, c: ch(p), n: PV.v[p][iL] })).sort((a, z) => z.c - a.c);
-  const tot = (TOT[iL] / TOT[iB] - 1) * 100, up = rows.filter(r => r.c > 0).length;
-  $("pvT1").textContent = `Variación del empleo registrado privado, ${qLab(PQ[iL])} contra ${qLab(PQ[iB])}`;
-  $("pvTiles").innerHTML = [tile("Total de las 24 jurisdicciones", sg(tot, 1) + "%", nf(TOT[iL], 0) + " mil asalariados en " + qLab(PQ[iL]) + " (promedio del trimestre, sin estacionalidad)", true), tile("Provincias donde creció el empleo", up + " de 24", "Contra " + qLab(PQ[iB])), tile("La que más creció", esc(rows[0].p), sg(rows[0].c, 1) + "%"), tile("La que más cayó", esc(rows[23].p), sg(rows[23].c, 1) + "%")].join("");
-  chart("pvC1", { type: "bar", data: { labels: rows.map(r => r.p), datasets: [{ label: "Variación %", data: rows.map(r => r.c), backgroundColor: rows.map(r => r.c >= 0 ? PAL[0] : PAL[3]) }] }, options: { indexAxis: "y", plugins: { legend: { display: false } }, scales: { x: { title: { display: true, text: "%" } }, y: { ticks: { autoSkip: false } } } } });
-  const sel = [...$("pvSel").querySelectorAll("input:checked")].map(i => i.value);
-  chart("pvC2", { type: "line", data: { labels: PQ.map(qLab), datasets: sel.map((p, j) => ds(p, PV.v[p].map(v => v / PV.v[p][0] * 100), j)).concat([ds("Total", TOT.map(v => v / TOT[0] * 100), 7, { borderDash: [5, 4], borderColor: "#5b6573", backgroundColor: "#5b6573" })]) }, options: { scales: { x: { ticks: { maxTicksLimit: 10 } }, y: { title: { display: true, text: "1T2016 = 100" } } } } });
-  // v33: el comentario se arma con los datos (antes era un texto fijo que iba a quedar viejo)
-  const larga = PN.map(p => ({ p, c: (PV.v[p][iL] / PV.v[p][0] - 1) * 100 })).sort((a, z) => z.c - a.c)[0];
-  $("pvMsg").innerHTML = `<p class="msg">Desde el ${qLab(PQ[0])}, la provincia donde más creció el empleo privado registrado es ${esc(larga.p)} (${sg(larga.c, 1)}%); el total de las 24 jurisdicciones varió ${sg((TOT[iL] / TOT[0] - 1) * 100, 1)}%. La serie cubre solo asalariados privados registrados: no incluye empleo público, monotributistas ni informales, que en el norte del país pesan mucho más. Para la informalidad por región, ver Microdatos.</p>`;
-}
-$("pvBase").addEventListener("change", pvRun); $("pvSel").addEventListener("change", pvRun);
-
-let obsCur2 = null;
-Object.assign(A.OBR, { pib: pibRun, fm: fmRun, prov: pvRun }); Object.assign(A.OBB, { pib: "obsPib", fm: "obsFm", prov: "obsProv" });
+/* ================= OBSERVATORIO: fiscal y monetario, PIB y provincias, en panorama.js (v66) ================= */
+window.ECO_PANORAMA.correr("fiscal", { $, A, E, PAL, SR, chart, ds, esc, lastK, ma3, nf, qLab, qNext, sg, tile });
 
 /* ================= MICRODATOS: POBREZA E INGRESOS ================= */
 const P = window.EPH_POB, OFP = { "2016S2": 30.3, "2023S2": 41.7, "2024S1": 52.9, "2024S2": 38.1, "2025S1": 31.6, "2025S2": 28.2, "2026S1": 32.3 }, OFI = { "2023S1": 9.3, "2023S2": 11.9, "2024S1": 18.1, "2024S2": 8.2, "2025S1": 6.9, "2025S2": 6.3, "2026S1": 7.5 };

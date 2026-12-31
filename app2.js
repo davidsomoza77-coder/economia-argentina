@@ -8,66 +8,8 @@ const cell = (b, se, p) => `${nf(b, 3)}${stars(p)}<br><span class="mute small">(
 const yrs = (i) => AE[i];
 const sub = (navId, boxes, runners, getCur, setCur) => $(navId).addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; setCur(b.dataset.v); $(navId).querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); for (const k in boxes) $(boxes[k]).hidden = k !== getCur(); runners[getCur()](); });
 
-/* ================= OBSERVATORIO: carry trade y deuda ================= */
-$("caFrom").innerHTML = $("caTo").innerHTML = MON.map(t => `<option value="${t}">${E.lab(t)}</option>`).join("");
-$("caFrom").value = MON.includes(E.mi("2017-01")) ? E.mi("2017-01") : MON[0];  // v33: la lista empieza en feb 2017 (el carry necesita el mes anterior); antes quedaba vacío
-// v49: esta asignación había quedado adentro del comentario de arriba y nunca corría, así que «hasta» quedaba en feb 2017 y el
-// carry mostraba «Pocos meses con datos» sin gráficos. Ahora arranca en el último mes con datos (o en el último de la lista).
-$("caTo").value = String(Math.max(E.mi("2026-09"), E.finDatos(SR, [$("caFx").value || "tc", "infm"])));
-if (!$("caTo").value) $("caTo").value = String(MON[MON.length - 1]);
-function carRun() {
-  outs([["caRs", 2]]);
-  const fx = $("caFx").value, lv = SR.S[fx].v, dep = lv.map((v, k) => k && v != null && lv[k - 1] != null ? (v / lv[k - 1] - 1) * 100 : null);
-  const f = +$("caFrom").value, t = +$("caTo").value, ks = SR.idx.map((x, k) => x >= f && x <= t ? k : -1).filter(k => k >= 0);
-  const rate = ks.map(k => SR.S.badlar.v[k]), dd = ks.map(k => dep[k]), c = E.carry(rate, dd, val("caRs")), ok = c.map((z, i) => z ? i : -1).filter(i => i >= 0);
-  if (ok.length < 6) { $("caTiles").innerHTML = '<p class="msg warn">Pocos meses con datos en ese período.</p>'; return; }
-  let idx = 100; const cum = c.map(z => { if (z) idx *= 1 + z.ret / 100; return z ? idx : null; });
-  const rets = ok.map(i => c[i].ret), n = rets.length, ann = (Math.pow(idx / 100, 12 / n) - 1) * 100, worst = Math.min(...rets), pos = rets.filter(v => v > 0).length / n;
-  const labs = ks.slice(0, -1).map(k => E.lab(SR.idx[k + 1]));
-  $("caTiles").innerHTML = [tile("Carry teórico bruto acumulado, en dólares", sg(idx - 100, 1) + "%", n + " meses, antes de impuestos y costos", true), tile("Rendimiento anualizado", sg(ann, 1) + "%", "Contra " + nf(val("caRs"), 2) + "% de referencia en dólares"), tile("Meses con ganancia en dólares", nf(pos * 100, 0) + "%", ""), tile("Peor mes", sg(worst, 1) + "%", labs[ok[rets.indexOf(worst)]] || "")].join("");
-  chart("caC1", { type: "bar", data: { labels: labs, datasets: [{ label: "Carry teórico bruto en dólares", data: c.map(z => z ? z.ret : null), backgroundColor: c.map(z => z && z.ret < 0 ? PAL[3] : PAL[0]) }] }, options: { plugins: { legend: { display: false } }, scales: { x: { ticks: { maxTicksLimit: 8 } }, y: { title: { display: true, text: "% mensual" } } } } });
-  chart("caC2", { type: "line", data: { labels: labs, datasets: [ds("Pesos a BADLAR, en dólares", cum, 0), ds("Referencia en dólares", labs.map((_, i) => 100 * Math.pow(1 + val("caRs") / 100, (i + 1) / 12)), 3, { borderDash: [5, 4] })] }, options: { scales: { x: { ticks: { maxTicksLimit: 8 } }, y: { title: { display: true, text: "índice, inicio = 100" } } } } });
-  const usK = k => SR.S.usinf && SR.S.usinf.v[k] != null ? SR.S.usinf.v[k] : 3, tcy = SR.S.tc.v.map((v, k) => k > 11 && v && SR.S.tc.v[k - 12] ? (v / SR.S.tc.v[k - 12] - 1) * 100 : null);
-  const L3 = ks.map(k => E.lab(SR.idx[k])), nom = ks.map(k => tcy[k]), dif = ks.map(k => SR.S.infa.v[k] == null ? null : ((1 + SR.S.infa.v[k] / 100) / (1 + usK(k) / 100) - 1) * 100), real = ks.map((k, i) => nom[i] == null || dif[i] == null ? null : ((1 + nom[i] / 100) / (1 + dif[i] / 100) - 1) * 100);
-  chart("caC3", { type: "line", data: { labels: L3, datasets: [ds("Tipo de cambio real", real, 0), ds("Depreciación nominal", nom, 3, { borderDash: [5, 4] }), ds("Diferencial de inflación", dif, 1, { borderDash: [2, 3] })] }, options: { scales: { x: { ticks: { maxTicksLimit: 8 } }, y: { title: { display: true, text: "% interanual" } } } } });
-  $("caMsg").innerHTML = `<p class="msg">Si la paridad descubierta de tasas se cumpliera, el rendimiento en dólares de quedarse en pesos sería en promedio igual a la tasa en dólares. Los períodos largos de ganancia son la "bicicleta financiera" y suelen terminar con un salto del tipo de cambio que se lleva buena parte de lo acumulado. La tasa en pesos usa la BADLAR de depósitos a 30 días y no descuenta impuestos ni costos. El tipo de cambio real usa la inflación interanual efectiva de Estados Unidos (IPC del BLS); antes de diciembre de 2017 se supone 3% anual.</p>`;
-}
-["caFx", "caFrom", "caTo"].forEach(id => $(id).addEventListener("change", carRun)); $("caRs").addEventListener("input", carRun);
-function debtRun() {
-  outs([["dbD", 1], ["dbS", 2], ["dbR", 2], ["dbRs", 2], ["dbG", 2], ["dbPb", 2], ["dbE", 1], ["dbF", 1], ["dbSg", 2], ["dbSr", 2], ["dbSe", 0], ["dbSp", 1]]);
-  const o = { d0: val("dbD"), s: val("dbS"), r: val("dbR"), rstar: val("dbRs"), g: val("dbG"), pb: val("dbPb"), dep: val("dbE"), sfa: val("dbF"), H: 10, sd: { g: val("dbSg"), r: val("dbSr"), dep: val("dbSe"), pb: val("dbSp") }, reps: 2000 };
-  const r = E.debt(o), L = r.base.map((_, t) => String(2026 + t));
-  $("dbTiles").innerHTML = [tile("Deuda en 2036, escenario base", nf(r.base[10], 1) + "%", "Desde " + nf(o.d0, 1) + "% del PIB", true), tile("Superávit primario que estabiliza la deuda", nf(r.pbStar, 2) + "% del PIB", "Con un resultado primario de " + nf(o.pb, 2) + "%"), tile("Tasa efectiva contra crecimiento", nf(r.reff, 2) + "% / " + nf(o.g, 2) + "%", "r − g = " + sg(r.reff - o.g, 2) + " pp"), tile("Probabilidad de terminar más endeudado", nf(r.pAbove(o.d0) * 100, 0) + "%", "Deuda en 2036 mayor que la actual")].join("");
-  const band = (lo, hi, a) => [ds("lo", lo, 0, { borderWidth: 0, pointRadius: 0 }), ds("hi", hi, 0, { borderWidth: 0, pointRadius: 0, fill: "-1", backgroundColor: `rgba(45,121,192,${a})` })];
-  chart("dbC", { type: "line", data: { labels: L, datasets: [...band(r.p05, r.p95, 0.12), ...band(r.p10, r.p90, 0.18), ...band(r.p25, r.p75, 0.26), ds("Escenario base", r.base, 1, { borderWidth: 3 })] }, options: { plugins: { legend: { labels: { filter: i => i.text === "Escenario base" } } }, scales: { x: { title: { display: true, text: "Año" } }, y: { title: { display: true, text: "% del PIB" } } } } });
-  $("dbMsg").innerHTML = `<p class="msg">La deuda baja cuando el resultado primario supera al estabilizador. Con ${nf(o.s * 100, 0)}% en moneda extranjera, una depreciación real aumenta la deuda medida en pesos: es el canal que explica los saltos de 2018 y 2019. El abanico solo refleja los shocks supuestos y no incluye reestructuraciones ni cambios de régimen.</p>`;
-}
-document.querySelectorAll("#obsDeu input").forEach(i => i.addEventListener("input", debtRun));
-function expRun2() {
-  const H = +$("exH").value, S = SR.S, idx = SR.idx;
-  const ks = idx.map((_, k) => k).filter(k => idx[k] >= E.mi("2017-01"));
-  const L = ks.map(k => E.lab(idx[k]));
-  let expv, real, err, tit, sub;
-  if (H === 12) { expv = ks.map(k => S.rem12.v[k]); real = ks.map(k => S.infa.v[k + 12] ?? null); err = ks.map(k => S.rem12err.v[k]); tit = "Inflación esperada para los próximos 12 meses y la que efectivamente ocurrió"; sub = "Cada punto se ubica en el mes de la encuesta. La línea efectiva es la inflación interanual 12 meses después, por eso termina antes."; }
-  else { expv = ks.map(k => S.reme.v[k]); real = ks.map(k => S.infm.v[k]); err = ks.map(k => S.remerr.v[k]); tit = "Inflación esperada para cada mes y la efectiva"; sub = "La esperada es la que el REM del mes anterior proyectaba para ese mes."; }
-  $("exT1").textContent = tit; $("exS1").textContent = sub;
-  const dsets = [ds("Esperada (REM)", expv, 0, { tension: 0.2 }), ds("Efectiva", real, 1, { tension: 0.2 })];
-  chart("exC1", { type: "line", data: { labels: L, datasets: dsets }, options: { scales: { x: { ticks: { maxTicksLimit: 10 } }, y: { title: { display: true, text: H === 12 ? "% en 12 meses" : "% mensual" } } } } });
-  chart("exC2", { type: "bar", data: { labels: L, datasets: [{ label: "Error", data: err, backgroundColor: err.map(v => v > 0 ? PAL[1] : PAL[0]) }] }, options: { plugins: { legend: { display: false } }, scales: { x: { ticks: { maxTicksLimit: 10 } }, y: { title: { display: true, text: "puntos porcentuales" } } } } });
-  const stat = (a, b) => { const e = ks.map((k, i) => idx[k] >= E.mi(a) && idx[k] <= E.mi(b) ? err[i] : null).filter(v => v != null); if (!e.length) return null; return { n: e.length, me: e.reduce((x, y) => x + y, 0) / e.length, mae: e.reduce((x, y) => x + Math.abs(y), 0) / e.length, sh: e.filter(v => v > 0).length / e.length }; };
-  const P = [["2017 a 2019", "2017-01", "2019-12"], ["2020 a 2023", "2020-01", "2023-12"], ["2024 en adelante", "2024-01", null], ["Todo el período", "2017-01", null]].map(([n, a, b]) => [n, a, b || ((t => Math.floor(t / 12) + "-" + String(t % 12 + 1).padStart(2, "0"))(SR.idx[SR.idx.length - 1]))]);
-  $("exTab2").tBodies[0].innerHTML = P.map(([n, a, b]) => { const z = stat(a, b); return z ? `<tr><td>${n}</td><td>${z.n}</td><td>${sg(z.me, 2)}</td><td>${nf(z.mae, 2)}</td><td>${nf(z.sh * 100, 0)}%</td></tr>` : ""; }).join("");
-  const all = stat("2017-01", "2026-12"), rec = stat(H === 12 ? "2024-01" : "2025-11", "2026-12");
-  const kE = lastOf(H === 12 ? "rem12" : "remm1");
-  $("exTiles2").innerHTML = [tile(H === 12 ? "Último REM a 12 meses" : "Último REM para el mes siguiente", nf(S[H === 12 ? "rem12" : "remm1"].v[kE], 1) + "%", "Encuesta de " + E.lab(idx[kE]), true), tile("Error medio", sg(all.me, 2) + " pp", all.n + " meses desde 2017"), tile("Meses con inflación mayor a la esperada", nf(all.sh * 100, 0) + "%", "La inflación superó lo esperado"), tile("Últimos 12 meses", sg(rec.me, 2) + " pp", "Error medio desde " + E.lab(E.mi("2025-11")))].join("");
-  $("exMsg2").innerHTML = `<p class="msg">${H === 12 ? "A 12 meses, el REM subestimó la inflación de forma sistemática en los episodios de aceleración (2018, 2019, 2022 y 2023) y la sobreestimó durante la desinflación de 2024, porque las expectativas se mueven más lento que la inflación." : "Un error medio distinto de cero indica sesgo: si las expectativas fueran racionales, las sorpresas deberían promediar cero y no ser predecibles. Probalo en Econometría con la especificación \"Sorpresas inflacionarias y tipo de cambio\"."} Hasta diciembre de 2025 los datos son la serie oficial publicada en datos.gob.ar; los meses de 2026 se tomaron de los informes mensuales del REM, porque esa serie todavía no está actualizada. La mediana a 24 meses y la de inflación núcleo llegan hasta diciembre de 2025.</p>`;
-}
-$("exH").addEventListener("change", expRun2);
-let obsCur = "coy";
-const OBR = { ser: () => { A.obsTiles(); A.obsDraw(); }, car: carRun, deu: debtRun, exp: expRun2 }, OBB = { ser: "obsSer", car: "obsCar", deu: "obsDeu", exp: "obsExp" };
-sub("obsSub", OBB, OBR, () => obsCur, v => obsCur = v);
-A.MODS.observatorio = () => { if (OBR[obsCur]) OBR[obsCur](); };  // al cargar con #observatorio, las vistas de módulos posteriores todavía no se registraron
-A.OBR = OBR; A.OBB = OBB;
+/* ================= OBSERVATORIO: carry trade, deuda y expectativas, en panorama.js (v66) ================= */
+window.ECO_PANORAMA.correr("carryDeuda", { $, A, E, MON, PAL, SR, chart, ds, lastOf: k => lastOf(k), nf, outs, sg, sub, tile, val });
 
 /* ================= ECONOMETRÍA ================= */
 /* ================= ECONOMETRÍA: en analisis.js (v65) ================= */

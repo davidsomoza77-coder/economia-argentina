@@ -95,14 +95,8 @@
   // v59: la entrada inicial se marca recién cuando hace falta (al leer o al volver a ella); marcarla al abrir costaba una
   // escritura del historial sin cambiar lo que pasa al ir «Atrás»
 
-  /* ---------- 3. Panorama: pestañas con los nombres de la guía y pie de tarjeta ordenado ---------- */
-  const obsSub = $("obsSub");
-  const ROT = { coy: "Resumen", act: "Actividad", exp: "Inflación y expectativas", fm: "Fiscal", mon: "Monetario y externo", prov: "Regiones" };
-  // en celular, «Ver pestañas» muestra el nombre de la pestaña actual: se actualiza si cambia el rótulo
-  const refrescarToggle = barraP => { const t = barraP && barraP.previousElementSibling; if (!t || !t.matches(".pest-toggle")) return; const a = barraP.querySelector("button[aria-pressed=true]"), b = t.querySelector("b"); if (a && b && b.textContent !== a.textContent.trim()) b.textContent = a.textContent.trim(); };
-  A.uxRefrescarToggle = refrescarToggle;
-  const rotular = () => { if (!obsSub) return; for (const [v, t] of Object.entries(ROT)) { const b = obsSub.querySelector(`button[data-v="${v}"]`); if (b && b.textContent !== t) b.textContent = t; } refrescarToggle(obsSub); };
-  rotular(); window.addEventListener("load", rotular);
+  /* ---------- 3. Panorama: nombres de las pestañas, en panorama.js (v66) ---------- */
+  const { obsSub, refrescarToggle } = window.ECO_PANORAMA.correr("pestanas", { A, $ });
 
   /* ---------- 4. Datos: pestañas, Explorador y Empalmes, en datos.js (v64) ---------- */
   window.ECO_DATOS.correr("pestanas", { A, $, esc, S, elegidas, obsSub, DATOS_TABS });

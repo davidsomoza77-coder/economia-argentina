@@ -42,41 +42,8 @@ window.ECO_ANALISIS.correr("regresores", { $, A, E, SR, esc });
   sub.addEventListener("click", () => setTimeout(pintarCtx, 0));
 })();
 
-/* ---------- 4. Coyuntura por temas (UX-31): Panorama, Explorador, Actividad e ingresos, Precios y expectativas, Fiscal,
-   Monetario y externo, Economía regional. El PIB nominal, real y por habitante vive en Actividad e ingresos. ---------- */
-(() => {
-  const os = $("obsSub"), b = v => os.querySelector(`button[data-v="${v}"]`), S = SR.S, idx = SR.idx;
-  const nuevo = (v, t) => { const x = document.createElement("button"); x.dataset.v = v; x.setAttribute("aria-pressed", "false"); x.textContent = t; return x; };
-  const ROT = { coy: "Panorama", cat: "Explorador", exp: "Precios y expectativas", fm: "Fiscal", prov: "Economía regional" };
-  for (const [v, t] of Object.entries(ROT)) if (b(v)) b(v).textContent = t;
-  const orden = ["coy", "cat", "act", "exp", "fm", "mon", "prov"], extra = { act: nuevo("act", "Actividad e ingresos"), mon: nuevo("mon", "Monetario y externo") };
-  const bs = orden.map(v => b(v) || extra[v]).filter(Boolean), resto = [...os.querySelectorAll("button[data-v]")].filter(x => !orden.includes(x.dataset.v));
-  os.innerHTML = ""; bs.concat(resto).forEach(x => os.appendChild(x));
-  const last = k => { const v = S[k] && S[k].v; if (!v) return null; for (let i = v.length - 1; i >= 0; i--) if (v[i] != null) return { i, v: v[i], t: idx[i] }; return null; };
-  const pibRun = A.OBR.pib; delete A.OBR.pib;
-  const since = m => idx.map((t, k) => t >= E.mi(m) ? k : -1).filter(k => k >= 0);
-  function actRun() {
-    $("obsAct").hidden = false;
-    const ea = last("emaea"), de = last("desoc"), sr = last("salra"), sp = last("sipa_asal_priv");
-    $("actTiles").innerHTML = [ea && A.tile("Actividad (EMAE), " + E.lab(ea.t), A.sg(ea.v) + "%", "Variación interanual", true), de && A.tile("Desocupación, " + E.labQ(de.t - 1), nf(de.v) + "%", "Un año antes " + nf(S.desoc.v[de.i - 12]) + "%"),
-      sr && A.tile("Salario real registrado, " + E.lab(sr.t), A.sg(sr.v) + "%", "Variación interanual"), sp && A.tile("Asalariados privados registrados, " + E.lab(sp.t), nf(sp.v, 0) + " mil", "SIPA, total del país, mensual; " + A.sg((sp.v / S.sipa_asal_priv.v[sp.i - 12] - 1) * 100) + "% en un año")].filter(Boolean).join("");
-    const k = since("2019-01"), L = k.map(i => E.lab(idx[i]));
-    if (S.emae) A.chart("actC1", { type: "bar", data: { labels: L, datasets: [A.ds("EMAE desestacionalizado", k.map(i => S.emae.v[i]), 0, { type: "line", yAxisID: "y", pointRadius: 0 }), A.ds("Variación interanual (%)", k.map(i => S.emaea ? S.emaea.v[i] : null), 1, { yAxisID: "y1" })] }, options: { scales: { y: { title: { display: true, text: "índice" } }, y1: { position: "right", grid: { drawOnChartArea: false }, title: { display: true, text: "%" } } } } });
-    const b0 = S.sipa_asal_priv ? S.sipa_asal_priv.v[idx.indexOf(E.mi("2017-01"))] : null;
-    A.chart("actC2", { type: "line", data: { labels: L, datasets: [A.ds("Asalariados privados (índice)", k.map(i => S.sipa_asal_priv && b0 ? (S.sipa_asal_priv.v[i] == null ? null : S.sipa_asal_priv.v[i] / b0 * 100) : null), 0, { yAxisID: "y" }), A.ds("Salario real, variación interanual (%)", k.map(i => S.salra ? S.salra.v[i] : null), 3, { yAxisID: "y1", borderDash: [5, 4] })] }, options: { scales: { y: { title: { display: true, text: "ene-2017 = 100" } }, y1: { position: "right", grid: { drawOnChartArea: false }, title: { display: true, text: "%" } } } } });
-    if (pibRun) pibRun();
-  }
-  const fmRun = A.OBR.fm, D = E.DEUDA;
-  const fis = () => { $("obsFm").dataset.modo = "fis"; $("obsFm").hidden = false; fmRun(); if (D) $("fmTiles").insertAdjacentHTML("beforeend", A.tile("Deuda bruta de la Administración Central, " + E.lab(D.t), "USD " + nf(D.usd, 0) + " millones", "≈ " + nf(D.pct, 0) + "% del PIB en dólares; consolidada con el BCRA, " + nf(D.cons, 1) + "% (oficial)").replace('class="tile', 'class="tile extra')); };
-  const mon = () => {
-    $("obsFm").dataset.modo = "mon"; $("obsFm").hidden = false; fmRun();
-    const rs = last("res"), em = last("embi"), kr = since("2023-01");
-    $("fmTiles").insertAdjacentHTML("beforeend", [E.tarjetaRiesgoDiario(), rs && A.tile("Reservas brutas del BCRA, " + E.lab(rs.t), "USD " + nf(rs.v, 0) + " millones", A.sg(rs.v - S.res.v[rs.i - 12], 0) + " millones en un año")].filter(Boolean).join("").replace(/class="tile/g, 'class="tile extra'));
-    E.actualizarRiesgoDiario();
-    A.chart("monC1", { type: "line", data: { labels: kr.map(k => E.lab(idx[k])), datasets: [A.ds("Riesgo país (pb)", kr.map(k => S.embi.v[k]), 1, { yAxisID: "y" }), A.ds("Reservas brutas (miles de millones de USD)", kr.map(k => S.res.v[k] == null ? null : S.res.v[k] / 1000), 0, { yAxisID: "y1" })] }, options: { scales: { y: { title: { display: true, text: "puntos básicos" } }, y1: { position: "right", grid: { drawOnChartArea: false }, title: { display: true, text: "miles de millones de USD" } } } } });
-  };
-  Object.assign(A.OBR, { act: actRun, fm: fis, mon }); Object.assign(A.OBB, { act: "obsAct", mon: "obsFm" });
-})();
+/* ---------- 4. Coyuntura por temas: en panorama.js (v66) ---------- */
+window.ECO_PANORAMA.correr("temas", { $, A, E, SR, nf });
 
 /* ---------- 5. Biblioteca de modelos con fichas y deuda en capas → simulacion.js (v63) ---------- */
 window.ECO_SIM.correr("biblioteca", { A, $, E, SR, esc, norm });
