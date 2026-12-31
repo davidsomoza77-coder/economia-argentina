@@ -748,12 +748,12 @@
     for (const b of mod.resumen || []) {
       if (!b.hechos.length && !b.tension) continue;
       lugar(30); texto(MX, y, b.titulo, 10, true, [0.15, 0.17, 0.22]); y -= 13;
-      for (const h of b.hechos) vineta(h.texto, 8.6);
-      if (b.tension) vineta(b.tension.texto, 8.6, NARANJA);
+      for (const h of b.hechos) vineta(h.texto, 10);  // v76 · UX15: cuerpo de 10 pt (antes 8,6)
+      if (b.tension) vineta(b.tension.texto, 10, NARANJA);
       y -= 3;
     }
     const alertas = (mod.resumen || []).flatMap(b => b.alertas);
-    if (alertas.length) { y -= 2; lugar(24); texto(MX, y, "Alertas de datos", 9.5, true, NARANJA); y -= 12; for (const a of alertas.slice(0, 12)) vineta(a.texto, 8, NARANJA); if (alertas.length > 12) parrafo("y " + (alertas.length - 12) + " alertas más en las secciones.", 8, "i", GRIS, 10); }
+    if (alertas.length) { y -= 2; lugar(24); texto(MX, y, "Alertas de datos", 9.5, true, NARANJA); y -= 12; for (const a of alertas.slice(0, 12)) vineta(a.texto, 9, NARANJA); if (alertas.length > 12) parrafo("y " + (alertas.length - 12) + " alertas más en las secciones.", 8, "i", GRIS, 10); }
     y -= 6; lugar(30);
     parrafo("Contenido: " + mod.secciones.map((s, i) => (i + 1) + ". " + s.titulo).concat(mod.econometria.length ? [(mod.secciones.length + 1) + ". Resultados econométricos"] : [], [(mod.secciones.length + (mod.econometria.length ? 2 : 1)) + ". Metodología, fuentes y linaje"]).join(" · "), 8, false, GRIS);
     if (mod.notas) { y -= 4; parrafo("Notas: " + mod.notas, 8.5, "i"); }
@@ -858,11 +858,11 @@
     mod.secciones.forEach((s, i) => {
       if (queda() < 150 && y < TOPE - 1) nueva(); else if (y < TOPE - 1) y -= 12;
       titulo(s.titulo, i + 1);
-      for (const t of s.texto) { parrafo(t, 8.8); y -= 1.5; }
-      if (s.notas) parrafo("Nota: " + s.notas, 8.5, "i", GRIS);
+      for (const t of s.texto) { parrafo(t, 10); y -= 1.5; }
+      if (s.notas) parrafo("Nota: " + s.notas, 9, "i", GRIS);
       y -= 4; tabla(s.filas);
       const fu = Array.from(new Set(s.filas.filter(r => r.fuente).map(r => r.fuente)));
-      for (const l of envolver("Fuentes: " + fu.join(" | ") + ".", 6.5, AN)) { lugar(9); texto(MX, y, l, 6.5, false, GRIS); y -= 8; }
+      for (const l of envolver("Fuentes: " + fu.join(" | ") + ".", 8.5, AN)) { lugar(11); texto(MX, y, l, 8.5, false, GRIS); y -= 10.5; }  // v76 · UX15: fuentes legibles (antes 6,5 pt)
       y -= 8; graficos(s.graficos);
     });
 
@@ -905,7 +905,7 @@
     /* ---------- metodología, fuentes y linaje ---------- */
     if (queda() < 200) nueva(); else y -= 10;
     titulo("Metodología, fuentes y linaje", mod.secciones.length + (mod.econometria.length ? 2 : 1));
-    for (const t of mod.metodologia) vineta(t, 7.8);
+    for (const t of mod.metodologia) vineta(t, 9);
     y -= 6; lugar(30); texto(MX, y, "Fuentes originales", 10, true, AZUL); y -= 13;
     for (const s of mod.fuentes) parrafo(s.nombre + (s.regla ? " (" + s.regla + ")" : "") + (s.fuente ? ": " + s.fuente : "") + (s.id ? " (" + s.id + ")" : "") + (s.licencia ? ". " + s.licencia : "") + ".", 7.3);
     y -= 6; lugar(30); texto(MX, y, "Linaje de los indicadores calculados", 10, true, AZUL); y -= 13;

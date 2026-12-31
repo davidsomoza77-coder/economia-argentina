@@ -165,6 +165,11 @@
     id: "ecoAcciones",
     afterInit(ch) {
       const cv = ch.canvas, cont = cv && cv.parentElement;
+      // v76 · UX12: el lienzo se presenta como imagen con su título, su nota y las series, si no trae una descripción propia
+      if (cv && !cv.hasAttribute("aria-label") && !cv.closest(".spark")) {
+        const k = contexto(cv), series = (ch.data.datasets || []).map(d => d.label).filter(Boolean).slice(0, 6).join(", ");
+        cv.setAttribute("role", "img"); cv.setAttribute("aria-label", [k.titulo, k.nota, series ? "Series: " + series : ""].filter(Boolean).join(". ").slice(0, 400));
+      }
       if (!cont || cv.dataset.sinAcciones || cont.querySelector(":scope > .gacc")) return;
       // en una tarjeta con título y un solo gráfico, los botones van en la esquina de la tarjeta, al lado del título, para no tapar la leyenda
       const card = cont.closest(".card"), enCard = card && card.firstElementChild && card.firstElementChild.tagName === "H3" && card.querySelectorAll("canvas").length === 1;

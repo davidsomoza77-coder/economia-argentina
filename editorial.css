@@ -151,3 +151,17 @@ html.ea-editorial main section .dbar:not(.cinta){padding:12px 16px}
 html.ea-editorial :is(#modHead :is(.btn,.mh-ayudabtn),#pjOpen,#ayudaBtn){font-family:var(--ea-serif)!important;font-weight:600!important;font-size:17px!important;min-height:41px;padding:8px 16px!important}
 /* el filete dorado del menú principal, también recto */
 html.ea-editorial #nav>a::before,html.ea-editorial #nav>a::after{border-radius:0!important}
+
+/* ---------- v76 · UX13: casillas con área táctil suficiente (antes 13 × 13 px) ---------- */
+html.ea-editorial main input[type=checkbox]{width:18px;height:18px;margin:0 6px 0 0;vertical-align:-3px}
+html.ea-editorial main label:has(> input[type=checkbox]){min-height:24px;padding:2px 0}
+@media(pointer:coarse){html.ea-editorial main label:has(> input[type=checkbox]){min-height:44px;display:inline-flex;align-items:center}}
+
+/* ---------- v76 · UX06: en el celular, la portada muestra los dos accesos en la primera pantalla ---------- */
+@media(max-width:600px){
+  html.ea-editorial #inicio .por-lead2{display:none}
+  html.ea-editorial #inicio .por-titulo{font-size:clamp(40px,12vw,54px)!important;margin-bottom:12px!important}
+  html.ea-editorial #inicio .por-lead{margin-bottom:16px!important}
+  html.ea-editorial #inicio .por-libre{margin:0 0 12px!important}
+  html.ea-editorial #inicio .por-cta{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin:0}
+}

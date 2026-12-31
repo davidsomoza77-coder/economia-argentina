@@ -69,11 +69,17 @@ const pintarRes = () => {
     .map(([key,c])=>({...c,key,desde:window.ECO_DATA[key].start}));
   const oficiales=E.buscar(cuentas,$("gq").value,7);
   const perCN=(p,f)=>/^\d{4}-\d{2}/.test(p||"")?(f==="T"?E.labQ:E.lab)(E.mi(String(p).slice(0,7))):String(p||"");  // v33: 1T1980, nov 2026
-  res = v.map(x => x.ir).concat(oficiales.map(r=>()=>A.masivo.abrir("original:"+r.key)),s.map(r => () => abrirSerie(r.key))); sel = res.length ? 0 : -1;
-  $("gqRes").innerHTML = (v.length ? '<div class="gt">Vistas y modelos</div>' + v.map((x, i) => `<button role="option" data-i="${i}">${esc(x.t)}<small>${esc(x.d)}</small></button>`).join("") : "")
-    + (oficiales.length ? '<div class="gt">Cuentas nacionales · INDEC</div>' + oficiales.map((r,i)=>`<button role="option" data-i="${v.length+i}">${esc(r.nombre)}<small>${esc(perCN(r.desde, r.f))} a ${esc(perCN(r.ultimo_periodo, r.f))} · ${esc(r.unidad)}</small></button>`).join("") : "")
-    + (s.length ? '<div class="gt">Series</div>'  + s.map((r, i) => `<button role="option" data-i="${v.length + oficiales.length + i}">${esc(r.nombre)}<small>${esc(r.unidad || "")} · ${esc(r.categoria)}</small></button>`).join("") : "")
-    + (!v.length && !s.length && !oficiales.length ? '<p class="small mute" style="margin:8px 10px">Sin resultados.</p>' : "");
+  // v75 · UX05: si la consulta nombra una serie (su nombre empieza con lo buscado: «inflacion», «IPC», «salario real»), los
+  // indicadores van primero y las vistas y modelos después; si nombra un método («ARDL», «valuación»), primero las herramientas
+  const qn = norm($("gq").value).trim(), datoPrimero = s.slice(0, 3).some(r => norm(r.nombre).startsWith(qn)) && !v.some(x => norm(x.t).startsWith(qn));
+  const gV = { h: '<div class="gt">Herramientas, vistas y modelos</div>', it: v.map(x => ({ ir: x.ir, html: `${esc(x.t)}<small>${esc(x.d)}</small>` })) };
+  const gC = { h: '<div class="gt">Cuentas nacionales · INDEC</div>', it: oficiales.map(r => ({ ir: () => A.masivo.abrir("original:" + r.key), html: `${esc(r.nombre)}<small>${esc(perCN(r.desde, r.f))} a ${esc(perCN(r.ultimo_periodo, r.f))} · ${esc(r.unidad)}</small>` })) };
+  const gS = { h: '<div class="gt">Indicadores y series</div>', it: s.map(r => ({ ir: () => abrirSerie(r.key), html: `${esc(r.nombre)}<small>${esc(r.unidad || "")} · ${esc(r.categoria)}</small>` })) };
+  const grupos = (datoPrimero ? [gS, gC, gV] : [gV, gC, gS]).filter(g => g.it.length);
+  res = []; let html = "";
+  for (const g of grupos) { html += g.h; for (const it of g.it) { html += `<button role="option" data-i="${res.length}">${it.html}</button>`; res.push(it.ir); } }
+  sel = res.length ? 0 : -1;
+  $("gqRes").innerHTML = html + (!res.length ? '<p class="small mute" style="margin:8px 10px">Sin resultados. Probá con otra palabra o <a href="#observatorio/cat" class="lnk">explorá el catálogo de series en Datos</a>.</p>' : "");
   $("gqRes").hidden = false; marcar();
   // El índice remoto se consulta sólo cuando el usuario busca; las respuestas viejas no pisan la búsqueda nueva.
   const consulta=$("gq").value;
@@ -83,12 +89,12 @@ const pintarRes = () => {
       if(gen!==consultaMasiva||$("gq").value!==consulta||$("gqRes").hidden||!ar)return;
       for(const [j,item] of s.entries()){
         const k=item.key,id=ar.detalle.find(p=>p.clave===k&&p.estado==="piloto_habilitado")?.id||"original:"+k;
-        const c=A.masivo.api.cobertura(id),node=$("gqRes").querySelector('button[data-i="'+(v.length+oficiales.length+j)+'"] small');
+        const c=A.masivo.api.cobertura(id),node=[...$("gqRes").querySelectorAll('button[data-i] small')].find(sm=>sm.parentElement.firstChild&&sm.parentElement.firstChild.textContent===item.nombre);
         if(c&&node)node.textContent+=" · "+window.ECO_VIGENCIA.periodo(c.fin,window.ECO_CAT.series[k].f==="T"?"R/P3M":"R/P1M")+" · "+window.ECO_VIGENCIA.texto({fin:c.fin,frecuencia:window.ECO_CAT.series[k].f==="T"?"R/P3M":"R/P1M"},c);
       }
       if(!r.items.length)return;
       $("gqRes").querySelector("p.mute")?.remove();
-      if(!s.length){const title=document.createElement("div");title.className="gt";title.textContent="Series";$("gqRes").append(title);}
+      {const title=document.createElement("div");title.className="gt";title.textContent="Catálogo ampliado";$("gqRes").append(title);}
       for(const m of r.items){const i=res.length;res.push(()=>A.masivo.abrir(m.id));const b=document.createElement("button");b.setAttribute("role","option");b.dataset.i=i;b.textContent=m.titulo||m.id;const d=document.createElement("small");const c=A.masivo.api.cobertura(m.id);const status=ar.canonicas[m.id]?"":window.ECO_VIGENCIA.texto(m,c);d.textContent=[m.unidad,({"R/P1D":"diaria","R/P1M":"mensual","R/P3M":"trimestral","R/P6M":"semestral","R/P1Y":"anual"})[m.frecuencia]||m.frecuencia,(m.oficial?m.oficial+" ✓":(window.ECO.fuenteCorta(m.fuente||m.catalogo)||"")+" · datos.gob.ar"),window.ECO_VIGENCIA.periodo(ar.canonicas[m.id]?c.fin:m.fin,m.frecuencia),status].filter(Boolean).join(" · ");b.append(d);$("gqRes").append(b);}
       if(sel<0)sel=0;marcar();
     }).catch(()=>{});

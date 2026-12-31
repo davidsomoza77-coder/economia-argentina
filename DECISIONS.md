@@ -2,6 +2,17 @@
 
 Registro breve de las decisiones que condicionan el trabajo. Las más nuevas, arriba.
 
+## 31/12/2026 · correcciones de uso de prioridad media de la auditoría, primera tanda (versión 76)
+
+- **UX05 · buscador por intención.** Si la consulta nombra una serie (el nombre de alguna de las primeras empieza con lo buscado, como «inflacion», «IPC» o «salario real»), el primer bloque es «Indicadores y series». Si nombra una herramienta («ARDL», «valuación»), es «Herramientas, vistas y modelos». Las opciones se numeran en el orden en que se ven, así Enter abre lo que está marcado. Sin resultados, se ofrece explorar el catálogo en Datos.
+- **UX06 · portada en el celular.** En 390 × 844 se ven el botón de Panorama y el enlace a Datos sin desplazarse. Se acortó la bajada (el segundo párrafo no se muestra en celular) y el título es algo menor. La ilustración no se recorta.
+- **UX08 · primera tarea en Análisis.** La instrucción ya no dice «a la izquierda», que no tiene sentido en una columna: pide agregar dos series o abrir un ejemplo. Sin series, el modelo ofrece «Abrir un ejemplo: desocupación e inflación (MCO)», que deja el resultado estimado a la vista.
+- **UX12 · gráficos accesibles.** Cada lienzo se presenta como imagen con su título, su nota y sus series, salvo las minicurvas y los gráficos que ya traen descripción propia.
+- **UX13 · semántica y áreas táctiles.** Las vistas del explorador (Gráfico, Datos, Comparación…) son un grupo de botones y no una lista de pestañas incompleta. Las casillas miden 18 px (antes 13), con al menos 24 px de alto de rótulo, o 44 px en pantallas táctiles.
+- **UX15 · informe en PDF.** El cuerpo pasa de 8,6 a 10 pt, las alertas de 8 a 9 pt, las notas de 8,5 a 9 pt, la metodología de 7,8 a 9 pt y las fuentes de 6,5 a 8,5 pt. El Informe de Coyuntura pasa de 11 a 12 páginas.
+- **Quedan para la próxima tanda:** UX09 (el efecto junto al supuesto en Simulación), UX10 (fecha y procedencia junto al precio en Mercados), UX11 (años ocultos en Valuación), UX16 (de la herramienta a su guía) y el resto de UX18.
+- **Comprobación.** `tests/test_v76_ux.py` cubre cada punto. Las pruebas del informe en PDF y de Mis trabajos e Informes siguen pasando.
+
 ## 31/12/2026 · correcciones de uso de prioridad alta de la auditoría (versión 75)
 
 - **UX01 · leyenda libre.** Sin título de tarjeta, los botones de señalar, ampliar y descargar iban sobre el gráfico y tapaban la primera etiqueta de la leyenda: 44 × 8 px en Inflación y dólar, 44 × 12 px en Evolución de Empleo y 36 × 12 px en IS-LM, a 390 px. Ahora tienen una fila propia antes del gráfico. En las tarjetas con título siguen en la esquina, y en celular bajan a un renglón debajo del título.

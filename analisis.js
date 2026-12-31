@@ -2170,7 +2170,7 @@
       const opF = (v, vacia) => (vacia ? `<option value="">${vacia}</option>` : "") + fechasY.map(d => `<option value="${d}" ${d === v ? "selected" : ""}>${esc(C.etiqueta(d, frecDe(usadasReg())))}</option>`).join("");
       function pintarCfg() {
         frecCtx = null; const m = st.modelo; $("cmModelo").value = m; $("cmModeloTxt").textContent = MODELOS[m].d;
-        if (!st.vars.length) { $("cmCfg").innerHTML = `<p class="small mute" style="margin:10px 0 0">Agregá variables a la izquierda para armar el modelo. Cada serie puede tener su transformación, y la frecuencia común se ajusta sola.</p>`; return; }
+        if (!st.vars.length) { $("cmCfg").innerHTML = (S.eph_ag_des && S.infm ? `<p style="margin:10px 0 0"><button type="button" class="btn alt" data-cm-ejemplo>Abrir un ejemplo: desocupación e inflación (MCO)</button></p>` : "") + `<p class="small mute" style="margin:10px 0 0">Agregá al menos dos series para armar el modelo. Cada serie puede tener su transformación, y la frecuencia común se ajusta sola.</p>`; return; }
         if (REG.includes(m)) return pintarReg();
         const sel = (lista, max) => st.vars.map((v, i) => `<label class="cmChk"><input type="checkbox" data-sel="${v.id}" ${lista.includes(v.id) ? "checked" : ""}> ${i + 1} · ${esc(etiquetaVar(v))}</label>`).join("") + `<p class="small mute" style="margin:4px 0 0">Elegí de 2 a ${max}. ${m === "var" ? "El orden de la lista define la identificación del impulso-respuesta (la primera no responde en el período a las demás)." : ""}</p>`;
         if (m === "coi") { const c = st.coi; c.sel = (c.sel || st.vars.slice(0, 4).map(v => v.id)).filter(porId);
@@ -2499,6 +2499,8 @@
       $("cmAplL").addEventListener("click", e => { const b = e.target.closest("[data-abrir]"); if (!b) return; const [d, k] = b.dataset.abrir.split(":"); if (d === "vista") { if (A.abrirAplVista) A.abrirAplVista(k); return; } if (d === "eph") { modo("eph"); A.constructorEPH.cargarCaso(k); } else { modo("series"); cargarCaso(k); } host.scrollIntoView({ block: "start" }); });
       if (A.MDR && A.MDR.micro) { const orig = A.MDR.micro; A.MDR.micro = (...a) => { const lab = document.getElementById("microLab"), c = A.__microCasa; if (lab && c && lab.parentElement !== c.padre) c.padre.insertBefore(lab, c.sig && c.sig.parentElement === c.padre ? c.sig : null); return orig(...a); }; }
       // otras vistas abren el constructor con variables ya cargadas: lista [[clave de la plataforma, "base|tr", regla]], la primera es Y
+      // v76 · UX08: el ejemplo editable para empezar: desocupación de la EPH e inflación trimestral, por MCO
+      document.addEventListener("click", e => { if (!e.target.closest("[data-cm-ejemplo]") || !A.constructor) return; A.constructor.cargarVariables([["eph_ag_des", "orig|niv"], ["infm", "orig|niv", "compuesta_pct"]], "mco", "0"); const r = $("cmRes"), t = r && !r.hidden && r.querySelector("h3"); if (t) { window.scrollTo({ top: r.getBoundingClientRect().top + scrollY - 76 }); t.focus({ preventScroll: true }); } });
       // v75 · UX03: «Editar variables» vuelve al panel de variables sin perder la estimación
       document.addEventListener("click", e => { if (!e.target.closest("[data-cm-vars]")) return; const v = $("ecoMod"); if (v) { window.scrollTo({ top: v.getBoundingClientRect().top + scrollY - 76 }); const f = v.querySelector("input[type=search], input, select"); f && f.focus({ preventScroll: true }); } });
       function cargarVariables(lista, modelo = "mco", rz = "0") {
