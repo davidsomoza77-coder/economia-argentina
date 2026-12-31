@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" class="ea-editorial">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1239,6 +1239,7 @@ table,th,td,label,.note,.small,.msg,.btn,.lnk,input,select,textarea,button{font-
 /* el modo noche está en noche.css (se activa con html[data-theme=dark]) */
 </style>
 <link rel="stylesheet" href="noche.css" id="estiloNoche" media="not all">
+<link rel="stylesheet" href="editorial.css" id="estiloEditorial"><!-- v74 · dirección de arte Editorial A: va última, sobre el día y la noche -->
 <script>/* v61 · modo día o noche antes de pintar: la elección guardada o, si no hay, la del sistema */(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem("ecoarg_tema")}catch(e){}var n=t==="noche"||(t!=="dia"&&!!window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);d.setAttribute("data-theme",n?"dark":"light");var l=document.getElementById("estiloNoche");if(l)l.media=n?"all":"not all"})()</script>
 </head>
 <body>

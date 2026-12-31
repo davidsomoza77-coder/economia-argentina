@@ -4,6 +4,28 @@ Versión en texto de las dos guías que entregó la dirección en diciembre de 2
 general) y `docs/identidad/Guia_Visual_Noche.pdf` (modo noche). Las guías son la referencia de siempre: cualquier cambio de colores,
 tipografía, barra o gráficos parte de acá.
 
+## Dirección de arte vigente: Editorial A con Faustina (desde la v74)
+
+La auditoría visual del 31/12/2026 manda sobre lo que sigue cuando difieren. Está en `editorial.css`, que se carga al final y se
+activa con la clase `ea-editorial` de `<html>`.
+
+- Esquinas rectas (0 px) en toda superficie, también en capas internas, seudoelementos y estados; sin sombras decorativas.
+  Se conservan el sol, los puntos de datos y los controles nativos. Foco de 2 px separado 3 px.
+- Marco de 1 px para cada unidad independiente y filete de 1 px dentro de un panel. Fichas: 14 px arriba y abajo, 16 px a los
+  lados y 14 px entre fichas.
+- Tipografía por función. Faustina 600 en títulos de módulo (32 a 48 px) y de bloque (21 px), Faustina 400 de 16 px en
+  explicaciones y ayudas, y Faustina 600 de 17 px en los botones de acción. Manrope 800 en la ceja, 650 de 14 px en títulos de
+  ficha y 600 de 13 px en rótulos. IBM Plex Sans 500 de 15 px en campos y selectores (16 px en celular), 600 de hasta 33 px en
+  la cifra de la ficha, 500 de 14 px en tablas y 500 de 12 px en fechas y pies. Source Serif 4 en el menú y las pestañas.
+- Paleta, día y noche: página #F5F8FA / #10263A; panel y campo #FFFFFF / #172F45; título y valor #092640 / #F2F6FA; explicación
+  #334B5D / #D7E2EC; auxiliar #445D70 / #BDCDDB; enlace #085375 / #9DD3F8; marco #58748B / #7997AD; borde de campo #45657D /
+  #8DA9BC; filete #B2C3CE / #45637A; acción #183E58 / #B5D9EE; texto sobre acción #FFFFFF / #092640; cursor encima #0A2942 /
+  #D2E9F6; fondo secundario #E8EFF3 / #213F56; foco #115675 / #F2C757. Barra #09233D, filete dorado #D4AB55 y ceja #095591 /
+  #8CC4F0, sin cambios.
+- Controles de 41 px en escritorio y 44 px en pantallas táctiles (48 px el selector de pestaña).
+- Cabecera de módulo: grabado panorámico de unos 96 % del ancho, proporcional, apoyado arriba en una franja de 118 a 164 px de
+  alto, con fundido a los costados y abajo. Hasta 900 px de ancho se prioriza el título y el grabado no se muestra.
+
 ## Modo día
 
 | Color | Hex | Uso |
@@ -66,6 +88,8 @@ El logo en SVG conserva el dibujo de sus letras. Libre Baskerville y Spectral qu
 - Contrastes de referencia: texto sobre panel 13,22:1; notas sobre panel 8,81:1; texto del botón 9,13:1; borde sobre fondo 5,87:1.
 
 ## Dónde está cada cosa en la página
+
+- Dirección de arte Editorial A: `editorial.css` (última hoja; se apaga quitando la clase `ea-editorial` de `<html>`).
 
 - Modo día: capa `<style id="guia-visual">` al final de los estilos de `index.html`.
 - Modo noche: `noche.css`, generado por `herramientas/generar_noche.py` desde los estilos de `index.html` más los ajustes a mano

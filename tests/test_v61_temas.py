@@ -67,8 +67,9 @@ def main():
           const ch=Object.values(Chart.instances||{}).find(c=>c.canvas&&c.canvas.closest('section.on')&&c.data.datasets.length);
           return {fondo:cs.backgroundColor,texto:cs.color,panel:card?getComputedStyle(card).backgroundColor:'',ilus:[il.opacity,il.filter,il.mixBlendMode],gc:window.ECO_GRAF.color('#005872'),gc2:window.ECO_GRAF.color('#B4610C'),
             curva:ch?ch.data.datasets[0].borderColor:null}})()""")
-        ok("de noche el fondo es azul noche #081522, el texto gris azulado #E9EEF3 y los paneles azul de panel #10263A", n["fondo"] == "rgb(8, 21, 34)" and n["texto"] == "rgb(233, 238, 243)" and n["panel"] == "rgb(16, 38, 58)", n)
-        ok("de noche la cabecera va al 84 % sin invertir el grabado", n["ilus"] == ["0.84", "none", "normal"], n["ilus"])
+        # v74 (Editorial A): página #10263A y paneles #172F45; el grabado al 84 %, sin invertir, en modo trama sobre el azul
+        ok("de noche el fondo es azul #10263A, el texto gris azulado #E9EEF3 y los paneles #172F45 (Editorial A)", n["fondo"] == "rgb(16, 38, 58)" and n["texto"] == "rgb(233, 238, 243)" and n["panel"] == "rgb(23, 47, 69)", n)
+        ok("de noche la cabecera va al 84 % sin invertir el grabado", n["ilus"] == ["0.84", "none", "screen"], n["ilus"])
         ok("de noche la primera serie de los gráficos es celeste #83BDE8 y la segunda dorada #D4AB55", n["gc"] == "#83BDE8" and n["gc2"] == "#D4AB55", n)
         bt.click(); pg.wait_for_timeout(800)
         e = pg.evaluate(estado)

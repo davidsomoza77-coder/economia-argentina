@@ -2,6 +2,39 @@
 
 Registro breve de las decisiones que condicionan el trabajo. Las más nuevas, arriba.
 
+## 31/12/2026 · dirección de arte «Editorial A con Faustina» (versión 74)
+
+- **Origen.** La auditoría visual y de experiencia de uso del 31/12/2026, con su hoja de estilos de referencia, la tabla de fuentes y la paleta. La dirección pidió aplicar todo lo que menciona.
+- **Cómo está armada.** Una sola hoja, `editorial.css`, cargada después de todos los estilos, también del modo noche, y activada con la clase `ea-editorial` de `<html>`. Quitar esa clase devuelve el aspecto anterior sin tocar nada más.
+- **Esquinas rectas.** Radio de 0 px en toda superficie con fondo, borde o sombra: tarjetas, botones, campos, pestañas, etiquetas, menús, diálogos, el buscador, las ayudas y los avisos de los gráficos. Vale también para las capas internas y los seudoelementos. Se conservan el sol, los puntos de datos y los controles nativos. Se quitaron las sombras decorativas.
+- **Foco.** El foco de teclado es un contorno de 2 px separado 3 px.
+- **Tipografía por función.**
+  - Manrope: cejas, rótulos y títulos de ficha.
+  - IBM Plex Sans: cifras, campos, selectores y pies, con números tabulares.
+  - Faustina: títulos de módulo y de bloque, explicaciones (16 px) y botones de acción (Semibold de 17 px).
+  - Source Serif 4: menú y pestañas.
+- **Paleta.** Es la de la auditoría:
+  - De día: página #F5F8FA y paneles blancos.
+  - De noche: página #10263A y paneles #172F45.
+  - Se conservan la barra #09233D, el filete dorado #D4AB55 y la ceja.
+- **Fichas.** Cada ficha de indicadores tiene su marco de 1 px, con 14 px entre fichas. Antes iban sin caja, separadas por filetes. La lista de Indicadores clave del Resumen sigue en renglones.
+- **Pestañas.** La pestaña elegida lleva fondo pleno.
+- **Controles.** Miden 41 px en escritorio y 44 px en celular.
+- **Cabecera.** El grabado es panorámico, cerca del 96 % del ancho, proporcional y sin estirar. A pedido de la dirección la franja es más baja: de unos 215 px pasó a 164 px en escritorio. El grabado se apoya arriba, así la bandera, el sol y las puntas quedan enteros. Lo que no entra se pierde abajo, con un fundido.
+- **Cinta del dólar.** Conserva su azul de barra.
+- **Lo que no entra acá.** Los cambios de estructura (la fila propia para las acciones de los gráficos, los formularios en filas de Análisis) y de lógica (búsqueda, guardado, estado inicial) son las correcciones UX01 a UX18 y van aparte.
+- **Pruebas actualizadas.** Cuatro pruebas daban por buenas decisiones que la auditoría reemplaza y se actualizaron:
+  - el grabado de 900 × 150 px junto al título;
+  - el fondo nocturno #081522;
+  - el buscador con fondo tinto;
+  - la nota breve de pobreza en pesos, acortada para que siga entrando en dos líneas con la letra de 16 px.
+- **Comprobación.**
+  - `tests/test_v74_editorial.py` recorre una vista por módulo de día y de noche, en escritorio y en celular. Comprueba:
+    - que no queda ninguna superficie redondeada, tampoco en el buscador, la ayuda, el diálogo de guardar y el gráfico ampliado abiertos;
+    - las familias de cada función y que las cuatro fuentes estén cargadas;
+    - el foco, los marcos, los altos de control, la cabecera y la paleta.
+  - `herramientas/auditar_contraste.py` no encuentra textos con poco contraste en ninguno de los dos temas.
+
 ## 31/12/2026 · gráficos fuera de estilo y tarjetas que alargaban la fila (versión 73)
 
 - **Qué se encontró.** La dirección marcó dos gráficos de Panorama con el estilo viejo: los depósitos privados en dólares (Monetario y externo), con el área rellena en violeta, y las ventas en supermercados por provincia (Regiones), con colores translúcidos y sin los valores. Un barrido de las 82 vistas encontró el mismo relleno en el riesgo país del último año (Mercados › Curva) y en la ventaja acumulada del nowcast (Análisis), y los mismos colores translúcidos en los sectores del EMAE y las divisiones del IPC.

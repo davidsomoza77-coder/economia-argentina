@@ -33,7 +33,7 @@
     { en: "#modelos .head p", empieza: "El simulador de políticas", breve: "Simulaciones con datos reales y modelos teóricos con parámetros que elegís vos, para ver qué cambia con cada supuesto." },
     { en: "#mod-sim p.msg", empieza: "Parte de datos reales", breve: "Parte de las expectativas del mercado y de traspasos estimados con datos oficiales, y muestra qué implica cada supuesto. No es un pronóstico." },
     { en: "#mod-deu p.msg", empieza: "Proyección condicional", breve: "Proyecta la deuda desde los datos observados con los supuestos que elegís a la izquierda. No es un pronóstico." },
-    { en: "#pbNote", breve: "Montos en pesos del trimestre, estimados con la EPH y extendidos al total del país." },
+    { en: "#pbNote", breve: "Pesos del trimestre, estimados con la EPH para todo el país." },
     { en: "#mod-pf p.msg", empieza: "Muestra cómo la diversificación", breve: "Frontera eficiente y recta del mercado de capitales con tres activos (plazo fijo, dólar y acciones)." },
     { en: "#mod-dd p.msg", empieza: "Modelo teórico de Diamond", breve: "Modelo de Diamond y Dybvig sobre por qué un banco solvente puede sufrir una corrida y cómo la evita un seguro de depósitos." },
     { en: "#mod-st p.msg", empieza: "Ejercicio con un balance", breve: "Prueba de estrés sobre un balance bancario estilizado, que mide cuánto capital y liquidez quedan ante mora y retiro de depósitos." },

@@ -31,7 +31,7 @@ if (window.Chart && !window.Chart.__ecoMarca) {
   Object.assign(Ch.defaults.elements.line, { borderWidth: 2.25, tension: 0, borderCapStyle: "round", borderJoinStyle: "round" });  // v48: trazos rectos, como el catálogo
   Object.assign(Ch.defaults.elements.point, { radius: 0, hoverRadius: 4, hitRadius: 6 });
   Object.assign(Ch.defaults.elements.bar, { borderRadius: 0, borderSkipped: "start" });
-  Object.assign(Ch.defaults.plugins.tooltip, { backgroundColor: "rgba(8,46,75,.96)", titleColor: "#FFCF70", bodyColor: "#FFFFFF", borderColor: "rgba(216,158,50,.55)", borderWidth: 1, padding: 10, cornerRadius: 6, titleFont: { weight: "700" }, boxPadding: 4, usePointStyle: true });
+  Object.assign(Ch.defaults.plugins.tooltip, { backgroundColor: "rgba(8,46,75,.96)", titleColor: "#FFCF70", bodyColor: "#FFFFFF", borderColor: "rgba(216,158,50,.55)", borderWidth: 1, padding: 10, cornerRadius: 0, titleFont: { weight: "700" }, boxPadding: 4, usePointStyle: true });
   Ch.defaults.plugins.legend.labels.usePointStyle = true;
   Object.assign(Ch.defaults.scale.ticks, { maxRotation: 0, autoSkipPadding: 14 });  // etiquetas del eje horizontales, sin amontonarse
   Ch.register({

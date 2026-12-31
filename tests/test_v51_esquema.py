@@ -123,7 +123,8 @@ def main():
           return [__ratio(getComputedStyle(s).borderTopColor, fondo(s.parentElement)), __ratio(getComputedStyle(f,'::placeholder').color, getComputedStyle(f).backgroundColor), getComputedStyle(f).backgroundImage.includes('svg'), getComputedStyle(f).backgroundColor]})()""")
         ok("el borde de los campos contrasta al menos 3 a 1 con la tarjeta", cr[0] >= 3, cr)
         ok("el texto de ejemplo de los campos contrasta al menos 4,5 a 1", cr[1] >= 4.5, cr)
-        ok("los buscadores tienen fondo propio y lupa", cr[2] and cr[3] != "rgb(255, 255, 255)", cr)
+        # v74 (Editorial A): el campo de búsqueda es blanco como todo campo, con marco propio de 1 px y la lupa
+        ok("los buscadores tienen marco propio y lupa", cr[2] and cr[0] >= 3, cr)
         ok("sin errores de página", not errs, errs)
         b.close()
     srv.shutdown()

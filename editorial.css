@@ -1,0 +1,145 @@
+/* editorial.css · v74: dirección de arte «Editorial A con Faustina» (auditoría visual y de experiencia de uso del 31/12/2026).
+   Se carga después de todos los estilos, también del modo noche, y se activa con la clase ea-editorial de <html>: quitar esa
+   clase devuelve el aspecto anterior sin tocar nada más. Reglas de la auditoría:
+   · Esquinas rectas (0 px) en toda superficie, también en fondos sin borde, capas internas, ::before y ::after, en todos los
+     estados. Se conservan el sol, los puntos de datos y los controles nativos de opción. Sin sombras decorativas.
+   · Marco de 1 px para cada unidad independiente; dentro de un panel, filetes de 1 px.
+   · Tipografía por función: Faustina para títulos de módulo y de bloque, explicaciones (16 px) y botones de acción (17 px);
+     Manrope para cejas, títulos de tarjeta y rótulos; IBM Plex Sans para campos, valores, cifras y pies; Source Serif 4 en el
+     menú principal y las pestañas.
+   · Paleta de día y de noche de la auditoría. La barra (#09233D), el filete dorado (#D4AB55) y la ceja se conservan.
+   · Controles de 41 px en escritorio y 44 px en pantallas táctiles; foco de 2 px separado 3 px.
+   Los cambios de estructura (fila de acciones de los gráficos, formularios en filas) van en su propio código, no aquí. */
+html.ea-editorial {
+  --ea-paper:#F5F8FA; --ea-panel:#FFFFFF; --ea-ink:#092640; --ea-copy:#334B5D;
+  --ea-mute:#445D70; --ea-link:#085375; --ea-border:#58748B; --ea-field:#45657D;
+  --ea-hair:#B2C3CE; --ea-action:#183E58; --ea-on:#FFFFFF; --ea-hover:#0A2942;
+  --ea-fog:#E8EFF3; --ea-focus:#115675;
+  --ea-serif:Faustina,Georgia,serif; --ea-menu:"Source Serif 4",Georgia,serif; --ea-ui:"IBM Plex Sans",Manrope,Arial,sans-serif;
+  --ea-title:Faustina,Georgia,serif; --ea-label:Manrope,Arial,sans-serif;
+}
+html.ea-editorial[data-theme=dark] {
+  --ea-paper:#10263A; --ea-panel:#172F45; --ea-ink:#F2F6FA; --ea-copy:#D7E2EC;
+  --ea-mute:#BDCDDB; --ea-link:#9DD3F8; --ea-border:#7997AD; --ea-field:#8DA9BC;
+  --ea-hair:#45637A; --ea-action:#B5D9EE; --ea-on:#092640; --ea-hover:#D2E9F6;
+  --ea-fog:#213F56; --ea-focus:#F2C757;
+}
+
+/* ---------- 1. Superficie: fondo de página, esquinas rectas y sin sombras ---------- */
+html.ea-editorial body:not(.en-portada){background-color:var(--ea-paper)!important}
+html.ea-editorial :is(main,dialog,[role=dialog],#gqPanel,#gqRes,#asDrawer,#navMenu,#autorPanel,.modal,.toast,.popover,.dropdown,.menu,.pest-menu,.ayuda-menu,.overlay,.aviso,.tooltip,.panel,.drawer,.sugerencias,.ayuda-pop,.ayuda-panel) :where(*:not(svg,svg *,input[type=radio],input[type=checkbox],input[type=range],.punto,.sol)),
+html.ea-editorial :is(dialog,[role=dialog],#gqPanel,#gqRes,#gq,#asDrawer,#navMenu,#autorPanel,.modal,.toast,.popover,.dropdown,.menu,.pest-menu,.ayuda-menu,.overlay,.aviso,.tooltip,.panel,.drawer,.sugerencias,.por-prim,.por-sec,.gacc button){
+  border-radius:0!important;box-shadow:none!important
+}
+html.ea-editorial :is(main,dialog,[role=dialog],#gqRes,#gqPanel) :where(*)::before,
+html.ea-editorial :is(main,dialog,[role=dialog],#gqRes,#gqPanel) :where(*)::after{border-radius:0!important;box-shadow:none!important}
+html.ea-editorial #barra :is(button,a,.ib,#menuBtn,#temaBtn,.lupa,input),html.ea-editorial #nav,html.ea-editorial #nav>a{border-radius:0!important;box-shadow:none!important}
+/* se conservan redondos: el sol, los puntos de datos y las marcas de las minicurvas */
+html.ea-editorial :is(.sol,.punto,.spark circle,.dot){border-radius:50%!important}
+
+/* foco visible de 2 px, separado 3 px (reemplaza a las sombras que se quitaron) */
+html.ea-editorial :is(main,dialog,[role=dialog],#gqPanel,#barra,#navMenu,#asDrawer) :is(a,button,select,input,summary,textarea,[tabindex]):focus-visible,
+html.ea-editorial #gq:focus-visible{outline:2px solid var(--ea-focus)!important;outline-offset:3px!important;box-shadow:none!important}
+
+/* ---------- 2. Cabecera de módulo: grabado panorámico ----------
+   Ancho cercano al 96 % de la cabecera, proporcional y sin estirar. A pedido de la dirección, la franja es más baja: el grabado
+   se apoya arriba (el cielo, las banderas y el sol quedan enteros) y lo que no entra se pierde abajo, con un fundido. */
+@media(min-width:901px){
+  html.ea-editorial body:not(.en-portada) #modHead{position:relative;isolation:isolate;overflow:hidden;display:flex!important;align-items:center;padding:0;margin-bottom:10px;min-height:clamp(118px,11.6vw,164px);border-bottom:1px solid var(--ea-hair)}
+  html.ea-editorial #modHead .mh-texto{position:relative;z-index:1;max-width:35%;padding:10px 0}
+  html.ea-editorial #modHead .mh-ilus{position:absolute;inset:0 auto 0 17%;margin:0;max-width:none;width:96%;height:100%;aspect-ratio:auto;background-size:cover!important;background-position:center top!important;pointer-events:none;
+    -webkit-mask-image:linear-gradient(90deg,transparent 3%,#000 17%,#000 85%,transparent 97%),linear-gradient(180deg,#000 0,#000 80%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent 3%,#000 17%,#000 85%,transparent 97%),linear-gradient(180deg,#000 0,#000 80%,transparent 100%);mask-composite:intersect;mix-blend-mode:multiply}
+  html.ea-editorial #modHead:has(.mh-texto.largo) .mh-ilus{left:25%;width:86%}
+  html.ea-editorial[data-theme=dark] #modHead .mh-ilus{mix-blend-mode:screen;opacity:.84;
+    -webkit-mask-image:linear-gradient(90deg,transparent 5%,#000 21%,#000 78%,transparent 94%),linear-gradient(0deg,transparent,#000 14%,#000 86%,transparent);-webkit-mask-composite:source-in;
+    mask-image:linear-gradient(90deg,transparent 5%,#000 21%,#000 78%,transparent 94%),linear-gradient(0deg,transparent,#000 14%,#000 86%,transparent);mask-composite:intersect}
+}
+html.ea-editorial #modHead .mh-titulo{font-family:var(--ea-title)!important;font-weight:600!important;color:var(--ea-ink)}
+html.ea-editorial #modHead .mh-acciones .small{font:500 12px/1.5 var(--ea-ui)!important;color:var(--ea-mute)!important}
+html.ea-editorial #modHead .mh-acciones .small a{color:inherit!important}
+
+/* ---------- 3. Tipografía por función ---------- */
+/* explicaciones y ayudas: Faustina 16 px; los enlaces dentro heredan la familia */
+html.ea-editorial main section :is(.note,.desc-resumible,p.mute,p.breve,.coy-bajada,.coy-copete,.tile .d,.ea-prosa,.xp-intro,.breve-txt,.ws-donde p,.inf-elegir button span,.por-acc p){
+  font:400 16px/1.45 var(--ea-serif)!important;color:var(--ea-copy)!important}
+html.ea-editorial main section :is(.note,.desc-resumible,p.mute,p.breve,.tile .d,.ea-prosa) :is(a,.lnk,u,span:not(.tag,.badge,.fecha,.unit,.sube,.baja,.vv)){font-family:inherit!important;font-size:inherit!important}
+html.ea-editorial main section :is(.note,.ea-prosa,.tile .d) :is(a,.lnk){color:var(--ea-link)!important;text-underline-offset:3px}
+html.ea-editorial #inicio :is(.por-lead,.por-lead2){font-family:var(--ea-serif)!important;font-weight:400!important;color:var(--ea-copy)!important}
+/* rótulos de campo: Manrope 13 px */
+html.ea-editorial main section :is(.card,.tile,.ctl,.ea-form,.ws-filtros) label:not(.lnk,.btn,.chk,.casilla){font-family:var(--ea-label)!important;font-weight:600;font-size:13px;line-height:1.45;color:var(--ea-ink)}
+/* campos, selectores y buscadores: IBM Plex Sans 15 px, marco de 1 px, 41 px de alto */
+html.ea-editorial :is(main,dialog,.modal,[role=dialog],#gqPanel) :is(input:not([type=radio],[type=checkbox],[type=range],[type=hidden],[type=file],[type=button],[type=submit],[type=color]),select,textarea),html.ea-editorial #gq{
+  font-family:var(--ea-ui)!important;font-weight:500!important;font-size:15px;line-height:1.3;color:var(--ea-ink)!important;background-color:var(--ea-panel)!important;
+  border:1px solid var(--ea-field)!important;border-radius:0!important;min-height:41px;padding-left:11px;padding-right:11px}
+html.ea-editorial :is(input,textarea)::placeholder{color:var(--ea-mute)!important;opacity:1;font-family:var(--ea-ui)}
+/* botones de acción: Faustina Semibold 17 px; el principal pleno y el secundario con borde y fondo de papel */
+html.ea-editorial :is(main,dialog,[role=dialog]) :is(.btn:not(.lnk),.por-prim,.ea-primary){
+  font-family:var(--ea-serif)!important;font-weight:600!important;font-size:17px;line-height:1.25;border:1px solid var(--ea-action)!important;background:var(--ea-action)!important;color:var(--ea-on)!important;min-height:41px;padding:8px 16px;border-radius:0!important}
+html.ea-editorial :is(main,dialog,[role=dialog]) :is(.btn.alt,.mh-ayudabtn,.btn.sec){background:var(--ea-panel)!important;color:var(--ea-ink)!important;border-color:var(--ea-field)!important}
+html.ea-editorial :is(main,dialog,[role=dialog]) :is(.btn,.por-prim):not(:disabled):hover{background:var(--ea-hover)!important;border-color:var(--ea-hover)!important;color:var(--ea-on)!important}
+html.ea-editorial :is(main,dialog,[role=dialog]) :is(.btn.alt,.mh-ayudabtn):not(:disabled):hover{background:var(--ea-fog)!important;color:var(--ea-ink)!important;border-color:var(--ea-field)!important}
+html.ea-editorial #modHead .mh-ayudabtn{font-family:var(--ea-serif)!important;font-weight:600!important;min-height:41px}
+html.ea-editorial :is(main,dialog) :is(button,input,select):disabled{opacity:.65;cursor:not-allowed}
+html.ea-editorial main section label.btn{color:var(--ea-on)!important}
+html.ea-editorial main section label.btn.alt{color:var(--ea-ink)!important;background:var(--ea-panel)!important;border:1px solid var(--ea-field)!important}
+
+/* ---------- 4. Pestañas internas: Source Serif 4; la elegida con fondo pleno y esquinas rectas ---------- */
+html.ea-editorial main :is(.sub,.partes,.pestanas){border-bottom:1px solid var(--ea-border)!important}
+html.ea-editorial main :is(.sub button,.partes a,.pestanas :is(a,button)){font-family:var(--ea-menu)!important;font-weight:400;font-size:16px;line-height:1.35;color:var(--ea-ink)!important;border:0!important;border-radius:0!important}
+html.ea-editorial main :is(.sub button[aria-pressed=true],.partes a[aria-current=page],.pestanas :is([aria-current=page],[aria-pressed=true],[aria-selected=true])),html.ea-editorial main .pest-toggle{
+  background:var(--ea-action)!important;color:var(--ea-on)!important;font-weight:650!important;border:0!important}
+html.ea-editorial main :is(.sub button,.partes a):not([aria-pressed=true],[aria-current=page]):hover{background:var(--ea-fog);color:var(--ea-ink)!important}
+html.ea-editorial main .pest-toggle :is(span,b){font:inherit!important;color:inherit!important}
+
+/* ---------- 5. Tarjetas y paneles: marco de 1 px, sin sombra (la cinta del dólar conserva su azul de barra) ---------- */
+html.ea-editorial main section :is(.card,.tile,.xp-selector,.dbar:not(.cinta),.ws-tabla-box,.inf-elegir button,.ea-panel){border:1px solid var(--ea-border)!important;background-color:var(--ea-panel)!important;box-shadow:none!important}
+html.ea-editorial main section :is(.card,.ctl) .card:not(.tile){border:0!important;border-top:1px solid var(--ea-hair)!important}
+html.ea-editorial main section .tiles{gap:14px!important}
+html.ea-editorial main section .tiles:not(#coyTiles){grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+html.ea-editorial main section .tile{padding:14px 16px!important}
+html.ea-editorial main section .tile .l{font-family:var(--ea-label)!important;font-weight:650!important;font-size:14px!important;line-height:1.4!important;color:var(--ea-ink)!important;text-transform:none}
+html.ea-editorial main section .tile .v{font-family:var(--ea-ui)!important;font-weight:600!important;font-size:clamp(22px,13cqi,33px);line-height:1.24;letter-spacing:0!important;font-variant-numeric:tabular-nums lining-nums}
+html.ea-editorial main section .tile .pie{border-top:1px solid var(--ea-hair);font-family:var(--ea-ui)!important;font-weight:500;font-size:12px!important;line-height:1.5;color:var(--ea-mute)!important}
+html.ea-editorial main section .tile :is(.sube,.baja,.vv.bueno,.vv.malo){border-radius:0!important}
+html.ea-editorial main section :is(.card,.ea-form)>h3,html.ea-editorial main section .card>.head h3{font-family:var(--ea-title)!important;font-weight:600!important;font-size:21px;line-height:1.2;color:var(--ea-ink)!important}
+html.ea-editorial main section :is(.lnk,.link){color:var(--ea-link);text-underline-offset:3px}
+/* tablas: cifras tabulares en IBM Plex Sans y filetes de 1 px */
+html.ea-editorial main section :is(td,th){border-color:var(--ea-hair)!important}
+html.ea-editorial main section td{font-variant-numeric:tabular-nums}
+html.ea-editorial main section table:not(.sin-plex) td.num,html.ea-editorial main section table:not(.sin-plex) td:not(:first-child){font-family:var(--ea-ui)}
+
+/* ---------- 6. Buscador general ---------- */
+html.ea-editorial #gqRes{border:1px solid var(--ea-border)!important;font-family:var(--ea-ui)!important}
+html.ea-editorial #gqRes button{font-family:var(--ea-ui)!important;font-weight:500;font-size:15px;line-height:1.4;min-height:48px;border-radius:0!important}
+html.ea-editorial #gqRes .on{background:var(--ea-fog)!important;color:var(--ea-ink)!important;box-shadow:inset 3px 0 0 var(--ea-field)!important}
+html.ea-editorial #gqCancelar{font-family:var(--ea-serif)!important;font-weight:600!important;color:var(--ea-ink)!important;background:var(--ea-panel)!important;border:1px solid var(--ea-field)!important}
+
+/* ---------- 7. Gráficos: acciones con marco recto ---------- */
+html.ea-editorial .gacc button{border:1px solid var(--ea-field)!important;background:var(--ea-panel)!important;color:var(--ea-ink)!important}
+html.ea-editorial .gacc button:hover{background:var(--ea-fog)!important}
+
+/* ---------- 8. Pantallas táctiles y celular ---------- */
+@media(max-width:900px){
+  html.ea-editorial main section .tiles{gap:12px!important}
+}
+@media(max-width:600px),(pointer:coarse){
+  html.ea-editorial :is(main,dialog,#gqPanel) :is(input:not([type=checkbox],[type=radio],[type=range],[type=hidden]),select,textarea),html.ea-editorial #gq{font-size:16px!important;min-height:44px!important}
+  html.ea-editorial :is(main,dialog) :is(.btn,.pest-toggle,.mh-ayudabtn,.por-prim),html.ea-editorial :is(#pjOpen,#ayudaBtn){min-height:44px!important}
+  html.ea-editorial .gacc button{min-width:44px;min-height:44px}
+  html.ea-editorial main .pest-toggle{min-height:48px!important}
+}
+@media(max-width:560px){html.ea-editorial main section .tiles:not(#coyTiles){grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){html.ea-editorial *{transition:none!important}}
+
+/* ---------- 9. Fichas de indicadores: cada una con su marco (antes, separadas por filetes sin caja) ---------- */
+html.ea-editorial main .tiles:not(#coyTiles):not(.lienzo > .tiles){gap:14px!important;border:0!important;padding:0!important}
+html.ea-editorial main .tiles:not(#coyTiles):not(.lienzo > .tiles) > .tile,html.ea-editorial main #coyTiles > .tile{border:1px solid var(--ea-border)!important;background:var(--ea-panel)!important;padding:14px 16px!important;border-radius:0!important;box-shadow:none!important}
+html.ea-editorial main #coyTiles{gap:14px!important}
+html.ea-editorial main .lienzo > .tiles > .tile{border:0!important;border-bottom:1px solid var(--ea-hair)!important;background:transparent!important;padding:12px 0!important}
+/* el selector de método de Análisis era una barra sin caja: con marco, lleva el mismo aire interior que las tarjetas */
+html.ea-editorial main section > .card:has(> .eco-metodo){padding:14px 16px!important;background:var(--ea-panel)!important}
+html.ea-editorial main section .dbar:not(.cinta){padding:12px 16px}
+/* acciones de la cabecera (Guardar análisis, Ayuda): Faustina Semibold 17 px, como toda acción */
+html.ea-editorial :is(#modHead :is(.btn,.mh-ayudabtn),#pjOpen,#ayudaBtn){font-family:var(--ea-serif)!important;font-weight:600!important;font-size:17px!important;min-height:41px;padding:8px 16px!important}
+/* el filete dorado del menú principal, también recto */
+html.ea-editorial #nav>a::before,html.ea-editorial #nav>a::after{border-radius:0!important}
