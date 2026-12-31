@@ -175,3 +175,7 @@ html.ea-editorial .si-efecto b{font-family:var(--ea-label);font-weight:600;font-
 html.ea-editorial .va-desliza{font:500 12px/1.5 var(--ea-ui);color:var(--ea-mute);margin:0 0 4px}
 html.ea-editorial .va-hay-mas{background:linear-gradient(270deg,rgba(9,38,64,.16),rgba(9,38,64,0) 26px) right center/26px 100% no-repeat}
 html.ea-editorial[data-theme=dark] .va-hay-mas{background:linear-gradient(270deg,rgba(181,217,238,.18),rgba(181,217,238,0) 26px) right center/26px 100% no-repeat}
+
+/* ---------- v77 · UX10: fecha de rueda, moneda y tipo de dato debajo del título de cada bloque de Renta fija ---------- */
+.rf-fecha{margin:0 0 6px;color:var(--mute)}
+html.ea-editorial .rf-fecha{font:500 12px/1.5 var(--ea-ui)!important;color:var(--ea-mute)!important}

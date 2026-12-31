@@ -1,9 +1,10 @@
-"""v77 · correcciones de prioridad media de la auditoría de experiencia de uso, segunda tanda: UX09, UX11 y UX16.
+"""v77 · correcciones de prioridad media de la auditoría de experiencia de uso, segunda tanda: UX09, UX10, UX11, UX16 y UX18.
 UX09: en el simulador de políticas, junto al tamaño del shock se lee qué cambió (escenario con shock contra el de referencia,
       con su unidad) y se actualiza al mover el supuesto.
 UX11: en la valuación de ejemplo, si la tabla no entra se avisa hasta qué año llega, el área se recorre con el teclado y la
       marca de «hay más» desaparece al llegar al final.
 UX16: el método de Análisis enlaza con su guía y la guía ofrece volver al mismo lugar.
+UX10: cada bloque de Renta fija lleva su fecha de rueda, su moneda y el tipo de dato.
 UX18: la ficha del riesgo país lleva el mismo pie (estado, fecha y procedencia) que las demás.
 Uso: python tests/test_v77_ux.py   (requiere Playwright; ECOARG_CHROMIUM para un Chrome propio)"""
 import os, sys, threading, http.server, socketserver
@@ -42,6 +43,11 @@ def main():
         pg.evaluate("(()=>{const s=document.getElementById('siSz');s.value='30';s.dispatchEvent(new Event('input'))})()"); pg.wait_for_timeout(800)
         despues = pg.evaluate("document.getElementById('siEfecto').innerText")
         ok("UX09 · al mover el supuesto, el resumen cambia", despues != antes and "Ver trayectorias" in despues, [antes[:120], despues[:120]])
+        # ---- UX10 · cada bloque de Renta fija con su fecha, moneda y tipo de dato
+        pg.evaluate("location.hash='#finanzas/rf'"); pg.wait_for_timeout(2000)
+        r = pg.evaluate("[...document.querySelectorAll('main section.on .card > h3')].filter(h=>h.offsetParent).map(h=>[h.textContent.trim().slice(0,30),h.nextElementSibling&&h.nextElementSibling.classList.contains('rf-fecha')?h.nextElementSibling.textContent:''])")
+        con = [x for x in r if x[1]]
+        ok("UX10 · los seis bloques de Renta fija dicen su fecha, su moneda y el tipo de dato", len(con) >= 6 and all(("pesos" in x[1] or "dólares" in x[1]) for x in con), r)
         # ---- UX18 · la ficha del riesgo país tiene el mismo pie que las demás
         pg.evaluate("location.hash='#observatorio/mon'"); pg.wait_for_timeout(1800)
         r = pg.evaluate("(()=>{const t=document.querySelector('main section.on [data-riesgo-diario]');const p=t&&t.querySelector('.pie');return p?p.textContent:''})()")
