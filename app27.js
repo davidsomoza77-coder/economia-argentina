@@ -29,96 +29,14 @@
   }
   const marcar = (n, k) => { n.querySelectorAll("button[data-t]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.t === k))); A.uxRefrescarToggle && A.uxRefrescarToggle(n); };
 
-  /* ---------- 1. Análisis: cinco pestañas y un selector de método ---------- */
-  const eco = $("econometria"), menu = $("ecoMenu");
-  if (eco && menu) {
-    const T = [
-      { k: "regresion", t: "Regresión lineal", m: [["mod:series", "Regresión con series (MCO, MCGF, MC2E y ARDL)"], ["pan", "Datos de panel"], ["csv", "Datos propios (CSV)"], ["ts", "Especificaciones armadas y catálogo de series"]] },
-      { k: "series", t: "Series de tiempo", m: [["coi", "Integración, cointegración y causalidad"], ["var", "VAR e impulso-respuesta"], ["fc", "Pronóstico autorregresivo AR(p)"], ["ari", "ARIMA y SARIMA"], ["now", "Nowcast contra el REM"], ["mc", "Monte Carlo de inflación"]] },
-      { k: "eph", t: "Microdatos EPH", m: [["mod:eph", "Modelos con los microdatos de la EPH"], ["bin", "Probit y logit"]] },
-      { k: "impacto", t: "Evaluación de impacto", m: [["did", "Diferencias en diferencias"], ["stg", "DiD escalonado"], ["rd", "Regresión discontinua"], ["iv", "Variables instrumentales"], ["exp", "Experimentos: potencia y balance"]] },
-      { k: "aplicaciones", t: "Aplicaciones empíricas", m: [["mod:apl", "Especificaciones conocidas y estimaciones con la EPH"], ["ej", "Ejercicios guiados"]] }
-    ];
-    const HASH = v => "#econometria/" + (v === "mod:series" ? "mod" : v === "mod:eph" ? "eph" : v === "mod:apl" ? "apl" : v);
-    const modoCm = () => { const b = document.querySelector("#ecoMod .cmBar button[aria-pressed=true]"); return b ? b.dataset.cmf : "series"; };
-    const actual = () => menu.value === "mod" ? "mod:" + modoCm() : menu.value;
-    const tabDe = val => (T.find(t => t.m.some(x => x[0] === val)) || T[0]).k;
-    const ultimo = {};
-    const bar = barra(eco, "ecoTabs", T.map(t => ({ k: t.k, t: t.t, h: HASH(t.m[0][0]) })));
-    // fila del método, arriba de la descripción; el selector de siempre sigue funcionando por detrás
-    const card = menu.closest(".card"), exbarMenu = menu.closest(".exbar") || menu.closest("label");
-    const fila = document.createElement("div"); fila.className = "eco-metodo";
-    fila.innerHTML = '<label>Método<select id="ecoMet" data-efimero></select></label><p class="small mute" id="ecoMetN"></p>';
-    if (card) card.prepend(fila);
-    ocultarCompat(exbarMenu, true);
-    const sel = $("ecoMet");
-    let pintado = null;
-    function pintar() {
-      const val = actual(), k = tabDe(val), t = T.find(x => x.k === k);
-      ultimo[k] = val; marcar(bar, k);
-      if (pintado !== k) { sel.innerHTML = t.m.map(([v, n]) => `<option value="${v}">${esc(n)}</option>`).join(""); pintado = k; }
-      sel.value = val;
-      $("ecoMetN").textContent = t.m.length > 1 ? t.m.length + " métodos en " + t.t + "." : "";
-      eco.dataset.pestana = k;
-    }
-    function elegir(val) {
-      const h = HASH(val);
-      if (location.hash !== h) { location.hash = h; return; }
-      if (val.startsWith("mod:")) A.abrirEstimacion ? A.abrirEstimacion(val.slice(4)) : null;
-      else { menu.value = val; menu.dispatchEvent(new Event("change")); }
-      setTimeout(pintar, 0);
-    }
-    A.analisisElegir = elegir;
-    sel.addEventListener("change", () => elegir(sel.value));
-    bar.addEventListener("click", e => { const b = e.target.closest("button[data-t]"); if (!b) return; const t = T.find(x => x.k === b.dataset.t); elegir(ultimo[t.k] || t.m[0][0]); });
-    menu.addEventListener("change", () => setTimeout(pintar, 0));
-    const ecoSub = $("ecoSub"); if (ecoSub) new MutationObserver(() => setTimeout(pintar, 0)).observe(ecoSub, { subtree: true, attributes: true, attributeFilter: ["aria-pressed"] });
-    const cmBar = document.querySelector("#ecoMod .cmBar"); if (cmBar) new MutationObserver(() => setTimeout(pintar, 0)).observe(cmBar, { subtree: true, attributes: true, attributeFilter: ["aria-pressed"] });
-    window.addEventListener("hashchange", () => setTimeout(pintar, 30));
-    pintar(); window.addEventListener("load", () => setTimeout(pintar, 0));
-
-    // el resultado anterior queda marcado hasta volver a estimar (regresión con series y con microdatos)
-    const res = $("cmRes"), run = $("cmRun"), host = $("cmSeries");
-    if (res && run && host) {
-      const aviso = document.createElement("p"); aviso.className = "msg warn res-aviso"; aviso.id = "cmResViejo"; aviso.hidden = true; aviso.setAttribute("role", "status");
-      aviso.textContent = "Cambiaste la especificación: el resultado de abajo corresponde a la anterior. Tocá «Estimar» para actualizarlo.";
-      res.before(aviso);
-      const hay = () => res.textContent.trim().length > 0;
-      const viejo = v => { aviso.hidden = !v; res.classList.toggle("res-viejo", v); };
-      const cambio = e => { if (e.target.closest("#cmRes") || !hay()) return; if (e.target.matches("input, select, textarea")) viejo(true); };
-      host.addEventListener("change", cambio, true); host.addEventListener("input", cambio, true);
-      host.addEventListener("click", e => { if (e.target.closest("[data-q], [data-quitar], .cmQuitar") && hay()) setTimeout(() => viejo(true), 0); }, true);
-      run.addEventListener("click", () => viejo(false));
-      new MutationObserver(() => viejo(false)).observe(res, { childList: true });
-    }
-  }
+  /* ---------- 1. Análisis: pestañas y selector de método, en analisis.js (v65) ---------- */
+  const eco = window.ECO_ANALISIS.correr("barra", { A, $, esc, barra, marcar, ocultarCompat });
 
   /* ---------- 2. Simulación: pestañas y biblioteca de 38 modelos → simulacion.js (v63) ---------- */
   window.ECO_SIM.correr("interfaz", { A, $, esc, norm, barra, marcar, ocultarCompat });
 
-  /* ---------- 2.1 Análisis: «Registrar resultado» y «Descargar resultado» solo cuando hay un resultado a la vista ---------- */
-  if (eco) {
-    const tb = eco.querySelector(":scope > .rev23-taskbar");
-    const solo = tb ? [...tb.querySelectorAll("button")].filter(b => /^3 · Registrar|^Descargar resultado/.test(b.textContent.trim())) : [];
-    // mismo criterio que usan los botones al guardar o descargar: hay un resultado capturado para la vista activa
-    // v46 (etapa 5): la estimación de modelos comparte una sola captura entre sus modos (series, EPH y aplicaciones); se anota
-    // el modo en que se estimó para no ofrecer registrar en un modo el resultado de otro
-    const modoAct = () => { const b = document.querySelector("#ecoMod .cmBar button[aria-pressed=true]"); return b ? b.dataset.cmf : ""; };
-    const modoCaptura = {};
-    if (A.E) ["capturarComun", "capturarNativo"].forEach(f => { const o = A.E[f]; if (typeof o !== "function" || o._ux46) return;
-      const w = function (id) { if (id === "ecoMod") modoCaptura[id] = modoAct(); return o.apply(this, arguments); }; w._ux46 = true; A.E[f] = w; });
-    A.ecoModoCaptura = () => modoCaptura.ecoMod || null;
-    const hayRes = () => { const E = A.E, m = $("ecoMenu"), id = m && A.ECOB ? A.ECOB[m.value] : null;
-      if (id === "ecoMod" && modoCaptura.ecoMod && modoCaptura.ecoMod !== modoAct()) return false;
-      return !!(id && E && E.nativoActual && (E.nativoActual(id) || E.comunActual(id))); };
-    let tRes = 0;
-    const revisar = () => { clearTimeout(tRes); tRes = setTimeout(() => { const h = hayRes(); solo.forEach(b => { b.hidden = !h; }); }, 120); };
-    if (solo.length) { new MutationObserver(revisar).observe(eco, { childList: true, subtree: true }); eco.addEventListener("click", revisar); eco.addEventListener("change", revisar); window.addEventListener("hashchange", revisar); revisar(); }
-    // en celular la descripción del método se resume en tres renglones y se despliega al tocarla
-    const desc = $("ecoDesc");
-    if (desc) { desc.classList.add("desc-resumible"); desc.setAttribute("tabindex", "0"); desc.title = "Tocá para ver la descripción completa";
-      const alt = () => desc.classList.toggle("abierta"); desc.addEventListener("click", alt); desc.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); alt(); } }); }
-  }
+  /* ---------- 2.1 Análisis: registro y descarga del resultado, en analisis.js (v65) ---------- */
+  window.ECO_ANALISIS.correr("registrar", { A, $, eco });
 
   /* ---------- 3. Controles arriba del resultado, con valor editable, unidad y restablecimiento ----------
      Vale para los modelos de Simulación y para las vistas de Análisis con columna de controles. En celular, los dos primeros

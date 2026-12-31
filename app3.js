@@ -132,59 +132,8 @@ function pobCalc(H, q) {
 $("pbQ").addEventListener("change", pobRun); $("pbU").addEventListener("change", pobRun); ["pbA", "pbUn", "pbJ", "pbI"].forEach(id => $(id).addEventListener("input", pobRun));
 Object.assign(A.MDR, { pob: pobRun }); Object.assign(A.MDB, { pob: "mdPob" });
 
-/* ================= ECONOMETRÍA: NOWCAST CONTRA EL REM ================= */
-const NWX = {
-  inf: [["lag", "Inflación del mes anterior", "infm", 1, true], ["reme", "Lo que esperaba el REM para el mes", "reme", 0, true], ["ccl1", "Variación del CCL del mes anterior", "cclm", 1, true], ["dep1", "Variación del mayorista del mes anterior", "dep", 1, false], ["br1", "Brecha CCL del mes anterior", "brccl", 1, false]],
-  act: [["ipi", "Producción industrial del mes", "ipia", 0, true], ["rec", "Recaudación real del mes", "recra", 0, true], ["imp", "Importaciones del mes", "impoa", 0, true], ["sipa", "Empleo registrado del mes", "sipaa", 0, false], ["lag", "EMAE del mes anterior", "emaea", 1, true]]
-};
-const MONS = SR.idx.filter(t => t >= E.mi("2019-01") && t <= Math.max(E.mi("2026-06"), SR.idx[SR.idx.length - 1] - 5));  // v33: el inicio puede llegar hasta 6 meses antes del último dato
-$("nwFrom").innerHTML = MONS.map(t => `<option value="${t}">${E.lab(t)}</option>`).join(""); $("nwFrom").value = E.mi("2019-01");
-function nwSetX() { const v = $("nwV").value; $("nwX").innerHTML = NWX[v].map(([k, n, , , on]) => `<label><input type="checkbox" value="${k}" ${on ? "checked" : ""}>${n}</label>`).join(""); }
-nwSetX();
-function nwRun() {
-  const v = $("nwV").value, S = SR.S, yk = v === "inf" ? "infm" : "emaea", ch = [...$("nwX").querySelectorAll("input:checked")].map(i => i.value), spec = NWX[v].filter(x => ch.includes(x[0]));
-  if (!spec.length) { $("nwTiles").innerHTML = '<p class="msg warn">Elegí al menos una variable.</p>'; return; }
-  const yv = k => S[yk].v[k], xv = (k, pred) => spec.map(([key, , s, lag]) => { const kk = k - lag; if (s === yk && pred && pred[kk] != null && S[s].v[kk] == null) return pred[kk]; return S[s].v[kk] ?? null; });
-  const N = SR.idx.length, f0 = SR.idx.indexOf(+$("nwFrom").value), fc = [], rem = [], rw = [], act = [], lab = [];
-  for (let t = f0; t < N; t++) {
-    if (yv(t) == null) continue; const xt = xv(t); if (xt.some(z => z == null)) continue;
-    const Y = [], X = []; for (let s = 1; s < t; s++) { const xs = xv(s); if (yv(s) == null || xs.some(z => z == null)) continue; Y.push(yv(s)); X.push([1].concat(xs)); }
-    if (Y.length < 24) continue; const o = E.ols(Y, X, { se: "clasico" }); if (!o) continue;
-    fc.push(o.b.reduce((a, b, i) => a + b * ([1].concat(xt))[i], 0)); act.push(yv(t)); lab.push(SR.idx[t]);
-    rem.push(v === "inf" ? S.reme.v[t] : null); rw.push(yv(t - 1) ?? null);
-  }
-  if (fc.length < 12) { $("nwTiles").innerHTML = '<p class="msg warn">Muy pocos meses para evaluar con esa combinación.</p>'; return; }
-  const comb = fc.map((f, i) => rem[i] != null ? (f + rem[i]) / 2 : null);
-  const C = [["Modelo", fc, 0], ...(v === "inf" ? [["REM", rem, 1], ["Promedio modelo y REM", comb, 2]] : []), ["Mes anterior (paseo aleatorio)", rw, 3]];
-  // Muestra común: solo los meses en que todos los pronósticos y el dato existen, para comparar sobre los mismos meses
-  const keep = act.map((a, i) => a != null && C.every(([, arr]) => arr[i] != null));
-  const err = a => a.map((f, i) => keep[i] ? act[i] - f : null);
-  const stat = a => { const e = err(a).filter(z => z != null); return { n: e.length, rmse: Math.sqrt(e.reduce((s, z) => s + z * z, 0) / e.length), mae: e.reduce((s, z) => s + Math.abs(z), 0) / e.length, bias: e.reduce((s, z) => s + z, 0) / e.length }; };
-  const dm = a => E.dmTest(err(fc).filter(z => z != null), err(a).filter(z => z != null), 1);
-  const St = C.map(([n, a]) => ({ n, s: stat(a) })), best = St.reduce((a, z) => z.s.rmse < a.s.rmse ? z : a);
-  $("nwTab").tBodies[0].innerHTML = St.map(({ n, s }, j) => { const d = j ? dm(C[j][1]) : null; return `<tr><td>${n}</td><td>${nf(s.n, 0)}</td><td>${nf(s.rmse, 2)}</td><td>${nf(s.mae, 2)}</td><td>${sg(s.bias, 2)}</td><td>${j ? (d && d.p != null ? nf(d.p, 3) : "pérdidas idénticas") : "–"}</td></tr>`; }).join("");
-  const L = lab.map(t => E.lab(t)), unit = v === "inf" ? "% mensual" : "% interanual";
-  chart("nwC1", { type: "line", data: { labels: L, datasets: [ds("Efectivo", act, 7, { borderColor: "#111", backgroundColor: "#111", borderWidth: 2.5 })].concat(C.slice(0, v === "inf" ? 2 : 1).map(([n, a, c]) => ds(n, a, c, { borderDash: c ? [5, 4] : [] }))) }, options: { scales: { x: { ticks: { maxTicksLimit: 10 } }, y: { title: { display: true, text: unit } } } } });
-  const other = v === "inf" ? rem : rw, eM = err(fc), eO = err(other); let cum = 0; const cs = eM.map((z, i) => { if (z != null && eO[i] != null) cum += eO[i] * eO[i] - z * z; return cum; });
-  $("nwS2").textContent = `Suma acumulada de (error del ${v === "inf" ? "REM" : "paseo aleatorio"})² − (error del modelo)². Si sube, el modelo pronostica mejor en ese tramo.`;
-  chart("nwC2", { type: "line", data: { labels: L, datasets: [ds("Ventaja del modelo", cs, 0, { fill: true, backgroundColor: "rgba(45,121,192,.12)" })] }, options: { plugins: { legend: { display: false } }, scales: { x: { ticks: { maxTicksLimit: 10 } }, y: { title: { display: true, text: "puntos²" } } } } });
-  // Nowcast de los meses sin dato
-  const kY = lastK(yk), pred = {}, fut = [];
-  for (let t = kY + 1; t < N && t <= kY + 3; t++) {
-    const xt = xv(t, pred); if (xt.some(z => z == null)) break;
-    const Y = [], X = []; for (let s = 1; s <= kY; s++) { const xs = xv(s); if (yv(s) == null || xs.some(z => z == null)) continue; Y.push(yv(s)); X.push([1].concat(xs)); }
-    const o = E.ols(Y, X, { se: "clasico" }); if (!o) break; const p = o.b.reduce((a, b, i) => a + b * ([1].concat(xt))[i], 0); pred[t] = p; fut.push([t, p]);
-  }
-  const sM = St[0].s, sR = v === "inf" ? St[1].s : St[St.length - 1].s, gain = (1 - sM.rmse / sR.rmse) * 100;
-  $("nwT1").textContent = v === "inf" ? "Inflación mensual: efectiva, modelo y REM" : "Actividad: efectiva y modelo";
-  $("nwS1").textContent = `Cada mes se reestima el modelo con los meses anteriores (ventana creciente) y se pronostica el siguiente. Es un ejercicio pseudo fuera de muestra: usa las series tal como están publicadas hoy, con sus revisiones, y no los datos que se conocían en cada fecha, así que no reproduce la información que tenía el REM. Las comparaciones usan los ${St[0].s.n} meses en que existen todos los pronósticos.`;
-  $("nwTiles").innerHTML = [tile("Mejor pronóstico", esc(best.n), "Menor raíz del error cuadrático medio (RECM)", true), tile(v === "inf" ? "Modelo contra REM" : "Modelo contra el mes anterior", (gain >= 0 ? "" : "+") + nf(Math.abs(gain), 0) + "% " + (gain >= 0 ? "menos error" : "más error"), "Diferencia relativa de la raíz del error cuadrático medio (RECM)")]
-    .concat(fut.map(([t, p]) => tile("Nowcast de " + E.lab(SR.idx[t]), nf(p, 1) + "%", v === "inf" && S.reme.v[t] != null ? "El REM esperaba " + nf(S.reme.v[t], 1) + "%" : "Todavía sin dato oficial"))).join("");
-  $("nwNote").textContent = v === "inf" ? "Es un ejercicio retrospectivo, con ventana creciente y series revisadas: el modelo usa los datos tal como se publican hoy, mientras que el REM se releva en los últimos días del mes anterior con la información de ese momento. Para una comparación en tiempo real habría que congelar los datos disponibles al cierre de cada encuesta. El CCL llega hasta noviembre y permite pronosticar meses donde el mayorista todavía no tiene dato." : "La producción industrial, la recaudación y las importaciones se publican antes que el EMAE, por eso sirven para anticiparlo. El REM no releva actividad mensual, así que la comparación es contra el dato del mes anterior.";
-  $("nwMsg").innerHTML = `<p class="msg">La prueba de Diebold-Mariano compara el error cuadrático de cada pronóstico contra el del modelo; un p menor a 0,05 indica que la diferencia es significativa; con un p mayor, la muestra no alcanza para afirmar que un pronóstico es mejor que el otro. Con muestras de pocos años y episodios extremos como diciembre de 2023, un solo mes puede mover mucho el resultado: el gráfico de ventaja acumulada muestra dónde se gana o se pierde.</p>`;
-}
-$("nwV").addEventListener("change", () => { nwSetX(); nwRun(); }); $("nwX").addEventListener("change", nwRun); $("nwFrom").addEventListener("change", nwRun);
-Object.assign(A.ECOR, { now: nwRun }); Object.assign(A.ECOB, { now: "ecoNow" });
+/* ================= ECONOMETRÍA: NOWCAST CONTRA EL REM, en analisis.js (v65) ================= */
+window.ECO_ANALISIS.correr("nowcast", { $, A, E, SR, chart, ds, esc, lastK, nf, sg, tile });
 
 /* ================= FINANZAS: CURVA DE TASAS Y FUTUROS ================= */
 const MK = window.ECO_MERC;

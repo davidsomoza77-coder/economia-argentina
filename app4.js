@@ -36,6 +36,7 @@ const section = () => document.querySelector("main section.on") || document.quer
 const resumen = () => { const sec = section(); if (!sec) return ""; const vis = [...sec.querySelectorAll(".tiles, table")].filter(el => el.offsetParent !== null && !el.closest("[data-privado]")); return vis.map(el => el.innerText.replace(/\s+/g, " ").trim()).join(" | ").slice(0, 4000); };
 function snapshot(nombre) {
   const sec = section(), ctl = {};
+  if (window.ECO_LLENADO) ECO_LLENADO.completarEn(sec);   // v65: las listas ocultas, completas antes de guardar
   ctlsIn(sec).forEach(el => { if (el.type === "checkbox" && /^fx_/.test(el.value) && !el.checked) return; ctl[ctlKey(el)] = el.type === "checkbox" || el.type === "radio" ? el.checked : el.value; });
   const subs = {}; sec.querySelectorAll(".sub[id]").forEach(nv => { const b = nv.querySelector('button[aria-pressed="true"]'); if (b) subs[nv.id] = b.dataset.v; });
   const csv = A.csvInfo ? A.csvInfo() : null;
@@ -53,6 +54,7 @@ function snapshot(nombre) {
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const loading = () => [...document.querySelectorAll('main section.on [id$="Load"]')].some(el => !el.hidden && el.offsetParent !== null && /Cargando/.test(el.textContent));
 function apply(p, kinds) {
+  if (window.ECO_LLENADO) ECO_LLENADO.completarTodo();   // v65: las listas ocultas, completas antes de restaurar
   let n = 0, miss = 0;
   // v32: un índice por contenedor (con más de mil series, buscar casilla por casilla volvía lenta la restauración)
   const idxC = {}, enC = (c, nombre) => { if (!idxC[c]) { idxC[c] = new Map(); for (const x of document.querySelectorAll("#" + CSS.escape(c) + " input, #" + CSS.escape(c) + " select")) { const q = x.name || x.value; if (!idxC[c].has(q)) idxC[c].set(q, x); } } return idxC[c].get(nombre); };

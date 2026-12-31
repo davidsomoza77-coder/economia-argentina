@@ -10,7 +10,7 @@ from functools import partial
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PORT = int(os.environ.get("ECOARG_PORT_V64", "8786"))
 R = []
-ORDEN = ["explorador", "variables", "frecuencias", "comparaciones", "seccion", "pestanas"]
+ORDEN = ["explorador", "variables", "frecuencias", "catalogoAmpliado", "comparaciones", "seccion", "pestanas"]   # v65: suma el catálogo ampliado
 # cuenta las veces que se arma el índice del Explorador (la función «regs» de datos.js llama a E.catalogoSeries)
 ESPIA = """(() => { window.__indice = 0;
   Object.defineProperty(window, "ECO", { configurable: true, get() { return undefined; }, set(v) {
@@ -53,7 +53,7 @@ def main():
         pg = ctx.new_page(); pg.set_default_timeout(30000); pg.on("pageerror", lambda e: errs.append(str(e)))
         pg.goto(BASE + "#inicio"); pg.wait_for_timeout(3000)
         r = pg.evaluate("[ECO_DATOS.corridas(), ECO_DATOS.partes()]")
-        ok("las seis partes de Datos corren una vez y en el orden de siempre", r[0] == ORDEN and sorted(r[1]) == sorted(ORDEN), r)
+        ok("las partes de Datos corren una vez y en el orden de siempre", r[0] == ORDEN and sorted(r[1]) == sorted(ORDEN), r)
         ok("el índice del Explorador no se arma al abrir la página", pg.evaluate("window.__indice") == 0, pg.evaluate("window.__indice"))
         # una ficha pedida desde otro módulo (buscador global, informes) antes de entrar a Datos
         r = pg.evaluate("(()=>{APP.xpVerFicha('ipc');return [APP.xpFichaActual(), window.__indice, (document.getElementById('xpFicha')||{}).textContent||'']})()")

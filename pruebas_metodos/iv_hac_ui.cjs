@@ -18,7 +18,9 @@ const { chromium } = require("playwright");
     for (const file of ["nucleo_series.js", "core.js", "core2.js", "estructura_datos.js", "motor_nativo.js", "acceso_masivo.js", "eph_series.js"])
       await page.addScriptTag({ path: file });
     await page.evaluate(() => { window.APP = { MQ: [] }; });
-    await page.addScriptTag({ path: "masivo_ui.js" });
+    // v65: el catálogo ampliado está en datos.js y el modelo con cualquier serie en analisis.js (antes, juntos en masivo_ui.js)
+    for (const file of ["datos.js", "analisis.js"]) await page.addScriptTag({ path: file });
+    await page.evaluate(() => { const cat = ECO_DATOS.correr("catalogoAmpliado"); if (cat) cat.enlazar(ECO_ANALISIS.correr("cualquierSerie", cat.contexto)); });
     await page.evaluate(() => {
       const series = ["Y", "Endógena", "Instrumento"].map((nombre, j) => ({
         meta: { id: String(j), titulo: nombre, frecuencia: "R/P3M", unidad: "prueba" },

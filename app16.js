@@ -4,42 +4,8 @@
 const A = window.APP, { E, $, esc, SR, nf } = A;
 const norm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 
-/* ---------- 1. Regresión de series de tiempo: regresores con transformación y rezagos propios (UX-39, 155) ---------- */
-const TRS = [...$("tsXt").options].map(o => [o.value, o.textContent]);
-const spec = () => { try { return JSON.parse($("tsXspec").value || "{}") || {}; } catch (e) { return {}; } };
-const ponerSpec = s => { $("tsXspec").value = JSON.stringify(s); };
-function pintarRegs() {
-  const sp = spec(), ch = [...$("tsX").querySelectorAll("input:checked")].map(i => i.value).filter(k => SR.S[k]);
-  const defTr = (TRS.find(t => t[0] === $("tsXt").value) || ["", ""])[1], defL = $("tsL").value;
-  $("tsRegs").innerHTML = ch.length ? ch.map(k => `<div class="rg" data-k="${esc(k)}"><b>${esc(SR.S[k].n)}</b>${SR.S[k].espec ? ' <span class="small mute">(ya transformada en el explorador: elegir otra transformación la aplica sobre ese resultado)</span>' : ""}<button class="btn alt" data-q aria-label="Quitar ${esc(SR.S[k].n)}">✕</button>
-    <span class="rgc"><select data-tr aria-label="Transformación de ${esc(SR.S[k].n)}"><option value="">${esc(defTr)} (por defecto)</option>${TRS.map(([v, t]) => { const no = (v === "real" || v === "realda") && !E.deflactable(SR.S[k].u, SR.S[k].n).ok; return `<option value="${v}"${sp[k] && sp[k].tr === v ? " selected" : ""}${no ? ` disabled title="${esc(E.deflactable(SR.S[k].u, SR.S[k].n).motivo)}"` : ""}>${esc(t)}${no ? " · no aplica" : ""}</option>`; }).join("")}</select>
-    <label class="small" style="display:flex;align-items:center;gap:4px;margin:0">Rezagos<input type="number" min="0" max="12" step="1" data-l value="${sp[k] && Number.isInteger(sp[k].L) ? sp[k].L : ""}" placeholder="${defL}" style="width:64px"></label></span></div>`).join("")
-    : '<p class="small mute" style="margin:0">Sin regresores: agregá al menos uno.</p>';
-}
-const reestimar = () => $("tsX").dispatchEvent(new Event("change", { bubbles: true }));
-$("tsRegs").addEventListener("change", e => {
-  const rg = e.target.closest(".rg"); if (!rg) return; const k = rg.dataset.k, sp = spec(), o = sp[k] || {};
-  if (e.target.matches("[data-tr]")) { if (e.target.value) o.tr = e.target.value; else delete o.tr; }
-  if (e.target.matches("[data-l]")) { const v = e.target.value.trim(); if (v === "") delete o.L; else o.L = Math.max(0, Math.min(12, Math.round(+v))); }
-  if (Object.keys(o).length) sp[k] = o; else delete sp[k]; ponerSpec(sp); reestimar();
-});
-$("tsRegs").addEventListener("click", e => {
-  const b = e.target.closest("[data-q]"); if (!b) return; const k = b.closest(".rg").dataset.k, sp = spec(); delete sp[k]; ponerSpec(sp);
-  const i = $("tsX").querySelector(`input[value="${CSS.escape(k)}"]`); if (i) i.checked = false; reestimar(); pintarRegs();
-});
-const candidatos = () => [...$("tsX").querySelectorAll("input")].filter(i => !i.checked && i.value!==$("tsY").value && SR.S[i.value]).map(i => ({key:i.value,nombre:SR.S[i.value].n,unidad:SR.S[i.value].u,fuente:SR.S[i.value].src?.fuente,detalle:[SR.S[i.value].f==="T"?"Trimestral":"Mensual",SR.S[i.value].u,SR.S[i.value].src?.fuente].filter(Boolean).join(" · ")}));
-E.sugerencias($("tsAdd"),candidatos,x=>{const c=$("tsX").querySelector(`input[value="${CSS.escape(x.key)}"]`);if(c)c.checked=true;reestimar();pintarRegs();},{panel:$("tsAddRes")});
-for (const id of ["tsX", "tsPreset", "tsXt", "tsL"]) $(id).addEventListener(id === "tsL" ? "input" : "change", pintarRegs);
-const tsOrig = A.ECOR.ts; A.ECOR.ts = () => { pintarRegs(); tsOrig(); };
-pintarRegs();
-
-/* ---------- 2. Econometría: «Estimar» como acción principal (UX-40); los grupos por objetivo están en app14.js (UX-38) ---------- */
-// «Estimar» como acción principal: vuelve a correr la vista abierta con la especificación actual (UX-40)
-(() => {
-  const box = $("ecoDesc"); if (!box || $("ecoEstimar")) return;
-  box.insertAdjacentHTML("afterend", '<p style="margin:8px 0 14px"><button class="btn" id="ecoEstimar">Estimar</button> <span class="small mute">Las estimaciones también se actualizan al cambiar la especificación.</span></p>');
-  $("ecoEstimar").addEventListener("click", () => { const k = $("ecoMenu").value; if (A.ECOR[k]) A.ECOR[k](); });
-})();
+/* ---------- 1 y 2. Regresores con transformación propia y «Estimar»: en analisis.js (v65) ---------- */
+window.ECO_ANALISIS.correr("regresores", { $, A, E, SR, esc });
 
 /* ---------- 3. Microdatos EPH por fenómeno, con el contexto siempre a la vista (UX-41) y microsimulación aparte (UX-42) ---------- */
 (() => {
@@ -159,12 +125,6 @@ window.ECO_SIM.correr("biblioteca", { A, $, E, SR, esc, norm });
   A.releaseTexto = relTxt;
 })();
 
-/* ---------- 7. ARIMA en pestañas (UX-40): pronóstico primero; modelo, diagnósticos, evaluación y reproducibilidad aparte.
-   Las advertencias quedan arriba de las pestañas, siempre visibles. Cambiar de pestaña no vuelve a estimar. ---------- */
-(() => {
-  const T = $("arTabs"); if (!T) return;
-  T.addEventListener("click", e => { const b = e.target.closest("button[data-t]"); if (!b) return; T.querySelectorAll("button").forEach(x => { const on = x === b; x.setAttribute("aria-pressed", String(on)); $("arT-" + x.dataset.t).hidden = !on; }); });
-  const rep = () => { const m = $("arMeta").textContent, v = $("arVig").textContent; $("arRep").textContent = [m, v].filter(Boolean).join(" ") || "Elegí una serie para ver con qué motor, versiones y datos se estimó."; };
-  new MutationObserver(rep).observe($("arVig"), { childList: true, characterData: true, subtree: true }); rep();
-})();
+/* ---------- 7. ARIMA en pestañas: en analisis.js (v65) ---------- */
+window.ECO_ANALISIS.correr("arima", { $ });
 }

@@ -2808,8 +2808,10 @@ table,th,td,label,.note,.small,.msg,.btn,.lnk,input,select,textarea,button{font-
 <script src="deuda.js"></script>
 <script src="carga_diferida.js"></script>
 <script src="tema.js"></script>
+<script src="llenado_diferido.js"></script>
 <script src="simulacion.js"></script>
 <script src="datos.js"></script>
+<script src="analisis.js"></script>
 <script src="app.js"></script>
 <script src="app2.js"></script>
 <script src="app3.js"></script>
@@ -2820,8 +2822,8 @@ table,th,td,label,.note,.small,.msg,.btn,.lnk,input,select,textarea,button{font-
 <script src="laboratorio_series.js"></script>
 <script src="cointegracion_resultados.js"></script>
 <script src="app8.js"></script>
-<script src="app9.js"></script>
-<script src="app10.js"></script>
+<script>/* v65: antes app9.js; el código está en analisis.js */ECO_ANALISIS.correr("laboratorio")</script>
+<script>/* v65: antes app10.js; el código está en analisis.js */ECO_ANALISIS.correr("cointegracion")</script>
 <script src="app11.js"></script>
 <script src="app12.js"></script>
 <script src="app13.js"></script>
@@ -2835,7 +2837,7 @@ table,th,td,label,.note,.small,.msg,.btn,.lnk,input,select,textarea,button{font-
 <script src="app20.js"></script>
 <script src="coyuntura_temas.js"></script>
 <script src="monitor.js"></script>
-<script src="econometria_flujo.js"></script>
+<script>/* v65: antes econometria_flujo.js; el código está en analisis.js */ECO_ANALISIS.correr("flujo")</script>
 <script src="acceso_masivo.js"></script>
 <script src="masivo_puente.js"></script>
 <script src="denton.js"></script>
@@ -2848,21 +2850,21 @@ table,th,td,label,.note,.small,.msg,.btn,.lnk,input,select,textarea,button{font-
 <script src="comparador_frecuencias.js"></script>
 <script src="vigencia_ui.js"></script>
 <script>/* v64: antes comparador_ui.js; el código está en datos.js */ECO_DATOS.correr("frecuencias")</script>
-<script src="masivo_ui.js"></script>
+<script>/* v65: antes masivo_ui.js; el catálogo ampliado está en datos.js y el modelo con cualquier serie en analisis.js */(() => { const cat = ECO_DATOS.correr("catalogoAmpliado"); if (cat) cat.enlazar(ECO_ANALISIS.correr("cualquierSerie", cat.contexto)); })()</script>
 <script src="panel_universal.js"></script>
-<script src="panel_universal_ui.js"></script>
+<script>/* v65: antes panel_universal_ui.js; el código está en analisis.js */ECO_ANALISIS.correr("panel")</script>
 <script src="did_cortes.js"></script>
-<script src="did_cortes_ui.js"></script>
+<script>/* v65: antes did_cortes_ui.js; el código está en analisis.js */ECO_ANALISIS.correr("didCortes")</script>
 <script src="did_escalonado.js"></script>
-<script src="did_escalonado_ui.js"></script>
+<script>/* v65: antes did_escalonado_ui.js; el código está en analisis.js */ECO_ANALISIS.correr("didEscalonado")</script>
 <script src="observatorio_beta.js"></script>
 <script>/* v64: la pantalla de Comparaciones frecuentes está en datos.js */ECO_DATOS.correr("comparaciones")</script>
 <script src="biblioteca_beta.js"></script>
 <script>/* v64: antes explorador_seccion.js; el código está en datos.js */ECO_DATOS.correr("seccion")</script>
-<script src="econometria_modo.js"></script>
+<script>/* v65: antes econometria_modo.js; el código está en analisis.js */ECO_ANALISIS.correr("modo")</script>
 <script src="constructor_motor.js"></script>
-<script src="constructor.js"></script>
-<script src="constructor_eph.js"></script>
+<script>/* v65: antes constructor.js; el código está en analisis.js */ECO_ANALISIS.correr("constructor")</script>
+<script>/* v65: antes constructor_eph.js; el código está en analisis.js */ECO_ANALISIS.correr("constructorEph")</script>
 <script src="identidad.js"></script>
 <script src="app21.js"></script>
 <script src="calibracion.js"></script>
