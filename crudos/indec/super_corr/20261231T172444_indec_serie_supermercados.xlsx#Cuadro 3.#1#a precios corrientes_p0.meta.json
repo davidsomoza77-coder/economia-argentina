@@ -1,0 +1,14 @@
+{
+ "serie": "super_corr",
+ "fuente": "indec",
+ "id": "serie_supermercados.xlsx#Cuadro 3.#1#a precios corrientes",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/serie_supermercados.xlsx",
+ "consulta": "2026-12-31T17:24:44",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 2245,
+ "bytes": 4353,
+ "sha256": "c63b1078366608d042b10a0d7bd855112f12ade5145d1008860a1c6243f55c3d",
+ "archivo": "20261231T172444_indec_serie_supermercados.xlsx#Cuadro 3.#1#a precios corrientes_p0.json"
+}
