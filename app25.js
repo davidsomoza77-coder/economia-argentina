@@ -86,6 +86,9 @@
       const rot = () => { t.innerHTML = `<b>${esc(nombre())}</b><span>${n.classList.contains("abiertas") ? "Cerrar" : "Ver pestañas"} <span aria-hidden="true">▾</span></span>`; };
       t.addEventListener("click", () => { const v = !n.classList.contains("abiertas"); n.classList.toggle("abiertas", v); t.setAttribute("aria-expanded", String(v)); rot(); if (v) { const f = n.querySelector("button:not([hidden]), a"); f && f.focus(); } });
       n.addEventListener("click", e => { if (e.target.closest("button[data-v], a")) setTimeout(() => { n.classList.remove("abiertas"); t.setAttribute("aria-expanded", "false"); rot(); }, 0); });
+      // v75 · UX07: como en el menú de módulos, Escape cierra la lista (una sola capa) y vuelve al botón
+      const cerrarEsc = e => { if (e.key !== "Escape" || !n.classList.contains("abiertas")) return; e.stopPropagation(); n.classList.remove("abiertas"); t.setAttribute("aria-expanded", "false"); rot(); t.focus(); };
+      n.addEventListener("keydown", cerrarEsc); t.addEventListener("keydown", cerrarEsc);
       new MutationObserver(rot).observe(n, { subtree: true, attributes: true, attributeFilter: ["aria-pressed", "aria-current"] });
       if (!escrito) sec.insertBefore(t, n); rot();
     }

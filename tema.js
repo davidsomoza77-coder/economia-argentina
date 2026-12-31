@@ -19,12 +19,13 @@
     b.setAttribute("aria-label", n ? "Volver al modo día" : "Activar el modo noche");
     b.title = n ? "Modo día" : "Modo noche";
   }
-  if (!d.hasAttribute("data-theme")) { const t = leer(); d.setAttribute("data-theme", t === "noche" || (t !== "dia" && sistema()) ? "dark" : "light"); }
+  // v75 · UX17: sin elección guardada, de día (antes seguía al sistema); la elección explícita se conserva
+  if (!d.hasAttribute("data-theme")) { const t = leer(); d.setAttribute("data-theme", t === "noche" ? "dark" : "light"); }
   const b = document.getElementById("temaBtn");
   if (b) b.addEventListener("click", () => { const n = !noche(); guardar(n ? "noche" : "dia"); poner(n); });
   if (window.matchMedia) {
     const mq = matchMedia("(prefers-color-scheme: dark)");
-    const seguir = () => { const t = leer(); if (t !== "dia" && t !== "noche") poner(mq.matches); };
+    const seguir = () => {};  // v75 · UX17: el modo ya no cambia solo con el sistema; lo cambia la persona con el botón
     if (mq.addEventListener) mq.addEventListener("change", seguir); else if (mq.addListener) mq.addListener(seguir);
   }
   hoja(); rotular();

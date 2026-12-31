@@ -65,9 +65,18 @@
       if (expl) expl.series.forEach(z => { if (/^fx_/.test(z.k)) usados.add(z.k); });
       const formulas = A.fxDefs && usados.size ? A.fxDefs([...usados]) : [];
       const resultado=sec.id==="econometria"&&ctl.ecoMenu==="ts"?A.tsResultado:sec.id==="microdatos"&&subs.mdSub==="micro"?A.microResultado:null;
-      return { resultado:resultado?JSON.parse(JSON.stringify(resultado)):null, schema: SCHEMA, nombre, fecha: new Date().toISOString(), version: VERSION, datos: DATOS(), idDatos: E.dataId(), hash: "#" + sec.id, subs, ctl, csv, espec, expl, formulas, res: resumen() };
+      // v75 · UX04: además de la sección se guarda la ruta completa (#observatorio/cat es Datos, no Panorama)
+      return { resultado:resultado?JSON.parse(JSON.stringify(resultado)):null, schema: SCHEMA, nombre, fecha: new Date().toISOString(), version: VERSION, datos: DATOS(), idDatos: E.dataId(), hash: "#" + sec.id, ruta: location.hash, subs, ctl, csv, espec, expl, formulas, res: resumen() };
     }
     const wait = ms => new Promise(r => setTimeout(r, ms));
+    // v75 · UX04: una sola forma de mostrar la fecha (hora de la Argentina) y el lugar de un trabajo guardado, para el diálogo,
+    // la lista de Guardados y la confirmación
+    const FMT_AR = new Intl.DateTimeFormat("es-AR", { timeZone: "America/Argentina/Buenos_Aires", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false });
+    A.fechaTrabajo = f => { const s = String(f || ""), m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s); if (m) return m[3] + "/" + m[2] + "/" + m[1]; const d = new Date(s); if (!s || isNaN(d)) return ""; return FMT_AR.format(d).replace(",", ""); };
+    const LUGAR = { "#observatorio": "Panorama", "#finanzas": "Mercados", "#econometria": "Análisis", "#microdatos": "Empleo e ingresos", "#modelos": "Simulación", "#empresas": "Empresas" };
+    const DATOS_LUGAR = { "": "Comparación", comparaciones: "Comparaciones frecuentes", variables: "Crear variables", frecuencias: "Frecuencias", empalmes: "Empalmes" };
+    A.lugarTrabajo = p => { const r = String(p.ruta || ""), datos = /^#observatorio\/cat(\/|$)/.test(r) || (!p.ruta && p.hash === "#observatorio" && p.subs && p.subs.obsSub === "cat");
+      return datos ? "Datos · " + (DATOS_LUGAR[r.split("/")[2] || ""] || "Comparación") : (LUGAR[p.hash] || p.hash || ""); };
     const loading = () => [...document.querySelectorAll('main section.on [id$="Load"]')].some(el => !el.hidden && el.offsetParent !== null && /Cargando/.test(el.textContent));
     // v67: controles de la vista de series de Panorama, retirada; un trabajo guardado antes que los traiga no cuenta como faltante
     const RETIRADOS = new Set(["obsA", "obsB", "obsFrom", "obsTo", "obsAt", "obsBt", "obsSame"]);
@@ -156,7 +165,7 @@
     }
     function list() {
       const L = lsGet() ?? memo, ok = lsGet() != null;
-      $("pjList").innerHTML = L.length ? L.map((p, i) => `<li><b>${esc(p.nombre)}</b> <span class="small mute">${esc(String(p.fecha).slice(0, 16).replace("T", " "))} · ${esc(p.hash)}</span> <button class="btn alt" data-pj="${i}" data-a="abrir">Abrir</button> <button class="btn alt" data-pj="${i}" data-a="bajar">Exportar</button> <button class="btn alt" data-pj="${i}" data-a="borrar">Borrar</button></li>`).join("") : '<li class="small mute">Todavía no hay proyectos guardados.</li>';
+      $("pjList").innerHTML = L.length ? L.map((p, i) => `<li><b>${esc(p.nombre)}</b> <span class="small mute">${esc(A.fechaTrabajo(p.fecha))} · ${esc(A.lugarTrabajo(p))}</span> <button class="btn alt" data-pj="${i}" data-a="abrir">Abrir</button> <button class="btn alt" data-pj="${i}" data-a="bajar">Exportar</button> <button class="btn alt" data-pj="${i}" data-a="borrar">Borrar</button></li>`).join("") : '<li class="small mute">Todavía no hay proyectos guardados.</li>';
       $("pjNote").innerHTML = ok ? 'Se guardan en este navegador y los encontrás en <a href="#proyectos" data-pjcerrar>Mis trabajos › Guardados</a>. Para pasarlos a otra computadora, descargá el respaldo completo desde ahí. No incluyen tus datos propios.' : "Este navegador no permite guardar datos de la página: los proyectos duran mientras esté abierta. Exportalos como archivo para conservarlos.";
     }
     const save = L => { const ok = lsSet(L); if (ok || lsGet()==null) memo = L; list(); return ok; };
@@ -420,7 +429,7 @@
       document.head.append(css);
       const bajar = (nombre, datos, tipo) => { const url = URL.createObjectURL(new Blob([datos], { type: tipo })), a = document.createElement("a"); a.href = url; a.download = nombre; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000); };
       const msg = (t, mal) => { const m = $("wsMsg"); m.hidden = !t; m.textContent = t || ""; m.className = "msg" + (mal ? " warn" : " ok"); };
-      const fecha = f => { const d = new Date(f); if (!f || isNaN(d)) return ""; const z = n => String(n).padStart(2, "0"); return z(d.getDate()) + "/" + z(d.getMonth() + 1) + "/" + d.getFullYear() + (String(f).length > 10 ? " " + z(d.getHours()) + ":" + z(d.getMinutes()) : ""); };
+      const fecha = f => A.fechaTrabajo(f);  // v75 · UX04: la misma fecha, en hora de la Argentina, en todas las listas
       const leerLS = k => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } };
       const SECC = { "#observatorio": "Panorama", "#finanzas": "Mercados", "#econometria": "Análisis", "#microdatos": "Empleo e ingresos", "#modelos": "Simulación", "#empresas": "Empresas" };
       const vacio = t => `<li class="mute small">${t}</li>`;
@@ -429,7 +438,7 @@
 
       function pintar() {
         const P = A.pjTrabajos ? A.pjTrabajos() : [];
-        $("wsPj").innerHTML = P.length ? P.map((p, i) => item(p.nombre, (SECC[p.hash] || p.hash || "") + " · " + fecha(p.fecha), b("Abrir", `data-pj-ab="${i}"`) + b("Renombrar", `data-pj-re="${i}"`) + b("Descargar", `data-pj-ba="${i}"`) + b("Borrar", `data-pj-bo="${i}"`))).join("")
+        $("wsPj").innerHTML = P.length ? P.map((p, i) => item(p.nombre, A.lugarTrabajo(p) + " · " + fecha(p.fecha), b("Abrir", `data-pj-ab="${i}"`) + b("Renombrar", `data-pj-re="${i}"`) + b("Descargar", `data-pj-ba="${i}"`) + b("Borrar", `data-pj-bo="${i}"`))).join("")
           : vacio("Todavía no guardaste análisis. Abrí una herramienta, armá el análisis y tocá «Guardar análisis» arriba.");
         const Em = A.empresasGuardadas ? A.empresasGuardadas() : [];
         $("wsEmp").innerHTML = Em.length ? Em.map(x => item(x.nombre, E.periodo(x.meses[0]) + " a " + E.periodo(x.meses[x.meses.length - 1]), b("Abrir", `data-em-ab="${esc(x.id)}"`) + b("Borrar", `data-em-bo="${esc(x.id)}"`))).join("")
@@ -557,13 +566,13 @@
 
       const SECC = { "#observatorio": "Panorama", "#finanzas": "Mercados", "#econometria": "Análisis", "#microdatos": "Empleo e ingresos", "#modelos": "Simulación", "#empresas": "Empresas" };
       const TIPO = { pj: "Análisis", em: "Presupuesto", va: "Valuación", in: "Informe", rf: "Regresión de frecuencias" };
-      const fecha = f => { const d = new Date(f); if (!f || isNaN(d)) return ""; const z = n => String(n).padStart(2, "0"); return z(d.getDate()) + "/" + z(d.getMonth() + 1) + "/" + d.getFullYear() + (String(f).length > 10 ? " " + z(d.getHours()) + ":" + z(d.getMinutes()) : ""); };
+      const fecha = f => A.fechaTrabajo(f);  // v75 · UX04: la misma fecha, en hora de la Argentina, en todas las listas
       const leer = k => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } };
       const b = (t, attrs, cls) => `<button type="button" class="${cls || "lnk"}" ${attrs}>${t}</button>`;
       const mas = items => `<details class="ws-mas"><summary>Más</summary><div class="ws-mas-m">${items.join("")}</div></details>`;
       function filas() {
         const out = [];
-        (A.pjTrabajos ? A.pjTrabajos() : []).forEach((p, i) => out.push({ k: "pj", nom: p.nombre, det: SECC[p.hash] || p.hash || "", f: p.fecha,
+        (A.pjTrabajos ? A.pjTrabajos() : []).forEach((p, i) => out.push({ k: "pj", nom: p.nombre, det: A.lugarTrabajo(p), f: p.fecha,
           acc: b("Abrir", `data-pj-ab="${i}"`) + b("Descargar", `data-pj-ba="${i}"`) + mas([b("Renombrar", `data-pj-re="${i}"`), b("Borrar", `data-pj-bo="${i}"`, "lnk peligro")]) }));
         (A.empresasGuardadas ? A.empresasGuardadas() : []).forEach(x => out.push({ k: "em", nom: x.nombre, det: x.meses && x.meses.length && A.E ? A.E.periodo(x.meses[0]) + " a " + A.E.periodo(x.meses[x.meses.length - 1]) : "", f: x.fecha,
           acc: b("Abrir", `data-em-ab="${esc(x.id)}"`) + mas([b("Borrar", `data-em-bo="${esc(x.id)}"`, "lnk peligro")]) }));
@@ -583,6 +592,8 @@
         if (q) { const nq = norm(q); L = A.E && A.E.buscar ? A.E.buscar(L.map(x => Object.assign({ nombre: x.nom + " " + TIPO[x.k] + " " + x.det + " " + fecha(x.f) }, x)), q) : L.filter(x => norm(x.nom + " " + TIPO[x.k] + " " + fecha(x.f)).includes(nq)); }
         const t = x => { const d = new Date(x.f); return isNaN(d) ? 0 : d.getTime(); };
         L = L.slice().sort(orden === "nom" ? (a, c) => norm(a.nom).localeCompare(norm(c.nom)) : orden === "ant" ? (a, c) => (t(a) || Infinity) - (t(c) || Infinity) : (a, c) => t(c) - t(a));
+        // v75 · UX14: sin trabajos guardados no se muestran filtros ni encabezados: lo primero son los caminos para empezar
+        { const fl = document.querySelector("#proyectos .ws-filtros"); if (fl) fl.hidden = !F.length; if ($("wsTabla").tHead) $("wsTabla").tHead.hidden = !F.length; }
         tb.innerHTML = !F.length ? `<tr class="ws-fila-vacia"><td colspan="4">${VACIO}</td></tr>`
           : !L.length ? `<tr class="ws-fila-vacia"><td colspan="4" class="mute">Ningún trabajo coincide con la búsqueda o el tipo elegido.</td></tr>`
           : L.map(x => `<tr data-tipo="${x.k}"><td data-l="Nombre"><b>${esc(x.nom)}</b>${x.det ? ` <span class="small mute">${esc(x.det)}</span>` : ""}</td><td data-l="Tipo">${TIPO[x.k]}</td><td data-l="Última modificación">${x.f ? fecha(x.f) : '<span class="mute">sin fecha</span>'}</td><td data-l="Acciones" class="ws-acc2">${x.acc}</td></tr>`).join("");

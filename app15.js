@@ -94,7 +94,14 @@ const pintarRes = () => {
     }).catch(()=>{});
   }
 };
-const marcar = () => $("gqRes").querySelectorAll("button").forEach(b => b.classList.toggle("on", +b.dataset.i === sel));
+// v75 · UX02: la opción elegida con las flechas se desplaza a la vista dentro de la lista y se anuncia con aria-activedescendant,
+// así lo que se abre con Enter es siempre lo que se ve
+const marcar = () => {
+  const L = $("gqRes"), q = $("gq"); let act = null;
+  L.querySelectorAll("button[data-i]").forEach(b => { const on = +b.dataset.i === sel; b.classList.toggle("on", on); if (!b.id) b.id = "gqOp" + b.dataset.i; b.setAttribute("aria-selected", String(on)); if (on) act = b; });
+  q.setAttribute("aria-expanded", String(!L.hidden));
+  if (act) { q.setAttribute("aria-activedescendant", act.id); if (!L.hidden) act.scrollIntoView({ block: "nearest" }); } else q.removeAttribute("aria-activedescendant");
+};
 const ir = i => { if (res[i]) { $("gqRes").hidden = true; $("gq").value = ""; res[i](); } };
 $("gq").addEventListener("input", pintarRes);
 $("gq").addEventListener("keydown", e => {

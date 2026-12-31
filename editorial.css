@@ -54,6 +54,14 @@ html.ea-editorial #gq:focus-visible{outline:2px solid var(--ea-focus)!important;
     -webkit-mask-image:linear-gradient(90deg,transparent 5%,#000 21%,#000 78%,transparent 94%),linear-gradient(0deg,transparent,#000 14%,#000 86%,transparent);-webkit-mask-composite:source-in;
     mask-image:linear-gradient(90deg,transparent 5%,#000 21%,#000 78%,transparent 94%),linear-gradient(0deg,transparent,#000 14%,#000 86%,transparent);mask-composite:intersect}
 }
+/* entre 901 y 1180 px las acciones (Guardar, Ayuda) siguen en la cabecera: van en una fila, el texto toma más ancho y el
+   grabado, entero en 6 a 1, se apoya arriba a la derecha sin pasar por debajo del título */
+@media(min-width:901px) and (max-width:1180px){
+  html.ea-editorial #modHead .mh-texto{max-width:54%}
+  html.ea-editorial #modHead .mh-acciones{flex-wrap:wrap;align-items:flex-end;gap:8px 10px}
+  html.ea-editorial #modHead :is(#ayudaBtn,#pjOpen){white-space:nowrap}
+  html.ea-editorial #modHead .mh-ilus{inset:0 0 auto auto;left:auto;width:54%;height:auto;aspect-ratio:6/1}
+}
 html.ea-editorial #modHead .mh-titulo{font-family:var(--ea-title)!important;font-weight:600!important;color:var(--ea-ink)}
 html.ea-editorial #modHead .mh-acciones .small{font:500 12px/1.5 var(--ea-ui)!important;color:var(--ea-mute)!important}
 html.ea-editorial #modHead .mh-acciones .small a{color:inherit!important}

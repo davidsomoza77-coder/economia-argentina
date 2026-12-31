@@ -168,18 +168,28 @@
       if (!cont || cv.dataset.sinAcciones || cont.querySelector(":scope > .gacc")) return;
       // en una tarjeta con título y un solo gráfico, los botones van en la esquina de la tarjeta, al lado del título, para no tapar la leyenda
       const card = cont.closest(".card"), enCard = card && card.firstElementChild && card.firstElementChild.tagName === "H3" && card.querySelectorAll("canvas").length === 1;
+      // v75 · UX01: sin título de tarjeta, los botones ya no van sobre el gráfico (tapaban la primera etiqueta de la leyenda):
+      // tienen su propia fila antes del contenedor del lienzo. Si el lienzo se vuelve a crear, la fila se reutiliza.
       const sede = enCard ? card : cont;
-      if (sede.querySelector(":scope > .gacc")) return;
+      let fila = null;
+      if (!enCard) {
+        const prev = cont.previousElementSibling;
+        if (prev && prev.classList.contains("gfila")) { prev.$cv = cv; return; }
+        fila = document.createElement("div"); fila.className = "gfila"; fila.$cv = cv; cont.before(fila);
+      } else if (sede.querySelector(":scope > .gacc")) return;
       if (getComputedStyle(sede).position === "static") sede.style.position = "relative";
+      const lienzo = () => (fila && fila.$cv && document.contains(fila.$cv) ? fila.$cv : cv);
       const b = document.createElement("div"); b.className = "gacc";
       b.innerHTML = `<button type="button" data-g="ampliar" title="Ampliar gráfico" aria-label="Ampliar gráfico">${ICONO_AMPLIAR}</button><button type="button" data-g="bajar" title="Descargar imagen (PNG)" aria-label="Descargar imagen del gráfico">${ICONO_BAJAR}</button>`;
       // v44: «Señalar» agrega una fecha o un período destacado (solo en gráficos con eje de fechas o categorías)
       if (cv.id) { const sb = document.createElement("button"); sb.type = "button"; sb.dataset.g = "senalar"; sb.title = "Señalar una fecha o un período"; sb.setAttribute("aria-label", "Señalar una fecha o un período"); sb.setAttribute("aria-expanded", "false"); sb.innerHTML = ICONO_SENAL; b.prepend(sb); }
-      b.addEventListener("click", e => { const x = e.target.closest("button[data-g]"); if (!x) return; const c = Chart.getChart(cv); if (!c) return;
+      b.addEventListener("click", e => { const x = e.target.closest("button[data-g]"); if (!x) return; const c = Chart.getChart(lienzo()); if (!c) return;
         if (x.dataset.g === "senalar") { if (!conEje(c)) { x.title = "Este gráfico no tiene un eje de fechas para señalar"; return; } panelSenales(c, sede, x); return; }
         x.dataset.g === "ampliar" ? abrir(c) : descargar(c); });
       if (cv.id) setTimeout(() => { const c = Chart.getChart(cv), sb = b.querySelector('[data-g="senalar"]'); if (sb && c && !conEje(c)) sb.hidden = true; }, 0);
-      sede.append(b);
+      // en la tarjeta con título, los botones quedan justo después del título: en escritorio van en su esquina y en celular
+      // bajan a un renglón propio, sin tapar el título ni la leyenda
+      if (fila) fila.append(b); else card.firstElementChild.after(b);
     }
   });
 })();

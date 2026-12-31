@@ -2,6 +2,18 @@
 
 Registro breve de las decisiones que condicionan el trabajo. Las más nuevas, arriba.
 
+## 31/12/2026 · correcciones de uso de prioridad alta de la auditoría (versión 75)
+
+- **UX01 · leyenda libre.** Sin título de tarjeta, los botones de señalar, ampliar y descargar iban sobre el gráfico y tapaban la primera etiqueta de la leyenda: 44 × 8 px en Inflación y dólar, 44 × 12 px en Evolución de Empleo y 36 × 12 px en IS-LM, a 390 px. Ahora tienen una fila propia antes del gráfico. En las tarjetas con título siguen en la esquina, y en celular bajan a un renglón debajo del título.
+- **UX02 · buscador.** Al recorrer con las flechas, la opción activa se desplaza a la vista dentro de la lista. El campo es un combobox con aria-activedescendant, así un lector de pantalla anuncia la opción. Lo que abre Enter es lo que se ve.
+- **UX03 · resultado a la vista.** «Estimar un modelo con estos datos», desde Empleo, deja en pantalla el resultado ya estimado, con margen para la barra y el foco en su título. Cada resultado de Estimación de modelos abre con una línea de estado, por ejemplo «MCO estimado · 38 observaciones, de 1T2017 a 2T2026», y un enlace «Editar variables».
+- **UX04 · el mismo guardado en todas partes.** El diálogo de guardar mostraba la hora UTC y «#observatorio»; Mis trabajos, la hora local y «Panorama». Ahora una sola función da la fecha en hora de la Argentina y el lugar del trabajo, por ejemplo «Datos · Comparación». El lugar sale de la ruta completa, que el guardado ahora conserva. Los guardados anteriores, sin ruta, se reconocen por la pestaña elegida.
+- **UX07 · pestañas en celular.** Escape cierra la lista desplegada, de a una capa, y devuelve el foco al botón, como en el menú de módulos.
+- **UX14 · Mis trabajos vacío.** Sin trabajos guardados no se muestran filtros ni encabezados: primero aparecen los caminos para empezar. Con un trabajo, vuelven.
+- **UX17 · de día por defecto.** Sin elección guardada la plataforma abre de día, aunque el sistema esté en modo oscuro, como se había acordado. La elección explícita se conserva. Se actualizó la prueba de la v61 que esperaba lo contrario.
+- **Cabecera entre 901 y 1180 px.** Las acciones siguen en la cabecera: van en una fila, el texto toma más ancho y el grabado queda entero, en 6 a 1, a la derecha.
+- **Comprobación.** `tests/test_v75_ux.py` repite los recorridos de la auditoría en 390, 768 y 1440 px, de día y de noche. Contra la v74 falla en 12 de sus 17 controles, con las mismas medidas que encontró la auditoría. Con la v75 pasa entero.
+
 ## 31/12/2026 · dirección de arte «Editorial A con Faustina» (versión 74)
 
 - **Origen.** La auditoría visual y de experiencia de uso del 31/12/2026, con su hoja de estilos de referencia, la tabla de fuentes y la paleta. La dirección pidió aplicar todo lo que menciona.

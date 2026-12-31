@@ -1,5 +1,5 @@
 """v61 · guía de identidad visual: modo día alineado con la guía y modo noche nuevo.
-Comprueba que el modo sale de la elección guardada o, si no hay, del sistema; que noche.css se activa solo de noche y está al día con
+Comprueba que el modo sale de la elección guardada o, si no hay, es el día (v75, UX17); que noche.css se activa solo de noche y está al día con
 los estilos; que el botón de la barra cambia de modo, lo recuerda y avisa su estado; la paleta de la guía (barra, opción activa,
 fondo, paneles, cabecera al 84 %); las familias tipográficas (Source Serif 4 en el menú, IBM Plex Sans en tablas y cifras); los
 colores de los gráficos de noche (y que de día no cambian); y que de noche ningún texto de las vistas principales queda con poco
@@ -78,7 +78,8 @@ def main():
         # ---- sistema en modo oscuro
         ctx, pg = pagina("dark"); pg.goto(BASE + "#observatorio"); pg.wait_for_timeout(2000)
         e = pg.evaluate(estado)
-        ok("con el sistema en modo oscuro y sin elección guardada, la página abre de noche", e["tema"] == "dark" and e["media"] == "all", e)
+        # v75 · UX17: sin elección guardada abre de día aunque el sistema esté oscuro
+        ok("con el sistema en modo oscuro y sin elección guardada, la página abre de día (UX17)", e["tema"] == "light" and e["media"] == "not all", e)
         ctx.close()
         ctx, pg = pagina("dark", guardado="dia"); pg.goto(BASE + "#observatorio"); pg.wait_for_timeout(2000)
         e = pg.evaluate(estado)

@@ -1236,11 +1236,16 @@ table,th,td,label,.note,.small,.msg,.btn,.lnk,input,select,textarea,button{font-
 .ux43 td b,.ux43 td strong{font-weight:600}
 .ux43 .tile .v,.ux43 #coyTiles .tile .v,.ux43 .coy-ind li .v,.ux43 .em-cifras dd,.ux43 .dch b,.ux43 .coy-barra b{font-family:var(--ux-cifra);font-weight:600;letter-spacing:-.005em;font-variant-numeric:tabular-nums lining-nums}
 
+/* v75 · UX01: acciones del gráfico en su propia fila, fuera de la leyenda. Sin título de tarjeta, la fila va antes del lienzo;
+   con título, en celular los botones bajan a un renglón propio debajo del título */
+.gfila{display:flex;justify-content:flex-end;margin:0 0 6px}
+.gfila>.gacc{position:static;opacity:1}
+@media(max-width:600px){.card>.gacc{position:static;justify-content:flex-end;margin:2px 0 8px;opacity:1}.card:has(>.gacc)>h3{padding-right:0}}
 /* el modo noche está en noche.css (se activa con html[data-theme=dark]) */
 </style>
 <link rel="stylesheet" href="noche.css" id="estiloNoche" media="not all">
 <link rel="stylesheet" href="editorial.css" id="estiloEditorial"><!-- v74 · dirección de arte Editorial A: va última, sobre el día y la noche -->
-<script>/* v61 · modo día o noche antes de pintar: la elección guardada o, si no hay, la del sistema */(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem("ecoarg_tema")}catch(e){}var n=t==="noche"||(t!=="dia"&&!!window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);d.setAttribute("data-theme",n?"dark":"light");var l=document.getElementById("estiloNoche");if(l)l.media=n?"all":"not all"})()</script>
+<script>/* v61 · modo día o noche antes de pintar: la elección guardada; v75 (UX17): si no hay, de día, como se acordó */(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem("ecoarg_tema")}catch(e){}var n=t==="noche";d.setAttribute("data-theme",n?"dark":"light");var l=document.getElementById("estiloNoche");if(l)l.media=n?"all":"not all"})()</script>
 </head>
 <body>
 
@@ -1261,7 +1266,7 @@ table,th,td,label,.note,.small,.msg,.btn,.lnk,input,select,textarea,button{font-
   <button type="button" id="temaBtn" class="tema-btn" aria-pressed="false" aria-label="Activar el modo noche" title="Modo noche"><svg class="ic-luna" viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M20.2 14.6A8.4 8.4 0 0 1 9.4 3.8a8.4 8.4 0 1 0 10.8 10.8Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg><svg class="ic-sol" viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></button>
   <button type="button" id="gqAbrir" class="lupa" aria-label="Buscar en toda la plataforma" aria-expanded="false" aria-controls="gqPanel"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"></circle><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg><span>Buscar</span></button>
 </header>
-<div id="gqPanel" class="gqpanel" hidden role="search"><div class="gqfila"><label for="gq" class="gqlab">Buscar en toda la plataforma</label><div class="gqcampo"><div class="gq" role="search"><input type="search" id="gq" placeholder="Buscar series, vistas o modelos" aria-label="Buscar en la plataforma" autocomplete="off"><div id="gqRes" class="gqres" role="listbox" hidden></div></div></div><button type="button" class="btn alt" id="gqCancelar">Cancelar</button></div><p class="small mute gqayuda">Series, herramientas, modelos y guías. Flechas para recorrer, Enter para abrir y Escape para cerrar.</p></div>
+<div id="gqPanel" class="gqpanel" hidden role="search"><div class="gqfila"><label for="gq" class="gqlab">Buscar en toda la plataforma</label><div class="gqcampo"><div class="gq" role="search"><input type="search" id="gq" role="combobox" aria-controls="gqRes" aria-autocomplete="list" aria-expanded="false" placeholder="Buscar series, vistas o modelos" aria-label="Buscar en la plataforma" autocomplete="off"><div id="gqRes" class="gqres" role="listbox" hidden></div></div></div><button type="button" class="btn alt" id="gqCancelar">Cancelar</button></div><p class="small mute gqayuda">Series, herramientas, modelos y guías. Flechas para recorrer, Enter para abrir y Escape para cerrar.</p></div>
 <div class="app">
 
 
