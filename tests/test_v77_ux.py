@@ -45,7 +45,7 @@ def main():
         ok("UX09 · al mover el supuesto, el resumen cambia", despues != antes and "Ver trayectorias" in despues, [antes[:120], despues[:120]])
         # ---- UX10 · cada bloque de Renta fija con su fecha, moneda y tipo de dato
         pg.evaluate("location.hash='#finanzas/rf'"); pg.wait_for_timeout(2000)
-        r = pg.evaluate("[...document.querySelectorAll('main section.on .card > h3')].filter(h=>h.offsetParent).map(h=>[h.textContent.trim().slice(0,30),h.nextElementSibling&&h.nextElementSibling.classList.contains('rf-fecha')?h.nextElementSibling.textContent:''])")
+        r = pg.evaluate("[...document.querySelectorAll('main section.on .card > h3')].filter(h=>h.offsetParent).map(h=>[h.textContent.trim().slice(0,30),(h.parentElement.querySelector(':scope > .rf-fecha')||{}).textContent||''])")
         con = [x for x in r if x[1]]
         ok("UX10 · los seis bloques de Renta fija dicen su fecha, su moneda y el tipo de dato", len(con) >= 6 and all(("pesos" in x[1] or "dólares" in x[1]) for x in con), r)
         # ---- UX18 · la ficha del riesgo país tiene el mismo pie que las demás
