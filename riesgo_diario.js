@@ -47,6 +47,9 @@ C.pintarRiesgoDiario=function(){
     // v34: texto corto en la tarjeta; el detalle de la fuente queda en el título emergente
     desc.textContent=v?(v.fecha===hoy()?"Dato de hoy. ":"Último dato informado. ")+"EMBI de JP Morgan, en puntos básicos":"No se sustituye por un cierre mensual.";
     desc.title=v?v.fuente+" · "+v.estado:"";
+    // v77 · UX18: el mismo pie que las demás fichas (estado, fecha y procedencia), sin entrar al detalle
+    let pie=e.querySelector(".pie"); if(!pie){pie=document.createElement("div");pie.className="pie";e.append(pie);}
+    pie.innerHTML=v?'<b>Publicado</b> · '+fechaAR(v.fecha)+'<details><summary>Fuente y frecuencia</summary>diaria · ArgentinaDatos (EMBI de JP Morgan)</details>':"";
   }
 };
 C.tarjetaRiesgoDiario=()=>'<div class="tile extra" data-riesgo-diario><div class="l">Riesgo país (EMBI)</div><div class="v">–</div><div class="d">Consultando último dato disponible</div></div>';

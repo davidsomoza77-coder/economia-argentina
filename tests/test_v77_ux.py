@@ -4,6 +4,7 @@ UX09: en el simulador de políticas, junto al tamaño del shock se lee qué camb
 UX11: en la valuación de ejemplo, si la tabla no entra se avisa hasta qué año llega, el área se recorre con el teclado y la
       marca de «hay más» desaparece al llegar al final.
 UX16: el método de Análisis enlaza con su guía y la guía ofrece volver al mismo lugar.
+UX18: la ficha del riesgo país lleva el mismo pie (estado, fecha y procedencia) que las demás.
 Uso: python tests/test_v77_ux.py   (requiere Playwright; ECOARG_CHROMIUM para un Chrome propio)"""
 import os, sys, threading, http.server, socketserver
 from functools import partial
@@ -41,6 +42,10 @@ def main():
         pg.evaluate("(()=>{const s=document.getElementById('siSz');s.value='30';s.dispatchEvent(new Event('input'))})()"); pg.wait_for_timeout(800)
         despues = pg.evaluate("document.getElementById('siEfecto').innerText")
         ok("UX09 · al mover el supuesto, el resumen cambia", despues != antes and "Ver trayectorias" in despues, [antes[:120], despues[:120]])
+        # ---- UX18 · la ficha del riesgo país tiene el mismo pie que las demás
+        pg.evaluate("location.hash='#observatorio/mon'"); pg.wait_for_timeout(1800)
+        r = pg.evaluate("(()=>{const t=document.querySelector('main section.on [data-riesgo-diario]');const p=t&&t.querySelector('.pie');return p?p.textContent:''})()")
+        ok("UX18 · la ficha del riesgo país muestra estado, fecha y procedencia en su pie", "Publicado" in r and "Fuente y frecuencia" in r, r)
         ctx.close()
         # ---- UX11
         ctx, pg = nueva(390, 844); pg.goto(BASE + "#empresas/valuacion"); pg.wait_for_timeout(2500)
