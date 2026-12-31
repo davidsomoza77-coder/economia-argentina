@@ -1,13 +1,13 @@
 {
  "_doc": "Copia congelada al sellar: la entrada de bitacora_corridas.jsonl de la última corrida del release vigente.",
- "release": "20261231T105018",
+ "release": "20261231T130531",
  "corrida": {
   "tipo": "corrida",
-  "corrida": "20261231T105018",
-  "inicio_utc": "2026-12-31T11:10:55",
-  "duracion_s": 1236.9,
+  "corrida": "20261231T130531",
+  "inicio_utc": "2026-12-31T13:19:52",
+  "duracion_s": 860.5,
   "codigo_salida": 0,
-  "release_vigente": "20261231T105018",
+  "release_vigente": "20261231T130531",
   "release_publicado": true,
   "series": 554,
   "resultados": {
@@ -573,11 +573,11 @@
    "200": 798
   },
   "reintentos": 0,
-  "bytes": 32332778,
+  "bytes": 32332965,
   "latencia_ms": {
-   "mediana": 815.5,
-   "p95": 3367,
-   "max": 10077
+   "mediana": 321.0,
+   "p95": 3060,
+   "max": 5326
   },
   "alertas": 1,
   "revisiones": 1,
@@ -585,12 +585,24 @@
    "periodos_coinciden": 64983,
    "bloqueantes": []
   },
-  "verificacion": "release 20261231T105018 · archivos distintos: ninguno",
+  "verificacion": "release 20261231T130531 · archivos distintos: ninguno",
   "fuentes_fallidas": [],
   "estado_por_fuente": {
-   "bcraplanilla": {
-    "consultas": 3,
-    "ok": 3,
+   "argdatos": {
+    "consultas": 4,
+    "ok": 4,
+    "fallas": 0,
+    "series_fallidas": []
+   },
+   "bcracamb": {
+    "consultas": 60,
+    "ok": 60,
+    "fallas": 0,
+    "series_fallidas": []
+   },
+   "trabajo": {
+    "consultas": 33,
+    "ok": 33,
     "fallas": 0,
     "series_fallidas": []
    },
@@ -612,15 +624,9 @@
     "fallas": 0,
     "series_fallidas": []
    },
-   "argdatos": {
-    "consultas": 4,
-    "ok": 4,
-    "fallas": 0,
-    "series_fallidas": []
-   },
-   "bcracamb": {
-    "consultas": 60,
-    "ok": 60,
+   "bcra": {
+    "consultas": 160,
+    "ok": 160,
     "fallas": 0,
     "series_fallidas": []
    },
@@ -630,15 +636,9 @@
     "fallas": 0,
     "series_fallidas": []
    },
-   "bcra": {
-    "consultas": 160,
-    "ok": 160,
-    "fallas": 0,
-    "series_fallidas": []
-   },
-   "trabajo": {
-    "consultas": 33,
-    "ok": 33,
+   "bcraplanilla": {
+    "consultas": 3,
+    "ok": 3,
     "fallas": 0,
     "series_fallidas": []
    }
