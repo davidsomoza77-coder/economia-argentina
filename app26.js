@@ -101,87 +101,8 @@
   /* ---------- 4. Datos: pestañas, Explorador y Empalmes, en datos.js (v64) ---------- */
   window.ECO_DATOS.correr("pestanas", { A, $, esc, S, elegidas, obsSub, DATOS_TABS });
 
-  /* ---------- 5. Empleo e ingresos: fila de filtros arriba, «Aplicar» confirma, resumen del corte debajo ----------
-     Los cambios que hace la persona quedan pendientes hasta «Aplicar»: el resultado anterior sigue a la vista con «Cambios sin
-     aplicar» y «Descartar». Los cambios que hace la propia página (enlaces, restaurar una configuración) se aplican como siempre. */
-  const md = $("microdatos");
-  if (md) {
-    md.classList.add("filtros-arriba");
-    const rotEmp = () => { const b = $("mdSub") && $("mdSub").querySelector('[data-v="ev"]'); if (b && b.textContent !== "Evolución") b.textContent = "Evolución"; refrescarToggle($("mdSub")); };
-    rotEmp(); window.addEventListener("load", rotEmp);
-    const CTRL = "select, input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=range])";
-    const valor = el => el.value;
-    md.querySelectorAll(".grid > .ctl").forEach(ctl => {
-      const propios = () => [...ctl.querySelectorAll(":scope > label")].map(l => l.querySelector(CTRL)).filter(Boolean);
-      const base = new Map();   // valor aplicado de cada control
-      const tomar = () => propios().forEach(el => base.set(el, valor(el)));
-      const pend = new Set();
-      const acc = document.createElement("div"); acc.className = "ctl-acciones";
-      acc.innerHTML = '<button type="button" class="btn ctl-aplicar">Aplicar</button><span class="ctl-pend" hidden role="status">Cambios sin aplicar</span><button type="button" class="lnk ctl-descartar" hidden>Descartar</button>';
-      const labels = ctl.querySelectorAll(":scope > label");
-      if (labels.length) labels[labels.length - 1].after(acc); else ctl.prepend(acc);
-      const [bAp, sPend, bDes] = acc.children;
-      const pintar = () => { const h = pend.size > 0; sPend.hidden = bDes.hidden = !h; ctl.classList.toggle("pendiente", h); bAp.classList.toggle("alt", !h); };
-      const bloquear = e => {
-        const el = e.target; if (!el.matches || !el.matches(CTRL) || el.parentElement.parentElement !== ctl) return;
-        if (!e.isTrusted) { base.set(el, valor(el)); pend.delete(el); pintar(); return; }   // cambio hecho por la página: sigue su curso
-        e.stopImmediatePropagation(); e.stopPropagation();
-        if (!base.has(el)) base.set(el, valor(el));
-        if (valor(el) === base.get(el)) pend.delete(el); else pend.add(el);
-        pintar();
-      };
-      ctl.addEventListener("change", bloquear, true); ctl.addEventListener("input", bloquear, true);
-      const aplicar = () => { const L = [...pend]; pend.clear(); pintar(); L.forEach(el => { el.dispatchEvent(new Event("input", { bubbles: true })); el.dispatchEvent(new Event("change", { bubbles: true })); }); setTimeout(() => md.dispatchEvent(new CustomEvent("eco:empleo-aplicado")), 0); };
-      bAp.addEventListener("click", aplicar);
-      bDes.addEventListener("click", () => { pend.forEach(el => { el.value = base.get(el); }); pend.clear(); pintar(); });
-      ctl.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches && e.target.matches("input") && pend.size) { e.preventDefault(); aplicar(); } });
-      tomar(); window.addEventListener("load", tomar);
-      // en celular: el primer control a la vista y «Filtros», con la cantidad de filtros que difieren del valor inicial
-      const inicial = new Map(); propios().forEach(el => inicial.set(el, el.value));
-      if (propios().length > 2) {
-        const fb = document.createElement("button"); fb.type = "button"; fb.className = "btn alt ctl-mas"; fb.setAttribute("aria-expanded", "false");
-        const rot = () => { const n = propios().slice(1).filter(el => el.value !== inicial.get(el)).length; fb.textContent = "Filtros" + (n ? " (" + n + ")" : ""); };
-        fb.addEventListener("click", () => { const v = !ctl.classList.contains("mas-abiertos"); ctl.classList.toggle("mas-abiertos", v); fb.setAttribute("aria-expanded", String(v)); });
-        const primero = labels[0]; if (primero) primero.after(fb);
-        ctl.addEventListener("change", rot); md.addEventListener("eco:empleo-aplicado", rot); rot();
-      }
-    });
-    // el resumen del corte (#mdCtx, compartido) va debajo de la fila de filtros de la pestaña visible
-    const ctx = () => $("mdCtx");
-    const ubicarCtx = () => { const c = ctx(); if (!c) return; const g = [...md.querySelectorAll(":scope > .grid")].find(x => !x.hidden && x.offsetParent !== null); const ctl = g && g.querySelector(":scope > .ctl"); if (ctl && c.previousElementSibling !== ctl) ctl.after(c); };
-    if ($("mdSub")) $("mdSub").addEventListener("click", () => setTimeout(ubicarCtx, 0));
-    window.addEventListener("hashchange", () => setTimeout(ubicarCtx, 30)); window.addEventListener("load", () => setTimeout(ubicarCtx, 0)); setTimeout(ubicarCtx, 0);
-
-    // Evolución: los cortes por sexo, edad y nivel educativo solo valen para las tasas del mercado de trabajo
-    const evI = $("evI"), cortes = ["evSx", "evEd", "evNe"].map($).filter(Boolean);
-    const compat = () => { if (!evI) return; const tasa = ["des", "act", "emp", "inf"].includes(evI.value); cortes.forEach(el => { el.disabled = !tasa; el.title = tasa ? "" : "Este corte se aplica solo a las tasas de actividad, empleo, desocupación e informalidad"; }); };
-    if (evI) { evI.addEventListener("change", compat); compat(); }
-
-    // envío a Análisis: qué serie se manda y si coincide con el corte elegido en Evolución
-    const puente = md.querySelector(".eph-puente"), es = $("ephPuenteSerie");
-    if (puente && es) {
-      const res = document.createElement("div"); res.className = "envio-resumen"; res.id = "ephPuenteResumen"; res.setAttribute("role", "status");
-      const nota = $("ephPuenteNota"); (nota || es.closest("label") || es).after(res);
-      const txt = el => el && el.selectedOptions[0] ? el.selectedOptions[0].textContent.trim() : "";
-      const corte = () => { const r = $("evR"), sx = $("evSx"), ed = $("evEd"), ne = $("evNe"), g = [];
-        if (r && r.selectedIndex > 0) g.push(txt(r)); if (sx && sx.selectedIndex > 0 && !sx.disabled) g.push(txt(sx).toLowerCase()); if (ed && ed.selectedIndex > 0 && !ed.disabled) g.push(txt(ed) + " años"); if (ne && ne.selectedIndex > 0 && !ne.disabled) g.push(txt(ne).toLowerCase()); return g; };
-      let confirmado = false;
-      const pintarEnvio = () => {
-        const g = corte(), sel = txt(es), q = (A.EPQ || []), per = q.length ? (A.qLab ? A.qLab(q[0]) + " a " + A.qLab(q[q.length - 1]) : "") : "";
-        const base = `<p><b>Se envía una serie agregada</b>: ${esc(sel)}, total de los 31 aglomerados, ambos sexos, 14 años y más${per ? ", " + esc(per) : ""}, trimestral, junto con la inflación compuesta al trimestre.</p>`;
-        res.innerHTML = g.length && !confirmado ? base + `<div class="msg warn envio-aviso"><p>El corte elegido arriba (${esc(g.join(", "))}) no tiene una serie agregada en Análisis. Si seguís, se envía el total de aglomerados para ambos sexos.</p><p class="envio-op"><button type="button" class="btn alt" data-envio="total">Enviar el total igual</button><button type="button" class="lnk" data-envio="cambiar">Cambiar la selección</button></p></div>` : base;
-        res.classList.toggle("con-aviso", !!(g.length && !confirmado));
-      };
-      res.addEventListener("click", e => { const b = e.target.closest("[data-envio]"); if (!b) return;
-        if (b.dataset.envio === "total") { confirmado = true; pintarEnvio(); }
-        else { const c = $("evR"); const g = $("mdEv"); if (g) g.scrollIntoView({ block: "start", behavior: "smooth" }); if (c) setTimeout(() => c.focus({ preventScroll: true }), 250); } });
-      ["ephPuenteEco", "ephPuenteExp"].forEach(id => { const b = $(id); if (b) b.addEventListener("click", e => { if (corte().length && !confirmado) { e.preventDefault(); e.stopImmediatePropagation(); pintarEnvio(); const w = res.querySelector("[data-envio=total]"); if (w) w.focus(); } }, true); });
-      // el indicador del envío sigue al de Evolución cuando existe su serie agregada
-      const seguir = () => { const k = evI && "eph_ag_" + evI.value; if (k && [...es.options].some(o => o.value === k) && es.value !== k) { es.value = k; es.dispatchEvent(new Event("change")); } confirmado = false; pintarEnvio(); };
-      es.addEventListener("change", pintarEnvio); md.addEventListener("eco:empleo-aplicado", seguir); if (evI) evI.addEventListener("change", () => setTimeout(seguir, 0));
-      seguir(); window.addEventListener("load", seguir);
-    }
-  }
+  /* ---------- 5. Empleo e ingresos: fila de filtros, en empleo.js (v68) ---------- */
+  window.ECO_EMPLEO.correr("filtros", { A, $, esc, refrescarToggle });
 
   /* ---------- 6. Mercados: título por pestaña, «Reintentar» si la consulta en vivo falla, fechas de cada mercado en su renglón ---------- */
   const fin = $("finanzas");

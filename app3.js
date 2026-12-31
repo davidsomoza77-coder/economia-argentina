@@ -10,68 +10,8 @@ const qNext = (q, d) => { let y = +q.slice(0, 4), t = +q.slice(-1) + d; while (t
 /* ================= OBSERVATORIO: fiscal y monetario, PIB y provincias, en panorama.js (v66) ================= */
 window.ECO_PANORAMA.correr("fiscal", { $, A, E, PAL, SR, chart, ds, esc, lastK, ma3, nf, qLab, qNext, sg, tile });
 
-/* ================= MICRODATOS: POBREZA E INGRESOS ================= */
-const P = window.EPH_POB, OFP = { "2016S2": 30.3, "2023S2": 41.7, "2024S1": 52.9, "2024S2": 38.1, "2025S1": 31.6, "2025S2": 28.2, "2026S1": 32.3 }, OFI = { "2023S1": 9.3, "2023S2": 11.9, "2024S1": 18.1, "2024S2": 8.2, "2025S1": 6.9, "2025S2": 6.3, "2026S1": 7.5 };
-A.POB_OFICIAL = { p: OFP, i: OFI }; // v41 (auditoría H13): el asistente cita el dato oficial por separado
-$("pbQ").innerHTML = P.micro.slice().reverse().map(q => `<option value="${q}">${qLab(q)}</option>`).join("");
-const REGS = [1, 43, 42, 40, 41, 44];
-// Carga de hogares con caché por trimestre y una ficha de solicitud: si llega tarde la respuesta de un trimestre
-// que ya no está elegido, se descarta. Los datos de referencia (canasta, población cubierta) vienen en EPH_POB.meta,
-// así que el cálculo no depende de qué trimestre se cargó antes.
-let pbTok = 0;
-function loadH(q, cb) {
-  window.EPH_HOG = window.EPH_HOG || {}; const tok = ++pbTok;
-  if (window.EPH_HOG[q]) { $("pbLoad").hidden = true; return cb(window.EPH_HOG[q], q); }
-  $("pbLoad").hidden = false; $("pbLoad").textContent = "Cargando los hogares del " + qLab(q) + "…";
-  const sc = document.createElement("script"); sc.src = "microdatos/hog_" + q + ".js";
-  sc.onload = () => { if (tok !== pbTok) return; $("pbLoad").hidden = true; if (window.EPH_HOG[q]) cb(window.EPH_HOG[q], q); else $("pbLoad").textContent = "La base de hogares del " + qLab(q) + " no tiene el formato esperado."; };
-  sc.onerror = () => { if (tok === pbTok) { $("pbLoad").hidden = false; $("pbLoad").textContent = "No se pudo cargar la base de hogares."; } };
-  document.body.appendChild(sc);
-}
-function pobRun() { const q = $("pbQ").value; loadH(q, (H, qq) => { if (qq === $("pbQ").value) pobCalc(H, qq); }); }
-// Simulación de primera ronda (sin respuestas de comportamiento ni de precios), separada del dibujo para poder probarla
-A.pobSim = (H, q, o) => E.pobSim(H, q, o, P, REGS);
-function pobCalc(H, q) {
-  outs([["pbA", 0], ["pbUn", 0], ["pbJ", 0], ["pbI", 0]]);
-  ["pbAo", "pbUo", "pbJo"].forEach(id => $(id).textContent = pesos(val({ pbAo: "pbA", pbUo: "pbUn", pbJo: "pbJ" }[id])));
-  // v27 (UX-42): en la vista «Pobreza e indigencia» no se aplica ninguna política simulada; solo en «Microsimulación»
-  const conSim = $("mdPob").dataset.modo === "sim", pv = id => conSim ? val(id) : 0;
-  const perP = $("pbU").value === "p", S0 = A.pobSim(H, q, { auh: pv("pbA"), uni: pv("pbUn"), jub: pv("pbJ"), inc: pv("pbI"), unit: $("pbU").value });
-  const { T, R, hist, histS, nA, ref, sim } = S0, r = (a, b) => a / b * 100;
-  A.ctxEPH(conSim ? "msim" : "pob", { trimestre: q, unidad: "hogares", universo: (perP ? "personas" : "hogares") + " de los 31 aglomerados urbanos con ingreso total familiar (el INDEC imputa los no declarados)", filtros: [],
-    n_original: H.itf.length, n_filtrado: H.itf.length, n_efectivo: H.itf.length, n_detalle: perP ? "las tasas se expresan en personas: " + H.n.reduce((a, b) => a + b, 0).toLocaleString("es-AR") + " personas en esos hogares" : "", ponderador: "PONDIH", poblacion: T.w, exclusiones: [] });
-  $("pbTiles").innerHTML = [tile("Pobreza" + (perP ? "" : " (hogares)"), nf(r(T.p, T.w), 1) + "%" + (sim ? " → " + nf(r(T.ps, T.w), 1) + "%" : ""), qLab(q) + (sim ? ", con las políticas simuladas" : ""), true), tile("Indigencia", nf(r(T.i, T.w), 1) + "%" + (sim ? " → " + nf(r(T.is, T.w), 1) + "%" : ""), ""),
-    tile("Pobreza de 0 a 14 años", nf(r(T.kp, T.kw), 1) + "%" + (sim ? " → " + nf(r(T.kps, T.kw), 1) + "%" : ""), "Personas en hogares pobres")].concat(conSim ? [  // v35.1: el costo solo tiene sentido en Transferencias hipotéticas
-    tile("Costo directo anual, primera ronda", sim ? nf(S0.pctN, 2) + "% del PIB" : "0", sim ? "País, extrapolado (rango " + nf(S0.pctLo, 2) + "% a " + nf(S0.pctHi, 2) + "%). 31 aglomerados: $" + nf(S0.costA / 1e12, 2) + " billones de " + qLab(q) + " (" + nf(S0.pctU, 2) + "% del PIB)" : "Mové los controles para simular una política")] : []).join("");
-  $("pbNote").textContent = `Los montos se fijan en pesos de ${qLab(ref)} y se llevan al trimestre elegido con la canasta básica total del GBA (factor ${nf(S0.sc, 4)}). Niños potencialmente alcanzados por la AUH: ${nf(nA / 1e6, 2)} millones (menores de 18 en hogares sin asalariados registrados ni patrones; beneficiarios potenciales, no efectivos). La EPH capta mal algunas transferencias, así que la pobreza simulada es una aproximación. El costo es la transferencia bruta de primera ronda, sin financiamiento ni respuestas de empleo o precios, dividida por el PIB anualizado del ${qLab(q)}${S0.gdpEst ? " (estimado)" : ""}. Se extrapola al país con el factor ${nf(S0.natF, 2)} = población proyectada (${nf(S0.pop / 1e6, 1)} millones) / población que representan los hogares de la EPH (${nf(S0.popE / 1e6, 1)} millones); el rango supone que fuera de los aglomerados el costo por habitante es entre 20% menor y 20% mayor.`;
-  const f = (a, b) => b ? a / b * 100 : null, rowF = (lbl, a0, a1, d) => `<tr><td>${lbl}</td><td>${nf(a0, d)}</td><td>${sim ? nf(a1, d) : "–"}</td><td>${sim ? sg(a1 - a0, d) : "–"}</td></tr>`;
-  $("pbFgt").tBodies[0].innerHTML = rowF("Incidencia de la pobreza (FGT0, %)", f(T.p, T.w), f(T.ps, T.w), 2) + rowF("Brecha de pobreza (FGT1, %)", f(T.f1, T.w), f(T.f1s, T.w), 2) + rowF("Severidad (FGT2, %)", f(T.f2, T.w), f(T.f2s, T.w), 3) + rowF("Incidencia de la indigencia (%)", f(T.i, T.w), f(T.is, T.w), 2);
-  $("pbFn").textContent = (perP ? "Sobre personas" : "Sobre hogares") + ", " + qLab(q) + ". La brecha promedia cuánto le falta a cada hogar para llegar a la línea (cero si no es pobre) y la severidad eleva esa distancia al cuadrado, así que pesa más a los más pobres. Una transferencia que no saca a nadie de la pobreza baja la brecha y la severidad sin mover la incidencia (Foster, Greer y Thorbecke, 1984).";
-  // Serie temporal
-  const L = P.q.map(qLab), semAt = s => { const y = s.slice(0, 4), h = s.slice(-1); return P.q.indexOf(y + "T" + (h === "1" ? 2 : 4)); };
-  const semP = P.q.map(() => null), semI = P.q.map(() => null), ofP = P.q.map(() => null), ofI = P.q.map(() => null);
-  Object.entries(P.sem).forEach(([s, v]) => { const i = semAt(s); if (i >= 0) { semP[i] = v.p; semI[i] = v.i; } });
-  Object.entries(OFP).forEach(([s, v]) => { const i = semAt(s); if (i >= 0) ofP[i] = v; }); Object.entries(OFI).forEach(([s, v]) => { const i = semAt(s); if (i >= 0) ofI[i] = v; });
-  chart("pbC1", { type: "line", data: { labels: L, datasets: [ds("Pobreza, trimestral", P.nat.map(z => z.p), 1, { borderWidth: 1, borderDash: [3, 3] }), ds("Pobreza, semestral", semP, 1, { pointRadius: 3 }), ds("Pobreza, INDEC", ofP, 7, { showLine: false, pointRadius: 6, pointStyle: "rectRot", borderColor: "#111", backgroundColor: "#111" }),
-    ds("Indigencia, semestral", semI, 0, { pointRadius: 3 }), ds("Indigencia, INDEC", ofI, 7, { showLine: false, pointRadius: 5, pointStyle: "rectRot", borderColor: "#555", backgroundColor: "#555" }), ds("Pobreza de 0 a 14 años, trimestral", P.nat.map(z => z.p014), 3, { borderWidth: 1.5 })] }, options: { scales: { x: { ticks: { maxTicksLimit: 11 } }, y: { title: { display: true, text: "% de las personas" } } } } });
-  $("pbN2").textContent = qLab(q) + (sim ? ", sin y con las políticas simuladas." : ".");
-  const ds2 = [{ label: "Actual", data: REGS.map(g => r(R[g].p, R[g].w)), backgroundColor: PAL[1] }]; if (sim) ds2.push({ label: "Con las políticas", data: REGS.map(g => r(R[g].ps, R[g].w)), backgroundColor: PAL[0] });
-  chart("pbC2", { type: "bar", data: { labels: REGS.map(g => RGN[g]), datasets: ds2 }, options: { scales: { x: { ticks: { autoSkip: false, maxRotation: 0 } }, y: { title: { display: true, text: "% pobres" } } } } });
-  // v44: el último tramo abierto (4 veces la línea o más) junta toda la cola de ingresos altos; dibujado como una barra de 0,1 deformaba
-  // la escala (antes, «2,9 o más» llegaba al 15%). Se grafica hasta 4 y la cola se informa con su porcentaje debajo del gráfico.
-  const hw = hist.reduce((a, b) => a + b, 0), NB = hist.length - 1, labs = hist.slice(0, NB).map((_, i) => nf(i / 10, 1));
-  const ds3 = [{ label: "Actual", data: hist.slice(0, NB).map(v => v / hw * 100), backgroundColor: hist.slice(0, NB).map((_, i) => i < 10 ? PAL[1] : "rgba(45,121,192,.55)") }]; if (sim) ds3.push({ type: "line", label: "Con las políticas", data: histS.slice(0, NB).map(v => v / hw * 100), borderColor: "#111", backgroundColor: "#111", pointRadius: 0, borderWidth: 2 });
-  chart("pbC3", { type: "bar", data: { labels: labs, datasets: ds3 }, options: { scales: { x: { title: { display: true, text: "Ingreso del hogar / línea de pobreza (tramos de 0,1)" }, ticks: { autoSkip: false, maxRotation: 0, callback: (v, i) => i % 5 === 0 ? labs[i] : "" } }, y: { title: { display: true, text: "% de las personas" } } } } });
-  { let c = $("pbC3Cola"); if (!c) { c = document.createElement("p"); c.id = "pbC3Cola"; c.className = "small"; $("pbC3").closest(".cv").after(c); }
-    const cola = hist[NB] / hw * 100, colaS = sim ? histS[NB] / hw * 100 : null;
-    c.innerHTML = `Fuera del gráfico: <b>${nf(cola, 1)}%</b> de las personas vive en hogares con un ingreso de 4 veces la línea o más${sim ? " (" + nf(colaS, 1) + "% con las políticas)" : ""}.`; }
-  const near = hist.slice(8, 10).reduce((a, b) => a + b, 0) / hw * 100, above = hist.slice(10, 12).reduce((a, b) => a + b, 0) / hw * 100;
-  const qa = qNext(q, -4), ag = P.agl.filter(z => z.q === q).map(z => { const o = P.agl.find(x => x.q === qa && x.ag === z.ag); return { ag: z.ag, p: z.p, o: o ? o.p : null }; }).sort((a, z) => z.p - a.p);
-  $("pbTab").tBodies[0].innerHTML = ag.map(z => `<tr><td>${esc(AGN[z.ag] || "Aglomerado " + z.ag)}</td><td>${nf(z.p, 1)}%</td><td>${z.o != null ? nf(z.o, 1) + "%" : "–"}</td><td>${z.o != null ? sg(z.p - z.o, 1) : "–"}</td></tr>`).join("");
-  $("pbMsg").innerHTML = `<p class="msg">El cálculo replica el método del INDEC: ingreso total familiar contra la canasta básica regional multiplicada por los adultos equivalentes del hogar. La serie semestral queda entre 0,3 y 0,7 puntos por debajo del dato oficial; para igualarlo habría que subir la canasta entre 0,6% y 1,3%. Esa diferencia no crece con la inflación, así que no se explica solo por usar el promedio trimestral de la canasta: la causa exacta no está identificada y la réplica no es exacta. En el ${qLab(q)}, ${nf(near, 1)}% de las personas vive en hogares con ingresos entre 80% y 100% de su línea y ${nf(above, 1)}% entre 100% y 120%: por eso la pobreza reacciona tanto a pequeños cambios de ingreso o de canasta. Las tasas por aglomerado de un solo trimestre tienen error muestral alto.</p>`;
-}
-$("pbQ").addEventListener("change", pobRun); $("pbU").addEventListener("change", pobRun); ["pbA", "pbUn", "pbJ", "pbI"].forEach(id => $(id).addEventListener("input", pobRun));
-Object.assign(A.MDR, { pob: pobRun }); Object.assign(A.MDB, { pob: "mdPob" });
+/* ================= MICRODATOS: POBREZA E INGRESOS, en empleo.js (v68) ================= */
+window.ECO_EMPLEO.correr("pobreza", { $, A, AGN, E, PAL, RGN, chart, ds, esc, nf, outs, pesos, qLab, qNext, sg, tile, val });
 
 /* ================= ECONOMETRÍA: NOWCAST CONTRA EL REM, en analisis.js (v65) ================= */
 window.ECO_ANALISIS.correr("nowcast", { $, A, E, SR, chart, ds, esc, lastK, nf, sg, tile });

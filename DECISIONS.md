@@ -2,6 +2,14 @@
 
 Registro breve de las decisiones que condicionan el trabajo. Las más nuevas, arriba.
 
+## 31/12/2026 · arquitectura por módulo, 5 de 8: Empleo e ingresos en un solo archivo (versión 68)
+
+- **Qué cambió.** El código de Empleo e ingresos estaba en app.js (Evolución, Mercado laboral e ingresos, carga de trimestres y contexto de la EPH), app2.js (estados laborales, selección, duración, transiciones y descomposición), app3.js (pobreza e ingresos), app16.js (microdatos por fenómeno), app19.js (modelos propios con microdatos), app21.js (organización de la sección) y app26.js (fila de filtros). Ahora está en `empleo.js`, en siete partes copiadas tal cual que corren donde corrían (`ECO_EMPLEO.correr`). Se retiran app19.js y app21.js; quedan en el historial de git.
+- **Transferencias y pobreza.** La sección de app21.js que muda el bloque de pobreza entre Empleo e ingresos y Simulación pasó a simulacion.js (parte «transferencias») y corre en el mismo lugar, como se había previsto en la v63.
+- **Lo que comparte con Análisis.** Estados laborales, selección (Heckman), duración y descomposición se registran en el menú de Empleo e ingresos y la organización de la sección los muestra en Análisis › Aplicaciones empíricas; siguen en empleo.js junto con Transiciones, porque comparten código. La carga de trimestres de la EPH (loadQ) también vive en empleo.js; Análisis la recibe envuelta y la usa recién al calcular.
+- **Velocidad.** Empleo e ingresos casi no pesa al abrir la página (unos 20 ms con el procesador emulado 4 veces más lento, la mitad en la lista de series macro del laboratorio, que es visible cuando se abre ese panel). No hay nada que valga la pena diferir.
+- **Comprobación.** La foto de las 82 vistas es idéntica a la de la v67. `tests/test_v68_empleo.py` comprueba los archivos retirados, el orden de las siete partes, que «Transferencias y pobreza» corre desde simulacion.js en el mismo lugar, que cada pestaña abre con su contenido y sin errores, que el bloque de pobreza va y vuelve entre Simulación y Empleo e ingresos, y que las aplicaciones empíricas siguen en Análisis.
+
 ## 31/12/2026 · se retira la vista de series oculta de Panorama (versión 67)
 
 - **Decisión de la dirección.** Retirar las vistas viejas ocultas que no sirven, no se usan y no cambian nada.

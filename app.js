@@ -169,169 +169,12 @@ const UNIT = (k, t) => t === "log" ? "logaritmo" : t === "dm" || t === "da" || t
 const TFN = t => t === "niv" ? "" : ", " + E.TF[t].toLowerCase();
 
 /* ============ 02 ECONOMETRÍA (series, VAR, pronóstico, probit y logit, DiD y menú de Análisis): en analisis.js (v65) ============ */
-const ANB = window.ECO_ANALISIS.correr("series", { $, A4, AE, CH, E, EPH_AG, EPQ, MQ, PAL, RGN, SR, TFN, UNIT, chart, ds, esc, loadQ, nf, qLab, realQ, sg, stars, state, tile });
+const ANB = window.ECO_ANALISIS.correr("series", { $, A4, AE, CH, E, EPH_AG, EPQ, MQ, PAL, RGN, SR, TFN, UNIT, chart, ds, esc, loadQ: (...a) => loadQ(...a), nf, qLab, realQ, sg, stars, state, tile });
 const { TSV, TSL, TSALL, MON, AGN, DOUT, realRows, ECOR, ECOB, tsPreset } = ANB;
 
-/* ============ 03 MICRODATOS (EPH real) ============ */
-function evRun() {
-  if (!EPS) return;
-  const ind = $("evI").value, rg = $("evR").value, pick = i => rg ? (EPS.nat[i].reg[rg] || {}) : EPS.nat[i];
-  if ($("evNotaIng")) { $("evNotaIng").hidden = ind !== "yr"; $("evNotaIng").textContent = "Ingresos en pesos del " + qLab(EPQ[EPQ.length - 1]) + ", deflactados con el IPC nacional. Antes de 2017 no hay IPC nacional y la serie real empieza en el 1T2017."; }  // solo para ingresos; la base es el último trimestre
-  ctxEPH("ev", { trimestre: qLab(EPQ[0]) + " a " + qLab(EPQ[EPQ.length - 1]), unidad: "personas", universo: "población de los 31 aglomerados urbanos", aglomerado: rg ? $("evR").selectedOptions[0].textContent : null, agregado: true,
-    cobertura: "series trimestrales calculadas con cada base completa de la EPH; se muestran indicadores agregados, sin N individual", ponderador: "PONDERA (y PONDIIO para ingresos)" });
-  const L = EPQ.map(qLab), sets = []; let unit = "%", tl = [];
-  const one = (name, vals, c, extra) => sets.push(ds(name, vals, c, extra));
-  if (["des", "act", "emp", "inf"].includes(ind)) {
-    const nm = { des: "Tasa de desocupación", act: "Tasa de actividad", emp: "Tasa de empleo", inf: "Informalidad de asalariados" }[ind];
-    const v = EPQ.map((_, i) => pick(i)[ind] ?? null); one(nm + " (cálculo propio)", v, 0, { pointRadius: 2 });
-    if (ind === "des" && !rg) { const off = EPQ.map(k => { const i = SR.idx.indexOf(qMid(k) + 1); return i < 0 ? null : SR.S.desoc.v[i]; }); /* la serie oficial vive en el cierre del trimestre */ one("Tasa oficial del INDEC", off, 3, { borderDash: [5, 4] }); const mx = Math.max(...off.map((o, i) => o == null ? 0 : Math.abs(o - v[i]))); $("evNote").textContent = "Validación: la diferencia máxima con la tasa publicada por el INDEC es de " + nf(mx, 2) + " puntos, atribuible al redondeo."; }
-    else $("evNote").textContent = ind === "inf" ? "Asalariados sin descuento jubilatorio sobre el total de asalariados." : "Tasas sobre la población total de los aglomerados relevados.";
-    const n = v.length - 1; tl = [tile(nm + ", " + L[n], nf(v[n]) + "%", "Un año antes " + nf(v[n - 4]) + "%", true), tile("Mínimo de la serie", nf(Math.min(...v.filter(x => x != null))) + "%", L[v.indexOf(Math.min(...v.filter(x => x != null)))]), tile("Máximo de la serie", nf(Math.max(...v.filter(x => x != null))) + "%", L[v.indexOf(Math.max(...v.filter(x => x != null)))])];
-  } else if (ind === "yr") {
-    unit = "$ del " + qLab(EPQ[EPQ.length - 1]);
-    const F = [["y_oc", "Ocupados, media"], ["y_med", "Ocupados, mediana"], ["y_f", "Asalariados formales"], ["y_i", "Asalariados informales"], ["y_cp", "Cuenta propia"]];
-    F.forEach(([k, n], j) => one(n, EPQ.map((q, i) => realQ(pick(i)[k], q)), j, { pointRadius: 1 }));
-    const n = EPQ.length - 1, f = EPQ.indexOf("2017T4");
-    const ch = k => (realQ(pick(n)[k], EPQ[n]) / realQ(pick(n - 4)[k], EPQ[n - 4]) - 1) * 100, ch17 = k => (realQ(pick(n)[k], EPQ[n]) / realQ(pick(f)[k], EPQ[f]) - 1) * 100;
-    tl = [tile("Ingreso medio real de ocupados, " + L[n], "$" + nf(realQ(pick(n).y_oc, EPQ[n]) / 1000, 0) + " mil", sg(ch("y_oc")) + "% interanual", true), tile("Asalariados formales", sg(ch17("y_f")) + "%", "Variación real desde el 4T2017"), tile("Asalariados informales", sg(ch17("y_i")) + "%", "Variación real desde el 4T2017"), tile("Cuenta propia", sg(ch17("y_cp")) + "%", "Variación real desde el 4T2017")];
-    $("evNote").textContent = "Ingreso de la ocupación principal (P21) expandido con PONDIIO. Las comparaciones antes y después del 4T2023 están afectadas por el cambio de cuestionario.";
-  } else if (ind === "br") {
-    unit = "veces"; const v = EPQ.map((_, i) => { const r = pick(i); return r.y_f && r.y_i ? r.y_f / r.y_i : null; }); one("Ingreso formal / informal", v, 0, { pointRadius: 2 });
-    const n = v.length - 1; tl = [tile("Brecha, " + L[n], nf(v[n], 2) + " veces", "Un año antes " + nf(v[n - 4], 2), true), tile("Promedio 2016-2026", nf(v.filter(x => x).reduce((a, b) => a + b, 0) / v.filter(x => x).length, 2) + " veces", "Ingreso medio de asalariados")];
-    $("evNote").textContent = "Cociente entre el ingreso medio de asalariados con y sin descuento jubilatorio.";
-  } else if (ind === "gini") {
-    unit = "índice"; const v = EPQ.map((_, i) => pick(i).gini ?? null); one("Gini del ingreso per cápita familiar", v, 0, { pointRadius: 2 });
-    const n = v.length - 1; tl = [tile("Gini, " + L[n], nf(v[n], 3), "Un año antes " + nf(v[n - 4], 3), true), tile("Mínimo", nf(Math.min(...v.filter(x => x != null)), 3), L[v.indexOf(Math.min(...v.filter(x => x != null)))]), tile("Máximo", nf(Math.max(...v.filter(x => x != null)), 3), L[v.indexOf(Math.max(...v.filter(x => x != null)))])];
-    $("evNote").textContent = "Ingreso per cápita familiar (IPCF) de las personas, expandido con PONDIH.";
-  } else if (ind === "dec") {
-    unit = "veces"; const v = EPQ.map((_, i) => { const d = pick(i).dec; return d ? d[9] / d[0] : null; }); one("Decil 10 / decil 1", v, 0, { pointRadius: 2 });
-    const n = v.length - 1; tl = [tile("Brecha de deciles, " + L[n], nf(v[n], 1) + " veces", "Un año antes " + nf(v[n - 4], 1), true)];
-    $("evNote").textContent = "Participación en el ingreso per cápita familiar del 10% más rico sobre la del 10% más pobre.";
-  }
-  $("evTiles").innerHTML = tl.join("");
-  chart("evChart", { type: "line", data: { labels: L, datasets: sets }, options: { scales: { x: { ticks: { maxTicksLimit: 11 } }, y: { title: { display: true, text: unit } } } } });
-}
-["evI", "evR"].forEach(id => $(id).addEventListener("change", evRun));
-
-$("mdQ").innerHTML = MQ.slice().reverse().map(k => `<option value="${k}">${qLab(k)}</option>`).join("");
-function loadQ(k, cb, el = "mdLoad") {
-  window.EPH_Q = window.EPH_Q || {};
-  const ticket=Symbol(k);loadQ.tickets ||= {};loadQ.tickets[el]=ticket;
-  if (window.EPH_Q[k]) { $(el).hidden = true; return cb(window.EPH_Q[k]); }
-  $(el).hidden = false; $(el).textContent = "Cargando la base del " + qLab(k) + " (1,2 MB)…";
-  const sc = document.createElement("script"); sc.src = "microdatos/eph_" + k + ".js";
-  sc.onload = () => { sc.remove(); if(loadQ.tickets[el]!==ticket)return; $(el).hidden = true; cb(window.EPH_Q[k]); }; sc.onerror = () => { sc.remove(); if(loadQ.tickets[el]===ticket)$(el).textContent = "No se pudo cargar la base del trimestre."; };
-  document.body.appendChild(sc);
-}
-function mdRun() {
-  E.invalidarComun?.("mdTr");
-  E.limpiarDiagnosticosLineales("mdMinLineal");
-  $("mdMin").tBodies[0].replaceChildren();
-  $("mdMinMsg").textContent = "";
-  $("mdMinRepro")?.closest("p")?.remove();
-  loadQ($("mdQ").value, mdCalc);
-}
-mdCalc.intentado = {};
-function mdCalc(Q) {
-  // v35.1 (Etapa 6): con las bases ampliadas, los años de educación salen de CH12, CH13 y CH14; si no, se aproximan con el nivel educativo
-  const qk = $("mdQ").value, CE = window.APP && window.APP.constructorEPH, AMP = CE && CE.guardada ? CE.guardada(qk, Q) : null;
-  const AEi = i => AMP && AMP.ae[i] >= 0 ? AMP.ae[i] : AE[Q.ne[i]];
-  if (!AMP && CE && CE.cargar && !mdCalc.intentado[qk]) { mdCalc.intentado[qk] = 1; CE.cargar(qk, Q).then(a => { if (a && $("mdQ").value === qk) mdRun(); }).catch(() => {}); }
-  const rg = $("mdReg").value ? +$("mdReg").value : 0, sx = $("mdSexo").value ? +$("mdSexo").value : 0, edv = $("mdEdad").value, wm = $("mdW").value, pop = $("mdPop").value;
-  const [e0, e1] = edv ? edv.split("-").map(Number) : [14, 200], N = Q.ed.length, neG = NE_GRUPO($("mdNe") ? $("mdNe").value : "");
-  let P = 0, A = 0, O = 0, D = 0, AS = 0, ASI = 0, nFil = 0, sinY = 0, sinW = 0, sinEstado=0, sinPeso=0; const inc = [], wts = [], mz = [];
-  let sP = 0, wP = 0, sI = 0, wI = 0, sF = 0, wF = 0, sN = 0, wN = 0;
-  const wsel = i => wm === "pondiio" ? Q.wi[i] : wm === "pondera" ? Q.w[i] : 1;
-  for (let i = 0; i < N; i++) {
-    if ((rg && Q.rg[i] !== rg) || (sx && Q.sx[i] !== sx) || Q.ed[i] < e0 || Q.ed[i] > e1 || (neG && !neG.includes(Q.ne[i]))) continue;
-    nFil++; const w = Q.w[i], es = Q.es[i]; if(!E.ephEstadoValido(es)){sinEstado++;continue;} if(!E.ephPesoValido(w)){sinPeso++;continue;} P += w; if (es === 1 || es === 2) A += w; if (es === 1) O += w; if (es === 2) D += w;
-    if (es !== 1) continue;
-    const asal = Q.co[i] === 3; if (asal && (Q.fo[i] === 1 || Q.fo[i] === 2)) { AS += w; if (Q.fo[i] === 2) ASI += w; }
-    const y = Q.y[i]; if (y <= 0) { sinY++; continue; }
-    if (Q.wi[i] > 0) { sI += y * Q.wi[i]; wI += Q.wi[i]; } sP += y * w; wP += w;
-    const ww = wsel(i); if (ww <= 0) { sinW++; continue; }
-    if (asal && Q.fo[i] === 1) { sF += y * ww; wF += ww; } if (asal && Q.fo[i] === 2) { sN += y * ww; wN += ww; }
-    const ok = pop === "oc" || (pop === "as" && asal) || (pop === "asf" && asal && Q.fo[i] === 1) || (pop === "asi" && asal && Q.fo[i] === 2) || (pop === "cp" && Q.co[i] === 2);
-    if (ok) { inc.push(y); wts.push(ww); }
-    if (Q.h[i] > 0 && AEi(i) != null) mz.push(i);
-  }
-  const POPS = { oc: "ocupados", as: "asalariados", asf: "asalariados formales", asi: "asalariados informales", cp: "cuentapropistas" };
-  ctxEPH("tr", { trimestre: $("mdQ").value, unidad: "personas", universo: "población de " + (edv ? e0 + " a " + Math.min(e1, 99) : "14 y más") + " años de los 31 aglomerados urbanos", aglomerado: rg ? $("mdReg").selectedOptions[0].textContent : null,
-    filtros: [rg ? "región " + $("mdReg").selectedOptions[0].textContent : null, sx ? (sx === 2 ? "mujeres" : "varones") : null, neG ? "nivel educativo: " + $("mdNe").selectedOptions[0].textContent.toLowerCase() : null, edv ? "edad " + e0 + " a " + Math.min(e1, 99) : "14 años y más", "distribución de ingresos: " + POPS[pop] + " con ingreso de la ocupación principal"].filter(Boolean),
-    n_original: N, n_filtrado: nFil, n_efectivo: inc.length, ponderador: (wm === "pondiio" ? "PONDIIO" : wm === "pondera" ? "PONDERA" : "sin ponderar") + " para ingresos; PONDERA para tasas", poblacion: P,
-    exclusiones: [sinEstado ? sinEstado+" con estado laboral no válido (excluidos de las tasas)" : null, sinPeso ? sinPeso+" con PONDERA no positivo" : null, sinY ? sinY + " ocupados sin ingreso declarado" : null, sinW ? sinW + " con ponderador de ingresos nulo" : null].filter(Boolean) });
-  if (inc.length < 30) { for(const id of ["mdDec","mdLor","mdQr"])if(CH[id]){CH[id].destroy();delete CH[id];} $("mdMin").tBodies[0].replaceChildren(); $("mdOax").replaceChildren(); if($("mdMinRepro"))$("mdMinRepro").closest("p").remove(); $("mdTiles").innerHTML = '<p class="msg warn">Muy pocos casos con ese filtro (' + inc.length + " con ingreso).</p>"; if (window.APP && window.APP.trDespues) window.APP.trDespues(Q, { rg, sx, e0, e1, neG, wm, pop, inc, wts, poco: true }); return; }
-  const med = E.wq(inc, wts, 0.5), mean = inc.reduce((s, x, i) => s + x * wts[i], 0) / wts.reduce((s, x) => s + x, 0), gi = E.gini(inc, wts), dec = E.deciles(inc, wts);
-  $("mdTiles").innerHTML = [
-    tile("Tasa de actividad", P?nf(A / P * 100) + "%":"–", "Población con estado válido · " + (edv ? e0 + " a " + Math.min(e1, 99) : "14 y más") + " años"),
-    tile("Tasa de empleo", P?nf(O/P*100)+"%":"–", "Mismo universo y PONDERA"),
-    tile("Tasa de desocupación", A?nf(D / A * 100) + "%":"–", "Sobre la población activa"),
-    tile("Informalidad asalariada", nf(ASI / AS * 100) + "%", "Sin descuento jubilatorio"),
-    tile("Ingreso mediano", "$" + nf(med / 1000, 0) + " mil", "Media $" + nf(mean / 1000, 0) + " mil, pesos del " + qLab($("mdQ").value), true),
-    tile("Brecha formal / informal", nf((sF / wF) / (sN / wN), 2) + " veces", "Ingreso medio de asalariados"),
-    tile("Coeficiente de Gini", nf(gi.g, 3), "Del ingreso de la ocupación principal. La media con PONDERA queda " + sg((sP / wP) / (sI / wI) * 100 - 100) + "% respecto de la de PONDIIO")
-  ].join("");
-  chart("mdDec", { type: "bar", data: { labels: dec.sh.map((_, i) => "D" + (i + 1)), datasets: [ds("% del ingreso total", dec.sh, 0, { borderWidth: 0 })] }, options: { plugins: { legend: { display: false } }, scales: { x: {}, y: { title: { display: true, text: "%" } } } } });
-  const lz = gi.lor, step = Math.max(1, Math.floor(lz.length / 80)), pts = lz.filter((_, i) => i % step === 0 || i === lz.length - 1);
-  chart("mdLor", { type: "scatter", data: { datasets: [ds("Lorenz", pts.map(p => ({ x: p[0] * 100, y: p[1] * 100 })), 0, { showLine: true }), ds("Igualdad perfecta", [{ x: 0, y: 0 }, { x: 100, y: 100 }], 3, { showLine: true, borderDash: [5, 4] })] }, options: { interaction: { mode: "nearest", intersect: false }, scales: { x: { min: 0, max: 100, title: { display: true, text: "% acumulado de personas" } }, y: { min: 0, max: 100, title: { display: true, text: "% acumulado del ingreso" } } } } });
-  if (window.APP && window.APP.trDespues) window.APP.trDespues(Q, { rg, sx, e0, e1, neG, wm, pop, inc, wts, gi, dec, med, mean, sF, wF, sN, wN });
-  if ($("mdTr").dataset.modo) return;  // v36: Mercado laboral e Ingresos y desigualdad son descriptivas
-  const DUM = ["Mujer", "Asalariado sin aportes", "Cuenta propia", "Patrón"];
-  const names = ["Constante", "Años de educación", "Experiencia", "Experiencia² / 100", "Mujer", "Asalariado sin aportes", "Log de horas", "Cuenta propia", "Patrón"];
-  const rows = mz.filter(i => wm === "none" || wsel(i) > 0);
-  const X = rows.map(i => { const ex = Math.max(0, Q.ed[i] - AEi(i) - 6); return [1, AEi(i), ex, ex * ex / 100, Q.sx[i] === 2 ? 1 : 0, Q.co[i] === 3 && Q.fo[i] === 2 ? 1 : 0, Math.log(Q.h[i]), Q.co[i] === 2 ? 1 : 0, Q.co[i] === 1 ? 1 : 0]; });
-  const keep = names.map((_, j) => j === 0 || X.some(x => x[j] !== X[0][j])), Xk = X.map(x => x.filter((_, j) => keep[j])), nk = names.filter((_, j) => keep[j]);
-  const y = rows.map(i => Math.log(Q.y[i])), w = wm === "none" ? null : rows.map(wsel);
-  const se = $("mdSe").value === "cl" ? "cluster" : "hc1", cl = se === "cluster" ? rows.map(i => Q.ag[i]) : null;
-  const m = E.ols(y, Xk, { se, cl, w });
-  const error = E.olsErr;
-  const diag = { vif: E.vif(Xk, nk, { w }) };
-  E.mostrarDiagnosticosLineales("mdMinLineal", diag, { eph: true });
-  const trimestre = $("mdQ").value, metodo = w ? "MCP" : "MCO";
-  $("mdMinMsg").textContent = (m ? m.warn.join(" ") : error) + (m ? " Años de educación " + (AMP ? "de las bases ampliadas (nivel más alto cursado, si lo terminó y años aprobados)." : "aproximados con el nivel educativo.") : "");
-  if (m) {
-    const especificacion = { trimestre, ponderador: w ? wm.toUpperCase() : null, covarianza: se, y: "Log de ingreso de la ocupación principal",
-      x: nk, edad: edv || null, sexo: sx || null, region: rg || null, ...E.identidadLineal() };
-    const avisos = [E.avisosLineales.eph, E.avisosLineales.vif, E.avisosLineales.inferencia];
-    const muestra = E.muestraTrimestreComun(trimestre, m.n);
-    E.capturarComun?.("mdTr", { metodo: metodo + " Mincer", nombre: "Ecuación de Mincer", especificacion, muestra,
-      bloques: [E.bloqueComun("Ecuación de Mincer", m, nk)], insumos: [y, Xk, w, cl],
-      diagnosticos: { ...diag, covarianza: m.V, gl: m.df }, avisos });
-    if (A4().reproBtn) A4().reproBtn("mdMin", "ecuacion_mincer.py", () => ({
-      titulo: "Ecuación de Mincer, " + qLab(trimestre), y, X: Xk, names: nk, se, cl, w,
-      b: m.b, V: m.V, diagnostics: diag, metodo: metodo + " · " + m.tipo,
-      metadata: { ...especificacion, muestra, avisos: [...avisos, ...m.warn] }
-    }));
-  }
-  // Regresión por cuantiles sobre una submuestra fija para que sea rápida
-  const R0 = E.rng(17), sub = rows.length > 5000 ? rows.filter(() => R0.u() < 5000 / rows.length) : rows;
-  const Xs = sub.map(i => { const ex = Math.max(0, Q.ed[i] - AEi(i) - 6); return [1, AEi(i), ex, ex * ex / 100, Q.sx[i] === 2 ? 1 : 0, Q.co[i] === 3 && Q.fo[i] === 2 ? 1 : 0, Math.log(Q.h[i]), Q.co[i] === 2 ? 1 : 0, Q.co[i] === 1 ? 1 : 0]; });
-  const ys = sub.map(i => Math.log(Q.y[i])), ws = wm === "none" ? null : sub.map(wsel), TAU = [0.1, 0.25, 0.5, 0.75, 0.9];
-  const keepQ = (Xs[0] || []).map((_, j) => j === 0 || Xs.some(x => x[j] !== Xs[0][j])), XsK = Xs.map(x => x.filter((_, j) => keepQ[j])), pos = j => keepQ[j] ? keepQ.slice(0, j).filter(Boolean).length : -1;
-  const qb = TAU.map(t => E.qreg(ys, XsK, t, ws));
-  if (qb.some(b => !b)) { if (CH.mdQr) { CH.mdQr.destroy(); delete CH.mdQr; } }
-  else { const dsq = [ds("Años de educación (% por año)", qb.map(b => b[pos(1)] * 100), 0, { pointRadius: 3 })]; if (pos(4) > 0) dsq.push(ds("Mujer (%)", qb.map(b => (Math.exp(b[pos(4)]) - 1) * 100), 1, { pointRadius: 3 })); if (pos(5) > 0) dsq.push(ds("Asalariado sin aportes (%)", qb.map(b => (Math.exp(b[pos(5)]) - 1) * 100), 3, { pointRadius: 3 }));
-    chart("mdQr", { type: "line", data: { labels: TAU.map(t => "p" + Math.round(t * 100)), datasets: dsq }, options: { scales: { x: { title: { display: true, text: "Cuantil del ingreso" } }, y: { title: { display: true, text: "Efecto aproximado (%)" } } } } }); }
-  // Oaxaca-Blinder del ingreso horario
-  const ox = mz.filter(i => wm === "none" || wsel(i) > 0), XO = i => { const ex = Math.max(0, Q.ed[i] - AEi(i) - 6); return [1, AEi(i), ex, ex * ex / 100, Q.co[i] === 3 && Q.fo[i] === 2 ? 1 : 0, Q.co[i] === 2 ? 1 : 0, Q.co[i] === 1 ? 1 : 0]; };
-  const lwh = i => Math.log(Q.y[i] / (Q.h[i] * 4.3)), gV = ox.filter(i => Q.sx[i] === 1), gM = ox.filter(i => Q.sx[i] === 2);
-  const oa = gV.length > 50 && gM.length > 50 ? E.oaxaca(gV.map(lwh), gV.map(XO), gV.map(i => wm === "none" ? 1 : wsel(i)), gM.map(lwh), gM.map(XO), gM.map(i => wm === "none" ? 1 : wsel(i))) : null;
-  const ON = ["Constante", "Educación", "Experiencia", "Experiencia²", "Sin aportes", "Cuenta propia", "Patrón"];
-  const oaL = oa ? E.lecturaOaxaca(oa, "varones", "mujeres") : null;
-  $("mdOax").innerHTML = oa ? `<div class="tiles" style="margin:6px 0 10px">${oaL.tiles.map((t, j) => `<div class="tile${j ? "" : " key"}"><div class="l">${t[0]}</div><div class="v">${t[1]}</div><div class="d">${t[2]}</div></div>`).join("")}</div><p>${esc(oaL.texto)}</p><table><thead><tr><th>Variable</th><th>Parte explicada</th><th>Media varones</th><th>Media mujeres</th></tr></thead><tbody>${ON.slice(1).map((n, j) => `<tr><td>${n}</td><td>${sg(oa.expl[j + 1], 3)}</td><td>${nf(oa.mA[j + 1], 2)}</td><td>${nf(oa.mB[j + 1], 2)}</td></tr>`).join("")}</tbody></table><p class="note">Parte explicada por variable, en puntos de log: un valor negativo indica que esa característica favorece a las mujeres (por ejemplo, más años de educación).</p>` : '<p class="msg warn">Pocos casos para la descomposición con este filtro.</p>';
-  $("mdMin").tBodies[0].innerHTML = m ? nk.map((n, i) => `<tr><td>${esc(n)}</td><td>${nf(m.b[i], 3)}${stars(m.p[i])}</td><td>${nf(m.se[i], 3)}</td><td>${DUM.includes(n) ? sg((Math.exp(m.b[i]) - 1) * 100) + "%" : n === "Años de educación" ? sg(m.b[i] * 100) + "% por año" : n === "Log de horas" ? "elasticidad" : ""}</td><td>${m.p[i] < 0.001 ? "<0,001" : nf(m.p[i], 3)}</td></tr>`).join("") : "";
-  if ($("mdMinN")) $("mdMinN").textContent = m ? nf(m.n, 0) + " observaciones · R² " + nf(m.r2, 3) + "." : "";
-}
-["mdQ", "mdReg", "mdSexo", "mdEdad", "mdNe", "mdW", "mdPop", "mdSe"].forEach(id => $(id) && $(id).addEventListener("change", mdRun));
-// v36 (Etapa 6): filtro por nivel educativo; «pri» agrupa sin instrucción y primaria
-const NE_GRUPO = v => !v ? null : v === "pri" ? [7, 1, 2] : [+v];
-let mdCur = "ev";
-// Revisión 14 (158): cada vista de microdatos declara el contexto efectivo de su cálculo (universo, unidad, filtros, N original,
-// N filtrado, N efectivo, ponderador, población expandida y exclusiones). La barra de contexto lo muestra tal cual; no cuenta la base.
-const EPHCTX = {};
-const ctxEPH = (vista, c) => { EPHCTX[vista] = Object.assign({ vista, generado: Date.now() }, c); if (window.APP && window.APP.pintarCtxEPH) window.APP.pintarCtxEPH(); };
-const MDR = { ev: evRun, tr: mdRun }, MDB = { ev: "mdEv", tr: "mdTr" };
-$("mdSub").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; mdCur = b.dataset.v; $("mdSub").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); for (const k in MDB) $(MDB[k]).hidden = k !== mdCur; MDR[mdCur](); });
+/* ============ 03 MICRODATOS (EPH real): en empleo.js (v68) ============ */
+const EMP = window.ECO_EMPLEO.correr("microdatos", { $, A4, AE, CH, D, E, EPQ, EPS, MQ, SR, chart, ds, esc, nf, qLab, qMid, realQ, sg, stars, tile });
+const { EPHCTX, ctxEPH, MDR, MDB, loadQ } = EMP;
 
 /* ============ 04 MODELOS ============ */
 const val = id => +$(id).value, out = (id, d) => $(id + "o").textContent = nf(val(id), d);
@@ -342,7 +185,7 @@ const { MODR, siRun, siShock, REMB } = SIMB;
 /* ============ Navegación y tema ============ */
 const PTfin = Math.max(E.mi("2026-09"), E.finDatos(SR, ["infm", "dep"])), PT = E.passThrough(SR, E.mi("2017-02"), PTfin); state.theta = PT.err ? 0.2 : PT.thetaQ; state.thetaTxt = "traspaso trimestral (depreciación repartida en el trimestre) estimado con inflación mensual y depreciación, " + E.lab(E.mi("2017-02")) + " a " + E.lab(PTfin) + "; la persistencia posterior la genera la indexación del modelo";  // v33: la ventana avanza con los datos
 const MODS = { observatorio: () => {},   // v67: lo arma Panorama (panorama.js, parte «carryDeuda»)
-  econometria: () => ECOR[ANB.getEco()](), microdatos: () => MDR[mdCur](), modelos: () => MODR[SIMB.getMod()](), simulador: siRun };
+  econometria: () => ECOR[ANB.getEco()](), microdatos: () => MDR[EMP.getMd()](), modelos: () => MODR[SIMB.getMod()](), simulador: siRun };
 let routeReady = false;
 function route() {
   if (!routeReady) return;
@@ -381,5 +224,5 @@ window.addEventListener("hashchange", () => { route(); window.scrollTo({ top: 0 
 new MutationObserver(route).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", route);
 window.addEventListener("DOMContentLoaded", () => { routeReady = true; route(); }, {once:true});
-window.APP = { EPHCTX, ctxEPH, REMB, E, SR, $, nf, sg, esc, stars, PAL, chart, ds, tile, CH, loadQ, qLab, qMid, MQ, AE, RGN, EPQ, realQ, ipcQ, val, out, AGN, DOUT, realRows, state, ECOR, ECOB, MODR, MDR, MDB, MODS, route, MON, TSL, TSALL, TSV, TSL, UNIT, TFN, setEco: ANB.setEco, setMd: v => { mdCur = v; }, setMod: SIMB.setMod };
+window.APP = { EPHCTX, ctxEPH, REMB, E, SR, $, nf, sg, esc, stars, PAL, chart, ds, tile, CH, loadQ, qLab, qMid, MQ, AE, RGN, EPQ, realQ, ipcQ, val, out, AGN, DOUT, realRows, state, ECOR, ECOB, MODR, MDR, MDB, MODS, route, MON, TSL, TSALL, TSV, TSL, UNIT, TFN, setEco: ANB.setEco, setMd: EMP.setMd, setMod: SIMB.setMod };
 }

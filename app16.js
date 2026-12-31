@@ -7,40 +7,8 @@ const norm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ
 /* ---------- 1 y 2. Regresores con transformación propia y «Estimar»: en analisis.js (v65) ---------- */
 window.ECO_ANALISIS.correr("regresores", { $, A, E, SR, esc });
 
-/* ---------- 3. Microdatos EPH por fenómeno, con el contexto siempre a la vista (UX-41) y microsimulación aparte (UX-42) ---------- */
-(() => {
-  const sub = $("mdSub"), btn = v => sub.querySelector(`button[data-v="${v}"]`);
-  const nb = document.createElement("button"); nb.dataset.v = "msim"; nb.setAttribute("aria-pressed", "false"); nb.textContent = "Transferencias hipotéticas"; sub.appendChild(nb);
-  // v35.1 (Etapa 6): menú por tema; los modelos propios con microdatos se arman en el constructor de Econometría (app19 agrega los accesos)
-  // v36: «Empleo e ingresos» reúne las vistas para mirar; las estimaciones (estados laborales, brechas, selección y censura,
-  // duración) pasan a Análisis → Estimación de modelos → Aplicaciones empíricas y las transferencias a Simulación (app21)
-  const FEN = [[null, ["ev", "lab", "trn", "ing", "pob"]]];
-  const todos = [...sub.querySelectorAll("button[data-v]")]; sub.innerHTML = "";
-  const dec = todos.find(b => b.dataset.v === "dec"); if (dec) dec.textContent = "Brechas y descomposiciones";
-  for (const [g, ks] of FEN) { const l = ks.map(btn => todos.find(b => b.dataset.v === btn)).filter(Boolean); if (!l.length) continue; if (g) { const s = document.createElement("span"); s.className = "subl"; s.textContent = g; sub.appendChild(s); } l.forEach(b => { b.hidden = false; sub.appendChild(b); }); }
-  const pob = A.MDR.pob, modo = m => { $("mdPob").dataset.modo = m; $("mdPob").hidden = false; };  // la caja es compartida: se vuelve a mostrar
-  Object.assign(A.MDR, { pob: () => { modo("hist"); pob(); }, msim: () => { modo("sim"); pob(); } }); Object.assign(A.MDB, { msim: "mdPob" });
-  // el registro de cajas oculta todas menos la elegida: mdPob se comparte entre dos vistas, así que se reordena el orden de ocultado
-  const MDB = A.MDB; delete MDB.msim; MDB.msim = "mdPob";
-  const ctx = document.createElement("div"); ctx.className = "estado"; ctx.id = "mdCtx"; $("mdDesc").after(ctx);
-  const qlab = q => /^\d{4}T\d$/.test(q || "") ? q.slice(-1) + "T" + q.slice(0, 4) : q || "";
-  // Revisión 14 (158): la barra muestra el contexto que declaró el cálculo de la vista (A.ctxEPH); no infiere N contando la base
-  function pintarCtx() {
-    const b = sub.querySelector('[aria-pressed="true"]'), v = b ? b.dataset.v : "ev", c = A.EPHCTX[v];
-    if (!c) { ctx.innerHTML = '<span class="mute">Calculando…</span>'; return; }
-    const n = x => x == null ? "No disponible" : nf(x, 0), u = c.unidad || "casos";
-    const partes = [`<span>Trimestre: <b>${esc(qlab(c.trimestre))}</b></span>`, `<span>Cobertura geográfica: <b>${esc(c.aglomerado || "total de los 31 aglomerados urbanos")}</b></span>`, `<span>Universo: <b>${esc(c.universo)}</b></span>`];
-    if (c.agregado) partes.push(`<span>Cobertura: <b>${esc(c.cobertura)}</b></span>`);
-    else partes.push(`<span>N efectivo: <b>${n(c.n_efectivo)} ${esc(u)}</b>${c.n_filtrado != null && c.n_filtrado !== c.n_efectivo ? " de " + n(c.n_filtrado) + " que cumplen los filtros" : ""} (base: ${n(c.n_original)})</span>`);
-    partes.push(`<span>Ponderador: <b>${esc(c.ponderador)}</b></span>`);
-    if (c.poblacion) partes.push(`<span>Población expandida: <b>${n(c.poblacion)}</b></span>`);
-    ctx.innerHTML = partes.join("") + (c.filtros && c.filtros.length ? `<span>Filtros: ${esc(c.filtros.join("; "))}</span>` : "") + (c.n_detalle ? `<span>${esc(c.n_detalle)}</span>` : "") + (c.exclusiones && c.exclusiones.length ? `<span>Excluidos: ${esc(c.exclusiones.join("; "))}</span>` : "");
-    ctx.dataset.n = c.agregado ? "" : String(c.n_efectivo);
-  }
-  A.pintarCtxEPH = pintarCtx;
-  const mdOrig = A.MODS.microdatos; A.MODS.microdatos = () => { if (mdOrig) mdOrig(); pintarCtx(); };
-  sub.addEventListener("click", () => setTimeout(pintarCtx, 0));
-})();
+/* ---------- 3. Microdatos EPH por fenómeno: en empleo.js (v68) ---------- */
+window.ECO_EMPLEO.correr("fenomenos", { $, A, esc, nf });
 
 /* ---------- 4. Coyuntura por temas: en panorama.js (v66) ---------- */
 window.ECO_PANORAMA.correr("temas", { $, A, E, SR, nf });

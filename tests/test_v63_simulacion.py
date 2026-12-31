@@ -10,7 +10,7 @@ from functools import partial
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PORT = int(os.environ.get("ECOARG_PORT_V63", "8788"))
 R = []
-ORDEN = ["base", "cuentaCorriente", "modelosMacro", "comercio", "finanzasPublicas", "biblioteca", "calibracion", "interfaz"]
+ORDEN = ["base", "cuentaCorriente", "modelosMacro", "comercio", "finanzasPublicas", "biblioteca", "transferencias", "calibracion", "interfaz"]   # v68: suma «Transferencias y pobreza»
 
 
 def ok(nombre, cond, det=""):
@@ -44,7 +44,7 @@ def main():
         pg = ctx.new_page(); pg.set_default_timeout(30000); pg.on("pageerror", lambda e: errs.append(str(e)))
         pg.goto(BASE + "#modelos"); pg.wait_for_timeout(3500)
         r = pg.evaluate("[ECO_SIM.corridas(), ECO_SIM.partes()]")
-        ok("las ocho partes de Simulación corren una vez y en el orden de siempre", r[0] == ORDEN and sorted(r[1]) == sorted(ORDEN), r)
+        ok("las partes de Simulación corren una vez y en el orden de siempre", r[0] == ORDEN and sorted(r[1]) == sorted(ORDEN), r)
         mods = pg.evaluate("[...document.querySelectorAll('#modSub button[data-v]')].map(b=>b.dataset.v)")
         sin = pg.evaluate("v=>v.filter(k=>typeof APP.MODR[k]!=='function')", mods)
         ok("los 38 modelos de la biblioteca están registrados", len(mods) == 38 and not sin, [len(mods), sin])
