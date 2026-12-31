@@ -2,6 +2,15 @@
 
 Registro breve de las decisiones que condicionan el trabajo. Las más nuevas, arriba.
 
+## 31/12/2026 · catálogo de series armado una vez y cierre del reordenamiento por módulo (versión 72)
+
+- **Qué se encontró.** Al abrir la página, cuatro pantallas pedían el catálogo de series con los mismos datos: Análisis (app14.js), la ficha de indicadores (app16.js), la búsqueda (app15.js) y Empleo (empleo.js). Las cuatro listas resultaban idénticas, byte por byte.
+- **Qué cambió.** `E.catalogoSeries` (core.js) lo arma una vez mientras la página carga y le da a cada pantalla su propia copia de las filas. La copia guardada vale solo durante la carga y solo con las mismas series, la misma malla y el mismo catálogo. Después de la carga se arma en cada pedido, como antes, porque las fórmulas, los CSV, las historias largas y los datos a pedido cambian las series. Fuera del navegador (pruebas en Node) no se guarda nada.
+- **Velocidad.** Con el procesador de un celular, el catálogo pasa de unos 55 ms a unos 25 ms al abrir la página.
+- **Respaldo.** Antes del cambio quedó la etiqueta local `respaldo-antes-v72` sobre la v71 (ccc56a2bc). Volver atrás es revertir el commit de la v72.
+- **Cierre.** Con esto termina el reordenamiento por módulo. Lo que sigue compartido (ficha de indicadores, barra de tareas, ubicación de piezas en app14.js) se deja así: lo usan varios módulos y moverlo no mejora nada visible.
+- **Comprobación.** La foto de las 82 vistas es idéntica a la de la v71. `tests/test_v72_catalogo.py` comprueba que durante la carga se arma una vez, que cada pantalla recibe las mismas filas que daría armarlo de nuevo y en copias propias, que después de la carga refleja los cambios en las series y que con una fórmula propia guardada el resultado es el mismo.
+
 ## 31/12/2026 · arquitectura por módulo, 8 de 8: Mis trabajos en un solo archivo (versión 71)
 
 - **Qué cambió.** Mis trabajos estaba en app4.js («Guardar análisis», proyectos guardados en el navegador y exportación reproducible en Python), app11.js (informes de coyuntura y personalizados), app24.js (Guardados y respaldo), app28.js (tabla de Guardados, Enter en «Guardar análisis» y elección entre Coyuntura y Personalizado) e informes_modulos.js (informes de cada módulo). Ahora está en `mis_trabajos.js`, en cinco partes copiadas tal cual que corren donde corrían (`ECO_TRABAJOS.correr`). Se retiran app4.js, app11.js, app24.js e informes_modulos.js; quedan en el historial de git. El motor de los informes sigue en informes.js. A app28.js le quedan sus utilidades y las dos llamadas, a Empresas y a Mis trabajos.

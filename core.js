@@ -284,7 +284,7 @@
     return { idx, S };
   };
   // Registros del explorador: una fila por serie disponible (publicadas y derivadas), con identificador estable y procedencia.
-  C.catalogoSeries = (SR, D, CATP) => {
+  const armarCatalogo = (SR, D, CATP) => {
     const CAT = (CATP || (typeof window !== "undefined" && window.ECO_CAT) || {}).series || {}, idx = SR.idx, out = [];
     for (const [k, x] of Object.entries(SR.S)) {
       let i0 = -1, i1 = -1; x.v.forEach((v, i) => { if (v != null) { if (i0 < 0) i0 = i; i1 = i; } });
@@ -308,6 +308,22 @@
     for (const [k, c] of Object.entries(CAT)) if (!c.manual && !D[k] && !conRaw.has(k)) out.push({ key: null, catKey: k, nombre: c.nombre, unidad: c.unidad, id: c.id, fuente: c.fuente, f: c.f, fn: c.fn, tipo: c.tipo, categoria: c.categoria || "Otras", etiquetas: c.etiquetas || [], licencia: c.licencia, sinDatos: true, error: c.error || null });
     return out;
   };
+  // v72: mientras la página carga, varias pantallas (Análisis, la ficha de indicadores, la búsqueda y Empleo) piden el catálogo con
+  // los mismos datos. Se arma una sola vez y cada una recibe su propia copia de las filas. La copia guardada vale solo durante la
+  // carga y con las mismas series, la misma malla y el mismo catálogo; después se arma cada vez, como antes, porque las fórmulas,
+  // los CSV, las historias largas y los datos a pedido cambian las series. Fuera del navegador (pruebas en Node) no se guarda nada.
+  let memoCat = null, armados = 0;
+  const huellaCat = (SR, D, CATP) => [SR, D, CATP, SR.S, SR.idx, Object.keys(SR.S).length, SR.idx.length];
+  const mismaHuella = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
+  C.catalogoSeries = (SR, D, CATP) => {
+    const enCarga = typeof document !== "undefined" && document.readyState === "loading", h = enCarga ? huellaCat(SR, D, CATP) : null;
+    if (enCarga && memoCat && mismaHuella(memoCat.h, h)) return memoCat.filas.map(r => ({ ...r }));
+    const out = armarCatalogo(SR, D, CATP); armados++;
+    memoCat = enCarga ? { h, filas: out.map(r => ({ ...r })) } : null;
+    return out;
+  };
+
+  C.catalogoArmados = () => armados;   // cuántas veces se armó el catálogo (lo usa tests/test_v72_catalogo.py)
 
   /* ---------- Álgebra lineal ---------- */
   function inv(A) {
