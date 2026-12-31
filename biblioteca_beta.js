@@ -276,6 +276,20 @@
     seguir(a,()=>reset(t));
     document.querySelector("#"+id+" > .head")?.append(a);
   }
+  // v77 · UX16: una herramienta abre su guía y la guía ofrece volver al mismo lugar (ruta y posición), sin rehacer nada
+  A.abrirGuia=nombre=>{
+    const g=guias.find(x=>x.nombre===nombre); if(!g) return false;
+    const volver={hash:location.hash||"#inicio",y:scrollY};
+    alLlegar("#ayuda",()=>{
+      tema.value=g.categoria; q.value=g.nombre; pintar();
+      const d=lista.querySelector("details");
+      if(d){ d.open=true;
+        if(!d.querySelector(".blVolver")){ const v=el("button","Volver a lo que estabas haciendo"); v.type="button"; v.className="btn alt blVolver";
+          v.addEventListener("click",()=>{ location.hash=volver.hash; setTimeout(()=>window.scrollTo(0,volver.y),250); }); d.append(v); }
+        enfocar(d.firstElementChild); }
+    });
+    location.hash="#ayuda"; return true;
+  };
   A.registrarVistaGlobal?.({t:"Biblioteca metodológica",d:"Metodología y ayuda",ir:()=>{
     alLlegar("#ayuda",()=>reset());
     location.hash="#ayuda";

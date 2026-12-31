@@ -594,6 +594,16 @@
         $("vaTabla").tHead.innerHTML = "<tr><th>Concepto</th>" + r.columnas.map(c => `<th>${esc(c)}</th>`).join("") + "</tr>";
         const tot = new Set(["ebitda", "ebit", "ebt", "neto", "flujo"]);
         $("vaTabla").tBodies[0].innerHTML = r.lineas.map(([k, n]) => `<tr${tot.has(k) ? ' class="va-tot"' : ""}><td>${esc(n)}</td>${r.filas[k].map(v => `<td>${n1(v)}</td>`).join("")}</tr>`).join("");
+        // v77 · UX11: si la tabla no entra, se avisa hasta qué año llega y el área se puede recorrer con el teclado
+        { const sc = $("vaTabla").closest(".scroll"); if (sc) {
+          sc.tabIndex = 0; sc.setAttribute("role", "region"); sc.setAttribute("aria-label", "Flujo de fondos proyectado, se desplaza a los costados");
+          let h = sc.previousElementSibling && sc.previousElementSibling.classList.contains("va-desliza") ? sc.previousElementSibling : null;
+          if (!h) { h = document.createElement("p"); h.className = "small mute va-desliza"; sc.before(h); }
+          const ult = String(r.columnas[r.columnas.length - 1]).replace(/ \(.*/, "");
+          sc.$marca = () => { const mas = sc.scrollWidth > sc.clientWidth + 2; h.hidden = !mas; h.textContent = "Deslizá la tabla para ver hasta " + ult + "."; sc.classList.toggle("va-hay-mas", mas && sc.scrollLeft + sc.clientWidth < sc.scrollWidth - 2); };
+          if (!sc.dataset.vaDesl) { sc.dataset.vaDesl = "1"; sc.addEventListener("scroll", () => sc.$marca(), { passive: true }); window.addEventListener("resize", () => sc.$marca()); }
+          requestAnimationFrame(() => sc.$marca());
+        } }
         const N = va.supuestos.anios, fin_ = String(r.columnas[N]), mesesCap = r.anios_capitalizacion * 12;
         $("vaNotas").innerHTML = r.notas.map(t => `<p class="note">${esc(t)}</p>`).join("") +
           `<p class="note">Valor terminal al cierre de ${esc(fin_)} = flujo del año siguiente (${n1(r.filas.flujo[N + 1])}) / (WACC ${n2(va.supuestos.wacc)}% − largo plazo ${n2(va.supuestos.g_lp)}%) = ${n1(r.valor_terminal)}.</p>` +

@@ -2,6 +2,16 @@
 
 Registro breve de las decisiones que condicionan el trabajo. Las más nuevas, arriba.
 
+## 31/12/2026 · correcciones de uso de prioridad media, segunda tanda (versión 77)
+
+- **UX09 · el efecto junto al supuesto.** En el simulador de políticas, debajo del tamaño del shock se lee qué cambió, por ejemplo: «Inflación del primer año: 30,0% (sin shock: 23,5%; diferencia: +6,5 pp)». Lleva un acceso «Ver trayectorias». Se arma con la misma tabla de resultados, así las dos dicen lo mismo, y se actualiza al mover cualquier supuesto.
+- **UX11 · más años en la valuación.** Si la tabla del flujo de fondos no entra, un aviso dice hasta qué año llega («Deslizá la tabla para ver hasta 2022»). El área se puede recorrer con el teclado y tiene nombre para lectores de pantalla. Una sombra a la derecha marca que hay más columnas y desaparece al llegar al final.
+- **UX16 · de la herramienta a su guía.** En Estimación de modelos, MCO, MCGF, MC2E, ARDL y VAR enlazan con su guía de la biblioteca metodológica. La guía abierta así ofrece «Volver a lo que estabas haciendo», que regresa a la misma vista y posición sin rehacer la estimación.
+- **Pendientes de la auditoría:**
+  - UX10 (fecha de rueda, moneda y tipo de dato en cada bloque de Renta fija): necesita revisar bloque por bloque con los datos de mercado.
+  - El resto de UX18: las fichas ya muestran valor, período y variación; falta el pie de procedencia en la ficha del riesgo país.
+- **Comprobación.** `tests/test_v77_ux.py` cubre los tres puntos.
+
 ## 31/12/2026 · correcciones de uso de prioridad media de la auditoría, primera tanda (versión 76)
 
 - **UX05 · buscador por intención.** Si la consulta nombra una serie (el nombre de alguna de las primeras empieza con lo buscado, como «inflacion», «IPC» o «salario real»), el primer bloque es «Indicadores y series». Si nombra una herramienta («ARDL», «valuación»), es «Herramientas, vistas y modelos». Las opciones se numeran en el orden en que se ven, así Enter abre lo que está marcado. Sin resultados, se ofrece explorar el catálogo en Datos.

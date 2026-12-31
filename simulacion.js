@@ -294,7 +294,23 @@
         $("siTabH").innerHTML = "<th>Escenario</th><th>Pico de inflación</th><th>Inflación al trimestre 16</th><th>Producto acumulado</th><th>Producto al trimestre 16</th><th>Tipo de cambio real al trimestre 16</th>";
         $("siTab").tBodies[0].innerHTML = sc.map(x => { const r = E.resumen(x.s), q = x.s[x.s.length - 1].q; return `<tr><td>${dot(PAL[x.c])}${esc(x.n)}</td><td>${sg(r.piMax)} pp</td><td>${sg(r.piFin)} pp</td><td>${sg(r.cumY)}</td><td>${sg(r.Yfin)}%</td><td>${sg(q)}%</td></tr>`; }).join("");
       }
+      try { siEfecto(); } catch (e) { /* el resumen es accesorio */ }
     }
+    // v77 · UX09: junto al supuesto, qué cambió: el escenario con el shock contra el de referencia, con la diferencia y su unidad,
+    // y un acceso a las trayectorias; se lee de la misma tabla de resultados, así ambas dicen lo mismo
+    function siEfecto() {
+      const caja = $("siEfecto"), tb = $("siTab"); if (!caja || !tb) return;
+      // el panel de supuestos se reordena al abrir: el resumen va justo después del campo del tamaño del shock, donde esté
+      { const c = $("siSz").closest("label"); caja.classList.add("ctl-fija"); if (c && c.nextElementSibling !== caja) c.after(caja); }
+      const H = [...tb.tHead.querySelectorAll("th")].map(t => t.textContent.trim()), F = [...tb.tBodies[0].rows].map(r => [...r.cells].map(c => c.textContent.trim()));
+      if (F.length < 1 || H.length < 3) { caja.innerHTML = ""; return; }
+      const conBase = /sin shock/i.test(F[0][0]) && F.length > 1, alt = conBase ? F[1] : F[0], base = conBase ? F[0] : null;
+      const aNum = s => { const m = /-?\d[\d.]*(,\d+)?/.exec(String(s)); return m ? parseFloat(m[0].replace(/\./g, "").replace(",", ".")) : NaN; };
+      const dif = (x, y) => { const a = aNum(x), b = aNum(y); if (!isFinite(a) || !isFinite(b)) return ""; if (/%\s*$/.test(x) && /%\s*$/.test(y)) return "diferencia: " + sg(a - b, 1) + " pp"; if (/^\$/.test(x) && b) return "diferencia: " + sg((a / b - 1) * 100, 1) + "%"; return ""; };
+      const filas = [1, 2].map(j => { const d = base ? dif(alt[j], base[j]) : ""; return `<li><b>${esc(H[j])}:</b> ${esc(alt[j])}${base ? ` <span class="mute">(sin shock: ${esc(base[j])}${d ? "; " + d : ""})</span>` : ""}</li>`; }).join("");
+      caja.innerHTML = `<p class="si-efecto-t">Con ${esc(alt[0])}${base ? ", frente al escenario sin shock" : ", en desvíos respecto del equilibrio"}:</p><ul>${filas}</ul><button type="button" class="lnk" data-si-tray>Ver trayectorias</button>`;
+    }
+    document.addEventListener("click", e => { if (e.target.closest("[data-si-tray]")) { const c = $("si1"); if (c) { const card = c.closest(".card") || c; window.scrollTo({ top: card.getBoundingClientRect().top + scrollY - 76 }); } } });
     $("siK").addEventListener("change", () => { siShock(); siRun(); });
     ["siSz", "siP", "siThv", "si2Z", "si2T"].forEach(id => $(id).addEventListener("input", siRun));
     ["si2On", "si2K", "siCus"].forEach(id => $(id).addEventListener("change", siRun));

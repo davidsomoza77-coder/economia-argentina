@@ -2022,6 +2022,7 @@ table,th,td,label,.note,.small,.msg,.btn,.lnk,input,select,textarea,button{font-
         <option value="dem">Shock de demanda externa</option>
       </select></label>
       <label><span id="siSzL">Tamaño</span> <output id="siSzo"></output><input type="range" id="siSz" aria-label="Tamaño del shock" min="1" max="40" step="0.5" value="20"></label>
+      <div id="siEfecto" class="si-efecto" role="status" aria-live="polite"></div>
       <label>Persistencia del shock <output id="siPo"></output><input type="range" id="siP" aria-label="Persistencia del shock" min="0" max="0.95" step="0.05" value="0"></label>
       <label>Punto de partida<select id="siBase"><option value="rem" id="siBaseRem">Escenario de referencia: REM</option><option value="dev">Desvíos respecto de un equilibrio estable</option></select></label>
       <label id="siAncL">Inflación anual después del horizonte del REM (%) <output id="siAnco"></output><input type="range" id="siAnc" aria-label="Anclaje de expectativas" min="3" max="40" step="0.5" value="23.5"></label>

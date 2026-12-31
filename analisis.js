@@ -2170,6 +2170,9 @@
       const opF = (v, vacia) => (vacia ? `<option value="">${vacia}</option>` : "") + fechasY.map(d => `<option value="${d}" ${d === v ? "selected" : ""}>${esc(C.etiqueta(d, frecDe(usadasReg())))}</option>`).join("");
       function pintarCfg() {
         frecCtx = null; const m = st.modelo; $("cmModelo").value = m; $("cmModeloTxt").textContent = MODELOS[m].d;
+        // v77 · UX16: el método enlaza con su guía de la biblioteca metodológica
+        { const GUIA = { mco: "Elegir errores estándar en MCO", mcgf: "Modelar la heterocedasticidad con FGLS", mc2e: "Evaluar instrumentos en 2SLS", ardl: "Leer los multiplicadores de largo plazo", var: "Interpretar impulsos y descomposición de varianza" };
+          if (GUIA[m] && A.abrirGuia) { const a = document.createElement("button"); a.type = "button"; a.className = "lnk cm-guia"; a.textContent = "Guía: " + GUIA[m].charAt(0).toLowerCase() + GUIA[m].slice(1); a.addEventListener("click", () => A.abrirGuia(GUIA[m])); $("cmModeloTxt").append(" ", a); } }
         if (!st.vars.length) { $("cmCfg").innerHTML = (S.eph_ag_des && S.infm ? `<p style="margin:10px 0 0"><button type="button" class="btn alt" data-cm-ejemplo>Abrir un ejemplo: desocupación e inflación (MCO)</button></p>` : "") + `<p class="small mute" style="margin:10px 0 0">Agregá al menos dos series para armar el modelo. Cada serie puede tener su transformación, y la frecuencia común se ajusta sola.</p>`; return; }
         if (REG.includes(m)) return pintarReg();
         const sel = (lista, max) => st.vars.map((v, i) => `<label class="cmChk"><input type="checkbox" data-sel="${v.id}" ${lista.includes(v.id) ? "checked" : ""}> ${i + 1} · ${esc(etiquetaVar(v))}</label>`).join("") + `<p class="small mute" style="margin:4px 0 0">Elegí de 2 a ${max}. ${m === "var" ? "El orden de la lista define la identificación del impulso-respuesta (la primera no responde en el período a las demás)." : ""}</p>`;

@@ -165,3 +165,13 @@ html.ea-editorial main label:has(> input[type=checkbox]){min-height:24px;padding
   html.ea-editorial #inicio .por-libre{margin:0 0 12px!important}
   html.ea-editorial #inicio .por-cta{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin:0}
 }
+
+/* ---------- v77 · UX09: el efecto del shock junto al supuesto ---------- */
+html.ea-editorial .si-efecto:not(:empty){border-left:3px solid var(--ea-action);background:var(--ea-fog);padding:10px 14px;margin:4px 0 10px}
+html.ea-editorial .si-efecto p,html.ea-editorial .si-efecto li{font:400 15px/1.45 var(--ea-serif);color:var(--ea-copy);margin:0}
+html.ea-editorial .si-efecto ul{margin:4px 0 6px;padding-left:18px}
+html.ea-editorial .si-efecto b{font-family:var(--ea-label);font-weight:600;font-size:13px;color:var(--ea-ink)}
+/* ---------- v77 · UX11: tabla con más años a la derecha ---------- */
+html.ea-editorial .va-desliza{font:500 12px/1.5 var(--ea-ui);color:var(--ea-mute);margin:0 0 4px}
+html.ea-editorial .va-hay-mas{background:linear-gradient(270deg,rgba(9,38,64,.16),rgba(9,38,64,0) 26px) right center/26px 100% no-repeat}
+html.ea-editorial[data-theme=dark] .va-hay-mas{background:linear-gradient(270deg,rgba(181,217,238,.18),rgba(181,217,238,0) 26px) right center/26px 100% no-repeat}
