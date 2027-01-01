@@ -132,7 +132,30 @@
     }
 
     /* ================= OBSERVATORIO: PROVINCIAS ================= */
-    const PV = window.ECO_PROV, PN = Object.keys(PV.v), NQ = PV.v[PN[0]].length, PQ = Array.from({ length: NQ }, (_, i) => qNext(PV.q0, i));
+    /* v81: el empleo registrado por provincia se arma con las 24 series mensuales del SIPA (desestacionalizadas) que baja el
+       actualizador, como promedio de cada trimestre completo. Antes venía de una tabla fija (prov.js, descargada el 11/12/2026)
+       que no se actualizaba y quedaba en el 2T2026. El corte es el último trimestre completo en las 24 jurisdicciones (el total
+       las necesita a todas); si alguna ya tiene un trimestre más, se avisa cuál falta. Sin esas series, se usa la tabla fija. */
+    const PROVK = [["CABA", "asal_caba"], ["Buenos Aires", "asal_pba"], ["Córdoba", "asal_cba"], ["Santa Fe", "asal_sf"], ["Mendoza", "asal_mza"], ["Tucumán", "asal_tuc"], ["Salta", "asal_sal"], ["Río Negro", "asal_rn"],
+      ["Corrientes", "asal_ctes"], ["Santiago del Estero", "asal_sde"], ["Jujuy", "asal_juj"], ["Santa Cruz", "asal_sc"], ["Neuquén", "asal_nqn"], ["Formosa", "asal_for"], ["Chaco", "asal_cha"], ["Tierra del Fuego", "asal_tdf"],
+      ["Misiones", "asal_mis"], ["La Rioja", "asal_lr"], ["La Pampa", "asal_lp"], ["Entre Ríos", "asal_er"], ["Catamarca", "asal_cat"], ["San Juan", "asal_sj"], ["San Luis", "asal_sl"], ["Chubut", "asal_chu"]];
+    const pvDeSeries = () => {
+      const S = SR.S || {}, ix = SR.idx; if (!PROVK.every(([, k]) => S[k])) return null;
+      // la malla mensual de la plataforma empieza en enero de 2017: 2016 sale de la tabla fija y desde 2017 mandan las series
+      const fija = window.ECO_PROV && window.ECO_PROV.q0 === "2016T1" ? window.ECO_PROV : null;
+      const pos = new Map(ix.map((t, i) => [t, i])), m0 = E.mi("2016-01");
+      const prom = (k, q) => { let a = 0; for (let j = 0; j < 3; j++) { const i = pos.get(m0 + 3 * q + j), x = i == null ? null : S[k].v[i]; if (x == null || !isFinite(x)) return null; a += x; } return a / 3; };
+      let q = 0; while (q < 400 && !PROVK.every(([, k]) => prom(k, q) != null)) q++;   // primer trimestre completo en las 24
+      if (q >= 400 || (!fija && q > 0 && !PROVK.every(([, k]) => prom(k, q) != null))) return null;
+      const v = {}; PROVK.forEach(([n]) => { v[n] = fija && fija.v[n] ? fija.v[n].slice(0, q) : []; });
+      const q0 = fija && PROVK.every(([n]) => v[n].length === q) ? "2016T1" : qNext("2016T1", q);
+      if (q0 !== "2016T1") PROVK.forEach(([n]) => { v[n] = []; });
+      for (; q < 400; q++) { const f = PROVK.map(([, k]) => prom(k, q)); if (f.some(x => x == null)) break; PROVK.forEach(([n], j) => v[n].push(f[j])); }
+      if (v[PROVK[0][0]].length < 8) return null;
+      const faltan = PROVK.filter(([, k]) => prom(k, q) == null).map(([n]) => n);
+      return { q0, v, siguiente: faltan.length < PROVK.length ? { q: qNext("2016T1", q), faltan } : null };
+    };
+    const PV = pvDeSeries() || window.ECO_PROV, PN = Object.keys(PV.v), NQ = PV.v[PN[0]].length, PQ = Array.from({ length: NQ }, (_, i) => qNext(PV.q0, i));
     const TOT = PQ.map((_, i) => PN.reduce((s, p) => s + PV.v[p][i], 0));
     $("pvSel").innerHTML = PN.map(p => `<label><input type="checkbox" value="${esc(p)}" ${["CABA", "Buenos Aires", "Córdoba", "Neuquén", "Santa Cruz", "Catamarca"].includes(p) ? "checked" : ""}>${esc(p)}</label>`).join("");
     function pvRun() {
@@ -146,7 +169,8 @@
       chart("pvC2", { type: "line", data: { labels: PQ.map(qLab), datasets: sel.map((p, j) => ds(p, PV.v[p].map(v => v / PV.v[p][0] * 100), j)).concat([ds("Total", TOT.map(v => v / TOT[0] * 100), 7, { borderDash: [5, 4], borderColor: "#5b6573", backgroundColor: "#5b6573" })]) }, options: { scales: { x: { ticks: { maxTicksLimit: 10 } }, y: { title: { display: true, text: "1T2016 = 100" } } } } });
       // v33: el comentario se arma con los datos (antes era un texto fijo que iba a quedar viejo)
       const larga = PN.map(p => ({ p, c: (PV.v[p][iL] / PV.v[p][0] - 1) * 100 })).sort((a, z) => z.c - a.c)[0];
-      $("pvMsg").innerHTML = `<p class="msg">Desde el ${qLab(PQ[0])}, la provincia donde más creció el empleo privado registrado es ${esc(larga.p)} (${sg(larga.c, 1)}%); el total de las 24 jurisdicciones varió ${sg((TOT[iL] / TOT[0] - 1) * 100, 1)}%. La serie cubre solo asalariados privados registrados: no incluye empleo público, monotributistas ni informales, que en el norte del país pesan mucho más. Para la informalidad por región, ver Microdatos.</p>`;
+      const sig = PV.siguiente ? `<p class="msg">El corte es el ${qLab(PQ[iL])} porque el total necesita las 24 jurisdicciones: ${PV.siguiente.faltan.length > 3 ? PV.siguiente.faltan.length + " todavía no tienen" : esc(PV.siguiente.faltan.join(", ")) + (PV.siguiente.faltan.length === 1 ? " todavía no tiene" : " todavía no tienen")} los tres meses del ${qLab(PV.siguiente.q)}, que las demás ya publicaron.</p>` : "";
+      $("pvMsg").innerHTML = sig + `<p class="msg">Desde el ${qLab(PQ[0])}, la provincia donde más creció el empleo privado registrado es ${esc(larga.p)} (${sg(larga.c, 1)}%); el total de las 24 jurisdicciones varió ${sg((TOT[iL] / TOT[0] - 1) * 100, 1)}%. La serie cubre solo asalariados privados registrados: no incluye empleo público, monotributistas ni informales, que en el norte del país pesan mucho más. Para la informalidad por región, ver Microdatos.</p>`;
     }
     $("pvBase").addEventListener("change", pvRun); $("pvSel").addEventListener("change", pvRun);
 
@@ -377,7 +401,7 @@
       const ia1 = (k, i) => N.transformar(S[k].v, "vi", ant)[i];
       const filas = disp.map(([k, n]) => ({ k, n, v: modo === 1 ? ia1(k, iL) : ia3(k, iL) })).filter(f => f.v != null).sort((a, b) => b.v - a.v);
       $("actT3").textContent = "Variación interanual por sector, " + (modo === 1 ? lab(t) : lab(idx[iL - 2]) + " a " + lab(t));
-      $("actN3").textContent = modo === 1 ? "EMAE por rama de actividad, serie original: el último mes contra el mismo mes del año anterior. Las ramas muy estacionales, como la pesca, pueden saltar mucho de un mes a otro." : "EMAE por rama de actividad, serie original. Suma de los últimos 3 meses contra los mismos meses del año anterior, para que un mes atípico (la pesca es muy estacional) no domine la lectura.";
+      $("actN3").textContent = modo === 1 ? "EMAE por rama de actividad, serie original: el último mes contra el mismo mes del año anterior. Las ramas muy estacionales pueden saltar mucho de un mes a otro." : "EMAE por rama de actividad, serie original. Suma de los últimos 3 meses contra los mismos meses del año anterior, para que un mes atípico no domine la lectura.";
       const ip = last("ipia"), is = last("isaca");
       const per3 = lab(idx[iL - 2]) + " a " + lab(t);
       const sec = (k, n) => { const v = ia3(k, iL); return v == null ? "" : tarjeta(n + ", " + per3, vv(v, sg(v, 1) + "%"), "Últimos 3 meses contra los mismos del año anterior, EMAE por rama (serie original)", { arr: conDato(k, desde("2023-01")).map(i => ia3(k, i)), pie: pieTxt("Calculado", per3, "mensual · calculado con el EMAE por rama de actividad (INDEC)") }); };

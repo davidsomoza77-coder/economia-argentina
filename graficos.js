@@ -94,7 +94,13 @@
   const senGuardar = m => { try { localStorage.setItem(SEN_K, JSON.stringify(m)); } catch (_) {} };
   const claveSen = ch => (ch.options && ch.options.plugins && ch.options.plugins.ecoSenales && ch.options.plugins.ecoSenales.clave) || (ch.canvas && ch.canvas.id) || null;
   const senDe = ch => { const k = claveSen(ch); return k ? (senLeer()[k] || []) : []; };
-  const conEje = ch => { const t = ch.config.type, L = ch.data && ch.data.labels; return (t === "line" || t === "bar") && Array.isArray(L) && L.length > 1 && ch.scales && ch.scales.x; };
+  /* v81: «Señalar una fecha o un período» solo tiene sentido con un eje de tiempo. Los gráficos por categoría (provincias, sectores,
+     barras horizontales) no lo llevan: el eje tiene que ser horizontal y la mayoría de los rótulos, fechas o períodos
+     (un año de cuatro cifras, «2T2026», «dd/mm»). */
+  const PERIODO = /(^|\D)(19|20)\d{2}(\D|$)|\b[1-4]T\d{2,4}\b|^\d{1,2}\/\d{1,2}/;
+  const conEje = ch => { const t = ch.config.type, L = ch.data && ch.data.labels; if (!((t === "line" || t === "bar") && Array.isArray(L) && L.length > 1 && ch.scales && ch.scales.x) || ch.options.indexAxis === "y") return false;
+    const muestra = L.filter((_, i) => i % Math.max(1, Math.floor(L.length / 12)) === 0).map(x => Array.isArray(x) ? x.join(" ") : String(x));
+    return muestra.filter(x => PERIODO.test(x)).length >= muestra.length / 2; };
   Chart.register({
     id: "ecoSenales",
     defaults: { clave: null },
@@ -181,7 +187,8 @@
   };
   Chart.register({
     id: "ecoAcciones",
-    afterUpdate(ch) { if (ch.canvas && ch.canvas.dataset.ariaAuto === "1") describir(ch); },
+    afterUpdate(ch) { if (ch.canvas && ch.canvas.dataset.ariaAuto === "1") describir(ch);
+      const card = ch.canvas && ch.canvas.closest(".card"), sb = card && card.querySelectorAll("canvas").length === 1 ? card.querySelector('.gacc [data-g="senalar"]') : null; if (sb) sb.hidden = !conEje(ch); },
     afterInit(ch) {
       const cv = ch.canvas, cont = cv && cv.parentElement;
       // v76 · UX12: el lienzo se presenta como imagen con su título, su nota y las series, si no trae una descripción propia
@@ -207,7 +214,7 @@
       b.addEventListener("click", e => { const x = e.target.closest("button[data-g]"); if (!x) return; const c = Chart.getChart(lienzo()); if (!c) return;
         if (x.dataset.g === "senalar") { if (!conEje(c)) { x.title = "Este gráfico no tiene un eje de fechas para señalar"; return; } panelSenales(c, sede, x); return; }
         x.dataset.g === "ampliar" ? abrir(c) : descargar(c); });
-      if (cv.id) setTimeout(() => { const c = Chart.getChart(cv), sb = b.querySelector('[data-g="senalar"]'); if (sb && c && !conEje(c)) sb.hidden = true; }, 0);
+      if (cv.id) setTimeout(() => { const c = Chart.getChart(cv), sb = b.querySelector('[data-g="senalar"]'); if (sb && c) sb.hidden = !conEje(c); }, 0);
       // en la tarjeta con título, los botones quedan justo después del título: en escritorio van en su esquina y en celular
       // bajan a un renglón propio, sin tapar el título ni la leyenda
       if (fila) fila.append(b); else card.firstElementChild.after(b);

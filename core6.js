@@ -330,12 +330,27 @@
     const reglas = M.map(z => z.etiqueta);
     let I = SR.idx.map((_, i) => i).filter(i => fq !== "T" || cierre(SR.idx, i));
     const tr = trs.every(t => t === trs[0]) ? trs[0] : "mixta";
-    let deflactor = null, rezagoEPH = false; const noDeflactables = [];
+    let deflactor = null, rezagoEPH = false; const noDeflactables = [], desest = [], noDesest = [];
+    /* v81: desestacionalización a pedido (sa: nivel sin estacionalidad; realsa: real sin estacionalidad; savp: variación contra el
+       período anterior de la serie sin estacionalidad). Método clásico de razón a la media móvil de nucleo_series.js, el mismo del
+       constructor de Análisis; no es el X-13 ARIMA-SEATS del INDEC. Se aplica sobre el tramo de la serie en la frecuencia común. */
+    const sinEst = (v, j) => {
+      const S0 = SR.S[keys[j]] || {}, nom = S0.n || keys[j];
+      if (/desestacionalizad|sin estacionalidad|tendencia.ciclo/i.test(nom + " " + (S0.u || ""))) { noDesest.push(nom + ": ya es una serie sin estacionalidad"); return null; }
+      const P = SR.idx.map((_, i) => i).filter(i => fq !== "T" || cierre(SR.idx, i)), a = P.findIndex(i => fin(v[i])); let b = -1; for (let q = P.length - 1; q >= 0; q--) if (fin(v[P[q]])) { b = q; break; }
+      if (a < 0) { noDesest.push(nom + ": sin datos"); return null; }
+      const tramo = P.slice(a, b + 1), per = fq === "T" ? 4 : 12;
+      try { const r = NU.desestacionalizar(tramo.map(i => v[i]), q => fq === "T" ? Math.floor((SR.idx[tramo[q]] % 12) / 3) : SR.idx[tramo[q]] % 12, per);
+        const out = v.map(() => null); tramo.forEach((i, q) => { out[i] = r.valores[q]; }); desest.push({ nombre: nom, tipo: r.tipo }); return out; }
+      catch (e) { noDesest.push(nom + ": " + e.message.replace(/\.$/, "")); return null; }
+    };
     let V = M.map((z, j) => {
-      if (trs[j] === "real" || trs[j] === "realvi") {
+      if (trs[j] === "sa" || trs[j] === "savp") { const d = sinEst(z.v, j); return d ? (trs[j] === "sa" ? d : C.transformar(d, "vp", fq)) : z.v.map(() => null); }
+      if (trs[j] === "real" || trs[j] === "realvi" || trs[j] === "realsa") {
         const S0 = SR.S[keys[j]] || {}, apto = NU.deflactable(S0.u, S0.n);
         if (!apto.ok) { noDeflactables.push((S0.n || keys[j]) + ": " + apto.motivo); return z.v.map(() => null); }
         const d = C.deflactar(z.v, fq, SR, { rezago: S0.ephAgregado ? NU.REZAGO_INGRESOS_EPH : 0 }); deflactor = d.ref; if (S0.ephAgregado) rezagoEPH = true;
+        if (trs[j] === "realsa") { const e = sinEst(d.v, j); return e || z.v.map(() => null); }
         return trs[j] === "real" ? d.v : C.transformar(d.v, "vi", fq);
       }
       return trs[j] === "b100" ? z.v.slice() : C.transformar(z.v, trs[j], fq);
@@ -356,7 +371,7 @@
     }
     I = I.filter(i => V.some(a => fin(a[i])));
     const comun = I.filter(i => V.every(a => fin(a[i])));
-    return { fq, V, I, comun, reglas, base, sinBase, trs, claves: keys, tr, deflactor, rezagoEPH, noDeflactables, desde: comun.length ? SR.idx[comun[0]] : null, hasta: comun.length ? SR.idx[comun[comun.length - 1]] : null,
+    return { fq, V, I, comun, reglas, base, sinBase, trs, claves: keys, tr, deflactor, rezagoEPH, noDeflactables, desest, noDesest, desde: comun.length ? SR.idx[comun[0]] : null, hasta: comun.length ? SR.idx[comun[comun.length - 1]] : null,
       sinComun: !comun.length ? (I.length ? "las series no tienen períodos en común con datos en la ventana elegida" : "no hay datos en la ventana elegida") : null };
   };
 

@@ -419,7 +419,7 @@ def chromium():
         pg.click("#mdSub [data-v=trn]"); pg.wait_for_timeout(1500)
         check("etapa 6 · el bloque de relacionar no aparece en las demás vistas", pg.is_hidden("#ephPuenteEco"))
         pg.click("#mdSub [data-v=lab]"); pg.wait_for_function("document.querySelector('#mdLab .lab-tabla')", timeout=60000); pg.wait_for_timeout(1500)
-        check("etapa 6 · Mercado laboral: tasas del trimestre, comparación con otro trimestre y detalle por sexo, edad, nivel educativo y región", "Tasa de desocupación" in pg.inner_text("#mdLabT") and " p.p.)" in pg.inner_text("#mdLabT") and all(g in pg.inner_text("#mdLab .lab-tabla") for g in ["Sexo", "Edad", "Nivel educativo", "Región", "Patagonia"]) and pg.is_hidden("#mdTiles") and pg.is_hidden("#mdMin") and "PONDERA" in pg.text_content("#mdCtx"), pg.inner_text("#mdLabT")[:200])   # v80 (V05): el ponderador está en el desplegable del corte
+        check("etapa 6 · Mercado laboral: tasas del trimestre, comparación con otro trimestre y detalle por sexo, edad, nivel educativo y región", "Tasa de desocupación" in pg.inner_text("#mdLabT") and " p.p. contra el " in pg.inner_text("#mdLabT") and all(g in pg.inner_text("#mdLab .lab-tabla") for g in ["Sexo", "Edad", "Nivel educativo", "Región", "Patagonia"]) and pg.is_hidden("#mdTiles") and pg.is_hidden("#mdMin") and "PONDERA" in pg.text_content("#mdCtx"), pg.inner_text("#mdLabT")[:200])   # v80 (V05): el ponderador está en el desplegable del corte
         pg.select_option("#mdNe", "6"); pg.wait_for_timeout(1500)
         check("etapa 6 · el filtro de nivel educativo cambia la población de la vista", "superior completa" in pg.inner_text("#mdCtx").lower())
         pg.select_option("#mdNe", "")

@@ -59,10 +59,27 @@
     ["evI", "evR"].forEach(id => $(id).addEventListener("change", evRun));
 
     $("mdQ").innerHTML = MQ.slice().reverse().map(k => `<option value="${k}">${qLab(k)}</option>`).join("");
+    /* v81: además de los 9 trimestres que viajan con la página (microdatos/), Mercado laboral e Ingresos ofrecen los cortes
+       históricos verificados (eph-historica/, desde el 2T2016), con las mismas columnas. Se listan en un grupo aparte del
+       desplegable y se bajan al elegirlos, comprobando tamaño y huella (APP.cargarEPHVerificada). */
+    const HIST = { lista: null, promesa: null };
+    const historicos = () => HIST.promesa || (HIST.promesa = fetch("eph-historica/manifiesto.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).then(m => {
+      HIST.lista = m && m.version === 1 && m.archivos ? Object.keys(m.archivos).filter(k => /^\d{4}T[1-4]$/.test(k) && !MQ.includes(k)).sort() : []; return HIST.lista; }).catch(() => (HIST.lista = [])));
+    const sumarHistoricos = sel => historicos().then(L => { if (!sel || !L.length || sel.querySelector("optgroup[data-hist]")) return;
+      const g = document.createElement("optgroup"); g.label = "Bases históricas (se bajan al elegirlas, 1,5 MB)"; g.dataset.hist = "1";
+      L.slice().reverse().forEach(k => g.append(new Option(qLab(k), k))); sel.append(g); });
+    window.ECO_EPH_HISTORICOS = sumarHistoricos;   // lo usa también «Comparar con» (se arma después, en la parte «organizacion»)
+    sumarHistoricos($("mdQ"));
     function loadQ(k, cb, el = "mdLoad") {
       window.EPH_Q = window.EPH_Q || {};
       const ticket=Symbol(k);loadQ.tickets ||= {};loadQ.tickets[el]=ticket;
       if (window.EPH_Q[k]) { $(el).hidden = true; return cb(window.EPH_Q[k]); }
+      if (!MQ.includes(k) && window.APP && window.APP.cargarEPHVerificada) {
+        $(el).hidden = false; $(el).textContent = "Cargando la base histórica del " + qLab(k) + " (1,5 MB, se verifica su huella)…";
+        window.APP.cargarEPHVerificada(k).then(r => { window.EPH_Q[k] = r.base; if (loadQ.tickets[el] !== ticket) return; $(el).hidden = true; cb(r.base); })
+          .catch(e => { if (loadQ.tickets[el] === ticket) $(el).textContent = "No se pudo cargar la base del " + qLab(k) + ": " + e.message + "."; });
+        return;
+      }
       $(el).hidden = false; $(el).textContent = "Cargando la base del " + qLab(k) + " (1,2 MB)…";
       const sc = document.createElement("script"); sc.src = "microdatos/eph_" + k + ".js";
       sc.onload = () => { sc.remove(); if(loadQ.tickets[el]!==ticket)return; $(el).hidden = true; cb(window.EPH_Q[k]); }; sc.onerror = () => { sc.remove(); if(loadQ.tickets[el]===ticket)$(el).textContent = "No se pudo cargar la base del trimestre."; };
@@ -631,6 +648,7 @@
       A.MDR.ing = () => { modoTr("ing"); A.MDR.tr(); };
       const MQd = A.MQ.slice().reverse();
       $("mdCmp").innerHTML = '<option value="">Sin comparar</option>' + MQd.map(k => `<option value="${k}">${qLab(k)}</option>`).join("");
+      if (window.ECO_EPH_HISTORICOS) window.ECO_EPH_HISTORICOS($("mdCmp"));
       { const q0 = $("mdQ").value, i = A.MQ.indexOf(q0); if (i >= 4) $("mdCmp").value = A.MQ[i - 4]; }
       $("mdCmp").addEventListener("change", () => A.MDR.tr());
 
@@ -663,23 +681,28 @@
       const qCmp = () => { const c = $("mdCmp").value; return c && c !== $("mdQ").value ? c : null; };
       const cargarCmp = (q, cb) => A.loadQ(q, cb, "mdCmpLoad");
 
-      function pintarLab(Q) {
-        const f = filtrosTr(), t = tasas(Q, f), q = $("mdQ").value, qc = qCmp(), edT = f.e0 === 14 && f.e1 >= 120 ? "14 años y más" : f.e0 + " a " + Math.min(f.e1, 99) + " años";
-        const base = (c) => [["act", "Tasa de actividad", "Activos sobre la población · " + edT], ["emp", "Tasa de empleo", "Ocupados sobre la población"], ["des", "Tasa de desocupación", "Desocupados sobre los activos"], ["inf", "Informalidad asalariada", "Asalariados sin descuento jubilatorio"]]
-          .map(([k, n, s], j) => tile(n, pp(t[k]), c ? "En el " + qLab(qc) + ": " + pp(c[k]) + (t[k] != null && c[k] != null ? " (" + sg(t[k] - c[k]) + " p.p.)" : "") : s, !j)).join("");
-        const filas = (dim, lista, over) => [`<tr class="grp"><td colspan="6">${dim}</td></tr>`].concat(lista.map(([v, n]) => { const r = tasas(Q, over(v)); return `<tr><td>${esc(n)}</td><td>${pp(r.act)}</td><td>${pp(r.emp)}</td><td>${pp(r.des)}</td><td>${pp(r.inf)}</td><td>${nf(r.n, 0)}</td></tr>`; })).join("");
-        const tabla = `<div class="card" style="margin-top:14px"><h3>Tasas por grupo, ${esc(qLab(q))}</h3><div class="scroll"><table class="stack lab-tabla"><thead><tr><th>Grupo</th><th>Actividad</th><th>Empleo</th><th>Desocupación</th><th>Informalidad asalariada</th><th>Personas en la muestra</th></tr></thead><tbody>` +
+      /* v81: la comparación con otro trimestre se ve: cada tarjeta abre con la diferencia en puntos (con color) y la tabla por grupo
+         suma, para cada tasa, la diferencia con el trimestre elegido. Antes solo cambiaba una línea chica de las tarjetas. */
+      function pintarLab(Q, Q2) {
+        const f = filtrosTr(), t = tasas(Q, f), q = $("mdQ").value, qc = Q2 ? qCmp() : null, cmpT = Q2 ? tasas(Q2, f) : null, edT = f.e0 === 14 && f.e1 >= 120 ? "14 años y más" : f.e0 + " a " + Math.min(f.e1, 99) + " años";
+        const base = () => [["act", "Tasa de actividad", "Activos sobre la población · " + edT], ["emp", "Tasa de empleo", "Ocupados sobre la población"], ["des", "Tasa de desocupación", "Desocupados sobre los activos"], ["inf", "Informalidad asalariada", "Asalariados sin descuento jubilatorio"]]
+          .map(([k, n, s], j) => tile(n, pp(t[k]), cmpT && t[k] != null && cmpT[k] != null ? (Math.abs(t[k] - cmpT[k]) < 0.05 ? "Sin cambio" : sg(t[k] - cmpT[k]) + " p.p.") + " contra el " + qLab(qc) + " (" + pp(cmpT[k]) + ")" : s, !j)).join("");
+        const dif = (a, b) => a != null && b != null ? `<td class="lab-dif">${sg(a - b)}</td>` : `<td class="lab-dif">–</td>`;
+        const filas = (dim, lista, over) => [`<tr class="grp"><td colspan="${Q2 ? 10 : 6}">${dim}</td></tr>`].concat(lista.map(([v, n]) => { const r = tasas(Q, over(v)), r2 = Q2 ? tasas(Q2, over(v)) : null;
+          return `<tr><td>${esc(n)}</td>` + ["act", "emp", "des", "inf"].map(k => `<td>${pp(r[k])}</td>` + (r2 ? dif(r[k], r2[k]) : "")).join("") + `<td>${nf(r.n, 0)}</td></tr>`; })).join("");
+        const dH = Q2 ? `<th title="Diferencia con el ${esc(qLab(qc))}, en puntos porcentuales">Dif. p.p.</th>` : "";
+        const tabla = `<div class="card" style="margin-top:14px"><h3>Tasas por grupo, ${esc(qLab(q))}${Q2 ? " y diferencia con el " + esc(qLab(qc)) : ""}</h3><div class="scroll"><table class="stack lab-tabla"><thead><tr><th>Grupo</th><th>Actividad</th>${dH}<th>Empleo</th>${dH}<th>Desocupación</th>${dH}<th>Informalidad asalariada</th>${dH}<th>Personas en la muestra</th></tr></thead><tbody>` +
           filas("Sexo", [[1, "Varones"], [2, "Mujeres"]], v => ({ ...f, sx: v })) +
           filas("Edad", EDADES, v => { const [a, b] = v.split("-").map(Number); return { ...f, e0: a, e1: b }; }) +
           filas("Nivel educativo", ["pri", "3", "4", "5", "6"].map(k => [k, NE_N[k]]), v => ({ ...f, neG: NE_G(v) })) +
           filas("Región", RG, v => ({ ...f, rg: v })) +
           `</tbody></table></div><p class="note">Cada fila cambia una dimensión y conserva los demás filtros elegidos. Tasas con PONDERA; la desocupación se calcula sobre los activos y la informalidad sobre los asalariados.</p></div>`;
         const pie = `<p><button type="button" class="btn alt" id="mdLabEst">Estimar un modelo con estos datos</button></p><p class="note">Abre Análisis → Estimación de modelos con la probabilidad de estar desocupado (logit con efectos marginales) para el trimestre, la región, el sexo y la edad elegidos, lista para modificar.</p>`;
-        $("mdLab").innerHTML = `<div class="tiles" id="mdLabT">${base(null)}</div>${tabla}${pie}`;
+        $("mdLab").innerHTML = `<div class="tiles" id="mdLabT">${base()}</div>${Q2 || !qCmp() ? "" : '<p class="note" id="mdLabCmpN">Cargando el ' + esc(qLab(qCmp())) + " para comparar…</p>"}${tabla}${pie}`;
         $("mdLabEst").addEventListener("click", () => estimarCon("desoc"));
         const c = A.EPHCTX.tr || {};
         A.ctxEPH("lab", { trimestre: q, unidad: "personas", universo: c.universo, aglomerado: c.aglomerado, filtros: (c.filtros || []).filter(x => !/^distribución de ingresos/.test(x)), n_original: Q.ed.length, n_filtrado: c.n_filtrado, n_efectivo: t.n, ponderador: "PONDERA", poblacion: t.P, exclusiones: (c.exclusiones || []).filter(x => /estado laboral|PONDERA/.test(x)) });
-        if (qc) cargarCmp(qc, Q2 => { if ($("mdTr").dataset.modo !== "lab" || qCmp() !== qc) return; $("mdLabT").innerHTML = base(tasas(Q2, f)); });
+        const qq = qCmp(); if (qq && !Q2) cargarCmp(qq, B => { if ($("mdTr").dataset.modo !== "lab" || qCmp() !== qq || $("mdQ").value !== q) return; pintarLab(Q, B); });
       }
       function pintarIng(Q, o) {
         const qc = qCmp(); $("mdIngCmp").innerHTML = ""; $("mdIngCmpN").textContent = "";

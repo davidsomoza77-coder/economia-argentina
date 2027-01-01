@@ -122,10 +122,11 @@
       const heads = [...panel.querySelectorAll("h3")].filter(h => visible(h) && !h.closest(".tile, dialog, details:not([open]), .inf-mod, .ir-a") && h.textContent.trim() && !vistos.has(h.textContent.trim()) && vistos.add(h.textContent.trim()));
       if (heads.length < 3 || sec.id === "ayuda" || panel.querySelector("#coyTiles")) return;   // Resumen: el titular y las fichas quedan arriba
       const caja = document.createElement("div"); caja.className = "ir-a"; caja.id = "irA";
-      caja.innerHTML = `<label>Ir a<select aria-label="Ir a un bloque de esta pestaña"><option value="">Elegí un bloque (${heads.length})</option>${heads.map((h, i) => `<option value="${i}">${esc(h.textContent.trim().replace(/\s+/g, " "))}</option>`).join("")}</select></label>`;
+      caja.innerHTML = `<label>Ir a<select aria-label="Ir a un bloque de esta pestaña"><option value="" disabled selected hidden>Elegí un bloque (${heads.length})</option>${heads.map((h, i) => `<option value="${i}">${esc(h.textContent.trim().replace(/\s+/g, " "))}</option>`).join("")}</select></label>`;
       panel.before(caja);
       const sel = caja.querySelector("select");
-      sel.addEventListener("change", () => { const h = heads[+sel.value]; sel.value = ""; if (!h) return; h.tabIndex = -1; window.scrollTo({ top: h.getBoundingClientRect().top + scrollY - 76 }); h.focus({ preventScroll: true }); });
+      sel.addEventListener("change", () => { const h = heads[+sel.value]; sel.selectedIndex = 0;   // v81: el rótulo vuelve a ser la indicación, que no es una opción elegible
+        if (!h) return; h.tabIndex = -1; window.scrollTo({ top: h.getBoundingClientRect().top + scrollY - 76 }); h.focus({ preventScroll: true }); });
       const volver = () => { const p = document.createElement("p"); p.className = "ir-volver"; p.innerHTML = '<button type="button" class="lnk">Volver a los controles</button>';
         p.firstChild.addEventListener("click", () => { const barra = sec.querySelector(".pest-toggle, [data-ux-tabs], .sub, .pestanas") || caja; window.scrollTo({ top: Math.max(0, (visible(barra) ? barra : caja).getBoundingClientRect().top + scrollY - 76) }); sel.focus({ preventScroll: true }); }); return p; };
       const bloque = h => { const c = h.closest(".card, .lienzo") || h; return c.parentElement && c.parentElement.closest(".two, .four, .tiles") && panel.contains(c.parentElement.closest(".two, .four, .tiles")) ? c.parentElement.closest(".two, .four, .tiles") : c; };
