@@ -14,6 +14,7 @@ Registro breve de las decisiones que condicionan el trabajo. Las más nuevas, ar
 - **R08 · Horas de los informes.** El corte de los datos se guarda con su zona (−03:00). Los cortes anteriores, sin zona, se leen como UTC, que es como los guardaba GitHub Actions. La emisión también lleva zona, y los informes muestran las dos en hora de Argentina.
 - **Sin cambios.** Las seis descripciones de origen que dicen «Anual» en series trimestrales se conservan tal como vienen de la fuente; el título que ve la persona ya se corrige. Las dos pruebas que fallaron en la réplica del auditor (un paso de e2e y test_v57_base) pasan en esta copia; dependen del estado heredado y de los archivos opcionales de su entorno.
 - **Renta fija.** La tarjeta de riesgo país que se agregó en la v78 quedaba en «Consultando…»; ahora se completa con el dato diario, y su pie y el de la BADLAR citan su propia fuente (antes decían data912).
+- **Cierre de diciembre.** Con el release del 01/01/2027 varias series ya tienen diciembre y el IPC todavía no. El gráfico de supermercados por provincia tomaba como base de la deflactación el último mes del calendario y se quedaba sin datos; ahora usa el último mes con IPC. Dos pruebas de cálculo tenían noviembre de 2026 fijo como último mes y pasan a compararse con las observaciones.
 - **Comprobación.** `tests/test_v79_auditoria.py` (19 controles).
 
 ## 31/12/2026 · auditoría técnica v61 (casos 01 a 10), cabeceras nuevas y pedidos de la dirección (versión 78)

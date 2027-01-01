@@ -542,7 +542,9 @@
       ["santa_cruz", "Santa Cruz", "nia"], ["santa_fe", "Santa Fe", "ana"], ["santiago", "Santiago del Estero", "noa"], ["tierra_del_fuego", "Tierra del Fuego", "nia"], ["tucuman", "Tucumán", "noa"]];
     const ventasReales = (k, reg) => {
       const N = window.ECO_NUCLEO, v = S[k] && S[k].v, p = S["ipc_bien_" + reg] && S["ipc_bien_" + reg].v; if (!N || !v || !p) return null;
-      const real = N.deflactar(v, p, p.length - 1), ant = (i, anual) => i - (anual ? 12 : 1), ven = (i, m) => i - m + 1 < 0 ? null : Array.from({ length: m }, (_, j) => i - m + 1 + j);
+      // v79: la base es el último mes con IPC (al cerrarse un mes, otras series ya lo tienen y el IPC todavía no; con base nula no había gráfico)
+      let pb = p.length - 1; while (pb >= 0 && !(p[pb] > 0)) pb--;
+      const real = N.deflactar(v, p, pb), ant = (i, anual) => i - (anual ? 12 : 1), ven = (i, m) => i - m + 1 < 0 ? null : Array.from({ length: m }, (_, j) => i - m + 1 + j);
       return N.transformar(N.transformar(real, "pm3", ant, { ventana: ven }), "vi", ant);
     };
     function actividadProvincial() {
