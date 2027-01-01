@@ -1,13 +1,13 @@
 {
  "_doc": "Copia congelada al sellar: la entrada de bitacora_corridas.jsonl de la última corrida del release vigente.",
- "release": "20270101T075517",
+ "release": "20270101T130245",
  "corrida": {
   "tipo": "corrida",
-  "corrida": "20270101T075517",
-  "inicio_utc": "2027-01-01T08:12:52",
-  "duracion_s": 1054.7,
+  "corrida": "20270101T130245",
+  "inicio_utc": "2027-01-01T13:13:43",
+  "duracion_s": 657.9,
   "codigo_salida": 2,
-  "release_vigente": "20270101T075517",
+  "release_vigente": "20270101T130245",
   "release_publicado": true,
   "series": 554,
   "resultados": {
@@ -280,8 +280,6 @@
     "faena_vac_t",
     "fed",
     "fed_ef",
-    "fed_inf",
-    "fed_sup",
     "gan",
     "gas_centrales",
     "gas_consumo",
@@ -568,6 +566,10 @@
     "issp_agua",
     "issp_desest",
     "issp_gas"
+   ],
+   "publicada": [
+    "fed_inf",
+    "fed_sup"
    ]
   },
   "consultas": 791,
@@ -575,11 +577,11 @@
    "200": 791
   },
   "reintentos": 0,
-  "bytes": 32297300,
+  "bytes": 32297487,
   "latencia_ms": {
-   "mediana": 665,
-   "p95": 1780,
-   "max": 18299
+   "mediana": 418,
+   "p95": 3099,
+   "max": 3263
   },
   "alertas": 8,
   "revisiones": 1,
@@ -587,36 +589,18 @@
    "periodos_coinciden": 64166,
    "bloqueantes": []
   },
-  "verificacion": "release 20270101T075517 · archivos distintos: ninguno",
+  "verificacion": "release 20270101T130245 · archivos distintos: ninguno",
   "fuentes_fallidas": [],
   "estado_por_fuente": {
-   "argdatos": {
-    "consultas": 4,
-    "ok": 4,
-    "fallas": 0,
-    "series_fallidas": []
-   },
-   "bcracamb": {
-    "consultas": 60,
-    "ok": 60,
-    "fallas": 0,
-    "series_fallidas": []
-   },
-   "trabajo": {
-    "consultas": 33,
-    "ok": 33,
-    "fallas": 0,
-    "series_fallidas": []
-   },
-   "indec": {
-    "consultas": 180,
-    "ok": 180,
-    "fallas": 0,
-    "series_fallidas": []
-   },
    "fred": {
     "consultas": 11,
     "ok": 11,
+    "fallas": 0,
+    "series_fallidas": []
+   },
+   "bcraplanilla": {
+    "consultas": 3,
+    "ok": 3,
     "fallas": 0,
     "series_fallidas": []
    },
@@ -626,21 +610,39 @@
     "fallas": 0,
     "series_fallidas": []
    },
+   "trabajo": {
+    "consultas": 33,
+    "ok": 33,
+    "fallas": 0,
+    "series_fallidas": []
+   },
+   "argdatos": {
+    "consultas": 4,
+    "ok": 4,
+    "fallas": 0,
+    "series_fallidas": []
+   },
    "bcra": {
     "consultas": 160,
     "ok": 160,
     "fallas": 0,
     "series_fallidas": []
    },
-   "datosgob": {
-    "consultas": 339,
-    "ok": 339,
+   "indec": {
+    "consultas": 180,
+    "ok": 180,
     "fallas": 0,
     "series_fallidas": []
    },
-   "bcraplanilla": {
-    "consultas": 3,
-    "ok": 3,
+   "bcracamb": {
+    "consultas": 60,
+    "ok": 60,
+    "fallas": 0,
+    "series_fallidas": []
+   },
+   "datosgob": {
+    "consultas": 339,
+    "ok": 339,
     "fallas": 0,
     "series_fallidas": []
    }
