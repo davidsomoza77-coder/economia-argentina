@@ -1,22 +1,22 @@
 {
  "tipo": "estado_integral",
  "artefacto": {
-  "paquete_id": "1820567c77dbd1242ee3",
-  "sha256_manifiesto": "aa989c1384b97e7921cb83810ef5a957ba474a6d69114420b7ac4a664b691fe7"
+  "paquete_id": "d48dfbb158c44fff73a6",
+  "sha256_manifiesto": "9fac99c755667a2b4427a36583001a64bf78c2d926f3f70a4ce807de530fbf39"
  },
  "verificacion_posterior": "sin divergencias",
- "inicio_utc": "2027-01-01T20:43:35",
+ "inicio_utc": "2027-01-01T22:20:29",
  "release": "20270101T202103",
  "componentes": {
   "datos": {
-   "codigo": 1,
-   "estado": "degradado",
-   "causa": "ver la bitácora"
-  },
-  "mercado": {
    "codigo": 0,
    "estado": "no corresponde a esta corrida",
    "causa": null
+  },
+  "mercado": {
+   "codigo": 1,
+   "estado": "degradado",
+   "causa": "futuros: se conserva el último válido (respuesta 403; último válido 2026-12-30); spot: se conserva el último válido (sin futuros nuevos no se actualiza el spot de referencia; último válido 2026-12-30); indices: se conserva el último válido (BYMA no informó el MSCI MERVAL; último válido 2026-12-29)"
   },
   "arima": {
    "codigo": 0,
