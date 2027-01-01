@@ -1,17 +1,17 @@
 {
  "tipo": "estado_integral",
  "artefacto": {
-  "paquete_id": "933f34fc101a97826eb5",
-  "sha256_manifiesto": "d1fc35058afd92edc0754d930032416458e09e762a20f8e0cefa1361f1d0a957"
+  "paquete_id": "02a07786e9d36be5de0d",
+  "sha256_manifiesto": "f2e78ed888075285f5b8f884aac9a154e0d397a0ce54ad99d346f4a1ee637cf8"
  },
  "verificacion_posterior": "sin divergencias",
- "inicio_utc": "2027-01-01T00:06:41",
- "release": "20261231T234705",
+ "inicio_utc": "2027-01-01T03:54:15",
+ "release": "20270101T033709",
  "componentes": {
   "datos": {
-   "codigo": 0,
-   "estado": "éxito",
-   "causa": null
+   "codigo": 1,
+   "estado": "degradado",
+   "causa": "ver la bitácora"
   },
   "mercado": {
    "codigo": 0,
@@ -39,6 +39,6 @@
    "causa": null
   }
  },
- "codigo": 0,
- "estado": "éxito"
+ "codigo": 1,
+ "estado": "degradado"
 }
