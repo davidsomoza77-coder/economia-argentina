@@ -1,0 +1,21 @@
+{
+ "serie": "ipi",
+ "corrida": "20270101T052500",
+ "motivo": "la fuente termina en 2026-09, antes que lo publicado (2026-10): no se acorta la serie",
+ "cambios": [],
+ "consultas": [
+  {
+   "fuente": "indec",
+   "error": "cambio de formato: sh_ipi_manufacturero_2027.xls no es una planilla xls"
+  },
+  {
+   "fuente": "datosgob",
+   "url": "https://apis.datos.gob.ar/series/api/series/?ids=453.1_SERIE_DESEADA_0_0_24_58&start_date=2017-01-01&limit=1000&start=0&format=json&metadata=simple",
+   "consulta": "2027-01-01T05:25:00",
+   "sha256": "8b18f8e96af377e35ced62b0432aeb3b272b3b24dff0d0c03c0c609b32be8891",
+   "intentos": 1,
+   "ms": 641,
+   "estado_http": 200
+  }
+ ]
+}
