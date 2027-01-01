@@ -157,6 +157,10 @@ def navegador():
           const n=s=>s?+s.replace('−','-').replace(/\\./g,'').replace(',','.'):null;return {fecha:M.fechaBonos,hf:h.fecha,h3:h.t3,h6:h.t6,hp:h.pendiente_6_3,t3:n(m3&&m3[1]),t6:n(m6&&m6[1]),tp:n(mp&&mp[1])}})()""")
         ok("R02 · Renta fija muestra las mismas tasas a 3 y 6 meses que el historial y el Monitor (interpolación lineal) y una pendiente con el mismo signo",
            rf["fecha"] != rf["hf"] or (rf["t3"] == round(rf["h3"], 1) and rf["t6"] == round(rf["h6"], 1) and (rf["tp"] > 0) == (rf["hp"] > 0) and abs(rf["tp"] - rf["hp"]) <= 0.011), rf)
+        pg.wait_for_timeout(1500)
+        rp = pg.evaluate("""(()=>{const t=document.querySelector('#ycTiles [data-riesgo-diario]'),b=[...document.querySelectorAll('#ycTiles .tile')].find(x=>/^Tasa BADLAR/.test(x.querySelector('.l').textContent));
+          return {d:t&&t.querySelector('.d').textContent,pie:t&&t.querySelector('.pie')?t.querySelector('.pie').textContent:'',bpie:b&&b.querySelector('.pie')?b.querySelector('.pie').textContent:''}})()""")
+        ok("Renta fija · la tarjeta de riesgo país se completa (no queda «Consultando…») y su pie y el de la BADLAR citan su propia fuente", rp["d"] and "Consultando" not in rp["d"] and "data912" not in rp["pie"] and "BCRA" in rp["bpie"] and "data912" not in rp["bpie"], rp)
         # R03
         pg.evaluate("location.hash='#finanzas/cur'"); pg.wait_for_timeout(2500)
         mo = pg.evaluate("""(()=>{const o={};for(const t of document.querySelectorAll('#moDol > .tile')){const l=t.querySelector('.l').textContent,m=/Frente al cierre del (\\S+): ([+\\-−]?[\\d,]+)%/.exec(t.innerText);o[l]=m?[m[1],m[2]]:null}return o})()""")

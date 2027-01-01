@@ -120,6 +120,8 @@
           let i = x.v.length - 1; while (i >= 0 && x.v[i] == null) i--;
           return i < 0 ? tile(n, "No disponible", d) : tile(n + ", " + E.lab(ix[i]), f(x.v[i]), d + ".");
         })].join("");
+      // v79: el riesgo país diario se completa al llegar el dato (antes quedaba en «Consultando último dato disponible»)
+      if (E.actualizarRiesgoDiario) E.actualizarRiesgoDiario().catch(() => {});
       $("ycDolTiles").innerHTML = [tile("Dólar mayorista (spot)", "ARS " + nf(S0, 1), "Comunicación A3500 del " + fdt(MK.spotFecha)), tile("Dólar futuro " + dec.c.replace("DLR/", ""), "ARS " + nf(dec.p, 1), tDev(dec)), tile("Dólar futuro " + last.c.replace("DLR/", ""), "ARS " + nf(last.p, 0), tDev(last))].join("");
       $("ycFechas").innerHTML = `<span>Tasa fija: <b>rueda del ${fdt(d0)}</b></span><span>CER: <b>${fdt(MK.fechaManual || d0)}</b> (manual)</span><span>Soberanos en dólares: <b>${MK.soberanos ? "rueda del " + fdt(MK.soberanos.rueda) : fdt(MK.fechaManual || d0) + " (manual)"}</b></span><span>Dólar futuro: <b>rueda del ${fdt(df)}</b></span><span>Spot: <b>${fdt(MK.spotFecha)}</b></span>`;
       // v77 · UX10: cada bloque de Renta fija lleva su fecha de rueda, su moneda y el tipo de dato, para no tener que volver arriba
@@ -690,7 +692,9 @@
       const M = MK(), H = M.historia || [], h = H[H.length - 1] || {}, box = $("ycTiles"); if (!box) return;
       const spk = { "Tasa fija a 3 meses": H.map(r => r.t3), "Pendiente de la curva en pesos": H.map(r => r.pendiente_6_3) };
       box.querySelectorAll(".tile").forEach(t => {
-        if (t.querySelector(".pie")) return;
+        // v79: el riesgo país trae su propio pie (y lo completa riesgo_diario.js); la BADLAR es del BCRA, no de los bonos
+        if (t.querySelector(".pie") || t.hasAttribute("data-riesgo-diario")) return;
+        if (/^Tasa BADLAR/.test((t.querySelector(".l") || {}).textContent || "")) { t.insertAdjacentHTML("beforeend", pieTxt("Publicado", ((t.querySelector(".l").textContent.split(", ")[1]) || "último dato"), "mensual · BCRA")); return; }
         const l = (t.querySelector(".l") || {}).textContent || "", v = t.querySelector(".v"), k = Object.keys(spk).find(x => l.startsWith(x));
         if (v && k && !t.querySelector(".spark")) { const sp = sparkArr(spk[k]); if (sp) { const f = document.createElement("div"); f.className = "vfila"; v.before(f); f.append(v); f.insertAdjacentHTML("beforeend", sp); } }
         const fut = /^Dólar futuro/.test(l), glob = /Globales/.test(l);

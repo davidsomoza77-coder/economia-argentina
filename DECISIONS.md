@@ -13,7 +13,8 @@ Registro breve de las decisiones que condicionan el trabajo. Las más nuevas, ar
 - **R07 · Raíces repetidas en ARDL.** El estado sale de una prueba exacta, Schur–Cohn en aritmética racional sobre los coeficientes tal como están en memoria (¿todas las raíces dentro de 1 − 2⁻²⁰? ¿dentro de 1 + 2⁻²⁰?), que no busca raíces y no sufre su mal condicionamiento. El radio se afina con la misma prueba cuando las raíces numéricas no coinciden con el estado. (z − 1)³ da raíz unitaria con radio 1 y (z − 0,984375)⁸ converge con radio 0,984375; los 58 casos exactos del auditor coinciden. Con más de 20 rezagos se usa el cálculo numérico y, si queda en la franja de incertidumbre, el estado es «indeterminado» y no se interpreta el largo plazo.
 - **R08 · Horas de los informes.** El corte de los datos se guarda con su zona (−03:00). Los cortes anteriores, sin zona, se leen como UTC, que es como los guardaba GitHub Actions. La emisión también lleva zona, y los informes muestran las dos en hora de Argentina.
 - **Sin cambios.** Las seis descripciones de origen que dicen «Anual» en series trimestrales se conservan tal como vienen de la fuente; el título que ve la persona ya se corrige. Las dos pruebas que fallaron en la réplica del auditor (un paso de e2e y test_v57_base) pasan en esta copia; dependen del estado heredado y de los archivos opcionales de su entorno.
-- **Comprobación.** `tests/test_v79_auditoria.py` (18 controles).
+- **Renta fija.** La tarjeta de riesgo país que se agregó en la v78 quedaba en «Consultando…»; ahora se completa con el dato diario, y su pie y el de la BADLAR citan su propia fuente (antes decían data912).
+- **Comprobación.** `tests/test_v79_auditoria.py` (19 controles).
 
 ## 31/12/2026 · auditoría técnica v61 (casos 01 a 10), cabeceras nuevas y pedidos de la dirección (versión 78)
 
