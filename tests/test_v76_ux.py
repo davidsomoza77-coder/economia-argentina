@@ -55,14 +55,15 @@ def main():
         r = pg.evaluate("[...document.querySelectorAll('main section.on canvas')].filter(c=>c.offsetParent&&!c.closest('.spark')).map(c=>[c.id,c.getAttribute('role'),(c.getAttribute('aria-label')||'').length])")
         ok("UX12 · cada gráfico de Monetario y externo se presenta como imagen con su descripción", r and all(x[1] == "img" and x[2] > 20 for x in r), r)
         pg.evaluate("location.hash='#observatorio/cat'"); pg.wait_for_timeout(1800)
+        pg.evaluate("APP.xpAgregar('ipc')"); pg.wait_for_timeout(600)  # v80 (V03): los controles del comparador se muestran con una serie
         r = pg.evaluate("(()=>{const t=document.getElementById('xpTabs'),h=document.getElementById('xpHist');const c=h?h.getBoundingClientRect():null;return [t.getAttribute('role'),c?Math.round(c.width):0,c?Math.round(c.height):0]})()")
         ok("UX13 · las vistas del explorador son un grupo de botones y la casilla de historia mide 18 px", r == ["group", 18, 18], r)
         # ---- UX08
         pg.evaluate("location.hash='#econometria'"); pg.wait_for_timeout(1800)
-        r = pg.evaluate("!!document.querySelector('#cmCfg [data-cm-ejemplo]')")
+        r = pg.evaluate("!!document.querySelector('#cmEjemplo:not([hidden]) [data-cm-ejemplo]')")  # v80: el ejemplo está junto al buscador de variables
         ok("UX08 · sin series, Análisis ofrece un ejemplo para empezar", r)
         if r:
-            pg.click("#cmCfg [data-cm-ejemplo]"); pg.wait_for_timeout(2500)
+            pg.click("#cmEjemplo [data-cm-ejemplo]"); pg.wait_for_timeout(2500)
             r = pg.evaluate("(()=>{const r=document.getElementById('cmRes');return r&&!r.hidden?(r.querySelector('[role=status]')||{}).textContent:''})()")
             ok("UX08 · el ejemplo deja estimado el MCO de desocupación e inflación", "MCO estimado" in (r or ""), r)
         ctx.close()

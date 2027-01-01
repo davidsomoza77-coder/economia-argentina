@@ -758,9 +758,26 @@
     nueva();
     let yy = y; for (const l of envolver(mod.titulo, 21, AN, true).slice(0, 2)) { texto(MX, yy, l, 22, "s", AZUL); yy -= 25; }
     texto(MX, yy - 2, "Período " + labLargo(mi(mod.periodo.desde), "M") + " a " + labLargo(mi(mod.periodo.hasta), "M") + " · datos al " + corte, 9.5, false, GRIS);
-    texto(MX, yy - 15, "Release " + (mod.release || "–") + " · identidad de los datos " + (mod.id_datos || "–") + " · generado " + horaBA(mod.generado) + "; corte y emisión en hora de Argentina", 8, false, GRIS);
-    y = yy - 36;
+    // v80: la línea de la publicación se parte en dos si no entra en el ancho de la página
+    const lsRel = envolver("Release " + (mod.release || "–") + " · identidad de los datos " + (mod.id_datos || "–") + " · generado " + horaBA(mod.generado) + "; corte y emisión en hora de Argentina", 8, AN);
+    lsRel.forEach((l, i) => texto(MX, yy - 15 - i * 10, l, 8, false, GRIS));
+    y = yy - 36 - (lsRel.length - 1) * 10;
     if (mod.ventana && mod.ventana.retrospectivo) { const ls = envolver(mod.ventana.nota_retrospectiva, 8.5, AN - 20); caja(MX, y - ls.length * 11 - 4, AN, ls.length * 11 + 14, [0.99, 0.95, 0.89]); ls.forEach((l, i) => texto(MX + 10, y - 4 - i * 11, l, 8.5, false, NARANJA)); y -= ls.length * 11 + 22; }
+    // v80 (auditoría visual V12): la página 2 abre con tres conclusiones fechadas y los ocho indicadores; el detalle por tema
+    // pasa a la página siguiente, para que las cifras no compitan con el resumen
+    {
+      const PREF = [[/^Inflación mensual/i, /^Inflación/i], [/^PIB real/i, /^Actividad, /i, /^(Actividad|EMAE)/i], [/^Desocupación/i, /^Empleo/i]];
+      const bloques = (mod.resumen || []).filter(b => b.hechos && b.hechos.length), hechos = bloques.flatMap(b => b.hechos);
+      const tres = [];
+      for (const alts of PREF) for (const re of alts) { const h = hechos.find(x => re.test(x.texto) && !tres.includes(x.texto)); if (h) { tres.push(h.texto); break; } }
+      for (const b of bloques) { if (tres.length >= 3) break; if (!tres.includes(b.hechos[0].texto)) tres.push(b.hechos[0].texto); }
+      const corto = t => { let i = t.indexOf(" (movimiento"); if (i < 0) { const m = /\d\. [A-ZÁÉÍÓÚ]/.exec(t); i = m ? m.index + 1 : -1; } return (i > 0 ? t.slice(0, i) : t).replace(/\.?$/, "."); };
+      if (tres.length) {
+        texto(MX, y, "Resumen ejecutivo", 15, "s", AZUL); y -= 18;
+        for (const t of tres.slice(0, 3)) vineta(corto(t), 11);
+        y -= 10;
+      }
+    }
     // tarjetas de indicadores destacados (4 por fila)
     const dest = (mod.destacados || []).map(id => filasPorId.get(id)).filter(Boolean);
     if (dest.length) {
@@ -777,8 +794,12 @@
       });
       y -= Math.ceil(dest.length / cols) * (ch + gap) + 12;
     }
-    // resumen ejecutivo
-    texto(MX, y, "Resumen ejecutivo", 15, "s", AZUL); y -= 18;
+    y -= 6; lugar(30);
+    parrafo("Contenido: " + mod.secciones.map((s, i) => (i + 1) + ". " + s.titulo).concat(mod.econometria.length ? [(mod.secciones.length + 1) + ". Resultados econométricos"] : [], [(mod.secciones.length + (mod.econometria.length ? 2 : 1)) + ". Metodología, fuentes y linaje"]).join(" · "), 8, false, GRIS);
+    if (mod.notas) { y -= 4; parrafo("Notas: " + mod.notas, 8.5, "i"); }
+    // detalle del resumen, por tema: con los ocho indicadores destacados va a la página siguiente; en informes más chicos sigue abajo
+    if (dest.length >= 8) nueva(); else { y -= 8; lugar(120); }
+    texto(MX, y, "Resumen por tema", 15, "s", AZUL); y -= 18;
     for (const b of mod.resumen || []) {
       if (!b.hechos.length && !b.tension) continue;
       lugar(30); texto(MX, y, b.titulo, 10, true, [0.15, 0.17, 0.22]); y -= 13;
@@ -788,9 +809,6 @@
     }
     const alertas = (mod.resumen || []).flatMap(b => b.alertas);
     if (alertas.length) { y -= 2; lugar(24); texto(MX, y, "Alertas de datos", 9.5, true, NARANJA); y -= 12; for (const a of alertas.slice(0, 12)) vineta(a.texto, 9, NARANJA); if (alertas.length > 12) parrafo("y " + (alertas.length - 12) + " alertas más en las secciones.", 8, "i", GRIS, 10); }
-    y -= 6; lugar(30);
-    parrafo("Contenido: " + mod.secciones.map((s, i) => (i + 1) + ". " + s.titulo).concat(mod.econometria.length ? [(mod.secciones.length + 1) + ". Resultados econométricos"] : [], [(mod.secciones.length + (mod.econometria.length ? 2 : 1)) + ". Metodología, fuentes y linaje"]).join(" · "), 8, false, GRIS);
-    if (mod.notas) { y -= 4; parrafo("Notas: " + mod.notas, 8.5, "i"); }
 
     /* ---------- tablas ---------- */
     const COLS = [["Indicador", 178], ["Período", 50], ["Valor", 60], ["Anterior", 60], ["Hace un año", 60], ["Estado", AN - 408]];
@@ -941,7 +959,16 @@
     titulo("Metodología, fuentes y linaje", mod.secciones.length + (mod.econometria.length ? 2 : 1));
     for (const t of mod.metodologia) vineta(t, 9);
     y -= 6; lugar(30); texto(MX, y, "Fuentes originales", 10, true, AZUL); y -= 13;
-    for (const s of mod.fuentes) parrafo(s.nombre + (s.regla ? " (" + s.regla + ")" : "") + (s.fuente ? ": " + s.fuente : "") + (s.id ? " (" + s.id + ")" : "") + (s.licencia ? ". " + s.licencia : "") + ".", 7.3);
+    // v80 (V12): las fuentes, agrupadas por el tema del informe en el que aparecen primero
+    {
+      const temaDe = new Map();
+      for (const sc of mod.secciones) for (const r of sc.filas || []) { const L = (mod.linaje || []).find(l => l.indicador === r.columna); if (L) (L.fuentes || []).forEach(k => { if (!temaDe.has(k)) temaDe.set(k, sc.titulo); }); }
+      const grupos = new Map(); for (const s of mod.fuentes) { const t = temaDe.get(s.clave) || "Otras fuentes"; if (!grupos.has(t)) grupos.set(t, []); grupos.get(t).push(s); }
+      const orden = mod.secciones.map(sc => sc.titulo).concat("Otras fuentes").filter(t => grupos.has(t));
+      for (const t of orden) { lugar(26); texto(MX, y, t, 8.6, true, [0.15, 0.17, 0.22]); y -= 11;
+        for (const s of grupos.get(t)) parrafo(s.nombre + (s.regla ? " (" + s.regla + ")" : "") + (s.fuente ? ": " + s.fuente : "") + (s.id ? " (" + s.id + ")" : "") + (s.licencia ? ". " + s.licencia : "") + ".", 7.3, false, null, 8);
+        y -= 3; }
+    }
     y -= 6; lugar(30); texto(MX, y, "Linaje de los indicadores calculados", 10, true, AZUL); y -= 13;
     for (const L of mod.linaje.filter(x => x.nodos.length > 1)) parrafo(L.nombre + ": " + L.nodos.filter(n => n.dependencias.length).map(n => n.nombre + " ← " + n.dependencias.join(", ") + (n.nota ? " (" + n.nota + ")" : "")).join("; ") + ".", 7.3);
     y -= 6; parrafo("Especificación del informe (" + mod.version + ", motor " + mod.motor_informe + ", plantilla " + mod.plantilla + "): " + mod.secciones.length + " secciones, período " + mod.periodo.desde + " a " + mod.periodo.hasta + ". El Excel trae la especificación completa.", 7.3, "i", GRIS);

@@ -215,3 +215,90 @@ html.ea-editorial .coy-ind li .v .vv.malo{color:var(--ea-neg)!important}
 .cm-disp .cm-disp-cab{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 16px;margin-bottom:6px}
 .cm-disp h4{margin:0}
 .cm-disp .cv{height:340px}
+
+/* ---------- v80 · auditoría visual V03: Datos sin series ofrece tres ejemplos en filas; tras elegir uno, el gráfico queda a la vista ---------- */
+#xpPrimeros.xp-probar h3{margin:0 0 4px}
+#xpPrimeros .xp-ejemplos{display:block;margin:10px 0 0;border-top:1px solid var(--ea-hair)}
+#xpPrimeros .xp-ej{display:grid;grid-template-columns:1fr auto;gap:2px 12px;width:100%;min-height:48px;padding:10px 4px;margin:0;background:transparent;border:0;border-bottom:1px solid var(--ea-hair);border-radius:0;text-align:left;cursor:pointer;color:var(--ea-ink);font:inherit}
+#xpPrimeros .xp-ej::after{content:"→";grid-column:2;grid-row:1/3;align-self:center;color:var(--ea-action)}
+#xpPrimeros .xp-ej-t{font:600 17px/1.3 var(--ea-title)}
+#xpPrimeros .xp-ej-d{font:400 14px/1.4 var(--ea-serif);color:var(--ea-mute)}
+#xpPrimeros .xp-ej:hover,#xpPrimeros .xp-ej:focus-visible{background:var(--ea-card)}
+.xp-comparador.xp-plegado #xpSel,.xp-comparador.xp-plegado .xpRealFila,.xp-comparador.xp-plegado > .exbar,.xp-comparador.xp-plegado #xpR{display:none!important}
+.xp-comparador .xp-nombres{margin:4px 0 8px;color:var(--ea-copy)}
+#xpTitulo:focus{outline:2px solid var(--ea-action);outline-offset:3px}
+/* v80 · V04: el ejemplo de Análisis junto al buscador de variables */
+.cm-ejemplo{margin:10px 0 12px;padding:12px 14px;background:var(--ea-card);border:1px solid var(--ea-card-border)}
+.eco-metodo #ecoMetN:empty{display:none}
+/* v80 · V05: Empleo e ingresos · «Filtros» y «Aplicar» en una fila; el corte a la vista y el detalle desplegable */
+.ctl-acciones .ctl-mas{display:none}
+@media(max-width:760px){
+  .ux43 #microdatos.filtros-arriba > .grid > .ctl > .ctl-acciones{justify-content:space-between;flex-wrap:wrap}
+  .ux43 #microdatos.filtros-arriba > .grid > .ctl > .ctl-acciones > .ctl-mas{display:block}
+  .ux43 #microdatos.filtros-arriba > .grid > .ctl > .ctl-acciones > .ctl-pend,.ux43 #microdatos.filtros-arriba > .grid > .ctl > .ctl-acciones > .ctl-descartar{flex-basis:100%;order:3}
+}
+#mdCtx .ctx-prin{display:block}
+#mdCtx .ctx-det{margin:4px 0 0}
+#mdCtx .ctx-det > summary{cursor:pointer;padding:6px 0;font:600 14px/1.3 var(--ea-ui,inherit);color:var(--ea-action)}
+#mdCtx .ctx-det > span{display:block;margin:2px 0}
+.ev-cab{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin:0 0 8px}
+.ev-cab h3{margin:0}.ev-cab p{margin:2px 0 0}
+.ev-cab-v{font:700 30px/1.1 var(--ea-num,"IBM Plex Sans",sans-serif);font-variant-numeric:tabular-nums;color:var(--ea-ink);white-space:nowrap}
+#mdCtx .ctx-det > summary{display:list-item}
+/* v80 · V07: Mis trabajos sin trabajos guardados · crear y recuperar */
+#wsTabla .ws-fila-vacia td{padding:0;border:0}
+.ws-vacio .ws-bloque{margin:0 0 14px;padding:14px 16px;background:var(--ea-card);border:1px solid var(--ea-card-border)}
+.ws-vacio .ws-bloque h3{margin:0 0 6px}
+.ws-vacio .ws-filas{border-top:1px solid var(--ea-hair)}
+.ws-vacio .ws-fila{display:grid;grid-template-columns:1fr auto;gap:2px 12px;min-height:48px;padding:10px 2px;border-bottom:1px solid var(--ea-hair);text-decoration:none;color:var(--ea-ink)}
+.ws-vacio .ws-fila::after{content:"→";grid-column:2;grid-row:1/3;align-self:center;color:var(--ea-action)}
+.ws-vacio .ws-fila span{font:600 17px/1.3 var(--ea-title)}
+.ws-vacio .ws-fila small{font:400 14px/1.4 var(--ea-serif);color:var(--ea-mute)}
+.ws-vacio .ws-fila:hover,.ws-vacio .ws-fila:focus-visible{background:var(--ea-bg,transparent);text-decoration:underline}
+.ws-vacio .ws-ej{margin:10px 0 0}
+.ws-vacio .ws-vacio-acc{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 0}
+html .ux43 #proyectos.ws-sin .ws-tabla-box,#proyectos.ws-sin .ws-tabla-box,#proyectos.ws-sin .ws-tabla-box .scroll{border:0!important;padding:0!important;background:transparent!important;box-shadow:none!important}
+#proyectos.ws-sin .ws-donde .prevbar > span{display:none}
+.ws-vacio a.ws-fila,.ws-vacio a.ws-fila span{color:var(--ea-ink)!important;text-decoration:none}
+/* v80 · V08: Informes · tres opciones en columnas iguales (filas completas en celular) y la elección escrita */
+.inf-elegir-t{margin:6px 0 10px}
+@media(min-width:761px){.inf-elegir{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media(max-width:760px){.inf-elegir{grid-template-columns:1fr!important;gap:0!important}.inf-elegir button{margin-top:-1px}}
+.inf-elegir button{position:relative;padding-right:96px!important;min-height:48px}
+.inf-elegir button::after{content:"Elegir";position:absolute;top:14px;right:16px;font:600 14px/1.3 var(--ea-ui,inherit);color:var(--ea-action)}
+html.ea-editorial main section .inf-elegir button[aria-pressed=true]{background-color:var(--ea-card)!important;border-color:var(--ea-card-border)!important}
+.inf-elegir button[aria-pressed=true]::after{content:"Elegido ✓";color:var(--ea-ink)}
+.inf-otras{margin:6px 0 14px}
+/* v80 · V09: en celular, las coincidencias del buscador ocupan toda la fila (no solo el ancho del campo) y se ajustan al alto visible */
+@media(max-width:700px){
+  html.ux43 .gqfila{position:relative}
+  html.ux43 .gqcampo,html.ux43 .gqcampo .gq{position:static}
+  html.ux43 .gqcampo #gqRes{left:0;right:0;top:calc(100% + 6px);max-height:calc(100dvh - 190px)}
+}
+/* v80 · V09: índice por tareas de Metodología y ayuda */
+.ay-tareas h3{margin:0 0 6px}
+.ay-tareas-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:0 18px;border-top:1px solid var(--ea-hair)}
+.ay-tarea{display:grid;gap:2px;width:100%;min-height:48px;padding:10px 2px;margin:0;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--ea-hair);border-radius:0;cursor:pointer;color:var(--ea-ink);font:inherit}
+.ay-tarea span{font:600 17px/1.3 var(--ea-title)}
+.ay-tarea small{font:400 14px/1.4 var(--ea-serif);color:var(--ea-mute)}
+.ay-tarea:hover,.ay-tarea:focus-visible{background:var(--ea-card)}
+/* v80 · V10: Mercados · nombre de la cotización más marcado que el detalle, sin competir con la cifra; la brecha en azul
+   (celeste de noche) y con peso, el dorado queda para la identidad; el precio dice si es de venta */
+html.ea-editorial main #finanzas .tile .l{font-size:19px!important;font-weight:650!important}
+html.ea-editorial main #finanzas .tile ul.t-lista li{font-size:15px}
+html.ea-editorial main section .tile ul.t-lista li .t-acento.t-brecha{color:#075B83;font-weight:700}
+html.ea-editorial[data-theme=dark] main section .tile ul.t-lista li .t-acento.t-brecha{color:#93D6FF}
+.tile .v .v-tipo{font:500 14px/1 var(--ea-ui,inherit);color:var(--ea-mute);letter-spacing:0;vertical-align:middle}
+/* «Fuente y frecuencia»: la zona pulsable crece con espacio vertical, la letra queda igual (UX13) */
+.tile .pie details > summary{padding:7px 0;margin:-7px 0;cursor:pointer}
+@media(pointer:coarse){.tile .pie details > summary{padding:13px 0;margin:-13px 0}}
+/* v80 · V11: «Ir a» y «Volver a los controles» en las pestañas largas */
+.ir-a{margin:0 0 14px}
+.ir-a label{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font:600 15px/1.3 var(--ea-ui,inherit)}
+.ir-a select{flex:1 1 240px;max-width:520px;min-height:44px}
+.ir-volver{margin:6px 0 18px;text-align:right}
+.ir-volver .lnk{min-height:44px;padding:0 2px}
+/* Datos sin series, en escritorio: la tarjeta de ejemplos ocupa el ancho entero y los tres ejemplos van en columnas */
+html.ux43 #obsCat .xp-trabajo > #xpPrimeros{grid-column:1/-1}
+@media(min-width:901px){#xpPrimeros .xp-ejemplos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 18px}}
+@media(min-width:901px){.ws-vacio{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:16px;align-items:stretch}.ws-vacio .ws-bloque{margin:0}}

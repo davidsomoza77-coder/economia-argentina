@@ -585,8 +585,14 @@
           acc: b("Abrir en Datos", 'data-ws-rf="1"') }));
         return out;
       }
-      const VACIO = `<div class="ws-vacio"><p><b>Todavía no guardaste trabajos en este navegador.</b> Podés empezar con un ejemplo, importar un archivo o volver a una herramienta.</p>
-        <p class="ws-vacio-acc"><button type="button" class="btn alt" data-ws-ej="em">Probar el presupuesto de ejemplo</button><button type="button" class="btn alt" data-ws-ej="va">Abrir la valuación de ejemplo</button><button type="button" class="btn alt" data-ws-imp="1">Importar un análisis</button><button type="button" class="btn alt" data-ws-resp="1">Importar respaldo</button><a class="btn alt" href="#econometria">Ir a Análisis</a></p></div>`;
+      // v80 (auditoría visual V07): sin trabajos, dos tareas separadas (crear y recuperar) y un solo camino a cada destino
+      const VACIO = `<div class="ws-vacio"><div class="ws-bloque"><h3>Crear un trabajo</h3><div class="ws-filas">
+          <a class="ws-fila" href="#econometria"><span>Análisis de datos</span><small>Estimar un modelo con series o con la EPH</small></a>
+          <a class="ws-fila" href="#empresas"><span>Presupuesto o valuación</span><small>Escenarios de dólar e inflación, o flujo de fondos descontados</small></a>
+          <a class="ws-fila" href="#informes"><span>Informe</span><small>De coyuntura o de seguimiento, en PDF o Excel</small></a></div>
+          <p class="small ws-ej">Para conocer las herramientas: <button type="button" class="lnk" data-ws-ej="em">presupuesto de ejemplo</button> · <button type="button" class="lnk" data-ws-ej="va">valuación de ejemplo</button></p></div>
+        <div class="ws-bloque"><h3>Recuperar un trabajo</h3><p class="small">Elegí un archivo que hayas descargado antes desde la plataforma: un análisis suelto o la copia completa de esta página.</p>
+          <p class="ws-vacio-acc"><button type="button" class="btn alt" data-ws-imp="1">Importar análisis</button><button type="button" class="btn alt" data-ws-resp="1">Restaurar copia completa</button></p></div></div>`;
       function pintar() {
         const F = filas(), tb = $("wsTabla").tBodies[0], q = (buscar && buscar.value.trim()) || "", tipo = $("wsTipo").value, orden = $("wsOrden").value;
         let L = F.filter(x => !tipo || x.k === tipo);
@@ -594,7 +600,12 @@
         const t = x => { const d = new Date(x.f); return isNaN(d) ? 0 : d.getTime(); };
         L = L.slice().sort(orden === "nom" ? (a, c) => norm(a.nom).localeCompare(norm(c.nom)) : orden === "ant" ? (a, c) => (t(a) || Infinity) - (t(c) || Infinity) : (a, c) => t(c) - t(a));
         // v75 · UX14: sin trabajos guardados no se muestran filtros ni encabezados: lo primero son los caminos para empezar
-        { const fl = document.querySelector("#proyectos .ws-filtros"); if (fl) fl.hidden = !F.length; if ($("wsTabla").tHead) $("wsTabla").tHead.hidden = !F.length; }
+        { const fl = document.querySelector("#proyectos .ws-filtros"); if (fl) fl.hidden = !F.length; if ($("wsTabla").tHead) $("wsTabla").tHead.hidden = !F.length;
+          // v80 (V07): sin trabajos no se repiten títulos ni accesos; el encabezado dice qué pasa y el pie vuelve cuando hay algo guardado
+          pj.classList.toggle("ws-sin", !F.length); caja.querySelectorAll(".ws-tit, .ws-nuevo, .ws-links").forEach(x => { x.hidden = !F.length; });
+          const h2 = pj.querySelector(":scope > .head h2"), hp = pj.querySelector(":scope > .head p");
+          if (h2) { if (!h2.dataset.orig) { h2.dataset.orig = h2.textContent; if (hp) hp.dataset.orig = hp.textContent; }
+            h2.textContent = F.length ? h2.dataset.orig : "Todavía no guardaste trabajos"; if (hp) hp.textContent = F.length ? hp.dataset.orig : "Cuando guardes un análisis, un presupuesto, una valuación o un informe, lo vas a encontrar acá. Se guarda en este navegador."; } }
         tb.innerHTML = !F.length ? `<tr class="ws-fila-vacia"><td colspan="4">${VACIO}</td></tr>`
           : !L.length ? `<tr class="ws-fila-vacia"><td colspan="4" class="mute">Ningún trabajo coincide con la búsqueda o el tipo elegido.</td></tr>`
           : L.map(x => `<tr data-tipo="${x.k}"><td data-l="Nombre"><b>${esc(x.nom)}</b>${x.det ? ` <span class="small mute">${esc(x.det)}</span>` : ""}</td><td data-l="Tipo">${TIPO[x.k]}</td><td data-l="Última modificación">${x.f ? fecha(x.f) : '<span class="mute">sin fecha</span>'}</td><td data-l="Acciones" class="ws-acc2">${x.acc}</td></tr>`).join("");
@@ -635,6 +646,10 @@
       cCoy.before(sel);
       const tb = inf.querySelector(":scope > .rev23-taskbar");
       if (tb) tb.querySelectorAll("button").forEach(x => { if (/^Informe de coyuntura|^Personalizar informe/.test(x.textContent.trim())) x.hidden = true; });   // el selector hace lo mismo
+      // v80 (auditoría visual V08): primero se elige el informe (con la elección escrita en la opción) y después la salida;
+      // «Vista previa» y «Resultados guardados» quedan debajo del informe elegido
+      const tit = document.createElement("h3"); tit.className = "inf-elegir-t"; tit.textContent = "Elegí un informe"; sel.before(tit);
+      if (tb && $("infPrev")) { $("infPrev").before(tb); tb.classList.add("inf-otras"); }
       const elegir = k => {
         sel.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.inf === k)));
         cCoy.classList.toggle("inf-oculto", k !== "coy"); cPer.classList.toggle("inf-oculto", k !== "per");

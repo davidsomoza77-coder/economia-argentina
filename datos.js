@@ -1813,6 +1813,16 @@
           if (eco) { eco.textContent = "Abrir en Análisis"; eco.classList.remove("alt"); eco.classList.add("xp-prim"); fin.append(eco); }
           card.append(salida);
           if (acc && !acc.children.length) acc.remove();
+          // v80 (V03): tras un ejemplo, los controles de edición quedan plegados y el gráfico aparece debajo de los nombres de las series
+          const editar = document.createElement("button"); editar.type = "button"; editar.className = "btn alt"; editar.id = "xpEditar"; editar.textContent = "Editar series"; editar.hidden = true; editar.setAttribute("aria-controls", "xpSel");
+          const nombres = document.createElement("p"); nombres.className = "xp-nombres small"; nombres.id = "xpNombres"; nombres.hidden = true;
+          if (barraT) barraT.after(nombres);
+          arriba.prepend(editar);
+          A.xpPlegar = on => { card.classList.toggle("xp-plegado", !!on); editar.hidden = !on; editar.setAttribute("aria-expanded", String(!on)); nombres.hidden = !on;
+            if (on) nombres.textContent = elegidas().map(k => (S()[k] || {}).n || k).join(" · "); };
+          editar.addEventListener("click", () => { A.xpPlegar(false); const c = xpSel.querySelector("select, button, input"); if (c) c.focus(); });
+          agregar.addEventListener("click", () => A.xpPlegar(false));
+          if (g) g.title = "Guarda en Mis trabajos las series de esta comparación, con sus transformaciones, frecuencia y período. Es lo mismo que «Guardar análisis», arriba.";
           const titular = () => {
             const ks = elegidas();
             if (h3) h3.textContent = ks.length === 1 ? ((S()[ks[0]] || {}).n || "Serie elegida") : "Comparador de series";

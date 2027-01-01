@@ -419,7 +419,7 @@ def chromium():
         pg.click("#mdSub [data-v=trn]"); pg.wait_for_timeout(1500)
         check("etapa 6 · el bloque de relacionar no aparece en las demás vistas", pg.is_hidden("#ephPuenteEco"))
         pg.click("#mdSub [data-v=lab]"); pg.wait_for_function("document.querySelector('#mdLab .lab-tabla')", timeout=60000); pg.wait_for_timeout(1500)
-        check("etapa 6 · Mercado laboral: tasas del trimestre, comparación con otro trimestre y detalle por sexo, edad, nivel educativo y región", "Tasa de desocupación" in pg.inner_text("#mdLabT") and " p.p.)" in pg.inner_text("#mdLabT") and all(g in pg.inner_text("#mdLab .lab-tabla") for g in ["Sexo", "Edad", "Nivel educativo", "Región", "Patagonia"]) and pg.is_hidden("#mdTiles") and pg.is_hidden("#mdMin") and "PONDERA" in pg.inner_text("#mdCtx"), pg.inner_text("#mdLabT")[:200])
+        check("etapa 6 · Mercado laboral: tasas del trimestre, comparación con otro trimestre y detalle por sexo, edad, nivel educativo y región", "Tasa de desocupación" in pg.inner_text("#mdLabT") and " p.p.)" in pg.inner_text("#mdLabT") and all(g in pg.inner_text("#mdLab .lab-tabla") for g in ["Sexo", "Edad", "Nivel educativo", "Región", "Patagonia"]) and pg.is_hidden("#mdTiles") and pg.is_hidden("#mdMin") and "PONDERA" in pg.text_content("#mdCtx"), pg.inner_text("#mdLabT")[:200])   # v80 (V05): el ponderador está en el desplegable del corte
         pg.select_option("#mdNe", "6"); pg.wait_for_timeout(1500)
         check("etapa 6 · el filtro de nivel educativo cambia la población de la vista", "superior completa" in pg.inner_text("#mdCtx").lower())
         pg.select_option("#mdNe", "")
@@ -985,10 +985,11 @@ wb.save({xl2!r})"""], check=True)
             pg.evaluate("location.hash='#observatorio'"); pg.evaluate("location.hash='#observatorio/cat'"); pg.wait_for_timeout(250)
             for k in list(pg.evaluate("[...document.querySelectorAll('#xpSel [data-quitar]')].map(b=>b.dataset.quitar)")):
                 pg.click(f"#xpSel [data-quitar='{k}']"); pg.wait_for_timeout(40)
-            pg.select_option("#xpFq", "M"); pg.click("#xpR button[data-r='0']")
             for k in ks:
                 pg.fill("#xpQ", k); pg.wait_for_timeout(150); pg.check(f"#xpTab input[data-cmp='{k}']")
             pg.fill("#xpQ", ""); pg.wait_for_timeout(250)
+            # v80 (V03): los controles del comparador aparecen con la primera serie, así que la frecuencia y el rango se eligen después
+            pg.select_option("#xpFq", "M"); pg.click("#xpR button[data-r='0']"); pg.wait_for_timeout(250)
         # A04 · 165: tres unidades distintas (ARS por USD, millones de USD y un índice) nunca comparten eje
         elegir(["tc", "res", "ipc"])
         ejes = pg.evaluate("""(()=>{const out=[];for(const [id,c] of Object.entries(APP.CH)){if(!/^xpChart\d*$/.test(id))continue;const sc=c.options.scales;for(const y of ['y0','y1'])if(sc[y]){const u=c.data.datasets.filter(d=>d.yAxisID===y).length;out.push({id,y,t:sc[y].title.text,n:u})}}return out})()""")
@@ -1021,8 +1022,8 @@ wb.save({xl2!r})"""], check=True)
         pg3 = ctx.new_page(); pg3.goto(BASE + "#observatorio"); pg3.wait_for_selector("#coyTiles .tile", state="attached", timeout=20000)
         pg3.evaluate("location.hash='#observatorio'"); pg3.evaluate("location.hash='#observatorio/cat'"); pg3.wait_for_timeout(250)
         for k in list(pg3.evaluate("[...document.querySelectorAll('#xpSel [data-quitar]')].map(b=>b.dataset.quitar)")): pg3.click(f"#xpSel [data-quitar='{k}']")
-        pg3.select_option("#xpFq", "M"); pg3.click("#xpR button[data-r='0']")
         for k in ["tc", "badlar"]: pg3.fill("#xpQ", k); pg3.wait_for_timeout(150); pg3.check(f"#xpTab input[data-cmp='{k}']")
+        pg3.fill("#xpQ", ""); pg3.select_option("#xpFq", "M"); pg3.click("#xpR button[data-r='0']"); pg3.wait_for_timeout(250)   # v80: con series, como arriba
         pg3.click("#xpEco"); pg3.wait_for_timeout(900)
         b_limpio = pg3.inner_text("#tsTab tbody"); pg3.close()
         check("167 · A03: la segunda transferencia no hereda transformación ni rezagos del regresor anterior y da lo mismo que una sesión limpia", "esp2" in heredado and b_sucesivo[0] == "{}" and b_sucesivo[2] == "0" and b_sucesivo[1] == b_limpio and b_sucesivo[3] == ["tc", "badlar"], [heredado, b_sucesivo[0], b_sucesivo[1][:120], b_limpio[:120]])

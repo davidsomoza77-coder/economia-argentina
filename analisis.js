@@ -1193,10 +1193,14 @@
         if (vars.length < 2) throw Error("Hacen falta al menos dos series.");
         const fs = new Set(vars.map(v => frec(v.k))); if (fs.size > 1) throw Error("Las series tienen distinta frecuencia: elegí series de la misma frecuencia.");
         const f = [...fs][0], d0 = +$("cfDesde").value, d1 = +$("cfHasta").value;
-        const cols = vars.map(v => { const s = S[v.k]; if (!s) throw Error("Serie no disponible: " + v.k); if (v.tr === "log" && s.v.some(x => x != null && x <= 0)) throw Error(s.n + ": tiene valores negativos o cero, no admite logaritmo."); return E.tfSerie(s, v.tr); });
+        // v80 (auditoría visual V01): la positividad para el logaritmo se comprueba en la muestra que usa el método, no en toda la historia.
+        // La muestra se arma con los datos disponibles (en logaritmo, con el nivel); si adentro hay un valor negativo o cero se informa la serie y la primera fecha, sin reemplazar el valor.
+        const cols = vars.map(v => { const s = S[v.k]; if (!s) throw Error("Serie no disponible: " + v.k); return v.tr === "log" ? s.v : E.tfSerie(s, v.tr); });
         const ok = SR.idx.map((t, i) => t >= d0 && t <= d1 && (f !== "T" || t % 3 === 2) && cols.every(c => c[i] != null && isFinite(c[i])));
         let best = [0, -1], s0 = null; for (let i = 0; i <= ok.length; i++) { if (i < ok.length && ok[i]) { if (s0 == null) s0 = i; } else if (s0 != null) { const largo = best[1] - best[0] + 1; if (i - s0 > largo) best = [s0, i - 1]; s0 = null; } }
         const filas = []; for (let i = best[0]; i <= best[1]; i++) if (ok[i]) filas.push(i);
+        vars.forEach((v, j) => { if (v.tr !== "log") return; const i = filas.find(i => !(cols[j][i] > 0)); if (i != null) throw Error(`${S[v.k].n}: tiene un valor negativo o cero en ${(f === "T" ? labQ : lab)(SR.idx[i])}, dentro de la muestra elegida, y no admite logaritmo. Elegí otra transformación o empezá la muestra después de esa fecha.`); });
+        vars.forEach((v, j) => { if (v.tr === "log") cols[j] = cols[j].map(x => x > 0 ? Math.log(x) : null); });
         const minimo = f === "T" ? 40 : 60; if (filas.length < minimo) throw Error(`La muestra común continua tiene ${filas.length} períodos y hacen falta al menos ${minimo}: ampliá el rango o usá la historia empalmada.`);
         const conDato = ok.filter(Boolean).length;
         return { f, Y: filas.map(i => cols.map(c => c[i])), t: filas.map(i => SR.idx[i]), nombres: vars.map(v => S[v.k].n + (v.tr === "log" ? " (log)" : v.tr === "dm" ? " (var. % mensual)" : "")), cortos: vars.map(v => S[v.k].n), conDato };
@@ -1297,9 +1301,17 @@
         if (modoAct !== "flujo" || host.hidden) return;
         const c = CASOS[$("cfCaso").value]; $("cfCasoTxt").textContent = c ? c.d : "Elegí de 2 a 4 series de la misma frecuencia. En logaritmo, los coeficientes de largo plazo se leen como elasticidades.";
         try { const D = datos(); ultimo = analizar(D); pintar(ultimo); }
-        catch (e) { ultimo = null; $("cfConc").innerHTML = `<p class="msg warn">${esc(e.message)}</p>`; $("cfTiles").innerHTML = ""; ["cfInt", "cfEG", "cfJo", "cfGr"].forEach(id => $(id).tBodies[0].innerHTML = ""); $("cfVecm").innerHTML = ""; }
+        catch (e) { ultimo = null; limpiarSalidas("cf"); $("cfConc").innerHTML = `<p class="msg warn" role="alert">${esc(e.message)}</p>`; }
       }
-      A.coiFlujo = { correr, analizar, datos, plantilla, pintar, correlograma, estado: () => ultimo, vars: () => vars, setVars: v => { vars = v.map(x => ({ ...x })); $("cfCaso").value = "propio"; pintarVars(); correr(); } };
+      // v80 (V01): un error retira todas las salidas del resultado anterior (gráficos, tablas, notas y la captura que usan Guardar y las descargas)
+      function limpiarSalidas(P) {
+        ["C0", "C1", "C2"].forEach(c => { const el = $(P + c), g = el && window.Chart && Chart.getChart(el); if (g) g.destroy(); if (A.CH && A.CH[P + c]) delete A.CH[P + c]; });
+        $(P + "Tiles").innerHTML = ""; ["Int", "EG", "Jo", "Gr"].forEach(id => $(P + id).tBodies[0].innerHTML = "");
+        ["CoiN", "GrN", "Vecm"].forEach(id => $(P + id).innerHTML = ""); ["CoiNota", "GrNota", "LB"].forEach(id => $(P + id).textContent = "");
+        $(P + "SerN").textContent = "Sin resultado: revisá el aviso de arriba."; $(P + "ResV").innerHTML = ""; $(P + "VecmCard").hidden = true;
+        if (P === "cf" && E.invalidarComun) E.invalidarComun("ecoCoi");
+      }
+      A.coiFlujo = { correr, analizar, datos, plantilla, pintar, correlograma, limpiarSalidas, estado: () => ultimo, vars: () => vars, setVars: v => { vars = v.map(x => ({ ...x })); $("cfCaso").value = "propio"; pintarVars(); correr(); } };
       llenarFechas(); pintarVars();
       // «Estimar» y la apertura de la vista corren el modo elegido
       const origCoi = A.ECOR.coi; A.ECOR.coi = () => modoAct === "flujo" ? correr() : origCoi && origCoi();
@@ -2060,6 +2072,7 @@
           <h3 class="cmH" id="cmVarsT" style="margin-top:0">Variables (0/${MAXV})</h3>
           <div id="cmVars"></div>
           <div id="cmAdd"></div>
+          <div class="cm-ejemplo" id="cmEjemplo" hidden><p class="small" style="margin:0"><b>Ejemplo con datos de la plataforma</b></p><p style="margin:2px 0 8px">Desocupación e inflación, por MCO</p><button type="button" class="btn" data-cm-ejemplo>Abrir y estimar el ejemplo</button></div>
           <div class="cmIn2"><label>Frecuencia común<select id="cmFrec"><option value="auto">Automática (la menor)</option><option value="M">Mensual</option><option value="T">Trimestral</option><option value="S">Semestral</option><option value="A">Anual</option></select></label></div>
           <div class="cmIn2"><label>Desde<select id="cmDesde"></select></label><label>Hasta<select id="cmHasta"></select></label></div>
           <p class="small mute" style="margin:6px 0 10px">Cada serie se transforma, se lleva a la frecuencia común con la regla indicada (nunca a una mayor) y se usan los períodos con datos en todas las que entran al modelo.</p>
@@ -2226,7 +2239,8 @@
         // v77 · UX16: el método enlaza con su guía de la biblioteca metodológica
         { const GUIA = { mco: "Elegir errores estándar en MCO", mcgf: "Modelar la heterocedasticidad con FGLS", mc2e: "Evaluar instrumentos en 2SLS", ardl: "Leer los multiplicadores de largo plazo", var: "Interpretar impulsos y descomposición de varianza" };
           if (GUIA[m] && A.abrirGuia) { const a = document.createElement("button"); a.type = "button"; a.className = "lnk cm-guia"; a.textContent = "Guía: " + GUIA[m].charAt(0).toLowerCase() + GUIA[m].slice(1); a.addEventListener("click", () => A.abrirGuia(GUIA[m])); $("cmModeloTxt").append(" ", a); } }
-        if (!st.vars.length) { $("cmCfg").innerHTML = (S.eph_ag_des && S.infm ? `<p style="margin:10px 0 0"><button type="button" class="btn alt" data-cm-ejemplo>Abrir un ejemplo: desocupación e inflación (MCO)</button></p>` : "") + `<p class="small mute" style="margin:10px 0 0">Agregá al menos dos series para armar el modelo. Cada serie puede tener su transformación, y la frecuencia común se ajusta sola.</p>`; return; }
+        const ejIzq = $("cmEjemplo"); if (ejIzq) ejIzq.hidden = !!st.vars.length || !(S.eph_ag_des && S.infm);
+        if (!st.vars.length) { $("cmCfg").innerHTML = `<p class="small mute" style="margin:10px 0 0">Agregá al menos dos series para armar el modelo. Cada serie puede tener su transformación, y la frecuencia común se ajusta sola.</p>`; return; }
         if (REG.includes(m)) return pintarReg();
         const sel = (lista, max) => st.vars.map((v, i) => `<label class="cmChk"><input type="checkbox" data-sel="${v.id}" ${lista.includes(v.id) ? "checked" : ""}> ${i + 1} · ${esc(etiquetaVar(v))}</label>`).join("") + `<p class="small mute" style="margin:4px 0 0">Elegí de 2 a ${max}. ${m === "var" ? "El orden de la lista define la identificación del impulso-respuesta (la primera no responde en el período a las demás)." : ""}</p>`;
         if (m === "coi") { const c = st.coi; c.sel = (c.sel || st.vars.slice(0, 4).map(v => v.id)).filter(porId);
@@ -2967,7 +2981,7 @@
     const eco = $("econometria"), menu = $("ecoMenu");
     if (eco && menu) {
       const T = [
-        { k: "regresion", t: "Regresión lineal", m: [["mod:series", "Regresión con series (MCO, MCGF, MC2E y ARDL)"], ["pan", "Datos de panel"], ["csv", "Datos propios (CSV)"], ["ts", "Especificaciones armadas y catálogo de series"]] },
+        { k: "regresion", t: "Regresión lineal", m: [["mod:series", "Regresión con series"], ["pan", "Datos de panel"], ["csv", "Datos propios (CSV)"], ["ts", "Especificaciones armadas y catálogo de series"]] },
         { k: "series", t: "Series de tiempo", m: [["coi", "Integración, cointegración y causalidad"], ["var", "VAR e impulso-respuesta"], ["fc", "Pronóstico autorregresivo AR(p)"], ["ari", "ARIMA y SARIMA"], ["now", "Nowcast contra el REM"], ["mc", "Monte Carlo de inflación"]] },
         { k: "eph", t: "Microdatos EPH", m: [["mod:eph", "Modelos con los microdatos de la EPH"], ["bin", "Probit y logit"]] },
         { k: "impacto", t: "Evaluación de impacto", m: [["did", "Diferencias en diferencias"], ["stg", "DiD escalonado"], ["rd", "Regresión discontinua"], ["iv", "Variables instrumentales"], ["exp", "Experimentos: potencia y balance"]] },
@@ -2992,7 +3006,7 @@
         ultimo[k] = val; marcar(bar, k);
         if (pintado !== k) { sel.innerHTML = t.m.map(([v, n]) => `<option value="${v}">${esc(n)}</option>`).join(""); pintado = k; }
         sel.value = val;
-        $("ecoMetN").textContent = t.m.length > 1 ? t.m.length + " métodos en " + t.t + "." : "";
+        $("ecoMetN").textContent = "";  // v80 (V04): el método se lee en el selector; el recuento no aportaba
         eco.dataset.pestana = k;
       }
       function elegir(val) {

@@ -40,7 +40,7 @@ def main():
         pg.evaluate("location.hash='#empresas/presupuesto'"); pg.wait_for_timeout(600)
         ok("#empresas/presupuesto abre Presupuesto", pg.is_visible("#emInicio") and not pg.is_visible("#emHerrVal"))
         tits = pg.eval_on_selector_all("#emInicio > .tiles > .card h3", "h=>h.map(x=>x.textContent.trim())")
-        ok("inicio del presupuesto: Crear, Importar, Probar con un ejemplo y Recientes", tits == ["Crear", "Importar", "Probar con un ejemplo", "Recientes"], tits)
+        ok("inicio del presupuesto (v80, primera visita): Probar con un ejemplo, Crear, Importar y Recientes (oculta sin presupuestos)", tits == ["Probar con un ejemplo", "Crear", "Importar", "Recientes"], tits)
         # 2. presupuesto abierto
         pg.click("#emEj"); pg.wait_for_timeout(2500)
         cab = pg.inner_text("#emCab")

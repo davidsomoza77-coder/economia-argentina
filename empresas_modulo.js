@@ -675,7 +675,13 @@
       const mis = tarjeta(tilesPre, /Mis presupuestos/), crear = tarjeta(tilesPre, /^Crear/), imp = tarjeta(tilesPre, /^Importar/), demo = tarjeta(tilesPre, /demostraci/i);
       if (demo) { demo.querySelector("h3").textContent = "Probar con un ejemplo"; const b = $("emEj"); if (b) b.textContent = "Abrir el ejemplo"; }
       if (mis) mis.querySelector("h3").textContent = "Recientes";
-      [crear, imp, demo, mis].forEach(c => c && tilesPre.append(c));
+      // v80 (auditoría visual V06): en la primera visita el ejemplo va primero; con presupuestos guardados, «Continuar» encabeza
+      // (el último guardado arriba) y el ejemplo pasa al final. Las plantillas y la explicación del formato siguen junto a Importar.
+      if (demo) { demo.classList.add("em-ejemplo"); const p = demo.querySelector("p.small"); if (p) p.textContent = "Empresa ficticia con 12 meses de ventas, costos y gastos en tres escenarios de dólar e inflación. No se mezcla con tus presupuestos."; }
+      const ordenar = () => { const lis = mis ? mis.querySelectorAll("#emMis li [data-ab]").length : 0;
+        if (mis) { mis.hidden = !lis; mis.querySelector("h3").textContent = lis ? "Continuar" : "Recientes"; }
+        (lis ? [mis, crear, imp, demo] : [demo, crear, imp, mis]).forEach(c => c && tilesPre.append(c)); };
+      ordenar(); if ($("emMis")) new MutationObserver(ordenar).observe($("emMis"), { childList: true });
     }
     const tilesVal = document.querySelector("#vaInicio > .tiles");
     if (tilesVal) { const ej = tarjeta(tilesVal, /Ver un ejemplo/); if (ej) ej.querySelector("h3").textContent = "Probar con un ejemplo"; }

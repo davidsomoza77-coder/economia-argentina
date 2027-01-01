@@ -161,15 +161,31 @@
     p.addEventListener("keydown", e => { if (e.key === "Escape") { e.stopPropagation(); p.remove(); boton.setAttribute("aria-expanded", "false"); boton.focus(); } });
     sede.append(p); boton.setAttribute("aria-expanded", "true"); pintar(); q("tipo").focus();
   }
+  // v80 (UX12): la descripción dice también qué muestra el gráfico: el último dato de cada serie (hasta cuatro) o, en las barras por
+  // categoría, el valor más alto y el más bajo. Se actualiza cuando cambian los datos.
+  const lectura = ch => {
+    const tipo = ch.config.type, L = ch.data.labels || [], D = (ch.data.datasets || []).filter(d => d.label && Array.isArray(d.data)).slice(0, 4);
+    if (!D.length || tipo === "scatter" || tipo === "bubble") return "";
+    const num = p => typeof p === "number" ? p : p && typeof p === "object" ? p.y : null, fmt = v => Number(v).toLocaleString("es-AR", { maximumFractionDigits: 2 }), et = i => String(L[i] == null ? "" : L[i]).replace(/,/g, " ");
+    if (tipo === "bar" && (ch.options.indexAxis === "y" || (L.length && !/\d{4}|T\d|\d{2}\/\d{2}/.test(String(L[0]))))) {
+      let mx = -Infinity, mn = Infinity, a = -1, b = -1; D[0].data.forEach((p, i) => { const v = num(p); if (v == null || !isFinite(v)) return; if (v > mx) { mx = v; a = i; } if (v < mn) { mn = v; b = i; } });
+      return a < 0 ? "" : `Valor más alto: ${et(a)} (${fmt(mx)}); más bajo: ${et(b)} (${fmt(mn)}).`;
+    }
+    const partes = D.map(d => { for (let i = d.data.length - 1; i >= 0; i--) { const v = num(d.data[i]); if (v != null && isFinite(v)) return `${d.label}: ${fmt(v)}${L[i] != null ? " en " + et(i) : ""}`; } return null; }).filter(Boolean);
+    return partes.length ? "Último dato. " + partes.join("; ") + "." : "";
+  };
+  const describir = ch => {
+    const cv = ch.canvas; if (!cv || cv.dataset.ariaAuto !== "1") return;
+    const k = contexto(cv), series = (ch.data.datasets || []).map(d => d.label).filter(Boolean).slice(0, 6).join(", ");
+    cv.setAttribute("role", "img"); cv.setAttribute("aria-label", [k.titulo, k.nota, series ? "Series: " + series : "", lectura(ch)].filter(Boolean).join(". ").replace(/\.\./g, ".").slice(0, 600));
+  };
   Chart.register({
     id: "ecoAcciones",
+    afterUpdate(ch) { if (ch.canvas && ch.canvas.dataset.ariaAuto === "1") describir(ch); },
     afterInit(ch) {
       const cv = ch.canvas, cont = cv && cv.parentElement;
       // v76 · UX12: el lienzo se presenta como imagen con su título, su nota y las series, si no trae una descripción propia
-      if (cv && !cv.hasAttribute("aria-label") && !cv.closest(".spark")) {
-        const k = contexto(cv), series = (ch.data.datasets || []).map(d => d.label).filter(Boolean).slice(0, 6).join(", ");
-        cv.setAttribute("role", "img"); cv.setAttribute("aria-label", [k.titulo, k.nota, series ? "Series: " + series : ""].filter(Boolean).join(". ").slice(0, 400));
-      }
+      if (cv && !cv.hasAttribute("aria-label") && !cv.closest(".spark")) { cv.dataset.ariaAuto = "1"; describir(ch); }
       if (!cont || cv.dataset.sinAcciones || cont.querySelector(":scope > .gacc")) return;
       // en una tarjeta con título y un solo gráfico, los botones van en la esquina de la tarjeta, al lado del título, para no tapar la leyenda
       const card = cont.closest(".card"), enCard = card && card.firstElementChild && card.firstElementChild.tagName === "H3" && card.querySelectorAll("canvas").length === 1;

@@ -419,7 +419,13 @@
         else partes.push(`<span>N efectivo: <b>${n(c.n_efectivo)} ${esc(u)}</b>${c.n_filtrado != null && c.n_filtrado !== c.n_efectivo ? " de " + n(c.n_filtrado) + " que cumplen los filtros" : ""} (base: ${n(c.n_original)})</span>`);
         partes.push(`<span>Ponderador: <b>${esc(c.ponderador)}</b></span>`);
         if (c.poblacion) partes.push(`<span>Población expandida: <b>${n(c.poblacion)}</b></span>`);
-        ctx.innerHTML = partes.join("") + (c.filtros && c.filtros.length ? `<span>Filtros: ${esc(c.filtros.join("; "))}</span>` : "") + (c.n_detalle ? `<span>${esc(c.n_detalle)}</span>` : "") + (c.exclusiones && c.exclusiones.length ? `<span>Excluidos: ${esc(c.exclusiones.join("; "))}</span>` : "");
+        // v80 (V05): a la vista, el trimestre y el universo geográfico (con el aviso de que los 31 aglomerados no son todo el país);
+        // el universo estadístico, la cobertura, el N, el ponderador y los filtros se despliegan debajo
+        const geo = c.aglomerado || "total de los 31 aglomerados urbanos", pais = /31 aglomerados/.test(geo) ? ' <span class="mute">(no representan todo el país)</span>' : "";
+        const filt = c.filtros && c.filtros.length ? `<span class="ctx-filt">Filtros: <b>${esc(c.filtros.join("; "))}</b></span>` : "";
+        const resto = partes.slice(2).join("") + (c.n_detalle ? `<span>${esc(c.n_detalle)}</span>` : "") + (c.exclusiones && c.exclusiones.length ? `<span>Excluidos: ${esc(c.exclusiones.join("; "))}</span>` : "");
+        const abierto = ctx.querySelector("details") && ctx.querySelector("details").open;
+        ctx.innerHTML = `<span class="ctx-prin">Trimestre: <b>${esc(qlab(c.trimestre))}</b> · Cobertura geográfica: <b>${esc(geo)}</b>${pais}</span>${filt}<details class="ctx-det"${abierto ? " open" : ""}><summary>Universo, cobertura, ponderador y fuente</summary>${resto}<span>Fuente: <b>INDEC, Encuesta Permanente de Hogares (microdatos)</b></span></details>`;
         ctx.dataset.n = c.agregado ? "" : String(c.n_efectivo);
       }
       A.pintarCtxEPH = pintarCtx;
@@ -807,7 +813,8 @@
           const fb = document.createElement("button"); fb.type = "button"; fb.className = "btn alt ctl-mas"; fb.setAttribute("aria-expanded", "false");
           const rot = () => { const n = propios().slice(1).filter(el => el.value !== inicial.get(el)).length; fb.textContent = "Filtros" + (n ? " (" + n + ")" : ""); };
           fb.addEventListener("click", () => { const v = !ctl.classList.contains("mas-abiertos"); ctl.classList.toggle("mas-abiertos", v); fb.setAttribute("aria-expanded", String(v)); });
-          const primero = labels[0]; if (primero) primero.after(fb);
+          // v80 (auditoría visual V05): «Filtros» y «Aplicar» comparten la fila
+          acc.prepend(fb);
           ctl.addEventListener("change", rot); md.addEventListener("eco:empleo-aplicado", rot); rot();
         }
       });
@@ -817,6 +824,17 @@
       if ($("mdSub")) $("mdSub").addEventListener("click", () => setTimeout(ubicarCtx, 0));
       window.addEventListener("hashchange", () => setTimeout(ubicarCtx, 30)); window.addEventListener("load", () => setTimeout(ubicarCtx, 0)); setTimeout(ubicarCtx, 0);
 
+      // v80 (V05): el gráfico de Evolución lleva arriba el indicador, su universo geográfico y trimestre, y el último dato;
+      // se arma con la primera tarjeta, así cambia con cada filtro aplicado
+      const evT = $("evTiles"), evC = $("evChart");
+      if (evT && evC) {
+        const card = evC.closest(".card"), cab = document.createElement("div"); cab.className = "ev-cab"; cab.id = "evCab"; card.prepend(cab);
+        const armar = () => { const t = evT.querySelector(".tile"); if (!t) { cab.hidden = true; return; }
+          const l = t.querySelector(".l").textContent, v = t.querySelector(".v").textContent, i = l.lastIndexOf(", "), nom = i > 0 ? l.slice(0, i) : l, q = i > 0 ? l.slice(i + 2) : "";
+          const r = $("evR"), geo = r && r.value ? r.selectedOptions[0].textContent.trim() + " (aglomerados de la región)" : "31 aglomerados urbanos";
+          cab.hidden = false; cab.innerHTML = `<div><h3>${esc(nom)}</h3><p class="small mute">${esc(geo + (q ? " · " + q : ""))}</p></div><b class="ev-cab-v">${esc(v)}</b>`; };
+        new MutationObserver(armar).observe(evT, { childList: true }); armar();
+      }
       // Evolución: los cortes por sexo, edad y nivel educativo solo valen para las tasas del mercado de trabajo
       const evI = $("evI"), cortes = ["evSx", "evEd", "evNe"].map($).filter(Boolean);
       const compat = () => { if (!evI) return; const tasa = ["des", "act", "emp", "inf"].includes(evI.value); cortes.forEach(el => { el.disabled = !tasa; el.title = tasa ? "" : "Este corte se aplica solo a las tasas de actividad, empleo, desocupación e informalidad"; }); };

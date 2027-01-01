@@ -333,8 +333,8 @@
         const br = c.k === "mayorista" ? null : brechaCon(c.k, "mayorista");
         const hora = d.origen === "vivo" && d.hora ? "Informado " + E.horaAR(d.hora) : fdt(d.fecha);
         const det = lista([d.compra ? li("<b>Compra $" + nf(d.compra, 2) + "</b>") : "", vd ? li(esc(`${sg(vd.var, 2)}% contra el cierre del ${fdt(vd.fechaPrevio)}`)) : "",
-          br != null ? li(`<b>Brecha con el mayorista</b> <span class="t-acento">${esc(sg(br, 1))}%</span>`) : "", li(`<b>${esc(E.estadoCotizacion(d))}</b><span class="t-sub">${esc(hora)}</span>`)]);
-        return tile(esc(c.n), "$" + nf(d.venta, 2), det, c.k === "oficial");
+          br != null ? li(`<b>Brecha con el mayorista</b> <span class="t-acento t-brecha">${esc(sg(br, 1))}%</span>`) : "", li(`<b>${esc(E.estadoCotizacion(d))}</b><span class="t-sub">${esc(hora)}</span>`)]);
+        return tile(esc(c.n), "$" + nf(d.venta, 2) + ' <span class="v-tipo">venta</span>', det, c.k === "oficial");   // v80 (V10): el precio dice que es el de venta
       });
       // v78: tres tarjetas más para completar la fila: canje entre el contado con liquidación y el MEP, el primer dólar futuro y el
       // tipo de cambio real multilateral

@@ -106,4 +106,37 @@
 
   /* ---------- 6. Mercados: títulos y fechas por pestaña, en mercados.js (v69) ---------- */
   window.ECO_MERCADOS.correr("titulos", { $, esc });
+
+  /* ---------- 7. v80 (auditoría visual V11): en las pestañas largas, «Ir a» con los títulos reales de cada bloque y «Volver a
+     los controles» cada tres bloques y al final. No es una barra fija: no le resta alto a los gráficos. ---------- */
+  (function irA() {
+    let tm = 0;
+    const visible = el => !!el && el.offsetParent !== null;
+    function armar() {
+      document.querySelectorAll(".ir-a, .ir-volver").forEach(x => x.remove());
+      const sec = [...document.querySelectorAll("main > section")].find(visible); if (!sec) return;
+      const paneles = [...sec.children].filter(c => c.tagName === "DIV" && visible(c));
+      const panel = paneles.sort((a, b) => b.getBoundingClientRect().height - a.getBoundingClientRect().height)[0];
+      if (!panel || panel.getBoundingClientRect().height < innerHeight * 3) return;
+      const vistos = new Set();
+      const heads = [...panel.querySelectorAll("h3")].filter(h => visible(h) && !h.closest(".tile, dialog, details:not([open]), .inf-mod, .ir-a") && h.textContent.trim() && !vistos.has(h.textContent.trim()) && vistos.add(h.textContent.trim()));
+      if (heads.length < 3 || sec.id === "ayuda" || panel.querySelector("#coyTiles")) return;   // Resumen: el titular y las fichas quedan arriba
+      const caja = document.createElement("div"); caja.className = "ir-a"; caja.id = "irA";
+      caja.innerHTML = `<label>Ir a<select aria-label="Ir a un bloque de esta pestaña"><option value="">Elegí un bloque (${heads.length})</option>${heads.map((h, i) => `<option value="${i}">${esc(h.textContent.trim().replace(/\s+/g, " "))}</option>`).join("")}</select></label>`;
+      panel.before(caja);
+      const sel = caja.querySelector("select");
+      sel.addEventListener("change", () => { const h = heads[+sel.value]; sel.value = ""; if (!h) return; h.tabIndex = -1; window.scrollTo({ top: h.getBoundingClientRect().top + scrollY - 76 }); h.focus({ preventScroll: true }); });
+      const volver = () => { const p = document.createElement("p"); p.className = "ir-volver"; p.innerHTML = '<button type="button" class="lnk">Volver a los controles</button>';
+        p.firstChild.addEventListener("click", () => { const barra = sec.querySelector(".pest-toggle, [data-ux-tabs], .sub, .pestanas") || caja; window.scrollTo({ top: Math.max(0, (visible(barra) ? barra : caja).getBoundingClientRect().top + scrollY - 76) }); sel.focus({ preventScroll: true }); }); return p; };
+      const bloque = h => { const c = h.closest(".card, .lienzo") || h; return c.parentElement && c.parentElement.closest(".two, .four, .tiles") && panel.contains(c.parentElement.closest(".two, .four, .tiles")) ? c.parentElement.closest(".two, .four, .tiles") : c; };
+      const hechos = new Set();
+      heads.forEach((h, i) => { if ((i + 1) % 3 && i !== heads.length - 1) return; const b = bloque(h); if (hechos.has(b)) return; hechos.add(b); b.after(volver()); });
+    }
+    const luegoArmar = (ms = 900) => { clearTimeout(tm); tm = setTimeout(armar, ms); };
+    window.addEventListener("hashchange", () => luegoArmar());
+    window.addEventListener("load", () => luegoArmar(1200));
+    document.addEventListener("click", e => { if (e.target.closest("main > section > .sub button, main > section [data-ux-tabs] button, #nav a, .pest-menu a, .nav-menu a")) luegoArmar(); });
+    let ancho = innerWidth; window.addEventListener("resize", () => { if (Math.abs(innerWidth - ancho) > 80) { ancho = innerWidth; luegoArmar(600); } });
+    luegoArmar(1500);
+  })();
 })();

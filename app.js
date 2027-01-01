@@ -62,8 +62,19 @@ if (window.Chart && !window.Chart.__ecoMarca) {
     }
   });
 }
+// v80 (auditoría visual V02): cada gráfico con ejes reserva al menos 150 px de trazado. Si la leyenda o los ejes ocupan más, el recuadro
+// crece (hasta 260 px) y la leyenda entra completa; al ensancharse la ventana vuelve al alto de la hoja de estilo.
+const ALTO_UTIL = { id: "ecoAltoUtil", afterLayout(ch) {
+  const box = ch.canvas && ch.canvas.parentElement, a = ch.chartArea;
+  if (!box || !box.classList.contains("cv") || !a || !ch.scales || !Object.keys(ch.scales).length) return;
+  const prev = box.style.height; box.style.height = ""; const base = box.getBoundingClientRect().height; box.style.height = prev;
+  if (base < 200 || !ch.height) return;
+  const need = Math.min(Math.max(base, Math.ceil(ch.height - (a.bottom - a.top) + 152)), base + 260);
+  if (Math.abs(need - ch.height) > 1) { box.style.height = need > base ? need + "px" : ""; box.dataset.altoUtil = need > base ? String(need) : ""; requestAnimationFrame(() => { if (ch.canvas) ch.resize(); }); }
+} };
 function chart(id, cfg) {
   if (!window.Chart) return;
+  if (!chart.altoUtil) { Chart.register(ALTO_UTIL); chart.altoUtil = true; }
   const ink = cv("--mute"), line = cv("--line");
   Chart.defaults.locale = "es-AR"; Chart.defaults.font.family = "Manrope, system-ui, sans-serif"; Chart.defaults.font.size = 12; Chart.defaults.color = ink;
   cfg.options = Object.assign({ responsive: true, maintainAspectRatio: false, animation: false, interaction: { mode: "index", intersect: false },
