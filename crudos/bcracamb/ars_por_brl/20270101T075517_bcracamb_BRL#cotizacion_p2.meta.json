@@ -1,0 +1,14 @@
+{
+ "serie": "ars_por_brl",
+ "fuente": "bcracamb",
+ "id": "BRL#cotizacion",
+ "url": "https://api.bcra.gob.ar/estadisticascambiarias/v1.0/Cotizaciones/BRL?fechadesde=2016-01-01&fechahasta=2027-01-01&limit=1000&offset=2000",
+ "consulta": "2027-01-01T07:55:17",
+ "pagina": 2,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 1109,
+ "bytes": 88437,
+ "sha256": "846528466c1d7013d8319305e07c300e6c75e3b782a47d70ec2db9b9cfa5bfe5",
+ "archivo": "20270101T075517_bcracamb_BRL#cotizacion_p2.json"
+}
