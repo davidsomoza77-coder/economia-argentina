@@ -104,12 +104,16 @@
       const plazoMax = Math.round(xMax * 12 * 10) / 10;
       const tPend = pend ? tile("Pendiente de la curva en pesos", (pend.v >= 0 ? "+" : "") + nf(pend.v, 2) + " pp", `Tasa fija a ${pend.l.split(" y ")[0]} meses menos la de 3 meses.` + (l12 == null ? ` Sin dato a 12 meses: la curva llega a ${nf(plazoMax, 1)}.` : "") + " " + (pend.v > 1.5 ? "Los rendimientos suben con el plazo." : pend.v < -1.5 ? "Los plazos cortos rinden más." : "Rendimientos similares entre plazos."))
         : tile("Pendiente de la curva en pesos", "No disponible", "Faltan bonos para cubrir los plazos de 3 y 6 meses.");
-      const tDev = d => d.dev != null ? "Depreciación al vencimiento " + sg(d.dev, 2) + "% en " + d.n + " días" : "Depreciación no disponible (spot de otra rueda)";
+      // v81 (auditoría técnica v80): el plazo se cuenta desde la rueda del precio; si el contrato ya venció a la fecha de hoy, se dice
+      const hoyAR = E.fechaAR ? E.fechaAR(new Date().toISOString()) : new Date().toISOString().slice(0, 10), vencido = d => d.v && hoyAR > d.v;
+      const tDev = d => (d.dev != null ? "Depreciación al vencimiento " + sg(d.dev, 2) + "% en " + d.n + (d.n === 1 ? " día" : " días") : "Depreciación no disponible (spot de otra rueda)")
+        + (vencido(d) ? ", contados desde la rueda del " + fdt(df) + ". El contrato venció el " + fdt(d.v) + ": es el precio de ajuste de esa rueda" : d.n <= 3 ? ", a " + d.n + (d.n === 1 ? " día" : " días") + " del vencimiento en la rueda del " + fdt(df) : "");
+      const nomFut = d => "Dólar futuro " + d.c.replace("DLR/", "") + (vencido(d) ? " (vencido)" : "");
       $("ycTiles").innerHTML = [tile("Tasa fija a 3 meses", tc(3, 0.25) + (fF(0.25) != null ? " TEA" : ""), "Plazo constante, interpolado linealmente entre los bonos vecinos (como el historial y el Monitor). A 6 meses: " + tc(6, 0.5) + "; a 12 meses: " + tc(12, 1)),
         tPend,
         tile("Inflación implícita a 4-7 meses", beAvg != null ? nf(beAvg, 1) + "% anual" : "No disponible", beAvg != null && remH != null ? "Expectativa REM a horizonte comparable: " + nf(remH, 1) + "% anual" : CM.breakeven ? "Tasa fija y CER de fechas distintas" : ""),
-        tile("Dólar futuro " + dec.c.replace("DLR/", ""), "ARS " + nf(dec.p, 1), tDev(dec)),
-        tile("Dólar futuro " + last.c.replace("DLR/", ""), "ARS " + nf(last.p, 0), last.tea != null ? tDev(last) + " (TEA " + nf(last.tea, 1) + "%)" : tDev(last)),
+        tile(nomFut(dec), "ARS " + nf(dec.p, 1), tDev(dec)),
+        tile(nomFut(last), "ARS " + nf(last.p, 0), last.tea != null ? tDev(last) + " (TEA " + nf(last.tea, 1) + "%)" : tDev(last)),
         tile("TIR promedio de los Globales", nf(gdAvg, 1) + "%", "Bonos en dólares, ley Nueva York" + (MK.soberanos ? ", rueda del " + fdt(MK.soberanos.rueda) : ", foto manual")),
         // v78: dos tarjetas más para completar la fila: el riesgo país y la BADLAR, las referencias de la renta fija en dólares y en pesos
         // el riesgo país, con el dato diario (el mismo de Indicadores clave y del Monitor) si está; si no, el último mensual
@@ -122,7 +126,7 @@
         })].join("");
       // v79: el riesgo país diario se completa al llegar el dato (antes quedaba en «Consultando último dato disponible»)
       if (E.actualizarRiesgoDiario) E.actualizarRiesgoDiario().catch(() => {});
-      $("ycDolTiles").innerHTML = [tile("Dólar mayorista (spot)", "ARS " + nf(S0, 1), "Comunicación A3500 del " + fdt(MK.spotFecha)), tile("Dólar futuro " + dec.c.replace("DLR/", ""), "ARS " + nf(dec.p, 1), tDev(dec)), tile("Dólar futuro " + last.c.replace("DLR/", ""), "ARS " + nf(last.p, 0), tDev(last))].join("");
+      $("ycDolTiles").innerHTML = [tile("Dólar mayorista (spot)", "ARS " + nf(S0, 1), "Comunicación A3500 del " + fdt(MK.spotFecha)), tile(nomFut(dec), "ARS " + nf(dec.p, 1), tDev(dec)), tile(nomFut(last), "ARS " + nf(last.p, 0), tDev(last))].join("");
       $("ycFechas").innerHTML = `<span>Tasa fija: <b>rueda del ${fdt(d0)}</b></span><span>CER: <b>${fdt(MK.fechaManual || d0)}</b> (manual)</span><span>Soberanos en dólares: <b>${MK.soberanos ? "rueda del " + fdt(MK.soberanos.rueda) : fdt(MK.fechaManual || d0) + " (manual)"}</b></span><span>Dólar futuro: <b>rueda del ${fdt(df)}</b></span><span>Spot: <b>${fdt(MK.spotFecha)}</b></span>`;
       // v77 · UX10: cada bloque de Renta fija lleva su fecha de rueda, su moneda y el tipo de dato, para no tener que volver arriba
       { const sob = MK.soberanos ? "rueda del " + fdt(MK.soberanos.rueda) : fdt(MK.fechaManual || d0) + ", carga manual", cer = fdt(MK.fechaManual || d0) + ", carga manual";
@@ -333,7 +337,7 @@
         const br = c.k === "mayorista" ? null : brechaCon(c.k, "mayorista");
         const hora = d.origen === "vivo" && d.hora ? "Informado " + E.horaAR(d.hora) : fdt(d.fecha);
         const det = lista([d.compra ? li("<b>Compra $" + nf(d.compra, 2) + "</b>") : "", vd ? li(esc(`${sg(vd.var, 2)}% contra el cierre del ${fdt(vd.fechaPrevio)}`)) : "",
-          br != null ? li(`<b>Brecha con el mayorista</b> <span class="t-acento t-brecha">${esc(sg(br, 1))}%</span>`) : "", li(`<b>${esc(E.estadoCotizacion(d))}</b><span class="t-sub">${esc(hora)}</span>`)]);
+          br != null ? li(`<b>Brecha con el mayorista</b> <span class="t-acento t-brecha">${esc(sg(br, 1))}%</span>`) : "", li(`<b>${esc(d.origen === "vivo" && V.origen === "foto" ? "Copia de respaldo" : E.estadoCotizacion(d))}</b><span class="t-sub">${esc(hora)}</span>`)]);   // v81 (N07): mismo origen que el Monitor
         return tile(esc(c.n), "$" + nf(d.venta, 2) + ' <span class="v-tipo">venta</span>', det, c.k === "oficial");   // v80 (V10): el precio dice que es el de venta
       });
       // v78: tres tarjetas más para completar la fila: canje entre el contado con liquidación y el MEP, el primer dólar futuro y el
@@ -584,7 +588,7 @@
         // anterior a su fecha, igual que en Dólar hoy. Si no hay un cierre anterior comparable, no se informa variación.
         const h = C && C.dolar && C.dolar.casas && C.dolar.casas[k], vd = E.variacionDia(C, k, d), br = k === "mayorista" ? null : E.brechaComparable(d, may);
         const sub = (vd ? "Frente al cierre del " + fdt(vd.fechaPrevio) + ": " + sg(vd.var, 2) + "%. " : "Sin cierre anterior comparable. ") + (br != null ? "Brecha con el mayorista: " + sg(br, 1) + "%" : k === "mayorista" ? "Comunicación A 3500 del BCRA" : "");
-        return tarjeta(n, "$" + nf(d.venta, 2), sub, { arr: h ? h.v.slice(-60) : [], pie: pieDe(V.origen === "vivo" ? "En vivo" : "Publicado", d.fecha ? fdt(d.fecha) : "último dato", "diaria · " + (k === "mayorista" ? "BCRA" : "DolarApi") + "; historia de ArgentinaDatos") });
+        return tarjeta(n, "$" + nf(d.venta, 2), sub, { arr: h ? h.v.slice(-60) : [], pie: pieDe(E.origenCotizacion(d, V.origen), d.origen === "vivo" && d.hora && V.origen === "vivo" ? E.horaAR(d.hora) + " h" : d.fecha ? fdt(d.fecha) : "último dato", "diaria · " + (k === "mayorista" ? "BCRA" : "DolarApi") + "; historia de ArgentinaDatos") });
       }).join("");
     }
     function acciones() {

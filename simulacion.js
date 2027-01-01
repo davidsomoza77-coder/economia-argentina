@@ -1088,7 +1088,11 @@
       outs([["pfM1", 1], ["pfS1", 0], ["pfM2", 1], ["pfS2", 0], ["pfM3", 1], ["pfS3", 0], ["pfC12", 2], ["pfC13", 2], ["pfC23", 2], ["pfRf", 2]]);
       const mu = [val("pfM1"), val("pfM2"), val("pfM3")], sd = [val("pfS1"), val("pfS2"), val("pfS3")], c = [[1, val("pfC12"), val("pfC13")], [val("pfC12"), 1, val("pfC23")], [val("pfC13"), val("pfC23"), 1]], rf = val("pfRf");
       const det = c[0][0] * (c[1][1] * c[2][2] - c[1][2] * c[2][1]) - c[0][1] * (c[1][0] * c[2][2] - c[1][2] * c[2][0]) + c[0][2] * (c[1][0] * c[2][1] - c[1][1] * c[2][0]);
-      if (det <= 0) { $("pfTiles").innerHTML = '<p class="msg warn">Esa combinación de correlaciones no es posible (la matriz no es definida positiva).</p>'; return; }
+      // v81 (auditoría técnica v80, N05): sin matriz utilizable no queda la frontera del caso anterior (gráfico, recta y captura).
+      // Se distingue la matriz imposible (indefinida) de la singular, que es una correlación válida pero no se puede invertir.
+      const sinFrontera = m => { const cv = $("pfC"), g = cv && window.Chart && Chart.getChart(cv); if (g) g.destroy(); if (window.APP && APP.CH && APP.CH.pfC) delete APP.CH.pfC; $("pfTiles").innerHTML = m; };
+      if (det < -1e-12) { sinFrontera('<p class="msg warn" role="alert">Esa combinación de correlaciones no es posible: la matriz no es semidefinida positiva (determinante ' + nf(det, 3) + '). Ningún conjunto de tres activos tiene esas correlaciones a la vez.</p>'); return; }
+      if (det <= 1e-12) { sinFrontera('<p class="msg warn" role="alert">La matriz es una correlación válida pero singular (determinante 0): un activo es una combinación exacta de los otros dos y la matriz de covarianzas no se puede invertir. Bajá alguna correlación para ver la frontera.</p>'); return; }
       const F = E.frontier(mu, sd, c, rf);
       if (!F.tan.existe) {  // v37: sin portafolio tangente (la tasa libre de riesgo rinde más que la cartera de mínima varianza)
         $("pfTiles").innerHTML = [tile("Portafolio tangente", "No existe", "La tasa libre de riesgo (" + nf(rf, 1) + "%) supera el retorno de la cartera de mínima varianza (" + nf(F.mv.m, 1) + "%)", true), tile("Mínima varianza", nf(F.mv.s, 1) + "%", "Retorno " + nf(F.mv.m, 1) + "%"), tile("Ratio de Sharpe", F.sharpeSup != null ? "Hasta " + nf(F.sharpeSup, 2) : "–", F.sharpeSup != null ? "Las carteras eficientes se acercan a ese valor a medida que suben su riesgo, sin alcanzarlo" : "")].join("") +

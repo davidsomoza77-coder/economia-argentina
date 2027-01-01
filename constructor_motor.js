@@ -93,6 +93,20 @@
     if (todasDentro(phi, L, D)) L = 0n; if (!todasDentro(phi, H, D)) return null;
     for (let i = 0; i < 64 && H - L > 1n; i++) { const M = (L + H) / 2n; if (todasDentro(phi, M, D)) H = M; else L = M; }
     return Number(H) / 2 ** 30; }
+  /* v81 (auditoría técnica v80, N08): el radio se verifica con la prueba exacta. Si el numérico queda dentro de ±eps (relativo) del
+     verdadero se conserva; si no (raíces repetidas o agrupadas, donde Durand–Kerner pierde precisión), se acota por bisección exacta
+     hasta ese margen. eps = 5·10⁻⁶ deja bien el quinto decimal, más de lo que se muestra. */
+  function afinarRadio(q, r0, eps = 5e-6) {
+    if (!(r0 > 1e-12) || !Number.isFinite(r0)) return r0;
+    const D = 1n << 30n, S = 2 ** 30, dentro = x => todasDentro(q, BigInt(Math.max(1, Math.round(x * S))), D);
+    let lo = r0 * (1 - eps), hi = r0 * (1 + eps) + 2 ** -30;
+    const okHi = dentro(hi), okLo = dentro(lo);
+    if (okHi && !okLo) return r0;
+    if (!okHi) { let k = 0; lo = hi; hi = hi * 1.5 + 0.01; while (!dentro(hi) && k++ < 60) { lo = hi; hi *= 2; } }
+    else { let k = 0; hi = lo; lo = lo / 1.5; while (lo > 1e-9 && dentro(lo) && k++ < 80) { hi = lo; lo /= 2; } if (lo <= 1e-9) return 0; }
+    for (let k = 0; k < 80 && hi - lo > eps * hi; k++) { const m = (lo + hi) / 2; if (dentro(m)) hi = m; else lo = m; }
+    return (lo + hi) / 2;
+  }
   function estabilidadArdl(phi) {
     let q = phi.slice(); while (q.length && q[q.length - 1] === 0) q.pop();
     const { radio: rNum, raices } = radioCompanera(q);
@@ -101,8 +115,9 @@
       const D = 1n << DELTA_EXP, bajo = todasDentro(q, D - 1n, D), alto = bajo || todasDentro(q, D + 1n, D);
       const estado = bajo ? "converge" : alto ? "raíz unitaria" : "explosivo", d = 2 ** -20;
       const coincide = estado === "converge" ? rNum < 1 - d : estado === "explosivo" ? rNum > 1 + d : Math.abs(rNum - 1) <= d;
-      let radio = rNum;
-      if (!coincide) { const r = estado === "converge" ? radioExacto(q, 0, 1 - d) : estado === "explosivo" ? radioExacto(q, 1 + d, Math.max(2, 2 * rNum)) : 1; if (r != null) radio = r; }
+      let radio = estado === "raíz unitaria" ? 1 : afinarRadio(q, rNum);
+      const coincide2 = estado === "converge" ? radio < 1 - d : estado === "explosivo" ? radio > 1 + d : true;
+      if (!coincide || !coincide2) { const r = estado === "converge" ? radioExacto(q, 0, 1 - d) : estado === "explosivo" ? radioExacto(q, 1 + d, Math.max(2, 2 * rNum)) : 1; if (r != null) radio = estado === "raíz unitaria" ? 1 : afinarRadio(q, r); }
       return { radio, raices, metodo: "exacto", estable: estado === "converge", estado };
     }
     // más de 20 rezagos: cálculo numérico con su incertidumbre (se repite con los coeficientes perturbados en 1e−12)

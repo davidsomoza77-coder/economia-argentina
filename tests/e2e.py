@@ -501,7 +501,8 @@ def chromium():
         pg.select_option("#vwMon", "USD"); pg.wait_for_timeout(200); w2 = pg.inner_text("#vwRes")
         # v79 (auditoría técnica v78, R01): tampoco un WACC en dólares sobre flujos en euros; con la valuación en dólares, sí
         check("v79 · R01: en la valuación en euros el WACC en dólares tampoco se carga", pg.is_disabled("#vwUsar") and "están en euros" in w2, w2)
-        pg.fill("#vaUni", "millones de dólares"); pg.dispatch_event("#vaUni", "change"); pg.wait_for_timeout(300); w2 = pg.inner_text("#vwRes")
+        pg.fill("#vaUni", "millones de dólares"); pg.dispatch_event("#vaUni", "change"); pg.select_option("#vaMon", "USD"); pg.wait_for_timeout(300)   # v81 (N01): la moneda tiene su propio campo
+        pg.select_option("#vwMon", "USD"); pg.wait_for_timeout(200); w2 = pg.inner_text("#vwRes")
         pg.click("#vwUsar"); pg.wait_for_timeout(300)
         check("etapa 8 · «Usar este WACC» lo carga en los supuestos y recalcula", abs(float(pg.input_value("#vaS_wacc")) - float(w2.split("WACC en dólares ")[1].split("%")[0].replace(",", "."))) < 0.01 and "26,28" not in pg.inner_text("#vaTiles"), pg.input_value("#vaS_wacc"))
         pg.fill("#vaS_wacc", "15"); pg.dispatch_event("#vaS_wacc", "input"); pg.fill("#vaS_g_lp", "16"); pg.dispatch_event("#vaS_g_lp", "input"); pg.wait_for_timeout(200)

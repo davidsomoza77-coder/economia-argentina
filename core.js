@@ -893,7 +893,15 @@
     const paths = Array.from({ length: N }, () => { const z = y.slice(-p); const out = []; for (let k = 0; k < h; k++) { let v = r.b[0]; for (let l = 1; l <= p; l++) v += r.b[l] * z[z.length - l]; v += sd * R.n(); z.push(v); out.push(v); } return out; });
     const pt = []; { const z = y.slice(-p); for (let k = 0; k < h; k++) { let v = r.b[0]; for (let l = 1; l <= p; l++) v += r.b[l] * z[z.length - l]; z.push(v); pt.push(v); } }
     const q = (k, a) => { const s = paths.map(pp => pp[k]).sort((x, y2) => x - y2); return s[Math.round(a * (N - 1))]; };
-    const persist = r.b.slice(1).reduce((s, v) => s + v, 0), st = C.stability(C.specRad(C.companion(r.b.slice(1).map(v => [[v]]))));
+    /* v81 (auditoría técnica v80, N06): el mismo criterio que ARDL. La estabilidad de los coeficientes estimados se decide con la
+       prueba exacta de Schur–Cohn (banda de ±2⁻²⁰ en el radio) cuando está el motor del constructor; «raíz unitaria» queda solo
+       para un radio igual a 1 dentro de esa banda. Aparte se marca si el radio está muy cerca de 1 (menos de 0,001): con la
+       incertidumbre de la estimación, eso no distingue estacionario de raíz unitaria y no reemplaza un contraste formal. */
+    const persist = r.b.slice(1).reduce((s, v) => s + v, 0), ex = (G.ECO_CONSTRUCTOR || {}).estabilidadArdl;
+    let st;
+    if (ex) { const e = ex(r.b.slice(1)); st = { rho: e.radio, estado: e.estado === "converge" ? "estacionario" : e.estado, stable: e.estado === "converge", metodo: e.metodo }; }
+    else st = C.stability(C.specRad(C.companion(r.b.slice(1).map(v => [[v]]))));
+    st.cerca = Number.isFinite(st.rho) && Math.abs(st.rho - 1) < 1e-3;
     return { r, pt, ...st, lo95: pt.map((_, k) => q(k, 0.025)), hi95: pt.map((_, k) => q(k, 0.975)), lo80: pt.map((_, k) => q(k, 0.1)), hi80: pt.map((_, k) => q(k, 0.9)), sd, persist, mean: st.stable ? r.b[0] / (1 - persist) : null };
   };
 

@@ -84,6 +84,10 @@
     return { previo: s.v[i], fechaPrevio: s.f[i], var: (vivo.venta / s.v[i] - 1) * 100 };
   };
 
+  /* v81 (auditoría técnica v80, N07): el origen que se muestra es el del dato elegido para cada casa, no el estado general de la
+     consulta. Un cierre de la serie diaria es «Cierre» aunque la consulta en vivo haya respondido; un dato de la copia de la
+     actualización automática (DolarApi no respondió) es «Copia de respaldo»; solo un dato de la consulta en vivo es «En vivo». */
+  C.origenCotizacion = (d, consulta) => !d ? "No disponible" : d.origen !== "vivo" ? "Cierre" : consulta === "vivo" ? "En vivo" : consulta === "foto" ? "Copia de respaldo" : "Última respuesta";
   C.brechaComparable = (a,b) => C.cotValida(a)&&C.cotValida(b)&&a.fecha===b.fecha?(a.venta/b.venta-1)*100:null;
   // Último valor de cada casa: la cotización en vivo si es más nueva que la serie diaria; si no, el último cierre
   C.ultimoDolar = function (cot, casa, vivo) {

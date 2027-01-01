@@ -2,6 +2,19 @@
 
 Registro breve de las decisiones que condicionan el trabajo. Las más nuevas, arriba.
 
+## 01/01/2027 · auditoría técnica de la versión 80 (N01 a N08, versión 81)
+
+- **N01 · Moneda del WACC.** La moneda de los montos tiene su propio campo (pesos, dólares, euros u otra); la unidad queda como descripción libre y, si nombra otra moneda, se avisa sin cambiar nada. Cada WACC guarda la moneda en que se cargó: la de la calculadora o, si se escribe a mano, la que figura en su rótulo («WACC en euros»), que hace de confirmación. Al cambiar la moneda, una tasa de otra moneda se quita y no hay precio, PDF ni Excel hasta cargar una nueva; un cambio de escala (la unidad) conserva la tasa. La validación también la hace el cálculo, así que vale para valuaciones guardadas o importadas. Las anteriores a la v81 toman, al abrirse, la moneda de los montos para su WACC.
+- **N02 · Excel, montos del año base.** Ventas, costos, amortizaciones, intereses e impuesto del año base tienen que ser números (una celda vacía no es cero; un cero escrito vale) y las ventas, positivas. Si falta alguno, el valor terminal, los valores, el patrimonio y el precio quedan sin número y el control nombra la celda. La cantidad de acciones se valida como número antes de comparar su signo.
+- **N03 · Excel, cierre del balance.** Igual que la plataforma: vacío, se toma el 31/12 del año base; con texto no hay cierre válido; una fecha tiene que ser del año base, que rotula las columnas. El control de fechas dice cuál de las tres falla.
+- **N04 · Pronóstico AR.** Toda salida anticipada (muestra corta o modelo que no se estima) retira el gráfico, las bandas y la captura para Guardar y descargas; el aviso dice cuántas observaciones hay y cuántas hacen falta.
+- **N05 · Portafolio.** Con una matriz de correlaciones imposible (no semidefinida positiva) o singular (válida pero no invertible) no queda la frontera anterior; los dos casos se explican por separado.
+- **N06 · Estabilidad del AR.** El pronóstico usa el mismo clasificador que ARDL (prueba exacta de Schur–Cohn con la banda de ±2⁻²⁰ en el radio), así que el mismo vector de coeficientes recibe el mismo diagnóstico. El texto habla de los coeficientes estimados; con el radio a menos de 0,001 de 1 se muestran cinco decimales y se aclara que la estimación no distingue de una raíz unitaria y que para eso están ADF y KPSS.
+- **N07 · Origen de la cotización.** Cada casa muestra el origen de su dato: «Cierre» (serie diaria), «En vivo» (consulta respondida) o «Copia de respaldo» (DolarApi no respondió y se usa la actualización automática). El Monitor y Dólar hoy usan el mismo criterio.
+- **N08 · Precisión del radio.** El radio numérico se verifica con la prueba exacta (dentro de ±5·10⁻⁶ relativo); si no pasa, como con raíces repetidas o agrupadas, se acota por bisección exacta. (z − 15/16)¹⁰ da 0,9375 (antes 0,975745). ARDL muestra cinco decimales cerca de 1.
+- **Futuros vencidos.** Si a la fecha de hoy un contrato de la última rueda ya venció (DIC26 al 1 de enero), la tarjeta lo marca «vencido» y dice que el plazo se cuenta desde la rueda y que es su precio de ajuste.
+- **Pruebas ajustadas.** e2e y test_v79 eligen la moneda en el campo nuevo (antes la tomaban de la unidad). En test_v79, el caso bisiesto del 29/02/2024 usa un libro con año base 2024, porque ahora el cierre tiene que ser del año base. tests/test_v81_auditoria.py cubre N01 a N08.
+
 ## 01/01/2027 · auditoría visual y de uso de la versión 78 (V01 a V12, versión 80)
 
 Se conservan la identidad (barra azul, grabados, esquinas rectas, tipografías) y el orden de las tarjetas; los cambios son de jerarquía y de recorrido.

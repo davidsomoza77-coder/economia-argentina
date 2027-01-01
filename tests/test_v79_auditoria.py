@@ -48,6 +48,7 @@ out.casos = { cubo: est([3, -3, 1]), ocho: est(out.rep.find(x => x.r === .984375
 const plano = () => { const v = V.ejemplo(); v.anio_base = 2018; v.base = { ventas: 200, costos: 100, amort: 0, intereses: 0, impuesto: 0, capex: 0, ct: null, ct_anterior: null };
   Object.assign(v.supuestos, { g_ventas: 0, g_costos: 0, g_amort: 0, g_intereses: 0, g_capex: 0, g_lp: 0, wacc: 10, t_base: 0, t1: 0, t: 0, ct_pct: 0, anios: 3, fecha_balance: "2018-12-31", fecha_valuacion: "2019-12-31" }); v.acciones = 1; v.moneda = "ARS"; v.unidad = "millones de pesos"; return v; };
 { const v = plano(); fs.writeFileSync(path.join(OUT, "prueba.xlsx"), Buffer.from(V.xlsx(v, V.calcular(v)))); }
+{ const v = plano(); v.anio_base = 2024; Object.assign(v.supuestos, { fecha_balance: "2024-02-29", fecha_valuacion: "2024-02-29" }); fs.writeFileSync(path.join(OUT, "prueba24.xlsx"), Buffer.from(V.xlsx(v, V.calcular(v)))); }
 { const v = V.ejemplo(); fs.writeFileSync(path.join(OUT, "amadeus.xlsx"), Buffer.from(V.xlsx(v, V.calcular(v)))); }
 // R08
 out.hora = [E.horaInformeBA("2026-12-31T23:47:05"), E.horaInformeBA("2026-12-31T22:52:00-03:00"), E.horaInformeBA("2026-12-31T20:47:05-03:00")];
@@ -118,7 +119,7 @@ def libre(tmp):
              "anterior_amadeus": {"Fecha de valuación": D(2018, 11, 30)}, "fecha_texto": {"Fecha de valuación": "30/11/2019"}, "falta_tasa": {"Tasa de corto plazo de ventas": None}}
     ens = os.path.join(tmp, "ens"); cal = os.path.join(tmp, "calc"); os.makedirs(ens); os.makedirs(cal)
     for k, d in casos.items():
-        b = openpyxl.load_workbook(os.path.join(tmp, "amadeus.xlsx" if "amadeus" in k else "prueba.xlsx")); ws = b.active; F = fila(ws)
+        b = openpyxl.load_workbook(os.path.join(tmp, "amadeus.xlsx" if "amadeus" in k else "prueba24.xlsx" if k == "bisiesto_feb" else "prueba.xlsx")); ws = b.active; F = fila(ws)   # v81: el cierre del 29/02/2024 va con año base 2024
         for lab, v in d.items(): ws.cell(F[lab], 2).value = v
         b.save(os.path.join(ens, k + ".xlsx"))
     subprocess.run([soffice, "-env:UserInstallation=file://" + os.path.join(tmp, "perfil"), "--headless", "--calc", "--convert-to", "xlsx", "--outdir", cal] + sorted(glob.glob(os.path.join(ens, "*.xlsx"))), capture_output=True, timeout=300)
@@ -186,7 +187,7 @@ def navegador():
         pg.evaluate("(()=>{const d=document.getElementById('vaWacc');if(d)d.open=true})()"); pg.wait_for_timeout(300)
         mat = {}
         for uni, cod in (("millones de euros", "EUR"), ("millones de dólares", "USD"), ("millones de pesos", "ARS")):
-            pg.fill("#vaUni", uni); pg.dispatch_event("#vaUni", "change"); pg.wait_for_timeout(250)
+            pg.fill("#vaUni", uni); pg.dispatch_event("#vaUni", "change"); pg.select_option("#vaMon", cod); pg.wait_for_timeout(250)   # v81 (N01): la moneda tiene su propio campo
             for m in ("USD", "ARS"):
                 pg.select_option("#vwMon", m); pg.wait_for_timeout(200); mat[(cod, m)] = not pg.is_disabled("#vwUsar")
         esperado = {(c, m): c == m for c in ("EUR", "USD", "ARS") for m in ("USD", "ARS")}
