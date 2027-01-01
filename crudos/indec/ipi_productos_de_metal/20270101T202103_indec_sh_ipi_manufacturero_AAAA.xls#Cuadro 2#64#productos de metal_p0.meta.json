@@ -1,0 +1,14 @@
+{
+ "serie": "ipi_productos_de_metal",
+ "fuente": "indec",
+ "id": "sh_ipi_manufacturero_AAAA.xls#Cuadro 2#64#productos de metal",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/sh_ipi_manufacturero_2027.xls",
+ "consulta": "2027-01-01T20:21:03",
+ "pagina": 0,
+ "estado_http": 0,
+ "intentos": 4,
+ "ms": 258514,
+ "bytes": 0,
+ "sha256": null,
+ "archivo": null
+}
