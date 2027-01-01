@@ -1,0 +1,14 @@
+{
+ "serie": "shopping_desest",
+ "fuente": "indec",
+ "id": "sh_compras_MM_AA.xls@3-1-36#CuadroWEB_1#5#indice de ventas totales a precios constantes",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/sh_compras_12_26.xls",
+ "consulta": "2027-01-01T03:37:09",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 2067,
+ "bytes": 4180,
+ "sha256": "b12429cf073a681488e1c0f8ab907b81e809dd3e26ddba346317ef9ee3df1eaa",
+ "archivo": "20270101T033709_indec_sh_compras_MM_AA.xls@3-1-36#CuadroWEB_1#5#indice de ventas totales a precios constantes_p0.json"
+}

@@ -1,0 +1,14 @@
+{
+ "serie": "super_prov_tucuman",
+ "fuente": "indec",
+ "id": "serie_supermercados.xlsx#Cuadro 6.#201#tucuman",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/serie_supermercados.xlsx",
+ "consulta": "2027-01-01T03:37:09",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 1813,
+ "bytes": 4073,
+ "sha256": "9bd1607bb0b6ff204f7ac5abafe294c76dfc3dbedc9fb008874597336b34dce6",
+ "archivo": "20270101T033709_indec_serie_supermercados.xlsx#Cuadro 6.#201#tucuman_p0.json"
+}

@@ -1,0 +1,14 @@
+{
+ "serie": "super_prov_la_rioja",
+ "fuente": "indec",
+ "id": "serie_supermercados.xlsx#Cuadro 6.#105#la rioja",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/serie_supermercados.xlsx",
+ "consulta": "2027-01-01T03:37:09",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 1813,
+ "bytes": 4011,
+ "sha256": "1dc6191fc6cb62fee17ac38db6da7c19ad7b3e41927fa339c4cd957adfb29495",
+ "archivo": "20270101T033709_indec_serie_supermercados.xlsx#Cuadro 6.#105#la rioja_p0.json"
+}
