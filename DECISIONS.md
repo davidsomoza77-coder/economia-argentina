@@ -2,6 +2,17 @@
 
 Registro breve de las decisiones que condicionan el trabajo. Las más nuevas, arriba.
 
+## 01/01/2027 · Datos para graficar y el pase a Análisis (versión 83)
+
+- **Tipo de gráfico por serie.** Cada serie del comparador elige línea, barras o área (o automático). El tipo es de la vista, no de los datos: va en la especificación como `grafico` solo cuando no es el de siempre, y vuelve al restaurar un proyecto o un análisis guardado.
+- **«Todo en un gráfico, con dos ejes».** Tercera opción de Escalas: junta un nivel y una tasa en el mismo panel, cada uno en su eje; en automático, la tasa va en barras y el nivel en línea. Con más de dos unidades se arman paneles de a dos. La opción de siempre (tasas y niveles en paneles separados) sigue siendo la inicial.
+- **Escala logarítmica.** Se aplica a cada eje con todos los valores positivos y sin barras (en logaritmo, el largo de una barra depende de dónde empieza el eje); si un eje no la admite, el aviso a la vista lo dice.
+- **Comparaciones frecuentes abren en 10 años.** Con «Máx» y la historia empalmada, la hiperinflación de 1989 aplastaba el resto del gráfico; «Máx» sigue a un toque.
+- **Nueva serie con dos de las elegidas.** Cociente, brecha %, diferencia, suma o producto, sin escribir la fórmula: usa el mismo motor de fórmulas (controla unidades y frecuencias) y la serie queda en «Mis fórmulas».
+- **«Abrir en Análisis» lleva a la regresión con series**, la misma que se arma desde Análisis (modelo, errores, dummies, gráficos y diagnósticos). Entran las series con la frecuencia y la muestra común del comparador; la primera es la dependiente. Cada transformación entra como transformación de Análisis cuando Análisis la calcula igual (se comprueba dato por dato en la muestra común); si no (índice 100, promedios y sumas móviles), entra ya calculada y el aviso lo dice. La transferencia a las especificaciones armadas queda para los proyectos guardados que la usan.
+- **«Limpiar»** en el comparador y en la regresión con series: vuelve a foja cero sin recargar la página.
+- **Prueba del riesgo país.** La navegación exigía una sola consulta por carga de página, pero la promesa del código es una cada 5 minutos por página; con la batería más larga, la primera pestaña pasaba los 5 minutos y consultaba de nuevo, como corresponde. Ahora se mide por pestaña y por carga la separación entre consultas (al menos 5 minutos).
+
 ## 01/01/2027 · detalles pedidos por la dirección (versión 82)
 
 - **Gráficos que se actualizan solos.** Los de sectores del EMAE y supermercados por provincia ya tomaban el último mes publicado (octubre de 2026 es el último dato del INDEC al 1 de enero). El de empleo registrado por provincia no: venía de una tabla fija (prov.js, descargada el 11/12/2026) y quedaba en el 2T2026. Ahora se arma con las 24 series mensuales del SIPA que baja el actualizador (promedio de cada trimestre completo); 2016 sale de la tabla fija porque la malla mensual empieza en 2017. El corte es el último trimestre completo en las 24 jurisdicciones, y si alguna todavía no tiene el siguiente, la nota lo dice (hoy, Chubut llega a julio de 2026 y por eso el corte sigue en el 2T2026).

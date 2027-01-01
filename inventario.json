@@ -1,5 +1,5 @@
 {
- "generado": "2027-01-01T22:20:10",
+ "generado": "2027-01-01T20:54:17",
  "release_datos": "20270101T202103",
  "id_datos": "ac81bd3e88ecad994fb7",
  "corrida_evidencia": "20270101T202103",
@@ -136,7 +136,7 @@
   }
  },
  "pruebas": {
-  "fecha": "2027-01-01 16:31",
+  "fecha": "2027-01-01 20:08",
   "python": "3.13.18",
   "statsmodels": "0.15.0",
   "suites": [
@@ -145,7 +145,7 @@
     "pasaron": 360,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 19.6
+    "segundos": 20.7
    },
    {
     "suite": "un solo núcleo de cálculo (malla y frecuencia original)",
@@ -166,112 +166,112 @@
     "pasaron": 12,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 1.8
+    "segundos": 2.4
    },
    {
     "suite": "actualizador",
     "pasaron": 76,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 25.7
+    "segundos": 32.4
    },
    {
     "suite": "paquete y manifiesto",
     "pasaron": 25,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 163.0
+    "segundos": 213.1
    },
    {
     "suite": "contrastes con SciPy",
     "pasaron": 4,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 2.7
+    "segundos": 3.3
    },
    {
     "suite": "motor de series temporales",
     "pasaron": 68,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 38.6
+    "segundos": 44.5
    },
    {
     "suite": "cointegración y VECM",
     "pasaron": 31,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 12.2
+    "segundos": 17.0
    },
    {
     "suite": "contratos de resultados",
     "pasaron": 65,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 26.3
+    "segundos": 33.6
    },
    {
     "suite": "informes PDF y Excel",
     "pasaron": 24,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 4.8
+    "segundos": 6.5
    },
    {
     "suite": "servicio local y VECM configurable",
     "pasaron": 45,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 51.6
+    "segundos": 62.3
    },
    {
     "suite": "asistente y evaluación de 60 casos",
     "pasaron": 17,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 1.4
+    "segundos": 1.7
    },
    {
     "suite": "asistente de consulta rápida: batería de preguntas típicas",
     "pasaron": 71,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 0.1
+    "segundos": 0.2
    },
    {
     "suite": "proveedor del asistente",
     "pasaron": 15,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 2.1
+    "segundos": 2.2
    },
    {
     "suite": "empresas, escenarios y contratos de dominio",
     "pasaron": 47,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 1.1
+    "segundos": 1.2
    },
    {
     "suite": "vintages",
     "pasaron": 13,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 0.4
+    "segundos": 0.5
    },
    {
     "suite": "datos de mercado al cierre",
     "pasaron": 29,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 1.3
+    "segundos": 1.5
    },
    {
     "suite": "aprobación técnica y publicación",
     "pasaron": 57,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 1.2
+    "segundos": 1.6
    },
    {
     "suite": "cotizaciones: dólar, soberanos y acciones (JavaScript)",
@@ -285,28 +285,28 @@
     "pasaron": 32,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 0.5
+    "segundos": 0.8
    },
    {
     "suite": "métodos incorporados de la beta contra referencias independientes",
     "pasaron": 48,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 382.6
+    "segundos": 390.3
    },
    {
     "suite": "empalmes por concepto",
     "pasaron": 19,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 0.0
+    "segundos": 0.1
    },
    {
     "suite": "INDEC directo con respaldo de datos.gob.ar",
     "pasaron": 26,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 2.8
+    "segundos": 3.9
    },
    {
     "suite": "Rev17 experimental: búsqueda, EPH, controles",
@@ -320,35 +320,35 @@
     "pasaron": 20,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 0.7
+    "segundos": 0.9
    },
    {
     "suite": "Rev18 contraste NumPy EPH",
     "pasaron": 1,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 0.8
+    "segundos": 1.0
    },
    {
     "suite": "Rev19 constructor no lineal EPH",
     "pasaron": 22,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 8.9
+    "segundos": 12.1
    },
    {
     "suite": "Rev19 contraste independiente EPH",
     "pasaron": 8,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 11.1
+    "segundos": 12.6
    },
    {
     "suite": "Rev21 aceptación científica y registro",
     "pasaron": 20,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 0.8
+    "segundos": 0.9
    },
    {
     "suite": "Rev22 mercados y publicación",
@@ -369,28 +369,28 @@
     "pasaron": 10,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 0.1
+    "segundos": 0.2
    },
    {
     "suite": "Rev23 seguridad HTTP loopback",
     "pasaron": 10,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 1.6
+    "segundos": 2.1
    },
    {
     "suite": "navegación (Chromium y WebKit) · WebKit",
     "pasaron": 82,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 569.7
+    "segundos": 643.3
    },
    {
     "suite": "navegación (Chromium y WebKit)",
     "pasaron": 329,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 569.7
+    "segundos": 643.3
    },
    {
     "suite": "Rev24 validación adversaria",
@@ -404,277 +404,284 @@
     "pasaron": 9,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 1.1
+    "segundos": 1.0
    },
    {
     "suite": "Rev22 interfaz inline",
     "pasaron": 13,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 7.4
+    "segundos": 6.9
    },
    {
     "suite": "Rev22 navegador con origen local",
     "pasaron": 14,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 7.5
+    "segundos": 6.5
    },
    {
     "suite": "Rev23 interfaz inline",
     "pasaron": 20,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 8.4
+    "segundos": 8.6
    },
    {
     "suite": "Rev24 interfaz dirigida",
     "pasaron": 28,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 15.6
+    "segundos": 15.5
    },
    {
     "suite": "Rev18 regresión, proyectos y asistente en navegador",
     "pasaron": 13,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 14.3
+    "segundos": 15.2
    },
    {
     "suite": "Rev21 registro en navegador",
     "pasaron": 9,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 7.0
+    "segundos": 6.4
    },
    {
     "suite": "v33 recorridos de investigación",
     "pasaron": 21,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 52.2
+    "segundos": 52.7
    },
    {
     "suite": "v46 Empresas, Mis trabajos e Informes",
     "pasaron": 37,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 37.5
+    "segundos": 36.4
    },
    {
     "suite": "v48 gráficos y animaciones",
     "pasaron": 18,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 40.3
+    "segundos": 39.9
    },
    {
     "suite": "v49 lectura más liviana",
     "pasaron": 16,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 52.9
+    "segundos": 53.8
    },
    {
     "suite": "v51 esquema común y contraste",
     "pasaron": 29,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 76.9
+    "segundos": 77.0
    },
    {
     "suite": "v52 informes por módulo, tipografía y auditoría v48",
     "pasaron": 14,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 47.0
+    "segundos": 46.2
    },
    {
     "suite": "v54 ajustes de presentación",
     "pasaron": 13,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 39.6
+    "segundos": 39.1
    },
    {
     "suite": "v56 carga a pedido de los datos pesados",
     "pasaron": 12,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 35.6
+    "segundos": 35.4
    },
    {
     "suite": "v57 HTML de base: barra, búsqueda, portada y firma",
     "pasaron": 16,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 16.5
+    "segundos": 15.5
    },
    {
     "suite": "v58 HTML de base: cabecera y pestañas",
     "pasaron": 12,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 18.4
+    "segundos": 18.1
    },
    {
     "suite": "v59 arranque más liviano",
     "pasaron": 13,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 11.2
+    "segundos": 11.3
    },
    {
     "suite": "v61 guía visual: día y noche",
     "pasaron": 20,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 47.4
+    "segundos": 47.0
    },
    {
     "suite": "v63 Simulación en un solo archivo",
     "pasaron": 8,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 24.4
+    "segundos": 25.6
    },
    {
     "suite": "v64 Datos en un solo archivo",
     "pasaron": 14,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 14.2
+    "segundos": 15.2
    },
    {
     "suite": "v65 Análisis en un solo archivo y listas ocultas livianas",
     "pasaron": 13,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 29.5
+    "segundos": 31.3
    },
    {
     "suite": "v66 Panorama en un solo archivo",
     "pasaron": 10,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 18.1
+    "segundos": 18.3
    },
    {
     "suite": "v68 Empleo e ingresos en un solo archivo",
     "pasaron": 9,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 22.2
+    "segundos": 22.3
    },
    {
     "suite": "v69 Mercados en un solo archivo",
     "pasaron": 9,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 22.6
+    "segundos": 22.7
    },
    {
     "suite": "v70 Empresas en un solo archivo",
     "pasaron": 8,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 12.8
+    "segundos": 13.5
    },
    {
     "suite": "v71 Mis trabajos en un solo archivo",
     "pasaron": 11,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 11.6
+    "segundos": 13.3
    },
    {
     "suite": "v72 catálogo de series armado una vez",
     "pasaron": 7,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 6.3
+    "segundos": 7.3
    },
    {
     "suite": "v73 gráficos con estilo y tarjetas breves",
     "pasaron": 6,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 19.8
+    "segundos": 20.0
    },
    {
     "suite": "v74 dirección de arte Editorial A",
     "pasaron": 19,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 70.0
+    "segundos": 71.6
    },
    {
     "suite": "v75 correcciones de uso de prioridad alta",
     "pasaron": 17,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 82.9
+    "segundos": 87.1
    },
    {
     "suite": "v76 correcciones de uso de prioridad media",
     "pasaron": 12,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 21.7
+    "segundos": 22.8
    },
    {
     "suite": "v77 correcciones de uso, segunda tanda",
     "pasaron": 10,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 21.1
+    "segundos": 22.6
    },
    {
     "suite": "v78 auditoría técnica y pedidos de la dirección",
     "pasaron": 30,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 44.7
+    "segundos": 46.1
    },
    {
     "suite": "v79 auditoría técnica de la v78",
     "pasaron": 19,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 32.1
+    "segundos": 33.0
    },
    {
     "suite": "v80 auditoría visual y de uso de la v78",
     "pasaron": 30,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 139.5
+    "segundos": 141.2
    },
    {
     "suite": "v81 auditoría técnica de la v80",
     "pasaron": 22,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 34.0
+    "segundos": 34.2
    },
    {
     "suite": "v82 detalles antes de la tercera auditoría visual",
     "pasaron": 13,
     "fallaron": 0,
     "codigo": 0,
-    "segundos": 25.9
+    "segundos": 26.0
+   },
+   {
+    "suite": "v83 Datos para graficar y pase a Análisis",
+    "pasaron": 13,
+    "fallaron": 0,
+    "codigo": 0,
+    "segundos": 19.8
    }
   ],
-  "total_pasaron": 2315,
+  "total_pasaron": 2328,
   "total_fallaron": 0,
   "completo": true,
   "huellas": {
-   "codigo": "80fcc6407842e15d",
+   "codigo": "e36fd210b909b9c9",
    "configuracion": "0506979de28357fb",
    "catalogo": "28ec8fb2ebc9773b",
    "motor": "a505ac1fc295441a",
-   "interfaz": "7750e2b7a2f87848"
+   "interfaz": "d8410acb4733d791"
   }
  }
 }

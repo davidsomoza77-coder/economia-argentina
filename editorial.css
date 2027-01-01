@@ -224,7 +224,7 @@ html.ea-editorial .coy-ind li .v .vv.malo{color:var(--ea-neg)!important}
 #xpPrimeros .xp-ej-t{font:600 17px/1.3 var(--ea-title)}
 #xpPrimeros .xp-ej-d{font:400 14px/1.4 var(--ea-serif);color:var(--ea-mute)}
 #xpPrimeros .xp-ej:hover,#xpPrimeros .xp-ej:focus-visible{background:var(--ea-card)}
-.xp-comparador.xp-plegado #xpSel,.xp-comparador.xp-plegado .xpRealFila,.xp-comparador.xp-plegado > .exbar,.xp-comparador.xp-plegado #xpR{display:none!important}
+.xp-comparador.xp-plegado #xpSel,.xp-comparador.xp-plegado .xpRealFila,.xp-comparador.xp-plegado #xpComb,.xp-comparador.xp-plegado > .exbar,.xp-comparador.xp-plegado #xpR{display:none!important}
 .xp-comparador .xp-nombres{margin:4px 0 8px;color:var(--ea-copy)}
 #xpTitulo:focus{outline:2px solid var(--ea-action);outline-offset:3px}
 /* v80 · V04: el ejemplo de Análisis junto al buscador de variables */
@@ -302,3 +302,19 @@ html.ea-editorial[data-theme=dark] main section .tile ul.t-lista li .t-acento.t-
 html.ux43 #obsCat .xp-trabajo > #xpPrimeros{grid-column:1/-1}
 @media(min-width:901px){#xpPrimeros .xp-ejemplos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 18px}}
 @media(min-width:901px){.ws-vacio{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:16px;align-items:stretch}.ws-vacio .ws-bloque{margin:0}}
+
+/* v83: armar una serie con dos de las elegidas; Limpiar en la regresión con series */
+.xp-combinar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 0 2px;padding:8px 12px;border:1px dashed var(--line);border-radius:8px}
+.xp-combinar select{max-width:260px}
+.xp-combinar #xpCombMsg{flex-basis:100%;color:var(--mute)}
+.xp-combinar #xpCombMsg:empty{display:none}
+.cmVarsCab{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.btn.btn-chico{padding:3px 10px;font-size:.85rem;min-height:0}
+#cmDesdeDatos{margin:6px 0 10px}
+/* v83: cada serie del comparador en dos renglones: el nombre completo arriba y, debajo, transformación, eje y tipo de gráfico */
+.xpsel .xr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:6px 10px}
+.xpsel .xr .sw{flex:none}
+.xpsel .xr b{flex:1 1 calc(100% - 150px);min-width:0;white-space:normal;overflow:visible}
+.xpsel .xr .mv{order:1;margin-left:auto}
+.xpsel .xr select{order:2;flex:1 1 150px;min-width:0}
+.xpsel .xr select[data-tr]{flex-grow:2}

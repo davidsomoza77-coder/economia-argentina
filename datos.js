@@ -103,7 +103,8 @@
     const labF = r => ((S[r.key] || {}).f || r.f || (r.frecuencia === "R/P3M" ? "T" : "M")) === "T" ? E.labQ : E.lab;
     const perTexto = p => /^\d{4}-\d{2}$/.test(p || "") ? E.lab(E.mi(p)) : String(p || "");
     // Revisión 14 (UX-29 y UX-30): transformación y eje por serie; «Aplicar a todas» solo es un atajo
-    const trSel = {}, ejeSel = {};
+    const trSel = {}, ejeSel = {}, tipoSel = {};   // v83: tipo de gráfico por serie (automático, línea, barras o área)
+    const TIPOS = [["auto", "Gráfico automático"], ["line", "Línea"], ["bar", "Barras"], ["area", "Área"]];
     const trDe = k => trSel[k] || "niv";
     const regs = () => {
       const R = E.catalogoSeries(SR, window.ECO_DATA, window.ECO_CAT);
@@ -251,11 +252,17 @@
         + (r.key ? `<p style="margin:10px 0 0"><button class="btn alt" data-add="${esc(r.key)}">${sel.includes(r.key) ? "Quitar del comparador" : "Agregar al comparador"}</button>${r.fx ? ` <button class="btn alt" data-delfx="${esc(r.key)}">Borrar fórmula</button>` : ""}</p>` : "");
       lista();
     }
+    // v83: cómo se dibuja (no cambia los datos): tipo por serie, escalas y logaritmo; solo se anota si no es el de siempre
+    function grafico() {
+      const tipos = {}; sel.forEach(k => { if (tipoSel[k] && tipoSel[k] !== "auto") tipos[k] = tipoSel[k]; });
+      const esc2 = $("xpEsc").value, log = !!($("xpLog") && $("xpLog").checked);
+      return Object.keys(tipos).length || esc2 !== "un" || log ? { tipos, escalas: esc2, log } : null;
+    }
     // Especificación del análisis (revisión 06, punto 68): el gráfico, el CSV y la regresión salen del mismo objeto y del mismo motor.
     function espec() {
       const trs = sel.map(trDe), comunTr = trs.every(t => t === trs[0]) ? trs[0] : null;
       return { version: E.ESPEC_VERSION, motor: "core6", series: sel.map(k => ({ k, tr: trDe(k), eje: ejeSel[k] || "auto" })), transformacion: comunTr || "mixta", frecuencia: $("xpFq").value, meses: desdeP != null || hastaP != null ? null : rango || null, desde: desdeP, hasta: hastaP,
-               faltantes: "se excluyen; la muestra común usa solo períodos con todas las series", datos: (id => id.canon || id.id)(E.dataId()), release: (window.ECO_META || {}).release || null, creado: new Date().toISOString() };
+               ...(grafico() ? { grafico: grafico() } : {}), faltantes: "se excluyen; la muestra común usa solo períodos con todas las series", datos: (id => id.canon || id.id)(E.dataId()), release: (window.ECO_META || {}).release || null, creado: new Date().toISOString() };
     }
     const TRN = { niv: "nivel", vp: "variación % contra el período anterior", vi: "variación % interanual", b100: "índice, primer período común = 100", log: "logaritmo", dif: "diferencia contra el período anterior",
       real: "real, descontada la inflación", realvi: "variación % interanual real", sa: "desestacionalizada (método clásico de la plataforma)", savp: "variación % contra el período anterior, desestacionalizada", realsa: "real y desestacionalizada" };
@@ -279,9 +286,12 @@
     const unidadTr = (k, tr) => tr === "sa" ? uBase(k) + ", sin estacionalidad" : tr === "savp" ? "% contra el período anterior, sin estacionalidad" : tr === "realsa" ? uBase(k).replace(/corrientes?/i, "").replace(/\s+/g, " ").trim() + ", pesos constantes, sin estacionalidad" : tr === "real" ? uBase(k).replace(/corrientes?/i, "").replace(/\s+/g, " ").trim() + ", pesos constantes" : tr === "realvi" ? "% interanual real" : tr === "vp" ? "% contra el período anterior" : tr === "vi" ? "% interanual" : tr === "b100" ? "índice" : tr === "log" ? "logaritmo" : tr === "sm12" ? uBase(k) + ", suma de 12 meses" : tr === "dif" ? uBase(k) + ", diferencia" : uBase(k);
     const esTasa = (k, tr) => tr === "vp" || tr === "vi" || tr === "realvi" || tr === "savp" || (tr !== "b100" && tr !== "log" && /%|pp|pb/.test(S[k].u || ""));
     function pintarSel() {
+      if ($("xpLimpiar")) $("xpLimpiar").hidden = !sel.length;
+      if (A.xpPintarComb) A.xpPintarComb();
       $("xpSel").innerHTML = sel.length ? sel.map((k, i) => `<div class="xr" data-k="${esc(k)}"><span class="sw" style="background:${PAL[i % PAL.length]}"></span><b title="${esc(S[k].n)}">${esc(S[k].n)}</b>
         <select data-tr aria-label="Transformación de ${esc(S[k].n)}">${Object.entries(TRCORTO).map(([v, t]) => { const yaSA = /desestacionalizad|sin estacionalidad|tendencia.ciclo/i.test(S[k].n + " " + (S[k].u || "")), no = ((v === "real" || v === "realvi" || v === "realsa") && !E.deflactable(S[k].u, S[k].n).ok) || ((v === "sa" || v === "savp" || v === "realsa") && yaSA); return `<option value="${v}"${trDe(k) === v ? " selected" : ""}${no ? ` disabled title="${esc((v === "sa" || v === "savp" || v === "realsa") && yaSA ? "La serie ya es desestacionalizada" : E.deflactable(S[k].u, S[k].n).motivo)}"` : ""}>${t}${no ? " · no aplica" : ""}</option>`; }).join("")}</select>
         <select data-eje aria-label="Eje de ${esc(S[k].n)}"><option value="auto"${(ejeSel[k] || "auto") === "auto" ? " selected" : ""}>Eje automático</option><option value="izq"${ejeSel[k] === "izq" ? " selected" : ""}>Eje izquierdo</option><option value="der"${ejeSel[k] === "der" ? " selected" : ""}>Eje derecho</option></select>
+        <select data-tipo aria-label="Tipo de gráfico de ${esc(S[k].n)}">${TIPOS.map(([v, t]) => `<option value="${v}"${(tipoSel[k] || "auto") === v ? " selected" : ""}>${t}</option>`).join("")}</select>
         <span class="mv"><button data-up aria-label="Subir"${i ? "" : " disabled"}>↑</button><button data-down aria-label="Bajar"${i < sel.length - 1 ? "" : " disabled"}>↓</button><button data-quitar="${esc(k)}" aria-label="Quitar ${esc(S[k].n)}">✕</button></span></div>`).join("")
         : '<p class="note" style="margin:0">Agregá hasta 8 series desde la lista o con el buscador global.</p>';
     }
@@ -299,10 +309,12 @@
          una sola unidad; cada panel, hasta dos unidades; si hay más grupos se agregan paneles. Tasas y niveles van en paneles
          distintos. «Un solo eje» solo se aplica si todas las series tienen la misma unidad (por ejemplo, todas en base 100). */
       const unid = sel.map((k, j) => unidadTr(k, trs[j])), grupos = [...new Set(unid)], tasaG = g => sel.some((k, j) => unid[j] === g && esTasa(k, trs[j]));
-      const pedirUno = $("xpEsc").value === "uno", unoValido = pedirUno && grupos.length === 1;
+      const modoEsc = $("xpEsc").value, pedirUno = modoEsc === "uno", unoValido = pedirUno && grupos.length === 1, combinar = modoEsc === "comb", conLog = !!($("xpLog") && $("xpLog").checked), sinLog = [], sinLogBar = [];
       const lado = g => { const v = sel.map((k, j) => unid[j] === g ? ejeSel[k] : null).filter(x => x && x !== "auto"); return v[0] || "auto"; };
       const armar = gs => { const out = []; for (let i = 0; i < gs.length; i += 2) out.push(gs.slice(i, i + 2)); return out; };
-      const pgs = unoValido ? [grupos] : armar(grupos.filter(g => !tasaG(g))).concat(armar(grupos.filter(tasaG)));
+      // v83: «Todo en un gráfico» junta un nivel con una tasa en el mismo panel (cada uno en su eje); con más de dos unidades, de a pares
+      const emparejar = () => { const nv = grupos.filter(g => !tasaG(g)), ta = grupos.filter(tasaG), out = []; while (nv.length && ta.length) out.push([nv.shift(), ta.shift()]); return out.concat(armar(nv), armar(ta)); };
+      const pgs = unoValido ? [grupos] : combinar ? (grupos.length <= 2 ? [grupos] : emparejar()) : armar(grupos.filter(g => !tasaG(g))).concat(armar(grupos.filter(tasaG)));
       const separar = pgs.length > 1;
       const titulo = gs => gs.map(g => g || "sin unidad").join(" · ");
       const dibujar = (cv, gs) => {
@@ -310,7 +322,20 @@
         const js = sel.map((_, j) => j).filter(j => gs.includes(unid[j])), eje = j => unid[j] === izq ? "y0" : "y1", scales = { x: { ticks: { maxTicksLimit: 10 } } };
         scales.y0 = { position: "left", title: { display: true, text: izq || "" } };
         if (der) scales.y1 = { position: "right", grid: { drawOnChartArea: false }, title: { display: true, text: der } };
-        chart(cv, { type: "line", data: { labels: I.map(lab), datasets: js.map(j => ds(S[sel[j]].n + (trs[j] === "niv" ? "" : " (" + TRCORTO[trs[j]].toLowerCase() + ")"), I.map(i => M[j][i]), j, { yAxisID: eje(j), spanGaps: false, pointRadius: fq === "T" ? 2 : 0, tension: 0 })) }, options: { scales } });
+        // v83: tipo por serie. En automático, al juntar niveles y tasas en un panel las tasas van en barras y los niveles en línea.
+        const mezcla = gs.some(tasaG) && gs.some(g => !tasaG(g));
+        const tipoDe = j => { const t = tipoSel[sel[j]] || "auto"; return t !== "auto" ? t : mezcla && esTasa(sel[j], trs[j]) ? "bar" : "line"; };
+        const alfa = (c, a) => /^#[0-9a-f]{6}$/i.test(c) ? c + a : c;
+        const sets = js.map(j => { const t = tipoDe(j), c = PAL[j % PAL.length], base = ds(S[sel[j]].n + (trs[j] === "niv" ? "" : " (" + TRCORTO[trs[j]].toLowerCase() + ")"), I.map(i => M[j][i]), j, { yAxisID: eje(j), spanGaps: false, pointRadius: fq === "T" ? 2 : 0, tension: 0, order: 1 });
+          if (t === "bar") return Object.assign(base, { type: "bar", backgroundColor: alfa(c, "B3"), borderColor: c, borderWidth: 0, order: 2, barPercentage: 0.9, categoryPercentage: 0.9, pointRadius: 0 });
+          if (t === "area") return Object.assign(base, { fill: "origin", backgroundColor: alfa(c, "33") });
+          return base; });
+        if (sets.some(d => d.type === "bar")) scales.x.offset = true;
+        if (conLog) ["y0", "y1"].forEach(a => { if (!scales[a]) return; const vs = sets.filter(d => d.yAxisID === a).flatMap(d => d.data).filter(v => v != null && isFinite(v));
+          if (sets.some(d => d.yAxisID === a && d.type === "bar")) { sinLogBar.push(scales[a].title.text || "sin unidad"); return; }
+          if (vs.length && vs.every(v => v > 0)) { scales[a].type = "logarithmic"; scales[a].ticks = { callback: v => { const e = Math.floor(Math.log10(v)), m = v / 10 ** e; return [1, 2, 5].some(x => Math.abs(m - x) < 1e-9) ? nf(v, v < 1 ? 2 : 0) : ""; } }; }
+          else sinLog.push(scales[a].title.text || "sin unidad"); });
+        chart(cv, { type: "line", data: { labels: I.map(lab), datasets: sets }, options: { scales } });
       };
       const rangoTxt = I.length ? lab(I[0]) + " a " + lab(I[I.length - 1]) : "sin datos";
       $("xpTit1").textContent = titulo(pgs[0]) + " · " + rangoTxt;
@@ -327,6 +352,8 @@
           .concat((z.noDeflactables || []).map(t => "Sin deflactar · " + t))
           .concat(z.desest && z.desest.length ? ["Sin estacionalidad: " + z.desest.map(d => d.nombre + " (" + d.tipo + ")").join(", ") + ". La desestacionaliza la plataforma con el método clásico de razón a la media móvil (factores fijos por mes o trimestre, estimados con todo el tramo); no es la serie desestacionalizada oficial (X-13 ARIMA del INDEC) y puede cambiar un poco al llegar datos nuevos."] : [])
           .concat((z.noDesest || []).map(t => "Sin desestacionalizar · " + t))
+          .concat(sinLog.length ? ["Escala logarítmica: no se aplica al eje de " + [...new Set(sinLog)].join(" y ") + " porque tiene valores negativos o cero."] : [])
+          .concat(sinLogBar.length ? ["Escala logarítmica: no se aplica al eje de " + [...new Set(sinLogBar)].join(" y ") + " porque tiene barras (en logaritmo, el largo de una barra depende de dónde empieza el eje)."] : [])
           .concat(sel.filter(k => S[k] && S[k].ephN && S[k].ephN.some(n => n > 0 && n < 200)).map(k => S[k].n + ": algún trimestre tiene menos de 200 casos en la muestra; el dato es poco preciso.")), e = $("xpAvisoFrec"); if (e) { e.hidden = !av.length; e.textContent = av.join(" "); } }
       $("xpNota").textContent = (fq === "T" && fqSel === "M" ? "Hay series trimestrales: todo se muestra trimestral (las trimestrales no se desagregan ni se inventan meses intermedios). " : "") + (fq === "T" ? "Cómo se pasa cada serie a trimestral: " + reglas + "Un trimestre con algún mes faltante queda vacío. " : "")
         + "Cada serie se lleva primero a la frecuencia común y después se transforma, una sola vez. "
@@ -334,7 +361,8 @@
         + (sel.some((k, j) => (trs[j] === "vp" || trs[j] === "vi") && /%|pp|puntos/.test(S[k].u || "")) ? "Para series que ya son tasas o porcentajes conviene la diferencia (en puntos) antes que la variación porcentual. " : "")
         + (z.sinBase ? "No hay un período común con valores válidos y distintos de cero dentro del rango elegido: no se puede calcular la base 100. " : z.base != null ? "Base 100 en " + lab(idx.indexOf(z.base)) + " (primer período común visible). " : "")
         + (pedirUno && !unoValido ? "No se usa un solo eje: las series tienen unidades distintas (" + grupos.join("; ") + "); para compararlas en un eje común llevalas a base 100. " : "")
-        + (separar ? "Cada eje tiene una sola unidad y cada panel hasta dos; las tasas y variaciones van en un panel aparte de los niveles. " : "") + (z.sinComun ? "Sin muestra común: " + z.sinComun + "." : comun.length ? "Muestra común: " + lab(comun[0]) + " a " + lab(comun[comun.length - 1]) + " (" + comun.length + " períodos)." : "");
+        + (separar ? (combinar ? "Hay más de dos unidades: se arman paneles de a dos, cada uno con su eje. " : "Cada eje tiene una sola unidad y cada panel hasta dos; las tasas y variaciones van en un panel aparte de los niveles. ") : "")
+        + (sinLog.length ? "Escala logarítmica: no se aplica al eje de " + [...new Set(sinLog)].join(" y ") + " porque tiene valores negativos o cero. " : conLog ? "Escala logarítmica: la misma distancia vertical es la misma variación porcentual. " : "") + (z.sinComun ? "Sin muestra común: " + z.sinComun + "." : comun.length ? "Muestra común: " + lab(comun[0]) + " a " + lab(comun[comun.length - 1]) + " (" + comun.length + " períodos)." : "");
       $("xpMet").innerHTML = `<table class="stack"><thead><tr><th style="text-align:left">Serie</th><th style="text-align:left">Transformación</th><th style="text-align:left">Unidad resultante</th><th style="text-align:left">Fuente</th></tr></thead><tbody>${sel.map((k, j) => { const r = reg().find(x => x.key === k) || {}; return `<tr><td style="text-align:left">${esc(S[k].n)}</td><td style="text-align:left">${esc(TRN[trs[j]] || trs[j])}</td><td style="text-align:left">${esc(unidadTr(k, trs[j]))}</td><td style="text-align:left">${esc(fuenteDe(r))}</td></tr>`; }).join("")}</tbody></table><p class="small mute">Especificación versión ${sp.version} · datos ${esc(sp.datos)} · release ${esc(sp.release || "")}</p>`;
       const vis = I.slice(-240);
       $("xpDatos").tHead.innerHTML = `<tr><th>Período</th>${sel.map((k, j) => `<th>${esc(S[k].n)}<br><span class="small mute">${esc(unidadTr(k, trs[j]))}</span></th>`).join("")}</tr>`;
@@ -348,7 +376,7 @@
     A.xpEstado = () => sel.length ? espec() : null;
     // v44: la ficha acompaña al comparador (guía de UX, Datos): se puede mostrar la de la serie activa sin pasar por la lista
     A.xpVerFicha = k => verFicha(k); A.xpFichaActual = () => ficha;
-    A.xpRestaurar = sp => { const n = E.normalizarEspec(sp); if (!n || !n.series.every(z => S[z.k])) return false; sel = n.claves.slice(0, 8); n.series.forEach(z => { trSel[z.k] = z.tr; ejeSel[z.k] = z.eje || "auto"; }); if (sp.frecuencia) $("xpFq").value = sp.frecuencia; rango = sp.meses || 0; desdeP = sp.desde != null ? sp.desde : null; hastaP = sp.hasta != null ? sp.hasta : null; if (desdeP != null || hastaP != null) { rango = 0; opcionesRango(); rangoFila.hidden = false; marcarRango("p"); } else { rangoFila.hidden = true; marcarRango(rango); } lista(); comparar(); return true; };
+    A.xpRestaurar = sp => { const n = E.normalizarEspec(sp); if (!n || !n.series.every(z => S[z.k])) return false; sel = n.claves.slice(0, 8); n.series.forEach(z => { trSel[z.k] = z.tr; ejeSel[z.k] = z.eje || "auto"; tipoSel[z.k] = (sp.grafico && sp.grafico.tipos && sp.grafico.tipos[z.k]) || "auto"; }); $("xpEsc").value = sp.grafico && ["un", "comb", "uno"].includes(sp.grafico.escalas) ? sp.grafico.escalas : "un"; $("xpLog").checked = !!(sp.grafico && sp.grafico.log); if (sp.frecuencia) $("xpFq").value = sp.frecuencia; rango = sp.meses || 0; desdeP = sp.desde != null ? sp.desde : null; hastaP = sp.hasta != null ? sp.hasta : null; if (desdeP != null || hastaP != null) { rango = 0; opcionesRango(); rangoFila.hidden = false; marcarRango("p"); } else { rangoFila.hidden = true; marcarRango(rango); } lista(); comparar(); return true; };
     // Alta bajo demanda: sólo se registra la serie solicitada, no las miles del catálogo remoto.
     A.registrarMasiva = z => {
       const {key:k,serie:s,meta:m}=z;
@@ -435,6 +463,23 @@
       A.transferencia = { huella: E.huellaEspec ? E.huellaEspec(e.spec) : JSON.stringify(e.spec), claves: e.keys.slice(), origen: e.spec.claves.slice(), transformadas: true };
       $("tsY").dispatchEvent(new Event("change", { bubbles: true }));
     }
+    /* v83: «Abrir en Análisis» lleva a la regresión con series (la misma que se arma desde Análisis), con las series, su
+       transformación, la frecuencia y el período del comparador. La transferencia a las especificaciones armadas sigue disponible
+       para los proyectos guardados (A.xpAEspecificaciones). */
+    const TRV = { niv: "orig|niv", log: "orig|log", vp: "orig|vp", vi: "orig|vi", dif: "orig|dif", real: "real|niv", realvi: "real|vi", sa: "desest|niv" };
+    function aAnalisis() {
+      if (!sel.length || !A.constructor || !A.constructor.desdeDatos) { aEconometria(); return; }
+      const e = registrarEspec(espec()), z = e.z, T = z.fq === "T";
+      const fecha = t => { const u = T ? t - (t % 3) : t; return Math.floor(u / 12) + "-" + String(u % 12 + 1).padStart(2, "0") + "-01"; };
+      const items = z.claves.map((k, j) => ({ key: k, trv: TRV[z.trs[j]] || null, esp: e.keys[j], ref: (z.comun || []).map(i => [fecha(idx[i]), z.V[j][i]]).filter(p => p[1] != null && isFinite(p[1])) }));
+      const lab = t => T ? E.labQ(t) : E.lab(t), acotado = true;   // la muestra es la común que se ve en el comparador; en Análisis se puede ampliar
+      const op = { frec: T ? "T" : "M", desde: acotado && z.desde != null ? fecha(z.desde) : "", hasta: acotado && z.hasta != null ? fecha(z.hasta) : "", periodo: acotado && z.desde != null ? "de " + lab(z.desde) + " a " + lab(z.hasta) : "" };
+      A.transferencia = { huella: JSON.stringify(e.spec), claves: e.keys.slice(), origen: e.spec.claves.slice(), transformadas: true, destino: "regresion" };
+      if (A.abrirEstimacion) A.abrirEstimacion("series"); else location.hash = "#econometria/mod";
+      const ir = (n = 0) => { if (($("ecoMenu") || {}).value !== "mod" && n < 20) { setTimeout(() => ir(n + 1), 50); return; } A.constructor.desdeDatos(items, op); if (location.hash !== "#econometria/mod") history.replaceState(null, "", "#econometria/mod"); };
+      ir();
+    }
+    A.xpAEspecificaciones = aEconometria; A.xpAAnalisis = aAnalisis;
     function cdRun() { REG = regs(); initFiltrosOnce(); lista(); if (ficha) verFicha(ficha); comparar(); }
     let filtrosListos = false; const initFiltrosOnce = () => { if (!filtrosListos) { initFiltros(); filtrosListos = true; } };
     $("xpTab").addEventListener("click", e => {
@@ -467,7 +512,39 @@
       const i = sel.indexOf(r.dataset.k), j = up ? i - 1 : i + 1; if (j < 0 || j >= sel.length) return; [sel[i], sel[j]] = [sel[j], sel[i]]; comparar();
     });
     ["xpQ", "xpCat", "xpF", "xpO", "xpFav"].forEach(id => $(id).addEventListener(id === "xpQ" ? "input" : "change", lista));
-    ["xpFq", "xpEsc"].forEach(id => $(id).addEventListener("change", comparar));
+    ["xpFq", "xpEsc", "xpLog"].forEach(id => $(id).addEventListener("change", comparar));
+    // v83: «Limpiar» vuelve el comparador a foja cero (series, transformaciones, ejes, tipos, período y escalas)
+    function limpiarComparador() {
+      sel = []; [trSel, ejeSel, tipoSel].forEach(o => Object.keys(o).forEach(k => delete o[k]));
+      $("xpTr").value = ""; $("xpEsc").value = "un"; $("xpLog").checked = false; $("xpFq").value = "M";
+      rango = 0; desdeP = hastaP = null; rangoFila.hidden = true; marcarRango(0); if (A.xpPlegar) A.xpPlegar(false); lista(); comparar();
+    }
+    A.xpLimpiar = limpiarComparador;
+    /* v83: armar una variable sin escribir la fórmula: dos de las series elegidas y una operación. Usa el mismo motor de fórmulas
+       (controla unidades y frecuencias) y la nueva serie queda en «Mis fórmulas» y en el comparador. */
+    const OPS = [["div", "dividida por", (a, b) => `${a} / ${b}`, (x, y) => `${x} / ${y}`, ""], ["brecha", "brecha % contra", (a, b) => `(${a} / ${b} - 1) * 100`, (x, y) => `Brecha de ${x} contra ${y}`, "%"],
+      ["resta", "menos", (a, b) => `${a} - ${b}`, (x, y) => `${x} menos ${y}`, ""], ["suma", "más", (a, b) => `${a} + ${b}`, (x, y) => `${x} más ${y}`, ""], ["prod", "por", (a, b) => `${a} * ${b}`, (x, y) => `${x} por ${y}`, ""]];
+    const comb = document.createElement("div"); comb.className = "xp-combinar"; comb.id = "xpComb"; comb.hidden = true;
+    comb.innerHTML = '<span class="small"><b>Nueva serie con las elegidas</b></span><select id="xpCombA" aria-label="Primera serie"></select><select id="xpCombOp" aria-label="Operación">' + OPS.map(o => `<option value="${o[0]}">${o[1]}</option>`).join("") + '</select><select id="xpCombB" aria-label="Segunda serie"></select><button type="button" class="btn alt" id="xpCombOk">Crear y agregar</button><span class="small" id="xpCombMsg" role="status"></span>';
+    ($("xpSel").parentElement.querySelector(".xpRealFila") || $("xpSel")).after(comb);
+    A.xpPintarComb = () => {
+      comb.hidden = sel.length < 2 || sel.length >= 8; if (comb.hidden) return;
+      const firma = sel.join("|"), nuevo = comb.dataset.firma !== firma; comb.dataset.firma = firma;   // con otras series, vuelve a las dos primeras
+      const op = (id, def) => { const el = $(id), v = !nuevo && sel.includes(el.value) ? el.value : def; el.innerHTML = sel.map(k => `<option value="${esc(k)}">${esc(S[k].n)}</option>`).join(""); el.value = v; };
+      op("xpCombA", sel[0]); op("xpCombB", sel[1]);
+      if ($("xpCombA").value === $("xpCombB").value) $("xpCombB").value = sel.find(k => k !== $("xpCombA").value);
+    };
+    $("xpCombOk").addEventListener("click", () => {
+      const a = $("xpCombA").value, b = $("xpCombB").value, o = OPS.find(x => x[0] === $("xpCombOp").value), msg = $("xpCombMsg");
+      if (!a || !b || a === b) { msg.textContent = "Elegí dos series distintas."; return; }
+      const nombre = o[3](S[a].n, S[b].n), slug = "fx_" + (o[0] + "_" + a + "_" + b).toLowerCase().replace(/[^a-z0-9]+/g, "_").slice(0, 40);
+      let key = slug; for (let i = 2; S[key] && !(S[key].fx && S[key].formula === o[2](a, b)); i++) key = slug + "_" + i;
+      try { const r = crearFormula({ key, nombre, expr: o[2](a, b), unidad: o[4], regla: "auto" });
+        REG = regs(); fxLista(); if (!sel.includes(key)) sel = sel.concat(key).slice(0, 8);
+        msg.textContent = "Creada: " + nombre + " (" + (S[key].u || "sin unidad") + (r.f === "T" ? ", trimestral" : ", mensual") + "). Queda en «Mis fórmulas»."; lista(); comparar();
+      } catch (err) { msg.textContent = "No se pudo crear: " + err.message + "."; }
+    });
+    $("xpLimpiar").addEventListener("click", limpiarComparador);
     $("xpHist").addEventListener("change", () => { if (!$("xpHist").checked) Object.keys(S).forEach(A.quitarHistoria); comparar(); });
     $("xpTr").addEventListener("change", () => { const v = $("xpTr").value; if (v) sel.forEach(k => { trSel[k] = v; }); comparar(); });
     // v34.4 (Etapa 3): descontar la inflación queda a la vista. Pasa cada serie en pesos a su versión real (nivel → real,
@@ -480,7 +557,7 @@
       $("xpTr").value = ""; comparar(); });
     A.xpPintarReal = pintarReal;
     $("xpSel").addEventListener("change", e => { const r = e.target.closest(".xr"); if (!r) return; const k = r.dataset.k;
-      if (e.target.matches("[data-tr]")) { trSel[k] = e.target.value; $("xpTr").value = ""; } if (e.target.matches("[data-eje]")) ejeSel[k] = e.target.value; comparar(); });
+      if (e.target.matches("[data-tr]")) { trSel[k] = e.target.value; $("xpTr").value = ""; } if (e.target.matches("[data-eje]")) ejeSel[k] = e.target.value; if (e.target.matches("[data-tipo]")) tipoSel[k] = e.target.value; comparar(); });
     $("xpTabs").addEventListener("click", e => { const b = e.target.closest("button[data-x]"); if (!b) return; $("xpTabs").querySelectorAll("button").forEach(x => { const on = x === b; x.setAttribute("aria-pressed", String(on)); $("xpV-" + x.dataset.x).hidden = !on; }); if (b.dataset.x === "gra") comparar(); });
     $("xpGuardar").addEventListener("click", () => { if ($("pjOpen")) $("pjOpen").click(); });
     $("xpXls").addEventListener("click", () => {
@@ -522,7 +599,7 @@
       desdeP = $("xpFq").value === "T" ? d - 2 : d; hastaP = h; rango = 0; $("xpRangoMsg").textContent = ""; marcarRango("p"); comparar();
     });
     $("xpFq").addEventListener("change", () => { if (!rangoFila.hidden) opcionesRango(); });
-    $("xpCsv").addEventListener("click", exportarCSV); $("xpPng").addEventListener("click", exportarPNG); $("xpEco").addEventListener("click", aEconometria);
+    $("xpCsv").addEventListener("click", exportarCSV); $("xpPng").addEventListener("click", exportarPNG); $("xpEco").addEventListener("click", aAnalisis);
     // Revisión 11, punto 112: las series del comparador, con su transformación, frecuencia y rango, pasan a un informe personalizado
     $("xpInf").addEventListener("click", () => { if (!sel.length || !A.prepararInforme) return; A.prepararInforme(espec()); });  // el AnalysisSpec completo (revisión 12, punto 123)
     function fxLista() { const L = lsGet(FXK, []); $("xpFxList").innerHTML = L.length ? L.map(f => `<li><b>${esc(f.nombre)}</b> = <code>${esc(f.expr)}</code> <span class="mute">(${esc(f.key)})</span></li>`).join("") : "<li class=\"mute\">Todavía no creaste series con fórmulas. Se guardan en este navegador.</li>"; }
@@ -1295,7 +1372,7 @@
     };
     explorar.onclick = () => {
       if (!ficha) return;
-      const sp = { version:2, frecuencia:"M", meses:0, transformacion:ficha.transformacion,
+      const sp = { version:2, frecuencia:"M", meses:120, transformacion:ficha.transformacion,   // v83: abre en 10 años; «Máx» trae toda la historia
         series:ficha.series.map(s => ({k:s.clave,tr:ficha.transformacion})) };
       if (!root.APP?.xpRestaurar?.(sp)) {
         resultado.textContent = "No se pudo abrir esta combinación en el explorador.";
@@ -1805,7 +1882,7 @@
           const agregar = document.createElement("button"); agregar.type = "button"; agregar.className = "btn alt"; agregar.id = "xpAgregar"; agregar.textContent = "+ Agregar serie";
           agregar.addEventListener("click", () => { listaAbierta = true; pintarLista(); aside.scrollIntoView({ block: "start", behavior: "smooth" }); setTimeout(() => $("xpQ") && $("xpQ").focus({ preventScroll: true }), 250); });
           const g = $("xpGuardar"); if (g) g.textContent = "Guardar comparación";
-          const arriba = document.createElement("span"); arriba.className = "xpacc xp-arriba"; arriba.append(agregar); if (g) arriba.append(g);
+          const arriba = document.createElement("span"); arriba.className = "xpacc xp-arriba"; arriba.append(agregar); if (g) arriba.append(g); if ($("xpLimpiar")) arriba.append($("xpLimpiar"));
           if (acc) acc.after(arriba); else if (barraT) barraT.append(arriba);
           const salida = document.createElement("div"); salida.className = "xp-salida";
           salida.innerHTML = '<p class="xp-vacio" id="xpVacio">Agregá una serie para continuar.</p><span class="xp-desc"><span class="small mute">Descargar</span></span><span class="xp-fin"></span>';

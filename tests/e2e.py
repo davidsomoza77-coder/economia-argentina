@@ -54,13 +54,22 @@ def chromium():
         RESP_VIVO = _dolarapi_simulada()
         # v30: la única conexión externa permitida es la cotización en vivo de DolarApi; acá se simula su respuesta
         # v50: se cuentan las cargas de la página, porque el límite del riesgo país diario es por página (una consulta cada 5 minutos)
-        cargas = []
+        # v83: el conteo es por pestaña y por carga, con la hora de cada consulta. La promesa del código es una consulta cada 5 minutos
+        # por página: una carga que sigue abierta más de 5 minutos puede consultar de nuevo (antes se exigía una sola por carga y, con
+        # la batería más larga, la primera pestaña pasaba los 5 minutos: falla que no era del sitio)
+        import time as _t
+        cargas, por_pest = [], {}
+        def _pest(r):
+            try: return id(r.request.frame.page)
+            except Exception: return None
         def _local(r):
-            if r.request.resource_type == "document" and r.request.frame.parent_frame is None: cargas.append(len(riesgos))
+            if r.request.resource_type == "document" and r.request.frame.parent_frame is None: cargas.append(len(riesgos)); por_pest.setdefault(_pest(r), []).append([])
             return r.continue_()
+        def _riesgo(r):
+            riesgos.append(r.request.url); L = por_pest.setdefault(_pest(r), [[]]); L[-1].append(_t.monotonic())
         ctx.route("**/*", lambda r: _local(r) if r.request.url.startswith(f"http://127.0.0.1:{PORT}/") or r.request.url.startswith("data:") or r.request.url.startswith("blob:")
                   else (vivas.append(r.request.url), r.fulfill(status=200, content_type="application/json", headers={"Access-Control-Allow-Origin": "*"}, body=RESP_VIVO)) if r.request.url.startswith(VIVO)
-                  else (riesgos.append(r.request.url), r.fulfill(status=200, content_type="application/json", headers={"Access-Control-Allow-Origin": "*"}, body=RESP_RIESGO)) if r.request.url.startswith(RIESGO)
+                  else (_riesgo(r), r.fulfill(status=200, content_type="application/json", headers={"Access-Control-Allow-Origin": "*"}, body=RESP_RIESGO)) if r.request.url.startswith(RIESGO)
                   else (externas.append(r.request.url), r.abort()))
         # las bases ampliadas de la EPH se arman solo al publicar: si la copia local no las tiene, el sitio se comporta como sin bases ampliadas (manifiesto vacío) en vez de registrar un 404
         if not os.path.exists(os.path.join(ROOT, "eph-historica", "manifiesto.json")):
@@ -612,7 +621,7 @@ def chromium():
         # Rev. 06 · 68: la especificación pasa completa a Econometría
         pg.click("#xpR button[data-r='60']"); pg.wait_for_timeout(300)
         comun = pg.evaluate("(()=>{const A=window.APP;return A.E.aplicarEspec({series:['tc','ccl','pibr'],transformacion:'vp',frecuencia:'M',meses:60}, A.SR, window.ECO_CAT).comun.length})()")
-        pg.click("#xpEco"); pg.wait_for_timeout(800)
+        pg.evaluate("APP.xpAEspecificaciones()"); pg.wait_for_timeout(800)
         st = pg.evaluate("(()=>({h:location.hash,y:document.getElementById('tsY').value,x:[...document.querySelectorAll('#tsX input:checked')].map(i=>i.value),msg:document.getElementById('tsMsg').textContent,n:document.querySelector('#tsTiles .tile .v')?document.querySelector('#tsTiles .tile .v').textContent:''}))()")
         check("explorador → Econometría: conserva transformación, frecuencia, rango y muestra", st["h"] == "#econometria" and st["y"] == "esp1" and sorted(st["x"]) == ["esp2", "esp3"] and "Especificación traída del explorador" in st["msg"] and "la misma del comparador" in st["msg"] and st["n"].strip() == str(comun), st)
         snap = pg.evaluate("window.APP.pjSnapshot('desde el explorador')")
@@ -932,7 +941,7 @@ wb.save({xl!r})"""], check=True)
         pg.select_option("#xpSel .xr[data-k='mep'] [data-tr]", "niv"); pg.wait_for_timeout(200)
         pg.evaluate("p => window.APP.pjRestore(p)", snapx); pg.wait_for_timeout(600)
         check("P06 · un proyecto restaura el análisis del explorador con la transformación de cada serie", snapx.get("expl") and pg.input_value("#xpSel .xr[data-k='mep'] [data-tr]") == "vi", snapx.get("expl"))
-        pg.click("#xpEco"); pg.wait_for_timeout(800)
+        pg.evaluate("APP.xpAEspecificaciones()"); pg.wait_for_timeout(800)
         tse = pg.evaluate("(()=>({y:document.getElementById('tsY').value,msg:document.getElementById('tsMsg').textContent}))()")
         check("P01 · el análisis pasa a econometría con la transformación de cada serie", tse["y"] == "esp1" and "variación % interanual" in tse["msg"] and "nivel" in tse["msg"], tse)
         # 158 · contexto efectivo de EPH: N reconciliado con las filas usadas; filtro vacío = 0
@@ -1015,17 +1024,17 @@ wb.save({xl2!r})"""], check=True)
         z3 = _zf.ZipFile(dxl.value.path()); hojas3 = z3.read("xl/workbook.xml").decode()
         check("Explorador · el Excel trae la hoja Metadatos con unidad, transformación, fuente y release", "Metadatos" in hojas3 and "Unidad resultante" in z3.read("xl/worksheets/sheet2.xml").decode(), hojas3[:200])
         # A03 · 167: dos transferencias sucesivas equivalen a una sesión limpia
-        elegir(["emaea", "infm"]); pg.click("#xpEco"); pg.wait_for_timeout(900)
+        elegir(["emaea", "infm"]); pg.evaluate("APP.xpAEspecificaciones()"); pg.wait_for_timeout(900)
         pg.select_option("#tsRegs .rg[data-k='esp2'] [data-tr]", "da"); pg.fill("#tsRegs .rg[data-k='esp2'] [data-l]", "3"); pg.press("#tsRegs .rg[data-k='esp2'] [data-l]", "Tab"); pg.wait_for_timeout(500)
         heredado = pg.input_value("#tsXspec")
-        elegir(["tc", "badlar"]); pg.click("#xpEco"); pg.wait_for_timeout(900)
+        elegir(["tc", "badlar"]); pg.evaluate("APP.xpAEspecificaciones()"); pg.wait_for_timeout(900)
         b_sucesivo = (pg.input_value("#tsXspec"), pg.inner_text("#tsTab tbody"), pg.input_value("#tsL"), pg.evaluate("APP.transferencia && APP.transferencia.origen"))
         pg3 = ctx.new_page(); pg3.goto(BASE + "#observatorio"); pg3.wait_for_selector("#coyTiles .tile", state="attached", timeout=20000)
         pg3.evaluate("location.hash='#observatorio'"); pg3.evaluate("location.hash='#observatorio/cat'"); pg3.wait_for_timeout(250)
         for k in list(pg3.evaluate("[...document.querySelectorAll('#xpSel [data-quitar]')].map(b=>b.dataset.quitar)")): pg3.click(f"#xpSel [data-quitar='{k}']")
         for k in ["tc", "badlar"]: pg3.fill("#xpQ", k); pg3.wait_for_timeout(150); pg3.check(f"#xpTab input[data-cmp='{k}']")
         pg3.fill("#xpQ", ""); pg3.select_option("#xpFq", "M"); pg3.click("#xpR button[data-r='0']"); pg3.wait_for_timeout(250)   # v80: con series, como arriba
-        pg3.click("#xpEco"); pg3.wait_for_timeout(900)
+        pg3.evaluate("APP.xpAEspecificaciones()"); pg3.wait_for_timeout(900)
         b_limpio = pg3.inner_text("#tsTab tbody"); pg3.close()
         check("167 · A03: la segunda transferencia no hereda transformación ni rezagos del regresor anterior y da lo mismo que una sesión limpia", "esp2" in heredado and b_sucesivo[0] == "{}" and b_sucesivo[2] == "0" and b_sucesivo[1] == b_limpio and b_sucesivo[3] == ["tc", "badlar"], [heredado, b_sucesivo[0], b_sucesivo[1][:120], b_limpio[:120]])
         # A05 · 168: una fórmula nueva aparece en el buscador global en el momento; la base de otra no se puede borrar
@@ -1130,8 +1139,9 @@ wb.save({xl2!r})"""], check=True)
         check("v30 · la cotización en vivo se consulta pocas veces (al abrir y a pedido, sin bucles)", 1 <= len(vivas) <= 6, len(vivas))
         # v50: antes se exigía un total de 4 en toda la sesión, que dependía de cuántas de las ~18 recargas llegaban a pedir el dato
         # antes de navegar (falla intermitente). Ahora se verifica la promesa del código: a lo sumo una consulta por carga de página.
-        por_carga = [b - a for a, b in zip(cargas, cargas[1:] + [len(riesgos)])]
-        check("v32 · el riesgo país diario se consulta pocas veces (como máximo una cada 5 minutos por página)", cargas and max(por_carga) <= 1 and len(riesgos) <= len(cargas), {"consultas": len(riesgos), "cargas": len(cargas), "máximo por carga": max(por_carga) if por_carga else None})
+        por_carga = [len(c) for L in por_pest.values() for c in L]
+        brecha_min = min([b - a for L in por_pest.values() for c in L for a, b in zip(c, c[1:])] or [None], key=lambda x: 1e9 if x is None else x)
+        check("v32 · el riesgo país diario se consulta pocas veces (como máximo una cada 5 minutos por página)", cargas and (brecha_min is None or brecha_min >= 295), {"consultas": len(riesgos), "cargas": len(cargas), "máximo por carga": max(por_carga) if por_carga else None, "menor separación en una carga (s)": brecha_min})
         # Rev. 13 · 138: si fallan los módulos avanzados (asistente, servicio local, registro, empresas), el observatorio y la
         # exportación básica siguen funcionando
         ctx2 = b.new_context(viewport={"width": 1280, "height": 900}, accept_downloads=True); errs2 = []

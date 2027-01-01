@@ -2073,7 +2073,8 @@
       <div class="cmBar" role="group" aria-label="Tipo de datos"><button type="button" data-cmf="series" aria-pressed="true">Series de tiempo</button><button type="button" data-cmf="eph" aria-pressed="false">Microdatos EPH</button><button type="button" data-cmf="apl" aria-pressed="false">Aplicaciones empíricas</button></div>
       <div id="cmSeries" class="cmW">
         <aside class="card cmIzq" aria-label="Variables del análisis">
-          <h3 class="cmH" id="cmVarsT" style="margin-top:0">Variables (0/${MAXV})</h3>
+          <div class="cmVarsCab"><h3 class="cmH" id="cmVarsT" style="margin-top:0">Variables (0/${MAXV})</h3><button type="button" class="btn alt btn-chico" id="cmLimpiar" hidden>Limpiar</button></div>
+          <p class="msg ok small" id="cmDesdeDatos" hidden></p>
           <div id="cmVars"></div>
           <div id="cmAdd"></div>
           <div class="cm-ejemplo" id="cmEjemplo" hidden><p class="small" style="margin:0"><b>Ejemplo con datos de la plataforma</b></p><p style="margin:2px 0 8px">Desocupación e inflación, por MCO</p><button type="button" class="btn" data-cm-ejemplo>Abrir y estimar el ejemplo</button></div>
@@ -2211,7 +2212,7 @@
       const preparar = (v, f) => ({ ...v, etiqueta: etiquetaVar(v, f) });
       function espacio(vs, op = {}) { const f = op.frec || frecDe(vs); return C.espacio(E, N, vs.map(v => preparar(v, f)), { frec: f, desde: op.sinRango ? "" : st.desde, hasta: op.sinRango ? "" : st.hasta, ipc: ipcNativo(), NU }); }
       function pintarVars() {
-        $("cmVarsT").textContent = `Variables (${st.vars.length}/${MAXV})`;
+        $("cmVarsT").textContent = `Variables (${st.vars.length}/${MAXV})`; $("cmLimpiar").hidden = !st.vars.length;
         const fc = frecDe(st.vars);
         $("cmVars").innerHTML = st.vars.map((v, i) => {
           const fo = frecS(v.serie), rs = fo !== fc && fo ? (N.reglas(v.serie.meta.frecuencia, C.FREC[fc]) || []) : [];
@@ -2335,7 +2336,7 @@
       function sinCaso() { if (st.caso) { st.caso = ""; $("cmCasoTxt").hidden = true; } }
       function cargarCaso(k) {
         const c = CASOS.find(z => z.k === k); $("cmCasoTxt").hidden = !c; if (!c) { st.caso = ""; return; }
-        st.caso = k; $("cmCasoTxt").innerHTML = "<b>" + esc(c.n) + ".</b> " + esc(c.d);
+        st.caso = k; $("cmDesdeDatos").hidden = true; $("cmCasoTxt").innerHTML = "<b>" + esc(c.n) + ".</b> " + esc(c.d);
         try {
           st.vars = []; st.frec = "auto"; st.desde = ""; st.hasta = c.hasta || "";
           const ids = c.v.map(([key, trv, regla]) => nuevaVar({ serie: deSR(key), nombre: S[key].n, origen: "plataforma", ref: { tipo: "sr", key } }, trv, regla).id);
@@ -2580,13 +2581,50 @@
       // v75 · UX03: «Editar variables» vuelve al panel de variables sin perder la estimación
       document.addEventListener("click", e => { if (!e.target.closest("[data-cm-vars]")) return; const v = $("ecoMod"); if (v) { window.scrollTo({ top: v.getBoundingClientRect().top + scrollY - 76 }); const f = v.querySelector("input[type=search], input, select"); f && f.focus({ preventScroll: true }); } });
       function cargarVariables(lista, modelo = "mco", rz = "0") {
-        st.vars = []; st.frec = "auto"; st.desde = st.hasta = ""; sinCaso();
+        st.vars = []; st.frec = "auto"; st.desde = st.hasta = ""; sinCaso(); $("cmDesdeDatos").hidden = true;
         const ids = lista.filter(z => S[z[0]]).map(([key, trv, regla]) => nuevaVar({ serie: deSR(key), nombre: S[key].n, origen: "plataforma", ref: { tipo: "sr", key } }, trv, regla).id);
         st.modelo = modelo; st.reg = { y: ids[0], x: {}, ylags: 0, ardlP: 1, ardlQ: 1, dummies: [], estacionales: false, constante: true, se: "hac", hacLags: "" };
         ids.slice(1).forEach(id => { st.reg.x[id] = { on: true, rz, rol: "ex" }; });
         modo("series"); pintarVars(); pintarCfg(); estimar(true);
       }
-      A.constructor = { pintarApl, estado: () => st, cargarCaso, cargarVariables, modo, fuente: modo, estimar, CASOS, deSR, agregar: (v, trv, regla) => { const z = nuevaVar(v, trv, regla); todo(); return z; }, setModelo: m => { st.modelo = m; todo(); } };
+      // v83: vuelve a foja cero sin recargar la página (variables, frecuencia, período, modelo y resultado)
+      function limpiar() {
+        clearTimeout(tm); sinCaso();
+        st.vars = []; st.frec = "auto"; st.desde = st.hasta = ""; st.modelo = "mco"; st.res = null; st.panel = "";
+        st.reg = { y: null, x: {}, ylags: 0, ardlP: 1, ardlQ: 1, dummies: [], estacionales: false, constante: true, se: "hac", hacLags: "" };
+        st.coi = { sel: null, det: "co", crit: "aic", rez: 2 }; st.var = { sel: null, crit: "aic", p: 2, H: "" }; st.pro = { y: null, h: "", crit: "aic" };
+        $("cmRes").innerHTML = ""; $("cmRes").hidden = true; $("cmDesdeDatos").hidden = true; estado("");
+        E.invalidarComun && E.invalidarComun("ecoMod"); E.invalidarNativo && E.invalidarNativo("ecoMod");
+        if ($("cmModelo")) $("cmModelo").value = "mco";
+        todo();
+      }
+      $("cmLimpiar").addEventListener("click", limpiar);
+      /* v83: lo que se arma en Datos llega a la misma regresión con series que se usa desde Análisis. Cada serie entra con su
+         transformación cuando Análisis la calcula igual que el comparador (se comprueba dato por dato en la muestra común); si no
+         (índice 100, promedios móviles) entra ya calculada, con los valores del comparador. Frecuencia y período, los del comparador. */
+      function desdeDatos(items, op = {}) {
+        limpiar();
+        const f = op.frec === "T" ? "T" : "M", ids = [], calculadas = [];
+        const igual = (id, ref) => { try { const v = porId(id), e = espacio([v], { frec: f, sinRango: true }).propias[0], m = new Map(e.fechas.map((d, i) => [d, e.valores[i]]));
+          return ref.length > 0 && ref.every(([d, x]) => { const y = m.get(d); return y != null && Math.abs(y - x) <= 1e-6 * Math.max(1, Math.abs(x)); }); } catch (_) { return false; } };
+        for (const it of items) {
+          let z = null;
+          if (it.trv && S[it.key]) { try { z = nuevaVar({ serie: deSR(it.key), nombre: S[it.key].n, origen: "plataforma", ref: { tipo: "sr", key: it.key } }, it.trv); } catch (_) { z = null; }
+            if (z && !igual(z.id, it.ref || [])) { st.vars = st.vars.filter(v => v.id !== z.id); z = null; } }
+          if (!z && S[it.esp]) { z = nuevaVar({ serie: deSR(it.esp), nombre: S[it.esp].n, origen: "plataforma", ref: { tipo: "sr", key: it.esp } }, "orig|niv"); if (z) calculadas.push(S[it.esp].n); }
+          if (z) ids.push(z.id);
+        }
+        if (!ids.length) { estado("No se pudieron traer las series desde Datos.", true); return false; }
+        st.frec = f; st.desde = op.desde || ""; st.hasta = op.hasta || ""; st.modelo = "mco";
+        st.reg = { y: ids[0], x: {}, ylags: 0, ardlP: 1, ardlQ: 1, dummies: [], estacionales: false, constante: true, se: "hac", hacLags: "" };
+        ids.slice(1).forEach(id => { st.reg.x[id] = { on: true, rz: "0", rol: "ex" }; });
+        const nota = $("cmDesdeDatos"); nota.hidden = false;
+        nota.innerHTML = "<b>Traído desde Datos.</b> " + esc(ids.length + " series, frecuencia " + (f === "T" ? "trimestral" : "mensual") + (op.periodo ? ", " + op.periodo : "") + ". La primera es la dependiente y las demás, explicativas: cambialo abajo.")
+          + (calculadas.length ? " " + esc("Entran ya calculadas como en el comparador: " + calculadas.join("; ") + ".") : "");
+        modo("series"); pintarVars(); pintarCfg(); estimar(true);
+        return true;
+      }
+      A.constructor = { pintarApl, estado: () => st, cargarCaso, cargarVariables, limpiar, desdeDatos, modo, fuente: modo, estimar, CASOS, deSR, agregar: (v, trv, regla) => { const z = nuevaVar(v, trv, regla); todo(); return z; }, setModelo: m => { st.modelo = m; todo(); } };
       A.ECOR.mod = () => { if (st.modo === "series") estimar(true); };
       A.ECOB.mod = "ecoMod";
       // el constructor tiene su propio «Estimar»: el general de Econometría se oculta en esta vista
