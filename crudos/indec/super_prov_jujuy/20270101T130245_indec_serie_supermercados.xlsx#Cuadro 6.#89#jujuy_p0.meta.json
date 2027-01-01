@@ -1,0 +1,14 @@
+{
+ "serie": "super_prov_jujuy",
+ "fuente": "indec",
+ "id": "serie_supermercados.xlsx#Cuadro 6.#89#jujuy",
+ "url": "https://www.indec.gob.ar/ftp/cuadros/economia/serie_supermercados.xlsx",
+ "consulta": "2027-01-01T13:02:45",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 2151,
+ "bytes": 3920,
+ "sha256": "b26894c34b09c582d84f801979729ac2aac5563a1319352405c6bd76766b68c4",
+ "archivo": "20270101T130245_indec_serie_supermercados.xlsx#Cuadro 6.#89#jujuy_p0.json"
+}

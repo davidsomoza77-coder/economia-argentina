@@ -1,0 +1,14 @@
+{
+ "serie": "usd_por_chf",
+ "fuente": "bcracamb",
+ "id": "CHF#pase",
+ "url": "https://api.bcra.gob.ar/estadisticascambiarias/v1.0/Cotizaciones/CHF?fechadesde=2016-01-01&fechahasta=2027-01-01&limit=1000&offset=2000",
+ "consulta": "2027-01-01T13:02:45",
+ "pagina": 2,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 427,
+ "bytes": 94619,
+ "sha256": "46279da91d33503acbb61257e81ae89aac4810a2d67d22f614c720128e1d942f",
+ "archivo": "20270101T130245_bcracamb_CHF#pase_p2.json"
+}
