@@ -1,0 +1,21 @@
+{
+ "serie": "issp_gas",
+ "corrida": "20270101T172715",
+ "motivo": "la fuente termina en 2026-08, antes que lo publicado (2026-09): no se acorta la serie",
+ "cambios": [],
+ "consultas": [
+  {
+   "fuente": "indec",
+   "error": "cambio de formato: sh_issp_2027.xls no es una planilla xls"
+  },
+  {
+   "fuente": "datosgob",
+   "url": "https://apis.datos.gob.ar/series/api/series/?ids=302.3_ELEC_GAS_A_M3_0_S_33&start_date=2016-01-01&limit=1000&start=0&format=json&metadata=simple",
+   "consulta": "2027-01-01T17:27:15",
+   "sha256": "baec86a48a315f4096af989bf31f4a4249b1a0fdcbb625ff6d1981384d79c20d",
+   "intentos": 1,
+   "ms": 685,
+   "estado_http": 200
+  }
+ ]
+}

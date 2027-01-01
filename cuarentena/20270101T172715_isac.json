@@ -1,0 +1,21 @@
+{
+ "serie": "isac",
+ "corrida": "20270101T172715",
+ "motivo": "la fuente termina en 2026-09, antes que lo publicado (2026-10): no se acorta la serie",
+ "cambios": [],
+ "consultas": [
+  {
+   "fuente": "indec",
+   "error": "cambio de formato: sh_isac_2027.xls no es una planilla xls"
+  },
+  {
+   "fuente": "datosgob",
+   "url": "https://apis.datos.gob.ar/series/api/series/?ids=33.2_ISAC_SIN_EDAD_0_M_23_56&start_date=2017-01-01&limit=1000&start=0&format=json&metadata=simple",
+   "consulta": "2027-01-01T17:27:15",
+   "sha256": "560b7a3a2cb954480ae77ba4c639fea35620e6ef3976f7ca98d5e1a9357970e6",
+   "intentos": 1,
+   "ms": 693,
+   "estado_http": 200
+  }
+ ]
+}
