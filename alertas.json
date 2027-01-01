@@ -1,6 +1,34 @@
 {
- "corrida": "20261231T234705",
+ "corrida": "20270101T033709",
  "alertas": [
+  {
+   "serie": "ipi",
+   "detalle": "la fuente termina en 2026-09, antes que lo publicado (2026-10): no se acorta la serie"
+  },
+  {
+   "serie": "isac",
+   "detalle": "la fuente termina en 2026-09, antes que lo publicado (2026-10): no se acorta la serie"
+  },
+  {
+   "serie": "isac_placas_de_yeso_serie_sin_estacionalidad",
+   "detalle": "la fuente termina en 2026-09, antes que lo publicado (2026-10): no se acorta la serie"
+  },
+  {
+   "serie": "issp_desest",
+   "detalle": "la fuente termina en 2026-08, antes que lo publicado (2026-09): no se acorta la serie"
+  },
+  {
+   "serie": "issp",
+   "detalle": "la fuente termina en 2026-08, antes que lo publicado (2026-09): no se acorta la serie"
+  },
+  {
+   "serie": "issp_gas",
+   "detalle": "la fuente termina en 2026-08, antes que lo publicado (2026-09): no se acorta la serie"
+  },
+  {
+   "serie": "issp_agua",
+   "detalle": "la fuente termina en 2026-08, antes que lo publicado (2026-09): no se acorta la serie"
+  },
   {
    "serie": "ripte",
    "detalle": "2025-12: la fuente lo dejó sin valor; se conserva el publicado (1633547.0) hasta que haya un retiro oficial declarado"
