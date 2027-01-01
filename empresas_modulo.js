@@ -527,6 +527,8 @@
       const numDe = id => { const el = $(id); if (!el || el.value.trim() === "") return null; const v = Number(el.value); return Number.isFinite(v) ? v : NaN; };
       function leerForm() {
         va.nombre = $("vaNom").value.trim() || "Empresa"; va.unidad = $("vaUni").value.trim() || "millones de pesos";
+        // v79 (auditoría técnica v78, R01): la moneda de la valuación sigue a la unidad escrita (dólares, euros o pesos)
+        va.moneda = /d[oó]lar|usd|us\$/i.test(va.unidad) ? "USD" : /euro|\beur\b|€/i.test(va.unidad) ? "EUR" : /peso|\bars\b/i.test(va.unidad) ? "ARS" : va.moneda;
         const an = numDe("vaAnio"); va.anio_base = Number.isFinite(an) ? Math.round(an) : null;
         for (const [k] of CAMPOS_BASE) { const v = numDe("vaB_" + k); va.base[k] = v == null ? (k === "capex" ? 0 : null) : v; }
         va.deuda_neta = numDe("vaDeu") ?? 0; va.acciones = numDe("vaAcc");
@@ -553,9 +555,10 @@
       }
       function pintarWacc() {
         const rf = ult("ust10"), rp = ult("embi"), dv = devREM(), mon = va.moneda === "ARS" ? "ARS" : "USD";
+        insumosWacc = { rf: rf && rf.t, rp: rp && rp.t };
         const f = (id, n, v, fuente, extra) => `<label>${n}${inp(id, v == null ? "" : Math.round(v * 100) / 100, extra)}</label>${fuente ? `<p class="va-f">${fuente}</p>` : ""}`;
         $("vaWaccC").innerHTML = `<p class="va-f" style="margin-top:6px">CAPM con riesgo país: costo del capital propio = tasa libre de riesgo + beta × prima de mercado + riesgo país. El costo de la deuda se toma después de impuestos.</p>
-          <label>Moneda del WACC (la de los flujos)<select id="vwMon"><option value="USD"${mon === "USD" ? " selected" : ""}>Dólares u otra moneda dura</option><option value="ARS"${mon === "ARS" ? " selected" : ""}>Pesos corrientes</option></select></label>
+          <label>Moneda del WACC (tiene que ser la de los flujos)<select id="vwMon"><option value="USD"${mon === "USD" ? " selected" : ""}>Dólares (US$)</option><option value="ARS"${mon === "ARS" ? " selected" : ""}>Pesos corrientes ($)</option></select></label>
           ${f("vwRf", "Tasa libre de riesgo (%)", rf && rf.v, rf ? "Bono del Tesoro de EE. UU. a 10 años, " + rf.t + " (FRED)." : "")}
           ${f("vwB", "Beta", 1, "Sensibilidad de la acción al mercado. Supuesto: 1, la de una empresa promedio; buscá el de empresas comparables de tu sector.")}
           ${f("vwPm", "Prima de mercado (%)", 5, "Supuesto: 5%, un valor de referencia habitual para el mercado de EE. UU.")}
@@ -567,25 +570,29 @@
           <p class="small" id="vwRes" aria-live="polite" style="margin:8px 0 6px"></p><button class="btn alt" type="button" id="vwUsar">Usar este WACC</button>`;
         calcWacc();
       }
-      let waccCalc = null, waccMoneda = null;
+      let waccCalc = null, waccMoneda = null, insumosWacc = {};
       function calcWacc() {
         const mon = $("vwMon").value; $("vwDevBox").hidden = mon !== "ARS";
         const g = id => numDe(id), d = g("vwD");
         const r = V.wacc({ rf: g("vwRf"), beta: g("vwB"), prima: g("vwPm"), riesgo_pais: g("vwRp"), kd: g("vwKd"), t: g("vwT"), deuda: d, patrimonio: d == null ? null : 100 - d, moneda: mon, devaluacion: g("vwDev") });
         if (r.err || d < 0 || d > 100) { waccCalc = null; $("vwRes").textContent = d < 0 || d > 100 ? "La deuda va de 0 a 100% del financiamiento." : /^falta/.test(r.err || "") ? "Completá todos los datos." : "Revisá los datos: " + r.err + "."; return; }
         waccCalc = r.wacc;
-        // v78 (auditoría técnica 03): el WACC tiene que estar en la moneda de los flujos. Cambiar la moneda del descuento no convierte
-        // ventas, costos, deuda ni crecimiento, así que si no coinciden el botón no lo carga
-        const monFlujos = va.moneda === "ARS" ? "ARS" : "duro", choca = (mon === "ARS") !== (monFlujos === "ARS"), nomMon = va.moneda === "EUR" ? "euros" : va.moneda === "USD" ? "dólares" : "pesos";
+        // v79 (auditoría técnica v78, R01): el WACC tiene que estar exactamente en la moneda de los flujos. La calculadora arma la tasa
+        // en dólares (Tesoro de EE. UU.) o en pesos; euros u otra moneda no se asimilan a «moneda dura». Solo la diagonal se carga.
+        const NOM = { ARS: "pesos", USD: "dólares", EUR: "euros" }, nomMon = NOM[va.moneda] || ("la moneda " + va.moneda), choca = mon !== va.moneda;
         $("vwUsar").disabled = choca; $("vwUsar").title = choca ? "La moneda del WACC no coincide con la de los flujos" : "";
-        if (choca) { waccMoneda = null; $("vwRes").innerHTML = `WACC ${mon === "ARS" ? "en pesos corrientes" : "en dólares"} <b>${n2(r.wacc)}%</b>. <span class="msg warn" style="display:block;margin-top:6px">Los flujos de esta valuación están en ${nomMon}: este WACC no se puede aplicar sin convertir todo el escenario (ventas, costos, deuda y crecimiento) a ${mon === "ARS" ? "pesos" : "moneda dura"}. Elegí ${monFlujos === "ARS" ? "pesos corrientes" : "dólares u otra moneda dura"} o cargá la valuación en esa moneda.</span>`; return; }
+        if (choca) { waccMoneda = null;
+          const salida = va.moneda === "ARS" || va.moneda === "USD" ? "Elegí " + (va.moneda === "ARS" ? "pesos corrientes" : "dólares") + " en la moneda del WACC." : "La calculadora solo arma el WACC en dólares o en pesos: cargá a mano un WACC en " + nomMon + " (con la tasa libre de riesgo de bonos en esa moneda) o pasá toda la valuación a dólares.";
+          $("vwRes").innerHTML = `WACC ${mon === "ARS" ? "en pesos corrientes" : "en dólares"} <b>${n2(r.wacc)}%</b>. <span class="msg warn" style="display:block;margin-top:6px">Los flujos de esta valuación están en ${esc(nomMon)}: una tasa en ${mon === "ARS" ? "pesos" : "dólares"} no se puede aplicar sin convertir todo el escenario (ventas, costos, deuda y crecimiento). ${salida}</span>`; return; }
         waccMoneda = mon;
         $("vwRes").innerHTML = `Costo del capital propio <b>${n2(r.ke)}%</b> · costo de la deuda después de impuestos <b>${n2(r.kd_neto)}%</b> · WACC en dólares <b>${n2(r.wacc_usd)}%</b>` + (mon === "ARS" ? ` · WACC en pesos corrientes <b>${n2(r.wacc)}%</b>` : "");
       }
-      $("vaForm").addEventListener("change", e => { if (e.target.id === "vwMon") calcWacc(); });
+      $("vaForm").addEventListener("change", e => { if (e.target.id === "vwMon" || e.target.id === "vaUni") { if (e.target.id === "vaUni") leerForm(); if ($("vwMon")) calcWacc(); } });
       $("vaForm").addEventListener("click", e => {
         if (e.target.id !== "vwUsar" || waccCalc == null || waccMoneda == null) return;
         $("vaS_wacc").value = Math.round(waccCalc * 100) / 100;   // la moneda de la valuación no cambia: el WACC ya está en la misma
+        // se guarda de dónde salió la tasa (moneda y fecha de los insumos de mercado) para el PDF y el Excel
+        va.wacc_origen = { moneda: waccMoneda, valor: Math.round(waccCalc * 100) / 100, insumos: insumosWacc, calculado: new Date().toISOString().slice(0, 10) };
         leerForm(); pintarResultado(); msg("Se cargó un WACC de " + n2(waccCalc) + "%. Es un supuesto tuyo: revisá cada componente.");
       });
 

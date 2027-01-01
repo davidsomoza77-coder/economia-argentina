@@ -285,25 +285,48 @@
     const fv0 = fila["qs" + N] + 2;
     filas.push([]);
     const rng = k => c(1) + fila[k] + ":" + c(N) + fila[k], K0 = "MAX(" + (N + 1) + ",INT(" + TAU + ")+1)";
-    filas.push(["Valor terminal al cierre de " + r.columnas[N], { f: "IF(AND(" + W + ">0," + W + ">" + G + ")," + ref("flujo", T) + "/(" + W + "-" + G + "),NA())", v: r.valor_terminal }]);
-    filas.push(["Valor al cierre del balance", { f: "NPV(" + W + "," + rng("flujo") + ")+B" + fv0 + "/(1+" + W + ")^" + N, v: r.valor_balance }]);
-    // v78 (auditoría técnica 02): una sola condición válida, la misma de la plataforma (WACC positivo y mayor que la tasa de largo plazo);
-    // sin ella, ni el valor a la fecha, ni el patrimonio, ni el precio, ni la comparación muestran un número
-    const OK = "AND(" + W + ">0," + W + ">" + G + ")";
+    /* v79 (auditoría técnica v78, R04): las mismas validaciones que la plataforma. Tasas de corto plazo numéricas, mayores que −100%
+       y hasta 500%; WACC mayor que 0 y hasta 500%; tasa de largo plazo mayor que −100% y menor que el WACC; Ganancias de 0 a menos
+       de 100%; capital de trabajo entre −100% y 300%; con fecha de cierre, una fecha de valuación igual o posterior; el criterio
+       «ex flujo» o «acumulada». Una celda vacía no cuenta como cero. Si algo falla, el valor terminal, los valores, el patrimonio y
+       el precio quedan sin número y el control dice qué revisar. */
+    const TASAS = ["Tasa de corto plazo de ventas", "Tasa de corto plazo de costos", "Tasa de corto plazo de amortizaciones", "Tasa de corto plazo de intereses", "Tasa de corto plazo de inversiones"].map(k => R[k]);
+    const IMP = ["Ganancias del año base (escudo)", "Ganancias del primer año", "Ganancias de los años siguientes"].map(k => R[k]);
+    const okTasas = "AND(" + TASAS.map(x => "ISNUMBER(" + x + ")").join(",") + ")", rTasas = "AND(" + TASAS.map(x => x + ">-1," + x + "<=5").join(",") + ")";
+    const okImp = "AND(" + IMP.map(x => "ISNUMBER(" + x + ")").join(",") + ")", rImp = "AND(" + IMP.map(x => x + ">=0," + x + "<1").join(",") + ")";
+    const okW = "AND(ISNUMBER(" + W + "),ISNUMBER(" + G + "))", rW = "AND(" + W + ">0," + W + "<=5," + G + ">-1," + G + "<" + W + ")";
+    const okF = "IF(ISNUMBER(" + FB + "),AND(ISNUMBER(" + FV + ")," + FV + ">=" + FB + "),TRUE)";
+    const okC = "OR(" + CONV + "=\"ex flujo\"," + CONV + "=\"acumulada\")", okPct = "AND(ISNUMBER(" + PCT + ")," + PCT + ">=-1," + PCT + "<=3)";
+    // las condiciones de rango se evalúan solo si las celdas son números (IF anidado: Excel y LibreOffice no cortan AND)
+    const OK = "IF(AND(" + okTasas + "," + okImp + "," + okW + "," + okPct + "),AND(" + rTasas + "," + rImp + "," + rW + "," + okF + "," + okC + "),FALSE)";
+    const MOTIVO = "IF(NOT(" + okW + "),\"revisar: falta el WACC o la tasa de largo plazo (una celda vacía no es cero)\",IF(OR(" + W + "<=0," + W + ">5),\"revisar: el WACC tiene que ser mayor que 0 y hasta 500%\",IF(" + G + "<=-1,\"revisar: la tasa de largo plazo tiene que ser mayor que −100%\",IF(" + G + ">=" + W + ",\"revisar: el valor terminal no existe con WACC menor o igual que la tasa de largo plazo\",IF(NOT(" + okTasas + "),\"revisar: falta una tasa de corto plazo\",IF(NOT(" + rTasas + "),\"revisar: las tasas de corto plazo van de más de −100% a 500%\",IF(NOT(" + okImp + "),\"revisar: falta una tasa de Ganancias\",IF(NOT(" + rImp + "),\"revisar: las tasas de Ganancias van de 0 a menos de 100%\",IF(NOT(" + okPct + "),\"revisar: el capital de trabajo va de −100% a 300% de las ventas\",IF(NOT(" + okC + "),\"revisar: escribí «ex flujo» o «acumulada»\",IF(NOT(" + okF + "),\"revisar: la fecha de valuación falta, no es una fecha o es anterior al cierre\",\"correcto\")))))))))))";
+    filas.push(["Valor terminal al cierre de " + r.columnas[N], { f: "IF(" + OK + "," + ref("flujo", T) + "/(" + W + "-" + G + "),NA())", v: r.valor_terminal }]);
+    filas.push(["Valor al cierre del balance", { f: "IF(" + OK + ",NPV(" + W + "," + rng("flujo") + ")+B" + fv0 + "/(1+" + W + ")^" + N + ",NA())", v: r.valor_balance }]);
     filas.push(["Valor a la fecha de valuación", { f: "IF(NOT(" + OK + "),NA(),IF(" + CONV + "=\"acumulada\",B" + (fv0 + 1) + "*(1+" + W + ")^" + TAU + ",SUMPRODUCT((" + rng("periodo") + ">" + TAU + ")*" + rng("flujo") + "/(1+" + W + ")^(" + rng("periodo") + "-" + TAU + "))+" + ref("flujo", T) + "*(1+" + G + ")^(" + K0 + "-" + (N + 1) + ")/(1+" + W + ")^(" + K0 + "-" + TAU + ")*(1+" + W + ")/(" + W + "-" + G + ")))", v: r.valor }]);
     filas.push(["Deuda financiera neta", { f: R["Deuda financiera neta"], v: r.deuda_neta }]);
     filas.push(["Valor del patrimonio", { f: "B" + (fv0 + 2) + "-B" + (fv0 + 3), v: r.patrimonio }]);
     filas.push(["Valor por acción", { f: "IF(" + R["Cantidad de acciones"] + ">0,B" + (fv0 + 4) + "/" + R["Cantidad de acciones"] + ",NA())", v: r.por_accion }]);
     filas.push([]);
     filas.push([{ t: "Controles", s: 2 }]);
-    filas.push(["WACC positivo y mayor que la tasa de largo plazo", { f: "IF(" + OK + ",\"correcto\",\"revisar: el valor terminal no existe con WACC menor o igual que la tasa de largo plazo\")" }]);
+    filas.push(["Supuestos y fechas dentro de los rangos de la plataforma", { f: MOTIVO }]);
     filas.push(["Cantidad de acciones positiva", { f: "IF(" + R["Cantidad de acciones"] + ">0,\"correcto\",\"revisar: la cantidad de acciones tiene que ser positiva\")" }]);
-    filas.push(["Fecha de valuación igual o posterior al cierre", { f: "IF(AND(ISNUMBER(" + FB + "),ISNUMBER(" + FV + ")),IF(" + FV + ">=" + FB + ",\"correcto\",\"revisar: la fecha de valuación es anterior al cierre\"),\"sin fechas\")" }]);
+    filas.push(["Fecha de valuación igual o posterior al cierre", { f: "IF(AND(ISNUMBER(" + FB + "),ISNUMBER(" + FV + ")),IF(" + FV + ">=" + FB + ",\"correcto\",\"revisar: la fecha de valuación es anterior al cierre\"),IF(ISNUMBER(" + FB + "),\"revisar: la fecha de valuación falta o no es una fecha\",\"sin fechas\"))" }]);
+    filas.push(["Moneda de los flujos y del WACC", v.moneda || "sin moneda"]);
+    filas.push(["Origen del WACC", origenWacc(v)]);
     filas.push(["Valor por acción igual al de la plataforma (" + (Math.round(r.por_accion * 100) / 100).toLocaleString("es-AR") + ")", { f: "IF(ISERROR(B" + (fv0 + 5) + "),\"sin valor: revisá los controles de arriba\",IF(ABS(B" + (fv0 + 5) + "-" + r.por_accion + ")<=1E-6*MAX(1,ABS(" + r.por_accion + ")),\"coincide\",\"cambió respecto de la plataforma: editaste supuestos en la hoja\"))" }]);
     filas.push([]); filas.push(["Flujo de fondos descontados estándar: la columna «" + r.columnas[T] + "» es el último año proyectado con todas las líneas creciendo a la tasa de largo plazo; el valor terminal es su flujo / (WACC − tasa de largo plazo) y se descuenta " + N + " períodos. El flujo del año base ya ocurrió y no se suma. Cada flujo ocurre al cierre de su año; con «ex flujo», a la fecha de valuación se descuentan solo los pendientes. Los años con resultado negativo no pagan impuesto y su pérdida se compensa después como quebranto, durante los cinco años siguientes y primero la más antigua."]);
     return E.libroXlsx([["Valuación", E.hojaXlsx(filas, 44)]]);
   }
 
+  /* v79 (auditoría técnica v78, R01): de dónde salió el WACC. Solo se informa si la tasa vigente es la que cargó la calculadora. */
+  function origenWacc(v) {
+    const o = v.wacc_origen, w = v.supuestos && v.supuestos.wacc, NOM = { ARS: "pesos corrientes", USD: "dólares", EUR: "euros" };
+    const mon = "Flujos y WACC en " + (NOM[v.moneda] || v.moneda || "la moneda de la valuación");
+    if (!o || !fin(w) || Math.abs(o.valor - w) > 1e-9 || o.moneda !== v.moneda) return mon + ". WACC cargado como supuesto.";
+    const ins = [o.insumos && o.insumos.rf ? "tasa libre de riesgo de " + o.insumos.rf : "", o.insumos && o.insumos.rp ? "riesgo país de " + o.insumos.rp : ""].filter(Boolean).join(" y ");
+    const fb = v.supuestos.fecha_balance ? v.supuestos.fecha_balance.split("-").reverse().join("/") : null;
+    return mon + ". WACC calculado el " + o.calculado.split("-").reverse().join("/") + " con la calculadora (CAPM con riesgo país), en " + NOM[o.moneda] + (ins ? ", con " + ins : "") + (fb ? "; el cierre del balance es del " + fb + ", así que los insumos de mercado pueden no corresponder a esa fecha" : "") + ".";
+  }
   /* v52: Informe de Valuación en PDF, con la carátula y la cabecera de los informes; las mismas cifras que la pantalla y el Excel */
   function pdf(v, r, sens) {
     const n1 = x => fin(x) ? x.toLocaleString("es-AR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : "–", n2 = x => fin(x) ? x.toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "–";
@@ -312,7 +335,7 @@
     const bloques = [{ destacado: { titulo: "Valor de la empresa al " + fd(r.fecha_valuacion), valor: n1(r.valor), nota: "En " + v.unidad + " · WACC " + n2(s.wacc) + "%",
         items: [["Deuda financiera neta", n1(r.deuda_neta)], ["Valor del patrimonio", n1(r.patrimonio)], ["Valor por acción", n2(r.por_accion)], ["Peso del valor terminal", fin(r.peso_terminal) ? n1(r.peso_terminal * 100) + "%" : "–"]] } },
       { p: "Montos en " + v.unidad + ". Cierre del balance: " + fd(r.fecha_balance) + "; fecha de valuación: " + fd(r.fecha_valuacion) + " (" + n2(r.anios_capitalizacion) + " años; cada flujo se cobra en el aniversario del cierre). Criterio para los flujos ya devengados: " + (r.convencion === "acumulada" ? "se suman reinvertidos al WACC (riqueza acumulada)" : "se descuentan solo los pendientes (ex flujo)") + "." },
-      { h: "Supuestos" }, { tabla: { cols: ["Supuesto", "Valor"], anchos: [300, 203], filas: [["Ventas, costos, amortizaciones, intereses e inversiones (% anual)", [s.g_ventas, s.g_costos, s.g_amort, s.g_intereses, s.g_capex].map(n2).join(" · ")], ["Tasa de largo plazo (%)", n2(s.g_lp)], ["WACC (%)", n2(s.wacc)], ["Ganancias: año base, primer año y siguientes (%)", [s.t_base, s.t1, s.t].map(n2).join(" · ")], ["Capital de trabajo (% de las ventas)", n2(r.ct_pct)], ["Años proyectados", String(N)], ["Cantidad de acciones", n1(v.acciones)]] } },
+      { h: "Supuestos" }, { p: origenWacc(v) }, { tabla: { cols: ["Supuesto", "Valor"], anchos: [300, 203], filas: [["Ventas, costos, amortizaciones, intereses e inversiones (% anual)", [s.g_ventas, s.g_costos, s.g_amort, s.g_intereses, s.g_capex].map(n2).join(" · ")], ["Tasa de largo plazo (%)", n2(s.g_lp)], ["WACC (%)", n2(s.wacc)], ["Ganancias: año base, primer año y siguientes (%)", [s.t_base, s.t1, s.t].map(n2).join(" · ")], ["Capital de trabajo (% de las ventas)", n2(r.ct_pct)], ["Años proyectados", String(N)], ["Cantidad de acciones", n1(v.acciones)]] } },
       { h: "Flujo de fondos" }, { tabla: { cols: ["Concepto"].concat(r.columnas.map(c => String(c).replace(/ \(.*/, ""))), filas: r.lineas.map(([k, nm]) => [nm].concat(r.filas[k].map(n1))) } },
       { p: "Valor terminal al cierre de " + r.columnas[N] + ": " + n1(r.valor_terminal) + " (flujo del año siguiente / (WACC − tasa de largo plazo)). Valor al cierre del balance: " + n1(r.valor_balance) + "." }];
     if (r.notas.length) bloques.push({ h: "Notas" }, { vinetas: r.notas });

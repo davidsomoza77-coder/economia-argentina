@@ -891,7 +891,9 @@ def correr(simular=None, offline=False, solo=None):
         except Exception as e:  # noqa: BLE001
             print(f"  REM: se conserva el escenario base anterior ({e})")
         # metadatos y catálogo del release
-        estado["generado"] = ahora.isoformat(timespec="seconds"); estado["release"] = rid
+        # v79 (auditoría técnica v78, R08): el corte se guarda con su zona (hora de Buenos Aires); antes iba sin zona y en
+        # GitHub Actions era UTC, así que un informe podía mostrar un corte «posterior» a su emisión
+        estado["generado"] = ahora.astimezone(dt.timezone(dt.timedelta(hours=-3))).isoformat(timespec="seconds"); estado["release"] = rid
         json.dump(estado, open(os.path.join(stg, "datos_meta.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
         open(os.path.join(stg, "datos_meta.js"), "w", encoding="utf-8").write("// Generado por actualizar_datos.py: estado de cada serie en este release.\nwindow.ECO_META = " + json.dumps(estado, ensure_ascii=False) + ";\n")
         open(os.path.join(stg, "catalogo.js"), "w", encoding="utf-8").write(catalogo_js(cat, estado, rid))

@@ -208,7 +208,8 @@
     const lsSet = v => { try { localStorage.setItem(LS, JSON.stringify(v)); } catch (e) { /* sin almacenamiento: queda en memoria */ } };
     const bajar = (nombre, datos, tipo) => { const url = URL.createObjectURL(new Blob([datos], { type: tipo })), a = document.createElement("a"); a.href = url; a.download = nombre; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 500); };
     const ctx = () => ({ SR: A.SR, META: window.ECO_META, CAT: window.ECO_CAT, MANIF: window.ECO_MANIF, LAB: window.ECO_LAB, COINT: window.ECO_COINT, PIB_EST: E.PIB_EST, DATA: window.ECO_DATA,
-      ahora: (d => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 19))(new Date()) });
+      // v79 (auditoría técnica v78, R08): la emisión se guarda en hora de Argentina con su zona, como el corte de los datos
+      ahora: new Date(Date.now() - 3 * 36e5).toISOString().slice(0, 19) + "-03:00" });
     let propia = lsGet() || null, ultimo = null;
     const msg = (id, t, warn) => { const el = $(id); el.hidden = !t; el.className = "msg" + (warn ? " warn" : ""); el.textContent = t || ""; };
     const nombreArchivo = (sp, ext) => (sp.tipo === "coyuntura" ? "informe_coyuntura" : E.tituloInforme(sp).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^\w]+/g, "_").replace(/_+/g, "_").replace(/^_|_$/g, "").slice(0, 48)) + "_" + ((window.ECO_META || {}).release || "datos") + "." + ext;

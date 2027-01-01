@@ -61,7 +61,55 @@
     return { radio: Math.max(...z.map(x => Math.hypot(x.re, x.im))), raices: z };
   }
   const TOL_RAIZ = 1e-6;
-  function estabilidadArdl(phi) { const { radio, raices } = radioCompanera(phi); return { radio, raices, estable: radio < 1 - TOL_RAIZ, estado: radio < 1 - TOL_RAIZ ? "converge" : radio <= 1 + TOL_RAIZ ? "raíz unitaria" : "explosivo" }; }
+  /* v79 (auditoría técnica v78, R07): con raíces repetidas, como (z − 1)³ o (z − 0,984375)⁸, cualquier método de raíces en punto
+     flotante pierde precisión (el error crece como ε^(1/m)) y podía declarar explosivo un modelo con raíz unitaria o estable. El
+     estado ahora sale de una prueba exacta que no busca raíces: Schur–Cohn en aritmética racional (BigInt) sobre los coeficientes
+     tal como están en memoria. Se pregunta si todas las raíces tienen módulo menor que 1 − δ y menor que 1 + δ, con δ = 2^−20
+     (unos 0,95 millonésimos): sí → converge; no a 1 + δ → explosivo; en el medio → raíz unitaria. El radio informado se afina con
+     la misma prueba (bisección) cuando las raíces numéricas no coinciden con el estado. Hasta 20 rezagos la prueba tarda menos de
+     medio segundo; con más, se usa el cálculo numérico y, si queda en la franja de incertidumbre, el estado es «indeterminado» y no
+     se interpreta el largo plazo. */
+  const DELTA_EXP = 20n, P_EXACTO = 20;
+  function fraccion(x) { // un double como entero por potencia de 2: x = m · 2^e
+    if (x === 0) return [0n, 0]; const dv = new DataView(new ArrayBuffer(8)); dv.setFloat64(0, x); const hi = dv.getUint32(0), lo = dv.getUint32(4);
+    const sg = hi >>> 31 ? -1n : 1n, ex = (hi >>> 20) & 0x7ff; let m = (BigInt(hi & 0xfffff) << 32n) | BigInt(lo), e;
+    if (ex === 0) e = -1074; else { m |= 1n << 52n; e = ex - 1075; } return [sg * m, e]; }
+  const mcd = (a, b) => { a = a < 0n ? -a : a; b = b < 0n ? -b : b; while (b) [a, b] = [b, a % b]; return a; }, absB = a => a < 0n ? -a : a;
+  // ¿todas las raíces de z^p − φ1·z^(p−1) − … − φp tienen módulo menor que num/den? (Schur–Cohn–Jury exacto, sin divisiones)
+  function todasDentro(phi, num, den) {
+    const p = phi.length, fr = [1, ...phi.map(v => -v)].map(fraccion), emin = Math.min(...fr.map(f => f[1]));
+    let a = new Array(p + 1);
+    for (let i = 0; i <= p; i++) { const j = p - i; a[j] = (fr[i][0] << BigInt(fr[i][1] - emin)) * num ** BigInt(j) * den ** BigInt(p - j); }
+    for (let m = p; m > 0; m--) {
+      if (absB(a[0]) >= absB(a[m])) return false;
+      const b = new Array(m); for (let j = 0; j < m; j++) b[j] = a[m] * a[j + 1] - a[0] * a[m - 1 - j];
+      let g = 0n; for (const v of b) g = mcd(g, v); if (g > 1n) for (let j = 0; j < m; j++) b[j] /= g;
+      a = b;
+    }
+    return true;
+  }
+  function radioExacto(phi, lo, hi) { // bisección del radio entre lo y hi con la prueba exacta (precisión 2^−30)
+    const D = 1n << 30n; let L = BigInt(Math.floor(lo * 2 ** 30)), H = BigInt(Math.ceil(hi * 2 ** 30)) + 1n;
+    if (todasDentro(phi, L, D)) L = 0n; if (!todasDentro(phi, H, D)) return null;
+    for (let i = 0; i < 64 && H - L > 1n; i++) { const M = (L + H) / 2n; if (todasDentro(phi, M, D)) H = M; else L = M; }
+    return Number(H) / 2 ** 30; }
+  function estabilidadArdl(phi) {
+    let q = phi.slice(); while (q.length && q[q.length - 1] === 0) q.pop();
+    const { radio: rNum, raices } = radioCompanera(q);
+    if (!q.length) return { radio: 0, raices: [], metodo: "exacto", estable: true, estado: "converge" };
+    if (q.length <= P_EXACTO && q.every(Number.isFinite)) {
+      const D = 1n << DELTA_EXP, bajo = todasDentro(q, D - 1n, D), alto = bajo || todasDentro(q, D + 1n, D);
+      const estado = bajo ? "converge" : alto ? "raíz unitaria" : "explosivo", d = 2 ** -20;
+      const coincide = estado === "converge" ? rNum < 1 - d : estado === "explosivo" ? rNum > 1 + d : Math.abs(rNum - 1) <= d;
+      let radio = rNum;
+      if (!coincide) { const r = estado === "converge" ? radioExacto(q, 0, 1 - d) : estado === "explosivo" ? radioExacto(q, 1 + d, Math.max(2, 2 * rNum)) : 1; if (r != null) radio = r; }
+      return { radio, raices, metodo: "exacto", estable: estado === "converge", estado };
+    }
+    // más de 20 rezagos: cálculo numérico con su incertidumbre (se repite con los coeficientes perturbados en 1e−12)
+    const r2 = radioCompanera(q.map((v, i) => v * (1 + (i % 2 ? 1e-12 : -1e-12)))).radio, inc = Math.max(1e-9, 10 * Math.abs(r2 - rNum));
+    const estado = rNum < 1 - TOL_RAIZ - inc ? "converge" : rNum > 1 + TOL_RAIZ + inc ? "explosivo" : inc < TOL_RAIZ && Math.abs(rNum - 1) <= TOL_RAIZ ? "raíz unitaria" : "indeterminado";
+    return { radio: rNum, raices, metodo: "numérico", incertidumbre: inc, estable: estado === "converge", estado };
+  }
   // autovalores de una matriz simétrica (Jacobi cíclico)
   function autovalores(M) { const n = M.length, A = M.map(r => r.slice()); for (let it = 0; it < 100; it++) { let off = 0; for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) off += A[i][j] ** 2; if (off < 1e-22) break; for (let p = 0; p < n; p++) for (let q = p + 1; q < n; q++) { if (Math.abs(A[p][q]) < 1e-300) continue; const th = (A[q][q] - A[p][p]) / (2 * A[p][q]), t = Math.sign(th || 1) / (Math.abs(th) + Math.sqrt(th * th + 1)), c = 1 / Math.sqrt(t * t + 1), s2 = t * c; for (let k = 0; k < n; k++) { const apk = A[p][k], aqk = A[q][k]; A[p][k] = c * apk - s2 * aqk; A[q][k] = s2 * apk + c * aqk; } for (let k = 0; k < n; k++) { const akp = A[k][p], akq = A[k][q]; A[k][p] = c * akp - s2 * akq; A[k][q] = s2 * akp + c * akq; } } } return A.map((r, i) => r[i]); }
 
@@ -140,7 +188,7 @@
     if (iY.length && metodo !== "mc2e") {
       const sY = iY.reduce((a, i) => a + fit.b[i], 0), den = 1 - sY;
       const phi = []; iY.forEach(i => { const t = tipos[i - (hayC ? 1 : 0)]; phi[t.l - 1] = fit.b[i]; }); for (let l = 0; l < phi.length; l++) if (phi[l] == null) phi[l] = 0;
-      const est = estabilidadArdl(phi); extra.dinamica = { radio: est.radio, estado: est.estado, estable: est.estable, sumaPhi: sY, rezagos: phi.length };
+      const est = estabilidadArdl(phi); extra.dinamica = { radio: est.radio, estado: est.estado, estable: est.estable, metodo: est.metodo, sumaPhi: sY, rezagos: phi.length };
       extra.largoPlazo = xs.map((x, xi) => {
         const ix = names.map((nm, i) => { const t = tipos[i - (hayC ? 1 : 0)]; return t && t.tipo === "x" && t.i === xi ? i : -1; }).filter(i => i >= 0);
         const sX = ix.reduce((a, i) => a + fit.b[i], 0), val = sX / den; let ee = null;

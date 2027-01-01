@@ -581,7 +581,7 @@
       econometria: econ, datos: { periodos, primer_visible: iso(win.desde), columnas }, linaje,
       fuentes: Array.from(fuentesMap.values()),
       metodologia: [
-        "Fecha de corte de los datos: " + (M.generado ? M.generado.replace("T", " ") : "sin dato") + "; release " + (M.release || "sin dato") + "; identidad de los datos " + (man.id || "sin dato") + ". La fecha de generación del informe es otra: " + (ctx.ahora || "").replace("T", " ") + ".",
+        "Fecha de corte de los datos: " + horaBA(M.generado) + "; release " + (M.release || "sin dato") + "; identidad de los datos " + (man.id || "sin dato") + ". La fecha de generación del informe es otra: " + (ctx.ahora || "").replace("T", " ") + ".",
         "Período del informe: " + lab(win.desde, "M") + " a " + lab(win.hasta, "M") + ". Cada indicador informa su último dato dentro de ese período; las comparaciones pueden usar períodos anteriores (filas de apoyo, rotuladas en la hoja Datos).",
         ...(retro ? ["Informe retrospectivo: usa los datos del release actual, con las revisiones posteriores. No es una versión histórica de los datos."] : []),
         "Las cifras salen del motor compartido de la plataforma (C.insumoModelo y C.aplicarEspec): la misma serie, frecuencia, regla trimestral, transformación y base que el comparador. El informe no recalcula estadísticas: la vista, el PDF y el Excel muestran el mismo modelo.",
@@ -676,7 +676,11 @@
   };
   // fecha de la carátula: «Diciembre de 2026» y «Datos al 29 de diciembre de 2026»
   // v78 (auditoría técnica 10): un instante con hora (la emisión) se lleva al día de Buenos Aires; una fecha sola se usa tal cual
-  const diaBA = iso => { const t = String(iso || ""); if (!/T\d/.test(t)) return t.slice(0, 10); const d = new Date(t); if (isNaN(d)) return t.slice(0, 10);
+  // v79 (auditoría técnica v78, R08): un instante sin zona es UTC (así los guarda el actualizador en GitHub Actions hasta la v78)
+  const instante = t => new Date(/[zZ]|[+-]\d\d:?\d\d$/.test(t) ? t : t + "Z");
+  const horaBA = iso => iso ? ((window.ECO && window.ECO.horaAR && window.ECO.horaAR(String(iso))) || String(iso).replace("T", " ").slice(0, 16)) + " (hora de Argentina)" : "sin dato";
+  C.horaInformeBA = horaBA;
+  const diaBA = iso => { const t = String(iso || ""); if (!/T\d/.test(t)) return t.slice(0, 10); const d = instante(t); if (isNaN(d)) return t.slice(0, 10);
     try { const p = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Argentina/Buenos_Aires", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(d), g = k => p.find(x => x.type === k).value; return g("year") + "-" + g("month") + "-" + g("day"); }
     catch (e) { return new Date(d.getTime() - 3 * 3600e3).toISOString().slice(0, 10); } };
   C.diaBA = diaBA;
@@ -731,7 +735,7 @@
     const texto = (x, yy, s, tam, b, col) => { ops.push((col ? col.map(f).join(" ") + " rg " : TINTA.map(f).join(" ") + " rg ") + "BT /" + fuente(b) + " " + f(tam) + " Tf " + f(x) + " " + f(yy) + " Td " + pdfStr(s) + " Tj ET"); };
     const linea = (x1, y1, x2, y2, col, w) => ops.push((col || [0.75, 0.75, 0.75]).map(f).join(" ") + " RG " + f(w || 0.5) + " w " + f(x1) + " " + f(y1) + " m " + f(x2) + " " + f(y2) + " l S");
     const caja = (x, yy, w, h, col) => ops.push(col.map(f).join(" ") + " rg " + f(x) + " " + f(yy) + " " + f(w) + " " + f(h) + " re f");
-    const corte = mod.corte ? mod.corte.replace("T", " ").slice(0, 16) : "sin dato";
+    const corte = mod.corte ? horaBA(mod.corte).replace(" (hora de Argentina)", "") : "sin dato";
     const encabezado = () => { ops.push(opsCabecera(W, H, MX, mod.titulo, "Datos al " + corte + " · release " + (mod.release || "–"), f)); };
     const pie = () => {
       linea(MX, 38, W - MX, 38, [0.85, 0.85, 0.88], 0.4);
@@ -754,7 +758,7 @@
     nueva();
     let yy = y; for (const l of envolver(mod.titulo, 21, AN, true).slice(0, 2)) { texto(MX, yy, l, 22, "s", AZUL); yy -= 25; }
     texto(MX, yy - 2, "Período " + labLargo(mi(mod.periodo.desde), "M") + " a " + labLargo(mi(mod.periodo.hasta), "M") + " · datos al " + corte, 9.5, false, GRIS);
-    texto(MX, yy - 15, "Release " + (mod.release || "–") + " · identidad de los datos " + (mod.id_datos || "–") + " · generado " + mod.generado.replace("T", " ").slice(0, 16), 8, false, GRIS);
+    texto(MX, yy - 15, "Release " + (mod.release || "–") + " · identidad de los datos " + (mod.id_datos || "–") + " · generado " + horaBA(mod.generado) + "; corte y emisión en hora de Argentina", 8, false, GRIS);
     y = yy - 36;
     if (mod.ventana && mod.ventana.retrospectivo) { const ls = envolver(mod.ventana.nota_retrospectiva, 8.5, AN - 20); caja(MX, y - ls.length * 11 - 4, AN, ls.length * 11 + 14, [0.99, 0.95, 0.89]); ls.forEach((l, i) => texto(MX + 10, y - 4 - i * 11, l, 8.5, false, NARANJA)); y -= ls.length * 11 + 22; }
     // tarjetas de indicadores destacados (4 por fila)
@@ -1104,7 +1108,7 @@
 
     /* ---------- Resumen: una tabla con filtros; cada cifra con respaldo es una fórmula a Datos ---------- */
     const enc = ["Sección", "Indicador", "Unidad", "Transformación", "Período", "Valor", "Período anterior", "Anterior", "Mismo período del año anterior", "Variación interanual (%)", "Diferencia interanual (pp)", "Estado", "Fuente", "Nota"];
-    const fR = [[[0, mod.titulo, 5]], [[0, "Datos al " + (mod.corte || "sin dato").replace("T", " ") + " · release " + (mod.release || "sin dato") + " · identidad de los datos " + (mod.id_datos || "sin dato") + " · período " + mod.periodo.desde + " a " + mod.periodo.hasta, 12]],
+    const fR = [[[0, mod.titulo, 5]], [[0, "Datos al " + horaBA(mod.corte) + " · release " + (mod.release || "sin dato") + " · identidad de los datos " + (mod.id_datos || "sin dato") + " · período " + mod.periodo.desde + " a " + mod.periodo.hasta, 12]],
       [[0, "Cada valor es una fórmula que lee la hoja Datos. NA indica que no hay dato para esa comparación; la causa está en la columna Nota.", 12]], enc.map((t, i) => [i, t, 9])];
     const R1 = fR.length;
     for (const s of mod.secciones) for (const r of s.filas) {
@@ -1126,7 +1130,7 @@
 
     /* ---------- Tablero ejecutivo ---------- */
     const porId = new Map(mod.secciones.flatMap(s => s.filas).filter(r => r.columna).map(r => [r.columna, r]));
-    const fT = [[[0, mod.titulo, 5]], [[0, "Período " + mod.periodo.desde + " a " + mod.periodo.hasta + " · datos al " + (mod.corte || "sin dato").replace("T", " ") + " · release " + (mod.release || "") + " · generado " + mod.generado.replace("T", " "), 12]]];
+    const fT = [[[0, mod.titulo, 5]], [[0, "Período " + mod.periodo.desde + " a " + mod.periodo.hasta + " · datos al " + horaBA(mod.corte) + " · release " + (mod.release || "") + " · generado " + horaBA(mod.generado), 12]]];
     if (mod.ventana && mod.ventana.retrospectivo) fT.push([[0, mod.ventana.nota_retrospectiva, 12]]);
     fT.push(null, [[0, "Indicadores destacados", 8]], ["Indicador", "Unidad", "Período", "Valor", "Anterior", "Cambio", "Estado"].map((t, i) => [i, t, 9]));
     const T1 = fT.length + 1;
@@ -1214,7 +1218,7 @@
     ct.push("</Types>");
     archivos.push(["[Content_Types].xml", utf8(ct.join(""))]);
     archivos.push(["_rels/.rels", utf8('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>')]);
-    archivos.push(["docProps/core.xml", utf8(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>${xe(mod.titulo)}</dc:title><dc:creator>ECONOMÍA Argentina</dc:creator><dc:description>${xe("Release " + (mod.release || "") + " · datos " + (mod.id_datos || ""))}</dc:description><dcterms:created xsi:type="dcterms:W3CDTF">${xe(mod.generado)}Z</dcterms:created></cp:coreProperties>`)]);
+    archivos.push(["docProps/core.xml", utf8(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>${xe(mod.titulo)}</dc:title><dc:creator>ECONOMÍA Argentina</dc:creator><dc:description>${xe("Release " + (mod.release || "") + " · datos " + (mod.id_datos || ""))}</dc:description><dcterms:created xsi:type="dcterms:W3CDTF">${xe((d => isNaN(d) ? String(mod.generado).slice(0, 19) : d.toISOString().slice(0, 19))(instante(String(mod.generado))))}Z</dcterms:created></cp:coreProperties>`)]);
     const nombresDef = orden.map((h, i) => h.filtro ? `<definedName name="_xlnm._FilterDatabase" localSheetId="${i}" hidden="1">'${xe(h.nombre)}'!$${h.filtro.replace(/([A-Z]+)(\d+):([A-Z]+)(\d+)/, "$1$$$2:$$$3$$$4")}</definedName>` : "").join("");
     archivos.push(["xl/workbook.xml", utf8('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>' + orden.map((h, i) => `<sheet name="${xe(h.nombre)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join("") + "</sheets>" + (nombresDef ? "<definedNames>" + nombresDef + "</definedNames>" : "") + '<calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>')]);
     archivos.push(["xl/_rels/workbook.xml.rels", utf8('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' + orden.map((h, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join("") + `<Relationship Id="rId${orden.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`)]);

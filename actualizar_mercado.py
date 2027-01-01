@@ -194,9 +194,11 @@ def forma_curva(fija, fecha):
             if x0 <= x <= x1:
                 return y0 + (y1 - y0) * (x - x0) / (x1 - x0) if x1 > x0 else y0
         return None
-    out = {k: (None if en(x) is None else round(en(x), 2)) for k, x in PLAZOS.items()}
-    out["pendiente"] = None if out["t12"] is None or out["t3"] is None else round(out["t12"] - out["t3"], 2)
-    out["pendiente_6_3"] = None if out["t6"] is None or out["t3"] is None else round(out["t6"] - out["t3"], 2)
+    crudo = {k: en(x) for k, x in PLAZOS.items()}
+    out = {k: (None if v is None else round(v, 2)) for k, v in crudo.items()}
+    # v79 (auditoría técnica v78, R02): la diferencia se calcula antes de redondear las tasas
+    out["pendiente"] = None if crudo["t12"] is None or crudo["t3"] is None else round(crudo["t12"] - crudo["t3"], 2)
+    out["pendiente_6_3"] = None if crudo["t6"] is None or crudo["t3"] is None else round(crudo["t6"] - crudo["t3"], 2)
     out["plazo_min"] = round(pts[0][0], 3) if pts else None
     out["plazo_max"] = round(pts[-1][0], 3) if pts else None
     return out

@@ -2607,7 +2607,7 @@ table,th,td,label,.note,.small,.msg,.btn,.lnk,input,select,textarea,button{font-
     </div>
     <div><div class="tiles" id="caTiles"></div>
       <div class="two"><div class="card"><h3>Rendimiento mensual en dólares</h3><div class="cv sm"><canvas id="caC1"></canvas></div></div><div class="card"><h3>Índice acumulado en dólares</h3><div class="cv sm"><canvas id="caC2"></canvas></div></div></div>
-      <div class="card" style="margin-top:16px"><h3>Descomposición del tipo de cambio real bilateral</h3><p class="note" style="margin:2px 0 6px">Variación interanual del tipo de cambio real = depreciación nominal − (inflación local − inflación de Estados Unidos supuesta).</p><div class="cv sm"><canvas id="caC3"></canvas></div></div>
+      <div class="card" style="margin-top:16px"><h3>Descomposición del tipo de cambio real bilateral</h3><p class="note" style="margin:2px 0 6px" id="caC3Nota">Variación interanual del tipo de cambio real del peso contra el dólar, con el dólar mayorista: (1 + depreciación nominal) × (1 + inflación de EE. UU.) / (1 + inflación local) − 1, con las tasas en decimales. El diferencial de inflación es (1 + inflación local) / (1 + inflación de EE. UU.) − 1.</p><div class="cv sm"><canvas id="caC3"></canvas></div></div>
       <div id="caMsg"></div></div>
   </div></div>
     <div id="estCt" hidden><div id="finTas" class="grid">

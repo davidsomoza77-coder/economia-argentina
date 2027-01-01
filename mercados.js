@@ -55,13 +55,19 @@
       const MK = window.ECO_MERC, d0 = MK.fechaBonos;
       // Tasa fija: LECAP y BONCAP son cero cupón, así que su TIR efectiva anual es la tasa de contado a su plazo
       const fx = MK.fija.map(r => ({ t: r[0], x: dDays(d0, r[1]) / 365, y: r[3], md: r[4] })), xMin = Math.min(...fx.map(z => z.x)), xMax = Math.max(...fx.map(z => z.x));
-      const fF0 = fitLog(fx), fF = x => x >= xMin * 0.999 && x <= xMax * 1.001 ? fF0(x) : null;
+      // v79 (auditoría técnica v78, R02): las tasas a plazo constante, su diferencia, la inflación implícita y el retorno cubierto usan
+      // la interpolación lineal entre bonos, la misma del historial (actualizar_mercado.py) y del Monitor, solo dentro del rango. El
+      // ajuste logarítmico queda como curva descriptiva del gráfico, rotulada como tal.
+      const pts = fx.map(z => [z.x, z.y]).sort((a, b) => a[0] - b[0]);
+      const fLin = x => { if (pts.length < 2 || x < pts[0][0] || x > pts[pts.length - 1][0]) return null;
+        for (let i = 1; i < pts.length; i++) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i]; if (x0 <= x && x <= x1) return x1 > x0 ? y0 + (y1 - y0) * (x - x0) / (x1 - x0) : y0; } return null; };
+      const fF0 = fitLog(fx), fF = fLin;
       // CER: plazo equivalente = duration de Macaulay = duration modificada × (1 + TIR); se excluyen plazos menores a 0,05 años
       const cer = MK.cer.map(r => ({ t: r[0], x: r[4] * (1 + r[3] / 100), y: r[3], md: r[4] })), fC0 = fitLog(cer.filter(z => z.md >= 0.05));
       const sc = (title, xt) => ({ x: { title: { display: true, text: xt } }, y: { title: { display: true, text: title } } });
       const tt = xt => ({ tooltip: { callbacks: { label: c => (c.raw.t ? c.raw.t + ": " : "") + nf(c.raw.y, 1) + "% · " + xt + " " + nf(c.raw.x, 2) } } });
       const line = (f, a, b) => Array.from({ length: 31 }, (_, i) => { const x = a + (b - a) * i / 30; return { x, y: f(x) }; });
-      chart("ycC1", { type: "scatter", data: { datasets: [ds("LECAP y BONCAP", fx.map(z => ({ x: z.x, y: z.y, t: z.t })), 0, { pointRadius: 5 }), ds("Ajuste (dentro del rango)", line(fF0, xMin, xMax), 3, { showLine: true, pointRadius: 0, borderDash: [5, 4] })] }, options: { plugins: tt("plazo"), scales: sc("TIR (% efectiva anual)", "Plazo al vencimiento (años)") } });
+      chart("ycC1", { type: "scatter", data: { datasets: [ds("LECAP y BONCAP", fx.map(z => ({ x: z.x, y: z.y, t: z.t })), 0, { pointRadius: 5 }), ds("Ajuste logarítmico (descriptivo, dentro del rango)", line(fF0, xMin, xMax), 3, { showLine: true, pointRadius: 0, borderDash: [5, 4] })] }, options: { plugins: tt("plazo"), scales: sc("TIR (% efectiva anual)", "Plazo al vencimiento (años)") } });
       chart("ycC2", { type: "scatter", data: { datasets: [ds("BONCER", MK.cer.map(r => ({ x: r[4], y: r[3], t: r[0] })), 2, { pointRadius: 5 })] }, options: { plugins: tt("duration"), scales: sc("TIR real (%)", "Duration modificada (años)") } });
       // v30: los Bonares y Globales del canje 2020 se calculan automáticamente con la rueda de cada día (MK.soberanos); la foto manual
       // queda solo para los bonos sin flujos cargados (AO27, AO28, AO29, AN29), rotulada con su fecha
@@ -92,12 +98,14 @@
       const H = MK.historia || [], fh = H[H.length - 1] || {};
       // Revisión v27 (152): tasas a plazo constante solo dentro del rango con bonos; fuera, «No disponible»
       const tc = (m, x) => fF(x) != null ? nf(fF(x), 1) + "%" : "No disponible";
-      const pend = fh.pendiente != null ? { v: fh.pendiente, l: "12 y 3 meses" } : fh.pendiente_6_3 != null ? { v: fh.pendiente_6_3, l: "6 y 3 meses" } : null;
+      // la diferencia se calcula con las tasas sin redondear, de los mismos bonos de esta rueda
+      const l3 = fLin(0.25), l6 = fLin(0.5), l12 = fLin(1);
+      const pend = l12 != null && l3 != null ? { v: l12 - l3, l: "12 y 3 meses" } : l6 != null && l3 != null ? { v: l6 - l3, l: "6 y 3 meses" } : null;
       const plazoMax = Math.round(xMax * 12 * 10) / 10;
-      const tPend = pend ? tile("Pendiente de la curva en pesos", (pend.v >= 0 ? "+" : "") + nf(pend.v, 2) + " pp", `Tasa fija a ${pend.l.split(" y ")[0]} meses menos la de 3 meses.` + (fh.pendiente == null ? ` Sin dato a 12 meses: la curva llega a ${nf(plazoMax, 1)}.` : "") + " " + (pend.v > 1.5 ? "Los rendimientos suben con el plazo." : pend.v < -1.5 ? "Los plazos cortos rinden más." : "Rendimientos similares entre plazos."))
+      const tPend = pend ? tile("Pendiente de la curva en pesos", (pend.v >= 0 ? "+" : "") + nf(pend.v, 2) + " pp", `Tasa fija a ${pend.l.split(" y ")[0]} meses menos la de 3 meses.` + (l12 == null ? ` Sin dato a 12 meses: la curva llega a ${nf(plazoMax, 1)}.` : "") + " " + (pend.v > 1.5 ? "Los rendimientos suben con el plazo." : pend.v < -1.5 ? "Los plazos cortos rinden más." : "Rendimientos similares entre plazos."))
         : tile("Pendiente de la curva en pesos", "No disponible", "Faltan bonos para cubrir los plazos de 3 y 6 meses.");
       const tDev = d => d.dev != null ? "Depreciación al vencimiento " + sg(d.dev, 2) + "% en " + d.n + " días" : "Depreciación no disponible (spot de otra rueda)";
-      $("ycTiles").innerHTML = [tile("Tasa fija a 3 meses", tc(3, 0.25) + (fF(0.25) != null ? " TEA" : ""), "Plazo constante, interpolado en la curva. A 6 meses: " + tc(6, 0.5) + "; a 12 meses: " + tc(12, 1)),
+      $("ycTiles").innerHTML = [tile("Tasa fija a 3 meses", tc(3, 0.25) + (fF(0.25) != null ? " TEA" : ""), "Plazo constante, interpolado linealmente entre los bonos vecinos (como el historial y el Monitor). A 6 meses: " + tc(6, 0.5) + "; a 12 meses: " + tc(12, 1)),
         tPend,
         tile("Inflación implícita a 4-7 meses", beAvg != null ? nf(beAvg, 1) + "% anual" : "No disponible", beAvg != null && remH != null ? "Expectativa REM a horizonte comparable: " + nf(remH, 1) + "% anual" : CM.breakeven ? "Tasa fija y CER de fechas distintas" : ""),
         tile("Dólar futuro " + dec.c.replace("DLR/", ""), "ARS " + nf(dec.p, 1), tDev(dec)),
@@ -563,7 +571,6 @@
       <p class="note" id="moFuentes">Fuentes: DolarApi y BCRA (dólar), BYMA (índices MSCI, datos públicos de open.bymadata.com.ar), data912 (acciones, ADR y bonos), ArgentinaDatos (riesgo país), A3 Mercados (dólar futuro), BCRA (BADLAR) y FRED, del Banco de la Reserva Federal de St. Louis (tasas de EE. UU.; VIX: «Copyright, Chicago Board Options Exchange, Inc. Reprinted with permission»). El S&P 500 se suma cuando S&P Dow Jones Indices autorice su reproducción.</p>`;
 
     // ---------- tarjetas ----------
-    const varDia = h => { if (!h || !h.v || h.v.length < 2) return null; const n = h.v.length; return h.v[n - 2] ? (h.v[n - 1] / h.v[n - 2] - 1) * 100 : null; };
     const pieDe = (estado, cuando, fuente) => pieTxt(estado, cuando, fuente);
     function dolar() {
       const C = COT(), V = A.dolarVivo || {}, casas = [["mayorista", "Dólar mayorista"], ["bolsa", "Dólar MEP"], ["contadoconliqui", "Dólar contado con liquidación"], ["blue", "Dólar blue"]];
@@ -571,9 +578,11 @@
       const may = dato("mayorista");
       $("moDol").innerHTML = casas.map(([k, n]) => {
         const d = dato(k); if (!d) return "";
-        const h = C && C.dolar && C.dolar.casas && C.dolar.casas[k], vd = varDia(h), br = k === "mayorista" ? null : E.brechaComparable(d, may);
-        const sub = (vd != null ? "Frente a la rueda anterior: " + sg(vd, 1) + "%. " : "") + (br != null ? "Brecha con el mayorista: " + sg(br, 1) + "%" : k === "mayorista" ? "Comunicación A 3500 del BCRA" : "");
-        return tarjeta(n, "$" + nf(d.venta, 0), sub, { arr: h ? h.v.slice(-60) : [], pie: pieDe(V.origen === "vivo" ? "En vivo" : "Publicado", d.fecha ? fdt(d.fecha) : "último dato", "diaria · " + (k === "mayorista" ? "BCRA" : "DolarApi") + "; historia de ArgentinaDatos") });
+        // v79 (auditoría técnica v78, R03): la variación sale del mismo dato que se muestra (en vivo o cierre), contra el último cierre
+        // anterior a su fecha, igual que en Dólar hoy. Si no hay un cierre anterior comparable, no se informa variación.
+        const h = C && C.dolar && C.dolar.casas && C.dolar.casas[k], vd = E.variacionDia(C, k, d), br = k === "mayorista" ? null : E.brechaComparable(d, may);
+        const sub = (vd ? "Frente al cierre del " + fdt(vd.fechaPrevio) + ": " + sg(vd.var, 2) + "%. " : "Sin cierre anterior comparable. ") + (br != null ? "Brecha con el mayorista: " + sg(br, 1) + "%" : k === "mayorista" ? "Comunicación A 3500 del BCRA" : "");
+        return tarjeta(n, "$" + nf(d.venta, 2), sub, { arr: h ? h.v.slice(-60) : [], pie: pieDe(V.origen === "vivo" ? "En vivo" : "Publicado", d.fecha ? fdt(d.fecha) : "último dato", "diaria · " + (k === "mayorista" ? "BCRA" : "DolarApi") + "; historia de ArgentinaDatos") });
       }).join("");
     }
     function acciones() {
