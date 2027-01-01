@@ -1,0 +1,14 @@
+{
+ "serie": "usd_por_uyu",
+ "fuente": "bcracamb",
+ "id": "UYU#pase",
+ "url": "https://api.bcra.gob.ar/estadisticascambiarias/v1.0/Cotizaciones/UYU?fechadesde=2016-01-01&fechahasta=2027-01-01&limit=1000&offset=0",
+ "consulta": "2027-01-01T05:25:00",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 1524,
+ "bytes": 138828,
+ "sha256": "06adda460f7be7472f4e0ad4cda37a9f0fbd90c42f10d39dcc9bb5aa7bc37c25",
+ "archivo": "20270101T052500_bcracamb_UYU#pase_p0.json"
+}
