@@ -1,0 +1,14 @@
+{
+ "serie": "bp_inversion_directa",
+ "fuente": "datosgob",
+ "id": "160.2_CTA_FINCTA_0_T_41",
+ "url": "https://apis.datos.gob.ar/series/api/series/?ids=160.2_CTA_FINCTA_0_T_41&start_date=2016-01-01&limit=1000&start=0&format=json&metadata=simple",
+ "consulta": "2027-01-02T00:01:14",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 648,
+ "bytes": 2638,
+ "sha256": "b88d108a9391604377e3fd9a65d9386958ed21662acf2d88fac03f24bcdaaf10",
+ "archivo": "20270102T000114_datosgob_160.2_CTA_FINCTA_0_T_41_p0.json"
+}
