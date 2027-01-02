@@ -183,6 +183,10 @@
     const old = top && [...top.querySelectorAll("p.small")].find(p => /Prototipo/.test(p.textContent)); if (old) old.remove();
     $("pjOpen").onclick = () => { const enMT = ["proyectos", "informes"].includes(section()?.id); $("pjSave").disabled = enMT; $("pjName").disabled = enMT; $("pjMsg").dataset.mt = enMT ? "1" : ""; list(); $("pjMsg").textContent = enMT ? "Desde Mis trabajos no hay un análisis para guardar: abrí una herramienta (Panorama, Datos, Análisis, Simulación…), armá el análisis y volvé a tocar «Guardar análisis»." : ""; $("pjDlg").showModal ? $("pjDlg").showModal() : $("pjDlg").setAttribute("open", ""); };
     $("pjDlg").addEventListener("click", e => { if (e.target.closest("[data-pjcerrar]")) $("pjDlg").close ? $("pjDlg").close() : $("pjDlg").removeAttribute("open"); });
+    // v84 (auditoría 13): en Mis trabajos (Guardados e Informes) no hay una herramienta abierta que guardar: la acción global no se
+    // ofrece; crear, recuperar e importar siguen en la pantalla, y cada herramienta conserva su guardado
+    const syncPj = () => { const b = $("pjOpen"); if (b) b.hidden = ["proyectos", "informes"].includes(section()?.id); };
+    window.addEventListener("hashchange", () => { setTimeout(syncPj, 60); setTimeout(syncPj, 400); }); window.addEventListener("load", syncPj); setTimeout(syncPj, 60);
     /* v39 (Etapa 9): Mis trabajos importa y borra análisis con las mismas validaciones */
     A.pjImportar = (p, nombre) => { if (!valid(p)) return false; p.nombre = String(p.nombre || nombre || "Análisis importado").slice(0, 120); return save((lsGet() ?? memo).concat([p])); };
     A.pjBorrar = i => { const L = (lsGet() ?? memo).slice(); if (!L[i]) return false; L.splice(i, 1); return save(L); };
@@ -227,14 +231,22 @@
       } catch (e) { msg(msgId, "No se pudo armar el informe: " + e.message, true); return null; }
     }
 
+    let prevOrigen = null;
     function vista(m) {
-      const box = $("infVista"); box.hidden = false; if ($("infPrev")) { $("infPrev").hidden = false; setTimeout(() => $("infPrev").scrollIntoView({ block: "start", behavior: "auto" }), 0); }
+      // v84 (auditoría 01): la vista previa se abre debajo de la barra fija (su altura real + 12 px), con el foco en el título y el
+      // cierre a la vista; al cerrar, el foco vuelve al botón que la abrió
+      const box = $("infVista"); box.hidden = false;
+      if ($("infPrev")) { const pv = $("infPrev"), ae = document.activeElement; if (ae && ae !== document.body && !pv.contains(ae)) prevOrigen = ae; pv.hidden = false;
+        setTimeout(() => { const b = $("barra"), bh = b ? Math.max(0, b.getBoundingClientRect().bottom) : 0; window.scrollTo({ top: Math.max(0, pv.getBoundingClientRect().top + window.scrollY - bh - 12), behavior: "auto" });
+          const t = pv.querySelector(".prevbar h3"); if (t) { t.tabIndex = -1; t.focus({ preventScroll: true }); } }, 0); }
       const fila = r => r.falta ? `<tr><td style="text-align:left">${esc(r.nombre)}</td><td colspan="5" class="mute">sin dato (${esc(r.motivo)})</td></tr>`
         : `<tr><td style="text-align:left">${esc(r.nombre)} <span class="mute">(${esc(r.unidad || "")})</span></td><td>${esc(E.periodoInforme(E.mi(r.periodo), r.f))}</td><td>${esc(E.fmtInforme(r.valor, r.unidad))}</td><td>${r.anterior == null ? "–" : esc(E.fmtInforme(r.anterior, r.unidad))}</td><td>${r.hace_un_anio == null ? "–" : esc(E.fmtInforme(r.hace_un_anio, r.unidad))}</td><td>${esc(r.estado)}</td></tr>`;
       const res = (m.resumen || []).filter(b => b.hechos.length || b.tension || b.alertas.length).map(b => `<p class="small" style="margin:6px 0 2px"><b>${esc(b.titulo)}</b></p>` + b.hechos.map(h => `<p class="small" style="margin:1px 0">• ${esc(h.texto)}</p>`).join("") + (b.tension ? `<p class="small" style="margin:1px 0">• ${esc(b.tension.texto)}</p>` : "") + b.alertas.map(a => `<p class="note" style="margin:1px 0">${esc(a.texto)}</p>`).join("")).join("");
       const graf = [];
-      box.innerHTML = `<h3>${esc(m.titulo)}</h3><p class="note">Período ${esc(m.periodo.desde)} a ${esc(m.periodo.hasta)} · datos al ${esc((m.corte || "").replace("T", " "))} · release ${esc(m.release || "")} · datos ${esc(m.id_datos || "")}.${m.ventana.retrospectivo ? " " + esc(m.ventana.nota_retrospectiva) : ""}</p>` +
-        `<div class="card"><h3>Resumen ejecutivo</h3>${res}</div>` +
+      box.innerHTML = `<h3>${esc(m.titulo)}</h3><p class="note">Período ${esc(m.periodo.desde)} a ${esc(m.periodo.hasta)} · datos al ${esc((m.corte || "").replace("T", " "))}.${m.ventana.retrospectivo ? " " + esc(m.ventana.nota_retrospectiva) : ""}</p><details class="inf-huella small"><summary>Versión y huella de los datos</summary>Release ${esc(m.release || "")} · identidad de los datos ${esc(m.id_datos || "")}.</details>` +
+        // v84 (auditoría 12): el mismo resumen ejecutivo que la página 2 del PDF; el detalle, como «Resumen por tema»
+        `<div class="card"><h3>Resumen ejecutivo</h3>${(E.resumenEjecutivo ? E.resumenEjecutivo(m) : []).map(t => `<p style="margin:3px 0">• ${esc(t)}</p>`).join("")}</div>` +
+        (res ? `<div class="card"><h3>Resumen por tema</h3>${res}</div>` : "") +
         m.secciones.map(s => `<div class="card"><h3>${esc(s.titulo)}</h3>${s.texto.map(t => `<p class="small" style="margin:2px 0">${esc(t)}</p>`).join("")}
           <div class="scroll"><table class="stack inf-tab"><thead><tr><th style="text-align:left">Indicador</th><th>Período</th><th>Valor</th><th>Anterior</th><th>Hace un año</th><th>Estado</th></tr></thead><tbody>${s.filas.map(fila).join("")}</tbody></table></div>
           ${s.graficos.map(g => `<p class="small" style="margin:10px 0 2px"><b>${esc(g.titulo)}</b>${g.aviso ? ' <span class="mute">(' + esc(g.aviso) + ")</span>" : ""}</p>` + g.paneles.map(p => { const id = "infC" + graf.length; graf.push([g, p]); return `<p class="note" style="margin:2px 0">${esc(p.unidad)}${p.unidad2 ? " (eje izquierdo) · " + esc(p.unidad2) + " (eje derecho)" : ""}</p><div class="cv sm"><canvas id="${id}"></canvas></div>`; }).join("") + `<p class="note">Fuente: ${esc(g.fuente)}</p>`).join("")}</div>`).join("") +
@@ -406,7 +418,13 @@
     // v27: Informes es una sección propia y el registro de resultados vive en Proyectos
     A.MODS.informes = () => { infRun(); pintarRegistro(); };
     A.MODS.proyectos = () => pintarRegistro();
-    if ($("infPrevCerrar")) $("infPrevCerrar").addEventListener("click", () => { $("infPrev").hidden = true; $("infVista").hidden = true; });
+    if ($("infPrevCerrar")) {
+      const cerrarPrev = () => { $("infPrev").hidden = true; $("infVista").hidden = true; const o = prevOrigen; prevOrigen = null; if (o && o.isConnected && !o.closest("[hidden]")) o.focus(); };
+      $("infPrevCerrar").addEventListener("click", cerrarPrev);
+      const fin = document.createElement("div"); fin.className = "prevfin"; fin.innerHTML = '<button type="button" class="btn alt" id="infPrevCerrar2">Cerrar vista previa</button>'; $("infPrev").append(fin);
+      $("infPrevCerrar2").addEventListener("click", cerrarPrev);
+      $("infPrev").addEventListener("keydown", e => { if (e.key === "Escape") { e.preventDefault(); cerrarPrev(); } });
+    }
     if (A.route) A.route();
   };
 

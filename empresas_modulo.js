@@ -756,8 +756,9 @@
       ["vaTabla", "vaSens"].forEach(id => { const t = $(id); if (t) { t.classList.remove("stack"); t.classList.add("va-t"); } });
       const acc = barra && barra.querySelector("span");
       const ed = document.createElement("button"); ed.type = "button"; ed.className = "btn alt"; ed.id = "vaEditar"; ed.textContent = "Editar supuestos"; ed.setAttribute("aria-expanded", "false"); ed.setAttribute("aria-controls", "vaForm");
-      const gu = $("vaGuardar"), xl = $("vaXls"), vo = $("vaVolver");
-      if (acc) { acc.classList.add("va-acc"); acc.replaceChildren(...[ed, gu, xl, vo].filter(Boolean)); }
+      const gu = $("vaGuardar"), xl = $("vaXls"), pdf = $("vaPdf"), vo = $("vaVolver");   // v84 (auditoría 08): Excel y PDF juntos, junto al resultado
+      if (acc) { const pfila = pdf && pdf.closest("p.row"); acc.classList.add("va-acc"); acc.replaceChildren(...[ed, gu, xl, pdf, vo].filter(Boolean)); if (pfila && !pfila.querySelector("button")) pfila.remove(); }
+      if (pdf) pdf.className = "btn alt";
       if (gu) gu.className = "btn";
       if (xl) xl.className = "btn alt";
       const est = document.createElement("p"); est.className = "small mute va-est"; est.id = "vaEstadoG"; est.setAttribute("role", "status");
@@ -767,11 +768,21 @@
       if (gu) gu.addEventListener("click", () => setTimeout(() => { const m = $("vaMsg"); if (m && !m.hidden && /guardada/i.test(m.textContent)) est.textContent = "Guardada en este navegador a las " + new Date().toTimeString().slice(0, 5) + "."; }, 0));
       const ej = $("vaEj"); if (ej) ej.addEventListener("click", () => { est.textContent = base; });
       // en celular los supuestos se pliegan debajo del resultado; en escritorio «Editar supuestos» lleva al formulario
+      // v84 (auditoría 08): al abrir, el formulario queda debajo de la barra fija y el foco en su primer campo; «Volver a la valuación»
+      // (al final del formulario) y «Ocultar supuestos» devuelven el foco al botón que lo abrió
+      const bajoBarra = el => { const b = $("barra"), bh = b ? Math.max(0, b.getBoundingClientRect().bottom) : 0; window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - bh - 12) }); };
+      const primer = () => vaForm.querySelector("input:not([type=hidden]):not([disabled]), select:not([disabled]), textarea");
+      const abrirForm = () => { bajoBarra(vaForm); const f = primer(); if (f) f.focus({ preventScroll: true }); };
+      const cerrarForm = () => { grid && grid.classList.remove("form-abierto"); ed.setAttribute("aria-expanded", "false"); ed.textContent = "Editar supuestos"; bajoBarra(vaTrab); ed.focus({ preventScroll: true }); };
       ed.addEventListener("click", () => {
         const cel = window.matchMedia("(max-width:900px)").matches;
-        if (cel && grid) { const v = !grid.classList.contains("form-abierto"); grid.classList.toggle("form-abierto", v); ed.setAttribute("aria-expanded", String(v)); ed.textContent = v ? "Ocultar supuestos" : "Editar supuestos"; if (v) vaForm.scrollIntoView({ block: "start" }); }
-        else { vaForm.scrollIntoView({ block: "start" }); const f = vaForm.querySelector("input, select"); if (f) f.focus({ preventScroll: true }); }
+        if (cel && grid) { const v = !grid.classList.contains("form-abierto"); if (!v) { cerrarForm(); return; } grid.classList.add("form-abierto"); ed.setAttribute("aria-expanded", "true"); ed.textContent = "Ocultar supuestos"; setTimeout(abrirForm, 0); }
+        else { ed.setAttribute("aria-expanded", "true"); abrirForm(); }
       });
+      { const p = document.createElement("p"); p.className = "va-volver"; p.innerHTML = '<button type="button" class="btn alt" id="vaVolverRes">Volver a la valuación</button>';
+        p.firstChild.addEventListener("click", cerrarForm);
+        const poner = () => { if (!vaForm.contains(p)) vaForm.append(p); }; poner();   // el formulario se redibuja al abrir otra valuación
+        new MutationObserver(poner).observe(vaForm, { childList: true }); }
     }
   };
 })();

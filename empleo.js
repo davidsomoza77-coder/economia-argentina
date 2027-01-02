@@ -825,7 +825,9 @@
           pintar();
         };
         ctl.addEventListener("change", bloquear, true); ctl.addEventListener("input", bloquear, true);
-        const aplicar = () => { const L = [...pend]; pend.clear(); pintar(); L.forEach(el => { el.dispatchEvent(new Event("input", { bubbles: true })); el.dispatchEvent(new Event("change", { bubbles: true })); }); setTimeout(() => md.dispatchEvent(new CustomEvent("eco:empleo-aplicado")), 0); };
+        const aplicar = () => { const L = [...pend]; pend.clear(); pintar();
+          // v84 (auditoría 10): al aplicar, los filtros se pliegan (en celular) para que el resultado quede cerca
+          if (ctl.classList.contains("mas-abiertos") && window.matchMedia("(max-width:760px)").matches) { ctl.classList.remove("mas-abiertos"); const fb0 = ctl.querySelector(".ctl-mas") || (acc && acc.querySelector(".ctl-mas")); if (fb0) fb0.setAttribute("aria-expanded", "false"); } L.forEach(el => { el.dispatchEvent(new Event("input", { bubbles: true })); el.dispatchEvent(new Event("change", { bubbles: true })); }); setTimeout(() => md.dispatchEvent(new CustomEvent("eco:empleo-aplicado")), 0); };
         bAp.addEventListener("click", aplicar);
         bDes.addEventListener("click", () => { pend.forEach(el => { el.value = base.get(el); }); pend.clear(); pintar(); });
         ctl.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches && e.target.matches("input") && pend.size) { e.preventDefault(); aplicar(); } });
@@ -855,8 +857,18 @@
         const armar = () => { const t = evT.querySelector(".tile"); if (!t) { cab.hidden = true; return; }
           const l = t.querySelector(".l").textContent, v = t.querySelector(".v").textContent, i = l.lastIndexOf(", "), nom = i > 0 ? l.slice(0, i) : l, q = i > 0 ? l.slice(i + 2) : "";
           const r = $("evR"), geo = r && r.value ? r.selectedOptions[0].textContent.trim() + " (aglomerados de la región)" : "31 aglomerados urbanos";
-          cab.hidden = false; cab.innerHTML = `<div><h3>${esc(nom)}</h3><p class="small mute">${esc(geo + (q ? " · " + q : ""))}</p></div><b class="ev-cab-v">${esc(v)}</b>`; };
+          cab.hidden = false; cab.innerHTML = `<div><h3>${esc(nom)}</h3><p class="small mute">${esc(geo + (q ? " · " + q : ""))}</p><button type="button" class="lnk small" data-ev-editar>Editar filtros</button></div><b class="ev-cab-v">${esc(v)}</b>`; };
         new MutationObserver(armar).observe(evT, { childList: true }); armar();
+        // v84 (auditoría 10): después de «Aplicar», la página va al resumen del resultado (cifra, región, trimestre y universo) con el
+        // foco en su título, y desde ahí «Editar filtros» vuelve a los controles con la selección conservada
+        const irResultado = () => { if (cab.hidden || cab.offsetParent === null) return; const b = $("barra"), bh = b ? Math.max(0, b.getBoundingClientRect().bottom) : 0;
+          window.scrollTo({ top: Math.max(0, cab.getBoundingClientRect().top + window.scrollY - bh - 12) }); const h = cab.querySelector("h3"); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } };
+        md.addEventListener("eco:empleo-aplicado", () => { if (card.offsetParent === null) return; let hecho = false; const una = () => { if (hecho) return; hecho = true; mo.disconnect(); setTimeout(irResultado, 50); };
+          const mo = new MutationObserver(una); mo.observe(cab, { childList: true, subtree: true, characterData: true }); setTimeout(una, 1500); });
+        cab.addEventListener("click", e => { if (!e.target.closest("[data-ev-editar]")) return; const g = card.closest(".grid"), ctl = g && g.querySelector(":scope > .ctl"); if (!ctl) return;
+          const b = $("barra"), bh = b ? Math.max(0, b.getBoundingClientRect().bottom) : 0; window.scrollTo({ top: Math.max(0, ctl.getBoundingClientRect().top + window.scrollY - bh - 12) });
+          const mas = ctl.querySelector(".ctl-mas") || ctl.parentElement.querySelector(".ctl-mas"); if (mas && mas.getAttribute("aria-expanded") === "false" && window.matchMedia("(max-width:760px)").matches) mas.click();
+          const f = $("evR") || ctl.querySelector("select"); if (f) f.focus({ preventScroll: true }); });
       }
       // Evolución: los cortes por sexo, edad y nivel educativo solo valen para las tasas del mercado de trabajo
       const evI = $("evI"), cortes = ["evSx", "evEd", "evNe"].map($).filter(Boolean);

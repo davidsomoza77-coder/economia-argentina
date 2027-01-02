@@ -286,6 +286,12 @@
     const unidadTr = (k, tr) => tr === "sa" ? uBase(k) + ", sin estacionalidad" : tr === "savp" ? "% contra el período anterior, sin estacionalidad" : tr === "realsa" ? uBase(k).replace(/corrientes?/i, "").replace(/\s+/g, " ").trim() + ", pesos constantes, sin estacionalidad" : tr === "real" ? uBase(k).replace(/corrientes?/i, "").replace(/\s+/g, " ").trim() + ", pesos constantes" : tr === "realvi" ? "% interanual real" : tr === "vp" ? "% contra el período anterior" : tr === "vi" ? "% interanual" : tr === "b100" ? "índice" : tr === "log" ? "logaritmo" : tr === "sm12" ? uBase(k) + ", suma de 12 meses" : tr === "dif" ? uBase(k) + ", diferencia" : uBase(k);
     const esTasa = (k, tr) => tr === "vp" || tr === "vi" || tr === "realvi" || tr === "savp" || (tr !== "b100" && tr !== "log" && /%|pp|pb/.test(S[k].u || ""));
     function pintarSel() {
+      // v84 (auditoría 07): al rehacer las filas se conserva el foco en el mismo control de la misma serie
+      const ae = document.activeElement, fila = ae && $("xpSel").contains(ae) ? ae.closest(".xr") : null;
+      const foco = fila ? { k: fila.dataset.k, a: ["data-tr", "data-eje", "data-tipo", "data-up", "data-down", "data-quitar"].find(x => ae.hasAttribute(x)) } : null;
+      try { pintarSel0(); } finally { if (foco && foco.a) { const r = [...$("xpSel").querySelectorAll(".xr")].find(x => x.dataset.k === foco.k), el = r && r.querySelector("[" + foco.a + "]"); if (el && !el.disabled) el.focus({ preventScroll: true }); } }
+    }
+    function pintarSel0() {
       if ($("xpLimpiar")) $("xpLimpiar").hidden = !sel.length;
       if (A.xpPintarComb) A.xpPintarComb();
       $("xpSel").innerHTML = sel.length ? sel.map((k, i) => `<div class="xr" data-k="${esc(k)}"><span class="sw" style="background:${PAL[i % PAL.length]}"></span><b title="${esc(S[k].n)}">${esc(S[k].n)}</b>
@@ -309,7 +315,7 @@
          una sola unidad; cada panel, hasta dos unidades; si hay más grupos se agregan paneles. Tasas y niveles van en paneles
          distintos. «Un solo eje» solo se aplica si todas las series tienen la misma unidad (por ejemplo, todas en base 100). */
       const unid = sel.map((k, j) => unidadTr(k, trs[j])), grupos = [...new Set(unid)], tasaG = g => sel.some((k, j) => unid[j] === g && esTasa(k, trs[j]));
-      const modoEsc = $("xpEsc").value, pedirUno = modoEsc === "uno", unoValido = pedirUno && grupos.length === 1, combinar = modoEsc === "comb", conLog = !!($("xpLog") && $("xpLog").checked), sinLog = [], sinLogBar = [];
+      const modoEsc = $("xpEsc").value, pedirUno = modoEsc === "uno", unoValido = pedirUno && grupos.length === 1, combinar = modoEsc === "comb", conLog = !!($("xpLog") && $("xpLog").checked), sinLog = [], sinLogBar = [], conLogEjes = [], barrasLog = new Set();
       const lado = g => { const v = sel.map((k, j) => unid[j] === g ? ejeSel[k] : null).filter(x => x && x !== "auto"); return v[0] || "auto"; };
       const armar = gs => { const out = []; for (let i = 0; i < gs.length; i += 2) out.push(gs.slice(i, i + 2)); return out; };
       // v83: «Todo en un gráfico» junta un nivel con una tasa en el mismo panel (cada uno en su eje); con más de dos unidades, de a pares
@@ -332,8 +338,8 @@
           return base; });
         if (sets.some(d => d.type === "bar")) scales.x.offset = true;
         if (conLog) ["y0", "y1"].forEach(a => { if (!scales[a]) return; const vs = sets.filter(d => d.yAxisID === a).flatMap(d => d.data).filter(v => v != null && isFinite(v));
-          if (sets.some(d => d.yAxisID === a && d.type === "bar")) { sinLogBar.push(scales[a].title.text || "sin unidad"); return; }
-          if (vs.length && vs.every(v => v > 0)) { scales[a].type = "logarithmic"; scales[a].ticks = { callback: v => { const e = Math.floor(Math.log10(v)), m = v / 10 ** e; return [1, 2, 5].some(x => Math.abs(m - x) < 1e-9) ? nf(v, v < 1 ? 2 : 0) : ""; } }; }
+          if (sets.some(d => d.yAxisID === a && d.type === "bar")) { sinLogBar.push(scales[a].title.text || "sin unidad"); js.forEach(j => { if (eje(j) === a && tipoDe(j) === "bar") barrasLog.add(sel[j]); }); return; }
+          if (vs.length && vs.every(v => v > 0)) { conLogEjes.push(scales[a].title.text || "sin unidad"); scales[a].title.text = (scales[a].title.text || "") + " · escala logarítmica"; scales[a].type = "logarithmic"; scales[a].ticks = { callback: v => { const e = Math.floor(Math.log10(v)), m = v / 10 ** e; return [1, 2, 5].some(x => Math.abs(m - x) < 1e-9) ? nf(v, v < 1 ? 2 : 0) : ""; } }; }
           else sinLog.push(scales[a].title.text || "sin unidad"); });
         chart(cv, { type: "line", data: { labels: I.map(lab), datasets: sets }, options: { scales } });
       };
@@ -343,17 +349,22 @@
       borrarExtra();
       $("xpPaneles").innerHTML = pgs.slice(1).map((gs, i) => `<div id="xpPanel${i + 2}" class="xpPanel"><p class="small" style="margin:10px 0 4px"><b>${esc(titulo(gs))}</b> · ${esc(rangoTxt)}${gs.some(tasaG) && !pgs[0].some(tasaG) ? " (tasas y variaciones, panel separado de los niveles)" : ""}</p><div class="cv sm"><canvas id="xpChart${i + 2}"></canvas></div></div>`).join("");
       pgs.slice(1).forEach((gs, i) => dibujar("xpChart" + (i + 2), gs));
+      // v84 (auditoría 04): la escala que se dibuja se dice debajo de la casilla, por eje, con el motivo y un atajo si hay barras
+      { const est = $("xpLogEst"); if (est) { if (!conLog) { est.hidden = true; est.innerHTML = ""; } else { const lin = [...new Set(sinLog.concat(sinLogBar))], lg = [...new Set(conLogEjes)];
+          est.hidden = false; est.innerHTML = "Escala aplicada: " + (lin.length ? (lg.length ? "logarítmica en " + esc(lg.join(" y ")) + "; lineal en " : "lineal en ") + esc(lin.join(" y ")) + (sinLogBar.length ? " (tiene barras)" : " (valores negativos o cero)") : "logarítmica") + "."
+            + (barrasLog.size ? ` <button type="button" class="lnk" data-log-linea>Pasar ${barrasLog.size > 1 ? "las barras" : "las barras de ese eje"} a línea</button>` : ""); est.dataset.barras = [...barrasLog].join("|"); } } }
       paneles = pgs.map((gs, i) => ({ canvas: i ? "xpChart" + (i + 1) : "xpChart", unidades: gs, titulo: titulo(gs), series: sel.filter((k, j) => gs.includes(unid[j])) }));
       const reglas = fq === "T" ? sel.map((k, j) => `${j + 1}. ${S[k].n}: ${z.reglas[j]}`).join("; ") + ". " : "";
       // v32: aviso breve, a la vista, cuando alguna serie elegida fue convertida de frecuencia
       { const av = sel.filter(k => S[k] && S[k].nota && /^Frecuencia convertida/.test(S[k].nota)).map(k => S[k].n + ": " + S[k].nota)
-          .concat(sel.filter(k => S[k] && S[k].hist && S[k].hist.agregados && !S[k].previas).map(k => S[k].n + ": " + S[k].hist.nota))
+          .concat((() => { // v84: las notas de historia empalmada se reúnen en una sola, agrupadas por fecha de empalme
+            const hs = sel.filter(k => S[k] && S[k].hist && S[k].hist.agregados && !S[k].previas), g = {}, otras = [];
+            hs.forEach(k => { const m = /^Antes de (\S+) la serie sigue con fuentes anteriores empalmadas/.exec(S[k].hist.nota || ""); if (m) (g[m[1]] = g[m[1]] || []).push(S[k].n); else otras.push(S[k].n + ": " + S[k].hist.nota); });
+            return Object.entries(g).map(([f, ns]) => "Historia empalmada antes de " + f + ": " + ns.join(" y ") + " siguen con fuentes anteriores (los tramos están en la ficha de cada serie).").concat(otras); })())
           .concat(z.deflactor != null ? ["Series reales: descontada la inflación con el IPC, en pesos de " + (fq === "T" ? E.labQ(z.deflactor) : E.lab(z.deflactor)) + (S.ipc && S.ipc.hist ? " (IPC con historia empalmada)." : ".") + (z.rezagoEPH ? " Los ingresos de la EPH se declaran por el mes anterior a la entrevista: su deflactor es el IPC de ese mes." : "")] : [])
           .concat((z.noDeflactables || []).map(t => "Sin deflactar · " + t))
           .concat(z.desest && z.desest.length ? ["Sin estacionalidad: " + z.desest.map(d => d.nombre + " (" + d.tipo + ")").join(", ") + ". La desestacionaliza la plataforma con el método clásico de razón a la media móvil (factores fijos por mes o trimestre, estimados con todo el tramo); no es la serie desestacionalizada oficial (X-13 ARIMA del INDEC) y puede cambiar un poco al llegar datos nuevos."] : [])
           .concat((z.noDesest || []).map(t => "Sin desestacionalizar · " + t))
-          .concat(sinLog.length ? ["Escala logarítmica: no se aplica al eje de " + [...new Set(sinLog)].join(" y ") + " porque tiene valores negativos o cero."] : [])
-          .concat(sinLogBar.length ? ["Escala logarítmica: no se aplica al eje de " + [...new Set(sinLogBar)].join(" y ") + " porque tiene barras (en logaritmo, el largo de una barra depende de dónde empieza el eje)."] : [])
           .concat(sel.filter(k => S[k] && S[k].ephN && S[k].ephN.some(n => n > 0 && n < 200)).map(k => S[k].n + ": algún trimestre tiene menos de 200 casos en la muestra; el dato es poco preciso.")), e = $("xpAvisoFrec"); if (e) { e.hidden = !av.length; e.textContent = av.join(" "); } }
       $("xpNota").textContent = (fq === "T" && fqSel === "M" ? "Hay series trimestrales: todo se muestra trimestral (las trimestrales no se desagregan ni se inventan meses intermedios). " : "") + (fq === "T" ? "Cómo se pasa cada serie a trimestral: " + reglas + "Un trimestre con algún mes faltante queda vacío. " : "")
         + "Cada serie se lleva primero a la frecuencia común y después se transforma, una sola vez. "
@@ -471,9 +482,12 @@
       if (!sel.length || !A.constructor || !A.constructor.desdeDatos) { aEconometria(); return; }
       const e = registrarEspec(espec()), z = e.z, T = z.fq === "T";
       const fecha = t => { const u = T ? t - (t % 3) : t; return Math.floor(u / 12) + "-" + String(u % 12 + 1).padStart(2, "0") + "-01"; };
-      const items = z.claves.map((k, j) => ({ key: k, trv: TRV[z.trs[j]] || null, esp: e.keys[j], ref: (z.comun || []).map(i => [fecha(idx[i]), z.V[j][i]]).filter(p => p[1] != null && isFinite(p[1])) }));
+      const items = z.claves.map((k, j) => ({ key: k, trv: TRV[z.trs[j]] || null, esp: e.keys[j], nombre: S[k].n, trTxt: TRN[z.trs[j]] || z.trs[j], ref: (z.comun || []).map(i => [fecha(idx[i]), z.V[j][i]]).filter(p => p[1] != null && isFinite(p[1])) }));
       const lab = t => T ? E.labQ(t) : E.lab(t), acotado = true;   // la muestra es la común que se ve en el comparador; en Análisis se puede ampliar
       const op = { frec: T ? "T" : "M", desde: acotado && z.desde != null ? fecha(z.desde) : "", hasta: acotado && z.hasta != null ? fecha(z.hasta) : "", periodo: acotado && z.desde != null ? "de " + lab(z.desde) + " a " + lab(z.hasta) : "" };
+      // v84 (auditoría 06): si el gráfico llegaba más lejos que la muestra común, se dice qué serie corta el último período
+      const Iv = z.I || [], ult = Iv.length ? Iv[Iv.length - 1] : null, cu = z.comun || [];
+      if (ult != null && cu.length && cu[cu.length - 1] !== ult) { const falta = z.claves.filter((k, j) => z.V[j][ult] == null).map(k => S[k].n); if (falta.length) op.recorte = "El gráfico llegaba a " + lab(idx[ult]) + "; la muestra común termina en " + lab(idx[cu[cu.length - 1]]) + " porque " + (falta.length === 1 ? "a " + falta[0] + " le falta" : "a " + falta.join(" y ") + " les falta") + " ese período."; }
       A.transferencia = { huella: JSON.stringify(e.spec), claves: e.keys.slice(), origen: e.spec.claves.slice(), transformadas: true, destino: "regresion" };
       if (A.abrirEstimacion) A.abrirEstimacion("series"); else location.hash = "#econometria/mod";
       const ir = (n = 0) => { if (($("ecoMenu") || {}).value !== "mod" && n < 20) { setTimeout(() => ir(n + 1), 50); return; } A.constructor.desdeDatos(items, op); if (location.hash !== "#econometria/mod") history.replaceState(null, "", "#econometria/mod"); };
@@ -513,6 +527,8 @@
     });
     ["xpQ", "xpCat", "xpF", "xpO", "xpFav"].forEach(id => $(id).addEventListener(id === "xpQ" ? "input" : "change", lista));
     ["xpFq", "xpEsc", "xpLog"].forEach(id => $(id).addEventListener("change", comparar));
+    { const est = document.createElement("span"); est.id = "xpLogEst"; est.className = "small xp-logest"; est.hidden = true; est.setAttribute("role", "status"); $("xpLog").closest("label").after(est);
+      est.addEventListener("click", e => { if (!e.target.closest("[data-log-linea]")) return; (est.dataset.barras || "").split("|").filter(Boolean).forEach(k => { tipoSel[k] = "line"; }); comparar(); $("xpLog").focus(); }); }
     // v83: «Limpiar» vuelve el comparador a foja cero (series, transformaciones, ejes, tipos, período y escalas)
     function limpiarComparador() {
       sel = []; [trSel, ejeSel, tipoSel].forEach(o => Object.keys(o).forEach(k => delete o[k]));

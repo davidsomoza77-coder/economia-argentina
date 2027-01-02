@@ -2047,10 +2047,10 @@ table,th,td,label,.note,.small,.msg,.btn,.lnk,input,select,textarea,button{font-
     <div>
       <p class="msg" id="siDiag" role="status" style="margin:0 0 12px"></p>
       <div class="four">
-        <div class="card"><h3>Inflación</h3><p class="note" style="margin:2px 0 6px" id="si1n">puntos porcentuales anualizados</p><div class="cv sm"><canvas id="si1"></canvas></div></div>
-        <div class="card"><h3>Producto</h3><p class="note" style="margin:2px 0 6px">% respecto del escenario base</p><div class="cv sm"><canvas id="si2"></canvas></div></div>
-        <div class="card"><h3 id="si3h">Tasa de interés nominal</h3><p class="note" style="margin:2px 0 6px" id="si3n">puntos porcentuales</p><div class="cv sm"><canvas id="si3"></canvas></div></div>
-        <div class="card"><h3 id="si4h">Tipo de cambio real</h3><p class="note" style="margin:2px 0 6px" id="si4n">% (suba es depreciación real)</p><div class="cv sm"><canvas id="si4"></canvas></div></div>
+        <div class="card"><h3>Inflación</h3><p class="msg warn si-aviso" id="si1a" data-aviso-grafico hidden></p><p class="note" style="margin:2px 0 6px" id="si1n">puntos porcentuales anualizados</p><div class="cv sm"><canvas id="si1"></canvas></div></div>
+        <div class="card"><h3>Producto</h3><p class="msg warn si-aviso" id="si2a" data-aviso-grafico hidden></p><p class="note" style="margin:2px 0 6px">% respecto del escenario base</p><div class="cv sm"><canvas id="si2"></canvas></div></div>
+        <div class="card"><h3 id="si3h">Tasa de interés nominal</h3><p class="msg warn si-aviso" id="si3a" data-aviso-grafico hidden></p><p class="note" style="margin:2px 0 6px" id="si3n">puntos porcentuales</p><div class="cv sm"><canvas id="si3"></canvas></div></div>
+        <div class="card"><h3 id="si4h">Tipo de cambio real</h3><p class="msg warn si-aviso" id="si4a" data-aviso-grafico hidden></p><p class="note" style="margin:2px 0 6px" id="si4n">% (suba es depreciación real)</p><div class="cv sm"><canvas id="si4"></canvas></div></div>
       </div>
       <h3 style="margin:22px 0 8px">Resumen del escenario</h3>
       <p class="msg warn" id="siEstab" role="status" hidden></p><div class="scroll"><table class="stack" id="siTab"><thead><tr id="siTabH"></tr></thead><tbody></tbody></table></div>
@@ -2542,7 +2542,7 @@ table,th,td,label,.note,.small,.msg,.btn,.lnk,input,select,textarea,button{font-
   <div class="head"><div><h2>Mercados y finanzas</h2><p class="mute">Dólar en vivo e histórico, renta fija en pesos y en dólares, acciones, dólar futuro y expectativas, con la fecha de cada dato, y calculadoras de tasas, bonos y carry.</p></div></div>
   <div id="finCot">
       <div class="prevbar"><p class="msg info" id="dvEstado" style="margin:0;flex:1"></p><button class="btn alt" id="dvAct">Actualizar</button></div>
-      <label class="row small" style="gap:6px;margin-top:6px"><input type="checkbox" id="dvAuto" checked> Consultar la cotización en vivo al abrir la página (tu navegador se conecta a dolarapi.com; no se envía ningún dato tuyo)</label>
+      <div class="row small dv-auto" style="gap:6px 14px;margin-top:6px;align-items:baseline"><label class="row" style="gap:6px"><input type="checkbox" id="dvAuto" checked> Consultar en vivo al abrir la página</label><details class="dv-priv"><summary>Privacidad</summary>Tu navegador se conecta directamente a dolarapi.com; no se envía ningún dato tuyo.</details></div>
       <div class="tiles" id="dvTiles" style="margin-top:12px"></div>
       <div class="card" style="margin-top:16px">
         <div class="prevbar"><h3>Cotización histórica</h3><div class="row" style="gap:6px"><button class="btn alt" id="dvCsv">CSV</button><button class="btn alt" id="dvXls">Excel</button></div></div>
@@ -2874,6 +2874,7 @@ table,th,td,label,.note,.small,.msg,.btn,.lnk,input,select,textarea,button{font-
 <script src="animaciones.js"></script>
 <script src="breves.js"></script>
 <script src="simplificar.js"></script>
+<script src="ayuda_contextual.js"></script>
 <script>/* v71: antes informes_modulos.js; el código está en mis_trabajos.js */if (window.ECO_TRABAJOS) ECO_TRABAJOS.correr("informesModulos")</script>
 </body>
 </html>

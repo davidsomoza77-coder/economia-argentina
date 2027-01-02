@@ -339,7 +339,10 @@
       if (keep && [...$("didOut").options].some(o => o.value === prevO)) $("didOut").value = prevO;
       if (keep && [...$("didT0").options].some(o => o.value === prevT)) $("didT0").value = prevT; else $("didT0").value = src === "sim" ? "10" : "2020T2";
       $("didSimBox").hidden = src !== "sim"; $("didEx").hidden = src !== "real";
-      $("didSrcNote").textContent = src === "sim" ? "Panel sintético para practicar el diseño: se conoce el efecto verdadero y se puede comparar con lo estimado." : "Panel real de 32 códigos de aglomerado por trimestre, armado con las bases de la EPH. El tratamiento lo definís vos; sin una política real detrás, funciona como prueba placebo.";
+      // v84 (auditoría 09): la interpretación indispensable queda siempre a la vista; cómo se armó el panel, en un desplegable accesible
+      $("didSrcNote").classList.add("nota-fija");
+      $("didSrcNote").innerHTML = src === "sim" ? "Panel sintético para practicar el diseño: se conoce el efecto verdadero y se puede comparar con lo estimado."
+        : "<b>Vos definís el tratamiento.</b> Si no corresponde a una política real, interpretá el ejercicio como una prueba placebo.<details class=\"did-panel\"><summary>Cómo se armó el panel</summary>Panel real de 32 códigos de aglomerado por trimestre, armado con las bases de la EPH: cada fila es un aglomerado en un trimestre, con la tasa calculada con los ponderadores de la encuesta.</details>";
     }
     didSetup(false);
     let didSeed = 7;
@@ -2105,7 +2108,7 @@
       </div>`;
       const css = document.createElement("style");
       css.textContent = ".cmBar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px}.cmBar>button{min-height:40px;border:1px solid var(--line);background:var(--panel);color:inherit;border-radius:20px;padding:6px 14px;cursor:pointer;font:inherit;font-size:14px}.cmBar>button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}" +
-        ".cmW{display:grid;grid-template-columns:320px minmax(0,1fr);gap:14px;align-items:start}.cmIzq{position:sticky;top:8px}.cmIzq h3,.cmMod h3{margin:12px 0 8px}.cmLab{display:grid;gap:4px;font-size:13px}.cmDer{display:grid;gap:14px;min-width:0}.cmDer>.card{margin:0}" +
+        ".cmW{display:grid;grid-template-columns:320px minmax(0,1fr);gap:14px;align-items:start}.cmIzq{position:sticky;top:72px}.cmIzq.cm-alta{position:static}.cmIzq h3,.cmMod h3{margin:12px 0 8px}.cmLab{display:grid;gap:4px;font-size:13px}.cmDer{display:grid;gap:14px;min-width:0}.cmDer>.card{margin:0}" +
         ".cmV{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:8px}.cmV .cmVh{display:flex;gap:6px;align-items:flex-start;justify-content:space-between}.cmV b{font-size:14px;font-weight:600}.cmV small{display:block;color:var(--mute);font-size:12px;margin:2px 0 6px}.cmV select{width:100%;margin-top:4px}.cmV .cmQ{border:0;background:none;cursor:pointer;color:var(--mute);font-size:16px;padding:0 4px;min-height:auto}" +
         ".cmIn2{display:flex;gap:8px;margin-top:8px}.cmIn2 label{display:grid;gap:4px;font-size:13px;flex:1}.cmBotones{display:grid;gap:6px}.cmBotones button[aria-pressed=true],.cmResB button[aria-pressed=true]{background:var(--ink);color:var(--bg)}" +
         ".cmModSel{display:flex;gap:10px;align-items:center;font-weight:600}.cmModSel select{flex:1;font-weight:400}" +
@@ -2216,10 +2219,13 @@
         const fc = frecDe(st.vars);
         $("cmVars").innerHTML = st.vars.map((v, i) => {
           const fo = frecS(v.serie), rs = fo !== fc && fo ? (N.reglas(v.serie.meta.frecuencia, C.FREC[fc]) || []) : [];
-          const ops = TRS.map(([k, t]) => { const b = k.split("|")[0], no = (b.includes("real") && !aptaReal(v)) || (b.includes("desest") && !aptaDesest(v)); return `<option value="${k}" ${k === v.base + "|" + v.tr ? "selected" : ""} ${no ? "disabled" : ""}>${t}</option>`; }).join("");
+          // v84 (auditoría 06): una serie que llega ya transformada desde Datos dice cómo llegó, y su selector es de transformación adicional
+          const rec = v.recibida || "", ops = TRS.map(([k, t]) => { const b = k.split("|")[0], no = (b.includes("real") && !aptaReal(v)) || (b.includes("desest") && !aptaDesest(v)) || (rec && b !== "orig"); return `<option value="${k}" ${k === v.base + "|" + v.tr ? "selected" : ""} ${no ? "disabled" : ""}>${rec && k === "orig|niv" ? "Ninguna (conservar la serie recibida)" : t}</option>`; }).join("");
+          const rol = REG.includes(st.modelo) ? (st.reg.y === v.id ? "Y · dependiente" : st.reg.x[v.id] && st.reg.x[v.id].on ? "X · explicativa" : "") : "";
           return `<div class="cmV" data-id="${v.id}"><div class="cmVh"><b>${i + 1} · ${esc(v.nombre)}</b><button type="button" class="cmQ" data-q aria-label="Quitar ${esc(v.nombre)}">✕</button></div>` +
+            (rol ? `<small class="cmRol">${rol}</small>` : "") +
             `<small>${esc([v.origen === "plataforma" ? (S[v.ref.key] && S[v.ref.key].src && S[v.ref.key].src.fuente) || "plataforma" : v.origen, FRN[fo], v.serie.meta.unidad].filter(Boolean).join(" · "))}</small>` +
-            `<select data-tr aria-label="Transformación de ${esc(v.nombre)}">${ops}</select>` +
+            (rec ? `<small class="cmRec">Recibida de Datos en ${esc(rec)}</small><label class="cmTrAd">Transformación adicional<select data-tr aria-label="Transformación adicional de ${esc(v.nombre)}">${ops}</select></label>` : `<select data-tr aria-label="Transformación de ${esc(v.nombre)}">${ops}</select>`) +
             (fo && fo !== fc ? (rs.length ? `<select data-regla aria-label="Cómo pasar ${esc(v.nombre)} a ${FRN[fc]}">${rs.map(([k, t]) => `<option value="${k}" ${v.regla === k ? "selected" : ""}>${esc("A " + FRN[fc] + ": " + t)}</option>`).join("")}</select>` : `<small style="color:var(--bad,#b00)">No se puede pasar de ${FRN[fo]} a ${FRN[fc]}: es de menor frecuencia.</small>`) : "") + `</div>`;
         }).join("") || `<p class="small mute">Agregá series con el buscador, o abrí una especificación conocida en <button type="button" class="lnk" data-ir-apl>Aplicaciones empíricas</button>.</p>`;
         // calendario: períodos con dato en alguna variable, a la frecuencia común
@@ -2402,7 +2408,10 @@
         if (r.extra.primeraEtapa) ex += `<h4>Primera etapa</h4>` + tabla(["Endógena", "F de los instrumentos excluidos", "Valor p", "Lectura"], r.extra.primeraEtapa.map(z => [esc(z.nombre), num(z.F, 2), pTxt(z.p), z.F == null ? "–" : z.debil ? "Instrumentos débiles (F menor que 10): la estimación puede estar sesgada hacia MCO" : "Instrumentos relevantes"]));
         if (st.caso === "pt" && E.ptDyn) { const xs = r.coef.filter(c => /cambio|depreciaci/i.test(c.nombre)), iy = r.coef.find(c => /\(t−1\)$/.test(c.nombre) && c.nombre.startsWith(etiquetaVar(porId(st.reg.y)))); if (xs.length && iy) { const P = E.ptDyn(xs.map(c => c.b), iy.b); ex += `<h4>Traspaso acumulado</h4><p>Una depreciación de 10% sube los precios ${nf(P.c1 * 10, 1)}% en el mes, ${nf(P.c3 * 10, 1)}% acumulado a 3 meses, ${nf(P.c6 * 10, 1)}% a 6 meses y ${nf(P.c12 * 10, 1)}% a 12 meses${P.lr != null ? " (largo plazo: " + nf(P.lr * 10, 1) + "%)" : ""}. Es una respuesta condicional a esta especificación, no un efecto causal.</p>`; } }
         const avisos = r.avisos.slice(); avisos.unshift("Los coeficientes miden asociaciones condicionales en la muestra; no son efectos causales.");
-        if (bg && bg.p < 0.05) avisos.push("Breusch-Godfrey detecta autocorrelación en los residuos (p " + pTxt(bg.p) + "): sumá rezagos de la dependiente o usá errores HAC.");
+        // v84 (auditoría 05): el aviso separa el hallazgo, lo que ya se aplicó y lo que queda por revisar; «usá HAC» solo si no está activo
+        if (bg && bg.p < 0.05) avisos.push(/HAC/.test(r.tipoErrores || "")
+          ? "Autocorrelación en los residuos (Breusch-Godfrey, p " + pTxt(bg.p) + "). Errores " + r.tipoErrores + " ya aplicados: la inferencia la tiene en cuenta. Queda por revisar si a la dinámica del modelo le faltan rezagos de la dependiente."
+          : "Autocorrelación en los residuos (Breusch-Godfrey, p " + pTxt(bg.p) + "). Con errores " + (r.tipoErrores || "clásicos") + " los errores estándar pueden estar subestimados: elegí HAC (Newey-West) en «Constante y errores» o sumá rezagos de la dependiente.");
         if (raiz.length) avisos.push("Posible raíz unitaria en " + raiz.map(z => z.nombre).join(", ") + ": la regresión en niveles puede ser espuria. Probá variaciones o diferencias, o el modelo de integración, cointegración y causalidad.");
         // v75 · UX03: una línea de estado dice qué se estimó y con cuántas observaciones, y se anuncia sin leer toda la tabla
         el.innerHTML = `<div class="card"><h3 tabindex="-1">Resultado · ${esc(MODELOS[r.metodo].n)}</h3><p class="note cm-hecho" role="status">${esc(MODELOS[r.metodo].n)} estimado · ${r.n} observaciones, de ${esc(r.etiquetas[0])} a ${esc(r.etiquetas.at(-1))}. <button type="button" class="lnk" data-cm-vars>Editar variables</button></p>` + receta(esp, r.n, r.etiquetas[0], r.etiquetas.at(-1), r.n < esp.fechas.length ? `La regresión usa ${r.n} de los ${esp.fechas.length} períodos comunes: los rezagos consumen los primeros.` : "") +
@@ -2587,6 +2596,10 @@
         ids.slice(1).forEach(id => { st.reg.x[id] = { on: true, rz, rol: "ex" }; });
         modo("series"); pintarVars(); pintarCfg(); estimar(true);
       }
+      // v84: la columna de variables acompaña al resultado (sticky, debajo de la barra) solo si entra en la pantalla; si es más alta,
+      // se desplaza con la página, así lo de abajo (buscador, botones) siempre se alcanza
+      if (!A._cmAltaRO && window.ResizeObserver) { const chk = () => document.querySelectorAll(".cmIzq").forEach(a => a.classList.toggle("cm-alta", a.getBoundingClientRect().height > innerHeight - 84));
+        A._cmAltaRO = new ResizeObserver(chk); const obs = () => document.querySelectorAll(".cmIzq").forEach(a => { if (!a._ro) { a._ro = 1; A._cmAltaRO.observe(a); } }); obs(); setTimeout(obs, 1500); addEventListener("resize", chk); addEventListener("hashchange", () => setTimeout(obs, 300)); document.addEventListener("click", () => setTimeout(obs, 300)); }
       // v83: vuelve a foja cero sin recargar la página (variables, frecuencia, período, modelo y resultado)
       function limpiar() {
         clearTimeout(tm); sinCaso();
@@ -2611,7 +2624,7 @@
           let z = null;
           if (it.trv && S[it.key]) { try { z = nuevaVar({ serie: deSR(it.key), nombre: S[it.key].n, origen: "plataforma", ref: { tipo: "sr", key: it.key } }, it.trv); } catch (_) { z = null; }
             if (z && !igual(z.id, it.ref || [])) { st.vars = st.vars.filter(v => v.id !== z.id); z = null; } }
-          if (!z && S[it.esp]) { z = nuevaVar({ serie: deSR(it.esp), nombre: S[it.esp].n, origen: "plataforma", ref: { tipo: "sr", key: it.esp } }, "orig|niv"); if (z) calculadas.push(S[it.esp].n); }
+          if (!z && S[it.esp]) { z = nuevaVar({ serie: deSR(it.esp), nombre: it.nombre || S[it.esp].n, origen: "plataforma", ref: { tipo: "sr", key: it.esp } }, "orig|niv"); if (z) { z.recibida = it.trTxt || "la transformación del comparador"; calculadas.push(z.nombre); } }
           if (z) ids.push(z.id);
         }
         if (!ids.length) { estado("No se pudieron traer las series desde Datos.", true); return false; }
@@ -2619,8 +2632,8 @@
         st.reg = { y: ids[0], x: {}, ylags: 0, ardlP: 1, ardlQ: 1, dummies: [], estacionales: false, constante: true, se: "hac", hacLags: "" };
         ids.slice(1).forEach(id => { st.reg.x[id] = { on: true, rz: "0", rol: "ex" }; });
         const nota = $("cmDesdeDatos"); nota.hidden = false;
-        nota.innerHTML = "<b>Traído desde Datos.</b> " + esc(ids.length + " series, frecuencia " + (f === "T" ? "trimestral" : "mensual") + (op.periodo ? ", " + op.periodo : "") + ". La primera es la dependiente y las demás, explicativas: cambialo abajo.")
-          + (calculadas.length ? " " + esc("Entran ya calculadas como en el comparador: " + calculadas.join("; ") + ".") : "");
+        nota.innerHTML = "<b>Traído desde Datos.</b> " + esc(ids.length + " series, frecuencia " + (f === "T" ? "trimestral" : "mensual") + (op.periodo ? ", " + op.periodo : "") + "." + (op.recorte ? " " + op.recorte : "") + " Y es la primera; las demás, explicativas (se cambia abajo).")
+          + (calculadas.length ? " " + esc((calculadas.length === ids.length ? "Todas llegan" : "Llegan") + " con la transformación del comparador ya aplicada" + (calculadas.length === ids.length ? "" : ": " + calculadas.join("; ")) + "; su selector es de transformación adicional.") : "");
         modo("series"); pintarVars(); pintarCfg(); estimar(true);
         return true;
       }

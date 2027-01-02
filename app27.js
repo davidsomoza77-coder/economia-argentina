@@ -98,9 +98,14 @@
   }
   const montarTodo = () => VISTAS_CTL().forEach(montarCtl);
   // v46 (etapa 5): en celular las notas largas de los controles se resumen en dos renglones y se despliegan al tocarlas
-  const NOTAS = ".ctl-arriba > p.note, .ctl-arriba .calib-nota, .ctl-arriba label.lab-rng > .calib-fuente, #modelos .ficha .note";
+  // v84 (auditoría 09): las notas con información indispensable (.nota-fija) no se pliegan; las plegadas se abren también con el teclado
+  const NOTAS = ".ctl-arriba > p.note:not(.nota-fija), .ctl-arriba .calib-nota, .ctl-arriba label.lab-rng > .calib-fuente, #modelos .ficha .note:not(.nota-fija)";
+  const celNota = () => window.matchMedia("(max-width:760px)").matches;
   const plegarNotas = () => document.querySelectorAll(NOTAS).forEach(n => { if (n.dataset.ux46n) return; n.dataset.ux46n = "1"; n.classList.add("nota-plegable"); n.title = "Tocá para ver la nota completa";
-    n.addEventListener("click", e => { if (!window.matchMedia("(max-width:760px)").matches || e.target.closest("a, button, input, select")) return; e.preventDefault(); n.classList.toggle("abierta"); }); });
+    const alt = () => { n.classList.toggle("abierta"); if (n.hasAttribute("aria-expanded")) n.setAttribute("aria-expanded", String(n.classList.contains("abierta"))); };
+    if (celNota()) { n.tabIndex = 0; n.setAttribute("role", "button"); n.setAttribute("aria-expanded", "false"); }
+    n.addEventListener("click", e => { if (!celNota() || e.target.closest("a, button, input, select, details")) return; e.preventDefault(); alt(); });
+    n.addEventListener("keydown", e => { if (!celNota() || e.target !== n || (e.key !== "Enter" && e.key !== " ")) return; e.preventDefault(); alt(); }); });
   const syncTodo = () => { document.querySelectorAll("#modelos input[type=range], #econometria input[type=range]").forEach(r => r._uxSync && r._uxSync()); document.querySelectorAll(".ctl-arriba").forEach(anidarNotas); plegarNotas(); };
   montarTodo(); window.addEventListener("load", () => { montarTodo(); syncTodo(); });
   // «Argentina», «De manual» y otros botones cambian valores sin pasar por el deslizador: se repone el número editable

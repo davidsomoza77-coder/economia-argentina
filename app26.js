@@ -112,18 +112,40 @@
   (function irA() {
     let tm = 0;
     const visible = el => !!el && el.offsetParent !== null;
-    function armar() {
-      document.querySelectorAll(".ir-a, .ir-volver").forEach(x => x.remove());
+    /* v84 (auditoría, jerarquía de encabezados): si en la pestaña visible el primer encabezado después del título del módulo (h1) es
+       un h3, se agrega un h2 solo para lectores de pantalla con el nombre de la pestaña; el aspecto no cambia */
+    function encabezar() {
       const sec = [...document.querySelectorAll("main > section")].find(visible); if (!sec) return;
+      const hs = [...sec.querySelectorAll("h2, h3, h4, h5, h6")].filter(h => (visible(h) || h.classList.contains("eco-h2-auto")) && !h.closest("dialog, .tile"));
+      const primero = hs.find(h => !h.classList.contains("eco-h2-auto") && visible(h)); if (!primero) return;
+      const antes = hs.slice(0, hs.indexOf(primero)).some(h => h.tagName === "H2" && (visible(h) || (h.classList.contains("eco-h2-auto") && h.parentElement && visible(h.parentElement))));
+      if (primero.tagName === "H2" || antes) return;
+      let panel = primero; while (panel.parentElement && panel.parentElement !== sec) panel = panel.parentElement;
+      const tab = sec.querySelector(".sub button[aria-pressed=true], .pestanas button[aria-pressed=true], [data-ux-tabs] button[aria-pressed=true]");
+      const nombre = ((tab && tab.textContent) || (document.querySelector("#modHead h1") || {}).textContent || sec.id).trim();
+      let h2 = panel.querySelector(":scope > .eco-h2-auto");
+      if (!h2) { h2 = document.createElement("h2"); h2.className = "visually-hidden-text eco-h2-auto"; panel.prepend(h2); }
+      h2.textContent = nombre;
+    }
+    function armar() { try { encabezar(); } catch (e) { /* accesorio */ } armar0(); }
+    function armar0() {
+      if (document.activeElement && document.activeElement.closest(".ir-a")) { luegoArmar(1500); return; }   // no se rehace mientras se usa
+      const viejo = document.getElementById("irA"), limpiar = () => document.querySelectorAll(".ir-a, .ir-volver").forEach(x => x.remove());
+      const sec = [...document.querySelectorAll("main > section")].find(visible); if (!sec) { limpiar(); return; }
       const paneles = [...sec.children].filter(c => c.tagName === "DIV" && visible(c));
       const panel = paneles.sort((a, b) => b.getBoundingClientRect().height - a.getBoundingClientRect().height)[0];
-      if (!panel || panel.getBoundingClientRect().height < innerHeight * 3) return;
+      if (!panel || panel.getBoundingClientRect().height < innerHeight * 3) { limpiar(); return; }
       const vistos = new Set();
       const heads = [...panel.querySelectorAll("h3")].filter(h => visible(h) && !h.closest(".tile, dialog, details:not([open]), .inf-mod, .ir-a") && h.textContent.trim() && !vistos.has(h.textContent.trim()) && vistos.add(h.textContent.trim()));
-      if (heads.length < 3 || sec.id === "ayuda" || panel.querySelector("#coyTiles")) return;   // Resumen: el titular y las fichas quedan arriba
-      const caja = document.createElement("div"); caja.className = "ir-a"; caja.id = "irA";
+      if (heads.length < 3 || sec.id === "ayuda" || panel.querySelector("#coyTiles")) { limpiar(); return; }   // Resumen: el titular y las fichas quedan arriba
+      const firma = sec.id + "|" + heads.map(h => h.textContent.trim()).join("|");
+      if (viejo && viejo.dataset.firma === firma && viejo.isConnected) return;   // mismo índice: no se toca
+      limpiar();
+      const caja = document.createElement("div"); caja.className = "ir-a"; caja.id = "irA"; caja.dataset.firma = firma;
       caja.innerHTML = `<label>Ir a<select aria-label="Ir a un bloque de esta pestaña"><option value="" disabled selected hidden>Elegí un bloque (${heads.length})</option>${heads.map((h, i) => `<option value="${i}">${esc(h.textContent.trim().replace(/\s+/g, " "))}</option>`).join("")}</select></label>`;
-      panel.before(caja);
+      // v84 (auditoría 02): si la pestaña tiene un selector de herramienta (calculadoras), el índice va debajo de él
+      const segm = [...panel.querySelectorAll(".segm")].find(x => visible(x) && x.getBoundingClientRect().top <= heads[0].getBoundingClientRect().top);
+      if (segm) segm.after(caja); else panel.before(caja);
       const sel = caja.querySelector("select");
       sel.addEventListener("change", () => { const h = heads[+sel.value]; sel.selectedIndex = 0;   // v81: el rótulo vuelve a ser la indicación, que no es una opción elegible
         if (!h) return; h.tabIndex = -1; window.scrollTo({ top: h.getBoundingClientRect().top + scrollY - 76 }); h.focus({ preventScroll: true }); });
@@ -133,10 +155,12 @@
       const hechos = new Set();
       heads.forEach((h, i) => { if ((i + 1) % 3 && i !== heads.length - 1) return; const b = bloque(h); if (hechos.has(b)) return; hechos.add(b); b.after(volver()); });
     }
-    const luegoArmar = (ms = 900) => { clearTimeout(tm); tm = setTimeout(armar, ms); };
+    const luegoArmar = (ms = 900) => { clearTimeout(tm); tm = setTimeout(() => { tm = 0; armar(); }, ms); };
     window.addEventListener("hashchange", () => luegoArmar());
     window.addEventListener("load", () => luegoArmar(1200));
-    document.addEventListener("click", e => { if (e.target.closest("main > section > .sub button, main > section [data-ux-tabs] button, #nav a, .pest-menu a, .nav-menu a")) luegoArmar(); });
+    document.addEventListener("click", e => { if (e.target.closest("main > section > .sub button, main > section [data-ux-tabs] button, #nav a, .pest-menu a, .nav-menu a")) luegoArmar(); else if (e.target.closest("main .segm button")) luegoArmar(350); });
+    // v84 (auditoría 02): cualquier bloque que se muestra u oculta dentro de la página (otra calculadora, otro modelo) rehace el índice
+    { const main = document.querySelector("main"); if (main) new MutationObserver(ms => { if (ms.some(m => m.attributeName === "hidden" && !m.target.closest(".ir-a, .ir-volver, dialog")) && !tm) luegoArmar(500); }).observe(main, { subtree: true, attributes: true, attributeFilter: ["hidden"] }); }
     let ancho = innerWidth; window.addEventListener("resize", () => { if (Math.abs(innerWidth - ancho) > 80) { ancho = innerWidth; luegoArmar(600); } });
     luegoArmar(1500);
   })();

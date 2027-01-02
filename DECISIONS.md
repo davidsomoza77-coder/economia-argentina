@@ -2,6 +2,26 @@
 
 Registro breve de las decisiones que condicionan el trabajo. Las más nuevas, arriba.
 
+## 01/01/2027 · tercera auditoría visual (sobre la v83) y botones de ayuda (versión 84)
+
+- **01 · Vista previa del informe.** Abre debajo de la barra fija (su altura real más 12 px), con el foco en el título; el cierre está junto al título y se repite al final, Escape también cierra, y al cerrar el foco vuelve a «Ver en pantalla».
+- **02 · «Ir a».** Se rehace cuando se muestra u oculta un bloque de la página (otra calculadora, otro modelo), va debajo del selector de herramienta y no se toca mientras se usa ni si sus destinos no cambiaron.
+- **03 · Simulación.** Si alguna variante es inestable, la conclusión del diagnóstico (con el radio espectral) va junto al título de cada gráfico, lo describe para los lectores de pantalla y viaja al ampliar o bajar la imagen.
+- **04 · Escala logarítmica.** Debajo de la casilla se dice la escala aplicada en cada eje y por qué (barras o valores no positivos), con un atajo para pasar las barras a línea; el título del eje dice «escala logarítmica». Las notas de historia empalmada se reúnen en una sola.
+- **05 · Autocorrelación.** El aviso separa el hallazgo, la corrección ya aplicada (HAC con sus rezagos) y lo que queda por revisar; «elegí HAC» aparece solo si no está activo.
+- **06 · Datos → Análisis.** Cada variable dice si es Y o X; la que llega calculada dice cómo llegó («Recibida de Datos en…») y su selector es de transformación adicional, que arranca en «Ninguna». Si el gráfico llegaba más lejos que la muestra común, se dice qué serie corta el último período.
+- **07 · Foco en el comparador.** Al rehacer las filas de series, el foco vuelve al mismo control de la misma serie.
+- **08 · Valuación.** Excel y PDF juntos en las acciones del resultado; al editar, el formulario queda debajo de la barra con el foco en su primer campo, y «Volver a la valuación» (al final del formulario) u «Ocultar supuestos» devuelven el foco al botón.
+- **09 · DiD con la EPH real.** «Vos definís el tratamiento; si no corresponde a una política real, es una prueba placebo» queda siempre a la vista; cómo se armó el panel, en un desplegable. Las notas plegadas en celular se abren también con Enter y Espacio.
+- **10 · Evolución.** Después de «Aplicar», los filtros se pliegan en celular y la página va al resumen del resultado (cifra, región, trimestre), con el foco en su título y «Editar filtros» para volver.
+- **11 · Indicadores clave a 320 px.** El período pasa debajo del nombre y la cifra tiene su columna, sin cortarse.
+- **12 · Resumen ejecutivo.** Una sola regla (`ECO.resumenEjecutivo`) arma los tres titulares fechados del PDF, de la vista en pantalla y del Excel; el desglose se llama «Resumen por tema». Versión y huella de los datos, en un desplegable.
+- **13 · Mis trabajos.** En Guardados e Informes no se ofrece «Guardar análisis» (no hay una herramienta abierta que guardar); crear, recuperar e importar siguen en la pantalla.
+- **14 · Dólar hoy.** Una línea con el momento de la consulta; en cada ficha, el estado del precio (en vivo, cierre o copia de respaldo) y su fecha van primero. La aclaración de privacidad de la consulta automática, en un desplegable.
+- **Columna de variables en Análisis.** Acompaña al resultado (fija debajo de la barra, antes quedaba tapada por ella) solo si entra en la pantalla; si es más alta, se desplaza con la página, así el buscador y los botones de abajo siempre se alcanzan.
+- **Jerarquía de encabezados.** Si en la pestaña visible el primer encabezado después del título del módulo es un h3, se agrega un h2 solo para lectores de pantalla con el nombre de la pestaña; el aspecto no cambia.
+- **Botones de ayuda (?).** Pedido de la dirección. Un solo componente (`ayuda_contextual.js`) con todos los textos en un lugar. Se abre al tocar (no al pasar el mouse) o con el teclado; el foco va al recuadro, y Escape, «Cerrar», tocar afuera o volver a tocar el botón lo cierran y devuelven el foco. El nombre del control sigue siendo solo su rótulo. Regla: lo que cambia la lectura de un dato (fecha, unidad, universo, fuente, advertencias) sigue a la vista; al botón va el manual de uso. Primera tanda: comparador de Datos, regresión con series (frecuencia, explicativas y rezagos, rezagos de Y, dummies, errores; las notas fijas de frecuencia y rezagos pasan al botón), Empleo e ingresos (trimestre, comparar, ponderación) y la consulta en vivo del dólar.
+
 ## 01/01/2027 · Datos para graficar y el pase a Análisis (versión 83)
 
 - **Tipo de gráfico por serie.** Cada serie del comparador elige línea, barras o área (o automático). El tipo es de la vista, no de los datos: va en la especificación como `grafico` solo cuando no es el de siempre, y vuelve al restaurar un proyecto o un análisis guardado.

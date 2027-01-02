@@ -298,7 +298,8 @@
     const lineaEstado = () => {
       const h = V.hora ? E.horaAR(V.hora) : null;
       if (V.consultando) return "Consultando cotizaciones…";
-      if (V.origen === "vivo") return `Cotizaciones en vivo de DolarApi, consultadas a las ${esc(E.horaAR(V.hora, false))} (hora de Argentina). Cada valor muestra la hora en que lo informó la fuente.`;
+      // v84 (auditoría 14): una línea con el momento de la consulta; de cuándo es cada precio lo dice la primera línea de su ficha
+      if (V.origen === "vivo") return `Consulta en vivo a DolarApi · ${esc(E.horaAR(V.hora, false))} h (hora de Argentina). Cada ficha dice de cuándo es su precio.`;
       if (V.origen === "ultimo") return `<b>Consulta fallida.</b> Se conservan los últimos valores recibidos. ${esc(V.error||"")}`;
       if (V.origen === "foto" && V.error) return `<b>No se pudo consultar en vivo (${esc(V.error)}).</b> Se muestra la foto de la actualización automática del ${esc(h || "–")}.`;
       if (V.origen === "foto") return `Se muestra la foto de la actualización automática del ${esc(h || "–")}. Tocá «Actualizar» para consultar en vivo.`;
@@ -336,8 +337,9 @@
         const vd = E.variacionDia(C0, c.k, d);
         const br = c.k === "mayorista" ? null : brechaCon(c.k, "mayorista");
         const hora = d.origen === "vivo" && d.hora ? "Informado " + E.horaAR(d.hora) : fdt(d.fecha);
-        const det = lista([d.compra ? li("<b>Compra $" + nf(d.compra, 2) + "</b>") : "", vd ? li(esc(`${sg(vd.var, 2)}% contra el cierre del ${fdt(vd.fechaPrevio)}`)) : "",
-          br != null ? li(`<b>Brecha con el mayorista</b> <span class="t-acento t-brecha">${esc(sg(br, 1))}%</span>`) : "", li(`<b>${esc(d.origen === "vivo" && V.origen === "foto" ? "Copia de respaldo" : E.estadoCotizacion(d))}</b><span class="t-sub">${esc(hora)}</span>`)]);   // v81 (N07): mismo origen que el Monitor
+        // v84 (auditoría 14): el estado del precio (en vivo, cierre o respaldo) y su fecha van primero, junto al precio
+        const det = lista([li(`<b>${esc(d.origen === "vivo" && V.origen === "foto" ? "Copia de respaldo" : E.estadoCotizacion(d))}</b><span class="t-sub">${esc(hora)}</span>`, "t-estado"), d.compra ? li("<b>Compra $" + nf(d.compra, 2) + "</b>") : "", vd ? li(esc(`${sg(vd.var, 2)}% contra el cierre del ${fdt(vd.fechaPrevio)}`)) : "",
+          br != null ? li(`<b>Brecha con el mayorista</b> <span class="t-acento t-brecha">${esc(sg(br, 1))}%</span>`) : ""]);   // v81 (N07): mismo origen que el Monitor
         return tile(esc(c.n), "$" + nf(d.venta, 2) + ' <span class="v-tipo">venta</span>', det, c.k === "oficial");   // v80 (V10): el precio dice que es el de venta
       });
       // v78: tres tarjetas más para completar la fila: canje entre el contado con liquidación y el MEP, el primer dólar futuro y el

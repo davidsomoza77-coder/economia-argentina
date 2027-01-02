@@ -30,6 +30,17 @@
   const esPct = u => /%|pp|puntos/.test(u || "");
   const decimales = (u, v) => /coeficiente/i.test(u||"") ? 4 : esPct(u) ? (Math.abs(v) < 10 ? 2 : 1) : /índice|indice|=100|=1\b|logaritmo/.test(u || "") ? (/logaritmo/.test(u || "") ? 3 : 1) : Math.abs(v) >= 1000 ? 0 : Math.abs(v) >= 10 ? 1 : 2;
   C.fmtInforme = (v, u) => nfmt(v, decimales(u, v));
+  /* v80 (V12) · v84 (auditoría 12): los tres titulares fechados del resumen ejecutivo (inflación mensual, actividad y desocupación, o
+     el primer hecho de los demás temas). Una sola regla para el PDF y la vista en pantalla. */
+  C.resumenEjecutivo = mod => {
+    const PREF = [[/^Inflación mensual/i, /^Inflación/i], [/^PIB real/i, /^Actividad, /i, /^(Actividad|EMAE)/i], [/^Desocupación/i, /^Empleo/i]];
+    const bloques = ((mod && mod.resumen) || []).filter(b => b.hechos && b.hechos.length), hechos = bloques.flatMap(b => b.hechos);
+    const tres = [];
+    for (const alts of PREF) for (const re of alts) { const h = hechos.find(x => re.test(x.texto) && !tres.includes(x.texto)); if (h) { tres.push(h.texto); break; } }
+    for (const b of bloques) { if (tres.length >= 3) break; if (!tres.includes(b.hechos[0].texto)) tres.push(b.hechos[0].texto); }
+    const corto = t => { let i = t.indexOf(" (movimiento"); if (i < 0) { const m = /\d\. [A-ZÁÉÍÓÚ]/.exec(t); i = m ? m.index + 1 : -1; } return (i > 0 ? t.slice(0, i) : t).replace(/\.?$/, "."); };
+    return tres.slice(0, 3).map(corto);
+  };
 
   /* ---------- especificaciones (ReportSpec v2) ----------
      Cada indicador es un AnalysisSpec: serie o fórmula, transformación exacta del motor compartido (C.transformar y
@@ -766,15 +777,10 @@
     // v80 (auditoría visual V12): la página 2 abre con tres conclusiones fechadas y los ocho indicadores; el detalle por tema
     // pasa a la página siguiente, para que las cifras no compitan con el resumen
     {
-      const PREF = [[/^Inflación mensual/i, /^Inflación/i], [/^PIB real/i, /^Actividad, /i, /^(Actividad|EMAE)/i], [/^Desocupación/i, /^Empleo/i]];
-      const bloques = (mod.resumen || []).filter(b => b.hechos && b.hechos.length), hechos = bloques.flatMap(b => b.hechos);
-      const tres = [];
-      for (const alts of PREF) for (const re of alts) { const h = hechos.find(x => re.test(x.texto) && !tres.includes(x.texto)); if (h) { tres.push(h.texto); break; } }
-      for (const b of bloques) { if (tres.length >= 3) break; if (!tres.includes(b.hechos[0].texto)) tres.push(b.hechos[0].texto); }
-      const corto = t => { let i = t.indexOf(" (movimiento"); if (i < 0) { const m = /\d\. [A-ZÁÉÍÓÚ]/.exec(t); i = m ? m.index + 1 : -1; } return (i > 0 ? t.slice(0, i) : t).replace(/\.?$/, "."); };
+      const tres = C.resumenEjecutivo(mod);   // v84 (auditoría 12): los mismos tres titulares que la vista en pantalla
       if (tres.length) {
         texto(MX, y, "Resumen ejecutivo", 15, "s", AZUL); y -= 18;
-        for (const t of tres.slice(0, 3)) vineta(corto(t), 11);
+        for (const t of tres) vineta(t, 11);
         y -= 10;
       }
     }
@@ -1169,7 +1175,7 @@
     }
     const T2 = fT.length;
     fT.push([[0, "Formato condicional de la columna Cambio: azul si el indicador sube frente al período anterior, naranja si baja. Señala la dirección, no si el cambio es bueno o malo.", 12]], null);
-    fT.push([[0, "Resumen ejecutivo", 8]]);
+    fT.push([[0, "Resumen ejecutivo", 8]]); C.resumenEjecutivo(mod).forEach(t => fT.push([[0, "• " + t, 6]])); fT.push([[0, "Resumen por tema", 8]]);
     for (const b of mod.resumen || []) {
       if (!b.hechos.length && !b.tension && !b.alertas.length) continue;
       fT.push([[0, b.titulo, 1]]);

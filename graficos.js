@@ -20,7 +20,8 @@
       const ns = [...document.querySelectorAll("#xpSel .xr")].map(r => texto(r.querySelector("b"))).filter(Boolean);
       return { titulo: ns.length ? ns.join(", ").slice(0, 110) : "Explorador de series", sub: texto(x), nota: "Explorador de series de Economía Argentina. Fuentes: las de cada serie, detalladas en la pestaña Metodología.", card };
     }
-    return { titulo: texto(h) || document.title, sub: "", nota: texto(n), card };
+    const av = [...card.querySelectorAll("[data-aviso-grafico]")].find(e => !e.hidden);   // v84: el aviso del gráfico viaja al ampliar y al bajar la imagen
+    return { titulo: texto(h) || document.title, sub: av ? texto(av) : "", nota: texto(n), card };
   };
   const nombreArchivo = t => (t || "grafico").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "grafico";
   // copia independiente de la configuración (los arreglos de datos no se comparten entre gráficos)

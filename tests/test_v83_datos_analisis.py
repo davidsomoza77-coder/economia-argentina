@@ -45,9 +45,9 @@ def main():
         tipos = pg.evaluate(ds)
         ok("1 · el tipo de gráfico se elige por serie (área y línea)", tipos[0]["f"] and tipos[0]["t"] == "line" and tipos[1]["t"] == "line" and not tipos[1]["f"], tipos)
         pg.select_option("#xpSel .xr[data-k='infa'] [data-tipo]", "bar"); pg.check("#xpLog"); pg.wait_for_timeout(500)
-        lg = pg.evaluate("[APP.CH.xpChart.options.scales.y0.type, APP.CH.xpChart.options.scales.y1.type, document.getElementById('xpAvisoFrec').textContent, document.getElementById('xpAvisoFrec').hidden]")
+        lg = pg.evaluate("[APP.CH.xpChart.options.scales.y0.type, APP.CH.xpChart.options.scales.y1.type, document.getElementById('xpLogEst').textContent, document.getElementById('xpLogEst').hidden]")   # v84: la escala aplicada se dice debajo de la casilla
         ok("1 · escala logarítmica en el eje de la línea; el eje con barras queda lineal y el aviso lo explica a la vista",
-           lg[0] == "logarithmic" and lg[1] != "logarithmic" and "porque tiene barras" in lg[2] and not lg[3], lg)
+           lg[0] == "logarithmic" and lg[1] != "logarithmic" and "(tiene barras)" in lg[2] and "logarítmica en" in lg[2] and not lg[3], lg)
         sp = pg.evaluate("APP.xpEstado()")
         pg.evaluate("APP.xpLimpiar()"); pg.wait_for_timeout(300)
         pg.evaluate("sp => APP.xpRestaurar(sp)", sp); pg.wait_for_timeout(500)
@@ -72,11 +72,11 @@ def main():
         comun = pg.evaluate("(()=>{const z=APP.E.aplicarEspec(APP.xpEstado(),APP.SR,window.ECO_CAT);return z.comun.length})()")
         pg.click("#xpEco"); pg.wait_for_function("document.getElementById('cmDesdeDatos') && !document.getElementById('cmDesdeDatos').hidden", timeout=30000); pg.wait_for_timeout(1500)
         an = pg.evaluate("""(()=>{const st=APP.constructor.estado();return {h:location.hash,met:document.getElementById('ecoMet').value,vars:st.vars.map(v=>v.base+'|'+v.tr),y:st.reg.y,x:Object.keys(st.reg.x).length,frec:st.frec,
-          est:document.getElementById('cmEstado').textContent,nota:document.getElementById('cmDesdeDatos').textContent,res:!document.getElementById('cmRes').hidden,se:st.reg.se,limpiar:!document.getElementById('cmLimpiar').hidden}})()""")
+          est:document.getElementById('cmEstado').textContent,rec:[...document.querySelectorAll('#cmVars .cmRec')].map(e=>e.textContent).join(' '),nota:document.getElementById('cmDesdeDatos').textContent,res:!document.getElementById('cmRes').hidden,se:st.reg.se,limpiar:!document.getElementById('cmLimpiar').hidden}})()""")
         ok("4 · «Abrir en Análisis» abre la regresión con series (la misma de Análisis) con la dependiente, la explicativa y la frecuencia del comparador",
            an["h"] == "#econometria/mod" and an["met"] == "mod:series" and len(an["vars"]) == 2 and an["x"] == 1 and an["frec"] == "T" and an["res"] and an["se"] == "hac", an)
         ok("4 · la variación interanual entra como transformación de Análisis y el índice 100 entra ya calculado, con aviso",
-           an["vars"][0] == "orig|vi" and an["vars"][1] == "orig|niv" and "Entran ya calculadas" in an["nota"] and "índice" in an["nota"], an)
+           an["vars"][0] == "orig|vi" and an["vars"][1] == "orig|niv" and "ya aplicada" in an["nota"] and "índice" in an["rec"], an)   # v84: cómo llegó cada serie se dice en su fila
         ok("4 · la muestra es la común del comparador", an["est"].startswith(str(comun) + " observaciones"), [comun, an["est"]])
         # desde Análisis se cambian los errores y el modelo como siempre
         pg.select_option("#cmSe", "clasico") if pg.locator("#cmSe").count() else None
