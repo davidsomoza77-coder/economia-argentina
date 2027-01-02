@@ -1,0 +1,14 @@
+{
+ "serie": "fed_inf",
+ "fuente": "fred",
+ "id": "DFEDTARL",
+ "url": "https://api.stlouisfed.org/fred/series/observations?series_id=DFEDTARL&api_key=***&file_type=json&observation_start=2016-01-01",
+ "consulta": "2027-01-02T12:58:14",
+ "pagina": 0,
+ "estado_http": 200,
+ "intentos": 1,
+ "ms": 262,
+ "bytes": 381813,
+ "sha256": "b868bb2c11d0ef06cdcd38fe491765da470df336f00a69c016d3afc48fc1bf0d",
+ "archivo": "20270102T125814_fred_DFEDTARL_p0.json"
+}
