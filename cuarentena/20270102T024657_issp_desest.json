@@ -1,0 +1,21 @@
+{
+ "serie": "issp_desest",
+ "corrida": "20270102T024657",
+ "motivo": "la fuente termina en 2026-08, antes que lo publicado (2026-09): no se acorta la serie",
+ "cambios": [],
+ "consultas": [
+  {
+   "fuente": "indec",
+   "error": "cambio de formato: sh_issp_2027.xls no es una planilla xls"
+  },
+  {
+   "fuente": "datosgob",
+   "url": "https://apis.datos.gob.ar/series/api/series/?ids=302.3_S_DESEST_NRAL_0_S_19&start_date=2016-01-01&limit=1000&start=0&format=json&metadata=simple",
+   "consulta": "2027-01-02T02:46:57",
+   "sha256": "ae1430453483a72ab2cf2ba721cee230a333288ba5c65c0533cf579a8e6f6aee",
+   "intentos": 1,
+   "ms": 699,
+   "estado_http": 200
+  }
+ ]
+}

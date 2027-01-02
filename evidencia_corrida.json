@@ -1,13 +1,13 @@
 {
  "_doc": "Copia congelada al sellar: la entrada de bitacora_corridas.jsonl de la última corrida del release vigente.",
- "release": "20270102T000114",
+ "release": "20270102T024657",
  "corrida": {
   "tipo": "corrida",
-  "corrida": "20270102T000114",
-  "inicio_utc": "2027-01-02T00:16:13",
-  "duracion_s": 897.9,
+  "corrida": "20270102T024657",
+  "inicio_utc": "2027-01-02T03:06:32",
+  "duracion_s": 1174.8,
   "codigo_salida": 2,
-  "release_vigente": "20270102T000114",
+  "release_vigente": "20270102T024657",
   "release_publicado": true,
   "series": 554,
   "resultados": {
@@ -104,6 +104,7 @@
     "bcra_efecto_monetario_del_resto_de",
     "bcra_financiaciones_mediante_tarjet",
     "bcra_financiaciones_mediante_tarjet_usd",
+    "bcra_indice_para_contratos_de_locacion_base_3",
     "bcra_lebac_nobac_y_otras_letras_emitidas_por_",
     "bcra_lebac_nobac_y_otras_letras_emitidas_por__2",
     "bcra_leliq_y_notaliq",
@@ -148,6 +149,7 @@
     "bcra_reservas_internacionales_expresadas_en_p",
     "bcra_tasa_de_interes_badlar_de_banc",
     "bcra_tasa_de_interes_badlar_de_bancos_privado",
+    "bcra_tasa_de_interes_comunicado_p_14_290_uso_",
     "bcra_tasa_de_interes_de_adelantos_en_cuenta_c_2",
     "bcra_tasa_de_interes_de_depositos_a_3",
     "bcra_tasa_de_interes_de_depositos_a_plazo_fij_14",
@@ -173,6 +175,8 @@
     "bcra_tasa_de_interes_tamar_de_bancos_privados",
     "bcra_tasa_de_interes_tm20_de_bancos",
     "bcra_tasa_de_interes_tm20_de_bancos_privados",
+    "bcra_tasa_de_intereses_moratorios_tim_ccc_art",
+    "bcra_tasa_pasiva_ley_27_802_art_55_a",
     "bcra_tasas_de_interes_de_depositos_en_cajas_d",
     "bcra_total_de_factores_de_explicaci",
     "bcra_total_de_prestamos_a_personas_me",
@@ -203,6 +207,7 @@
     "cba_linea_de_indigencia_desde_2016_pesos_cor",
     "cba_linea_de_pobreza_desde_2016_pesos_corrie",
     "ccl",
+    "cer",
     "circ",
     "consumo_privado_real_indec",
     "consumo_publico_real_indec",
@@ -275,6 +280,8 @@
     "faena_vac_t",
     "fed",
     "fed_ef",
+    "fed_inf",
+    "fed_sup",
     "gan",
     "gas_centrales",
     "gas_consumo",
@@ -549,6 +556,8 @@
     "ust3m",
     "ust5",
     "utdt",
+    "uva",
+    "uvi",
     "vix"
    ],
    "rechazada; queda la última versión válida": [
@@ -559,17 +568,6 @@
     "issp_agua",
     "issp_desest",
     "issp_gas"
-   ],
-   "publicada": [
-    "bcra_indice_para_contratos_de_locacion_base_3",
-    "bcra_tasa_de_interes_comunicado_p_14_290_uso_",
-    "bcra_tasa_de_intereses_moratorios_tim_ccc_art",
-    "bcra_tasa_pasiva_ley_27_802_art_55_a",
-    "cer",
-    "fed_inf",
-    "fed_sup",
-    "uva",
-    "uvi"
    ]
   },
   "consultas": 791,
@@ -579,9 +577,9 @@
   "reintentos": 0,
   "bytes": 32297487,
   "latencia_ms": {
-   "mediana": 672,
-   "p95": 2697,
-   "max": 7351
+   "mediana": 703,
+   "p95": 3092,
+   "max": 5034
   },
   "alertas": 8,
   "revisiones": 1,
@@ -589,7 +587,7 @@
    "periodos_coinciden": 64166,
    "bloqueantes": []
   },
-  "verificacion": "release 20270102T000114 · archivos distintos: ninguno",
+  "verificacion": "release 20270102T024657 · archivos distintos: ninguno",
   "fuentes_fallidas": [],
   "estado_por_fuente": {
    "argdatos": {
@@ -685,7 +683,7 @@
    "origen": "plan de la corrida"
   },
   "huellas": {
-   "codigo": "e36fd210b909b9c9",
+   "codigo": "84e32fa9c13d4faf",
    "configuracion": "0506979de28357fb",
    "catalogo": "28ec8fb2ebc9773b"
   },
