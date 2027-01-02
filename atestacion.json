@@ -1,11 +1,11 @@
 {
  "tipo": "atestacion-tecnica-v1",
- "generado": "2027-01-02T03:08:41",
- "paquete_id": "9b399596744506ffd6ee",
- "sha256_manifiesto": "0a580fb254403c489851d775df2f4740078dd0f0727340479d9503b8c2ce7b9d",
- "release_datos": "20270102T024657",
- "id_datos": "43099ff8aad2cbb6bb16",
- "sha256_inventario": "847ead9e1e5590b7ba71872e490e92d957994fdfec31ce601d04df94315d2577",
+ "generado": "2027-01-02T13:13:14",
+ "paquete_id": "97c9924d6e63e74c736f",
+ "sha256_manifiesto": "f1ebc8b12dd94ae19d86f73033eeeb3d563364161e30433deadd2831bc02baaf",
+ "release_datos": "20270102T125814",
+ "id_datos": "89c663a0a091e21b32d8",
+ "sha256_inventario": "7ce2b37721eb7bebc1e00148a679483b418d15b4cc17d209816cb9dc72e1b20d",
  "alcance": "datos y modelos",
  "estado": "aprobado con degradaciones",
  "aprobado": true,
@@ -27,7 +27,7 @@
    "flujo": "datos",
    "control": "hay una corrida registrada para el release evaluado",
    "ok": true,
-   "detalle": "la corrida es del release 20270102T024657, el evaluado es 20270102T024657",
+   "detalle": "la corrida es del release 20270102T125814, el evaluado es 20270102T125814",
    "degradado": false
   },
   {
@@ -104,7 +104,7 @@
    "flujo": "arima",
    "control": "el estado corresponde a los datos del release evaluado",
    "ok": true,
-   "detalle": "estado de los datos 43099ff8aad2cbb6bb16, release 43099ff8aad2cbb6bb16",
+   "detalle": "estado de los datos 89c663a0a091e21b32d8, release 89c663a0a091e21b32d8",
    "degradado": false
   },
   {
@@ -146,7 +146,7 @@
    "flujo": "vecm",
    "control": "el estado corresponde a los datos del release evaluado",
    "ok": true,
-   "detalle": "estado de los datos 43099ff8aad2cbb6bb16, release 43099ff8aad2cbb6bb16",
+   "detalle": "estado de los datos 89c663a0a091e21b32d8, release 89c663a0a091e21b32d8",
    "degradado": false
   },
   {
@@ -365,7 +365,7 @@
   "dias_exitosos": 6,
   "dias_degradados": 9,
   "dias_con_falla": 0,
-  "incidentes": 16
+  "incidentes": 17
  },
  "nota": "Atestación de la evaluación técnica del paquete sellado. No forma parte del artefacto: lo referencia por su manifiesto. No reemplaza la decisión del responsable sobre activar la corrida programada."
 }
