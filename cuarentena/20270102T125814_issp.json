@@ -1,0 +1,21 @@
+{
+ "serie": "issp",
+ "corrida": "20270102T125814",
+ "motivo": "la fuente termina en 2026-08, antes que lo publicado (2026-09): no se acorta la serie",
+ "cambios": [],
+ "consultas": [
+  {
+   "fuente": "indec",
+   "error": "cambio de formato: sh_issp_2027.xls no es una planilla xls"
+  },
+  {
+   "fuente": "datosgob",
+   "url": "https://apis.datos.gob.ar/series/api/series/?ids=302.3_S_ORIGINALRAL_0_S_21&start_date=2016-01-01&limit=1000&start=0&format=json&metadata=simple",
+   "consulta": "2027-01-02T12:58:14",
+   "sha256": "d755024ccfe0a525ac645b05b454b6183a22bfb8ce293b6a56ad37714347c6f7",
+   "intentos": 1,
+   "ms": 250,
+   "estado_http": 200
+  }
+ ]
+}
